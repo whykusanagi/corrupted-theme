@@ -132,7 +132,7 @@
   },
   "devDependencies": {
     "ajv": "^8.20.0",
-    "cssnano": "^9.0.4",
+    "cssnano": "^10.0.1",
     "eslint": "^10.6.0",
     "eslint-plugin-no-unsanitized": "^4.1.5",
     "postcss": "^8.5.16",

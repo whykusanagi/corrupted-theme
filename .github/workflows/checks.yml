@@ -8,6 +8,11 @@ on:
   release:
     types: [published]
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Recheck a published version, e.g. v0.4.0 (leave empty for a normal build)'
+        required: false
+        type: string
 
 jobs:
   checks:
@@ -98,6 +103,60 @@ jobs:
             console.log('All', Object.keys(exports).length, 'exports resolve.');
           "
 
+  examples:
+    name: Examples (${{ matrix.target }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ${{ fromJSON((github.event_name == 'release' || inputs.release_tag != '') && '["local","public"]' || '["local"]') }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: ${{ inputs.release_tag == '' && 1 || 0 }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      # Keep this workflow's diagnostics when checking an older tag. The
+      # expected files, navigation, headers and server all come from the tag.
+      - name: Select the published tree for a manual check
+        if: inputs.release_tag != ''
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          git worktree add --detach "$RUNNER_TEMP/site" "refs/tags/$RELEASE_TAG^{commit}"
+          echo "SITE_ROOT=$RUNNER_TEMP/site" >> "$GITHUB_ENV"
+
+      - name: Build and test the manually selected release
+        if: matrix.target == 'local' && inputs.release_tag != ''
+        run: |
+          cd "$SITE_ROOT"
+          npm ci
+          npm test
+          git diff --exit-code
+
+      - name: Use the current verifier beside the tagged site files
+        if: inputs.release_tag != ''
+        run: |
+          cp scripts/verify-examples.js "$SITE_ROOT/scripts/ci-verify-examples.js"
+          echo "SITE_VERIFIER=$SITE_ROOT/scripts/ci-verify-examples.js" >> "$GITHUB_ENV"
+
+      - name: Verify the checked out examples on loopback
+        if: matrix.target == 'local'
+        run: |
+          HOST=127.0.0.1 STATIC_PORT=8097 node "${SITE_ROOT:-.}/scripts/static-server.js" &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --retry-connrefused --retry 5 --retry-delay 1 http://127.0.0.1:8097/ --output /dev/null
+          node "${SITE_VERIFIER:-scripts/verify-examples.js}" http://127.0.0.1:8097 --static
+
       - name: Verify the published examples site against this release
-        if: github.event_name == 'release'
-        run: npm run verify:examples -- https://corrupted.whykusanagi.xyz
+        if: matrix.target == 'public'
+        run: node "${SITE_VERIFIER:-scripts/verify-examples.js}" https://corrupted.whykusanagi.xyz

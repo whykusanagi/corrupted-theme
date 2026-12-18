@@ -1,10 +1,14 @@
 import { SECURITY_HEADERS } from '../worker/headers.js';
-import { readFileSync, readdirSync } from 'node:fs';
+import { appendFileSync, readFileSync, readdirSync } from 'node:fs';
 import { extname } from 'node:path';
 import { navPages, RELEASE_DEMOS, renderNav } from './sync-nav.js';
 
 const root = new URL('../', import.meta.url);
 const origin = new URL(process.argv[2]);
+const preview = process.argv[3] === '--static';
+if (preview && (origin.protocol !== 'http:' || origin.hostname !== '127.0.0.1')) {
+  throw new Error('Static preview mode requires a loopback server');
+}
 const media = {
   '.css': ['text/css'], '.js': ['application/javascript', 'text/javascript'],
   '.json': ['application/json'], '.png': ['image/png'], '.mp3': ['audio/mpeg', 'audio/mp3'],
@@ -16,7 +20,19 @@ const assets = ['src/', 'examples/assets/'].flatMap(dir =>
     .map(path => dir + path.replaceAll('\\', '/'))
     .filter(file => media[extname(file)]));
 const queue = [...pages, ...assets];
+const total = queue.length;
 const failures = [];
+const blocked = [];
+
+// Log request identifiers for the site operator. Never log response bodies,
+// cookies or arbitrary header values from the public origin.
+function requestDetails(response) {
+  const details = ['HTTP ' + response.status];
+  const ray = response.headers.get('cf-ray');
+  if (ray && /^[a-f0-9]{8,32}-[a-z]{3}$/i.test(ray)) details.push('cf-ray=' + ray);
+  if (response.headers.get('cf-mitigated') === 'challenge') details.push('cf-mitigated=challenge');
+  return details.join(' ');
+}
 
 async function verify(file) {
   const local = readFileSync(new URL(file, root));
@@ -25,15 +41,21 @@ async function verify(file) {
   const response = await fetch(target, { signal: AbortSignal.timeout(15000) });
   const mime = response.headers.get('content-type')?.split(';')[0].trim();
   if (!response.ok || !media[ext].includes(mime)) {
-    throw new Error('HTTP ' + response.status + ' ' + mime);
+    await response.body?.cancel();
+    if (response.status === 403 || response.status === 401) {
+      blocked.push(file + ' — ' + requestDetails(response));
+      return;
+    }
+    throw new Error(requestDetails(response) + (response.ok ? ' unexpected MIME type' : ''));
   }
   for (const [name, expected] of Object.entries(SECURITY_HEADERS)) {
-    if (response.headers.get(name) !== expected) throw new Error('Missing or unexpected ' + name);
+    const value = preview && name === 'Cache-Control' ? 'no-cache' : expected;
+    if (response.headers.get(name) !== value) throw new Error('Missing or unexpected ' + name);
   }
   const final = new URL(response.url);
-  const expected = target.pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '');
+  const expected = preview ? target.pathname : target.pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '');
   if (final.origin !== origin.origin || final.pathname !== expected) {
-    throw new Error('Unexpected destination ' + final.href);
+    throw new Error('Unexpected destination for ' + target.pathname);
   }
   if (ext === '.html') {
     // Edge services may append scripts. Compare the page identity and menu
@@ -68,5 +90,12 @@ async function consume() {
   }
 }
 await Promise.all(Array.from({ length: 4 }, consume));
-if (failures.length) throw new Error(failures.join('\n'));
-console.log('Verified ' + pages.length + ' pages and ' + assets.length + ' assets on ' + origin.origin);
+const summary = (preview ? 'Local' : 'Public') + ' examples — ' +
+  (total - blocked.length - failures.length) + ' verified, ' +
+  blocked.length + ' access denied, ' + failures.length + ' other failures';
+console.log(summary);
+if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary + '\n');
+if (blocked.length) console.error('Access denied\n' + blocked.sort().join('\n'));
+if (failures.length) console.error('Verification errors\n' + failures.sort().join('\n'));
+if (blocked.length || failures.length) process.exitCode = 1;
+else console.log('Verified ' + pages.length + ' pages and ' + assets.length + ' assets on ' + origin.origin);

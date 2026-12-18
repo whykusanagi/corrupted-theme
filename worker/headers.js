@@ -1,4 +1,8 @@
 export const SECURITY_HEADERS = {
+  // Keep the static asset revalidation policy. Prevent the edge from
+  // injecting analytics scripts that the example site's CSP blocks.
+  'Cache-Control': 'public, max-age=0, must-revalidate, no-transform',
+
   // HSTS — one year, include subdomains. Safe because this Worker routes the
   // whole corrupted.whykusanagi.xyz host (no http-only subdomains under it).
   'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',

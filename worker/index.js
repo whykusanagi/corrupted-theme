@@ -30,8 +30,7 @@ export default {
       }
     }
 
-    // Copy headers and add security headers on top. Preserve original
-    // content-type, cache-control, etc. from ASSETS binding.
+    // Apply the same response policy as static matches, preserving the asset MIME type.
     const headers = new Headers(assetResponse.headers);
     for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
       headers.set(name, value);

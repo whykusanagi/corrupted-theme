@@ -45,7 +45,11 @@ test('static assets and Worker fallbacks share the same security policy', async 
   const csp = SECURITY_HEADERS['Content-Security-Policy'];
   assert.match(csp, /frame-ancestors 'self';/);
   assert.match(csp, /object-src 'none'/);
-  assert.doesNotMatch(csp, /unsafe-eval/);
+  assert.doesNotMatch(csp, /unsafe-eval|cloudflareinsights/);
+  const directives = SECURITY_HEADERS['Cache-Control'].split(/,\s*/);
+  assert.ok(directives.includes('no-transform'));
+  assert.ok(directives.includes('must-revalidate'));
+  assert.ok(directives.includes('max-age=0'));
   const env = { ASSETS: { fetch: async () => new Response('missing', { status: 404 }) } };
   const response = await worker.fetch(new Request('https://example.test/absent'), env);
   for (const [name, value] of Object.entries(SECURITY_HEADERS)) {

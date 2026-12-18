@@ -34,7 +34,7 @@ for no-build sites, use the CDN copy of `src/core/http-errors.js` and
 
 ## Navigation and interactive reports
 
-The 0.4.0 paths below are for use after publication. Load the full theme
+Load the full theme
 stylesheet and import each controller as an ES module from the same version.
 Use `src/lib/responsive-nav.js`, `src/lib/data-table.js`,
 `src/lib/trend-chart.js` or `src/lib/heatmap.js`. When self-hosting, preserve
@@ -43,7 +43,7 @@ See [Interactive reports](COMPONENTS_REFERENCE.md#interactive-reports).
 
 ## Game guides on static sites
 
-After 0.4.0 is published, pin the theme and guide script together. Add
+Pin the theme and guide script together. Add
 [release integrity hashes](#subresource-integrity-sri) for production.
 The script exposes the [guide components](COMPONENTS_REFERENCE.md#game-guides)
 and `DataExplorer` through `window.CorruptedGuide`. Share
@@ -102,11 +102,11 @@ For production hardening, add SRI hashes:
 ```html
 <script type="module"
         src="https://cdn.nikkers.cc/corrupted-theme/@0.4.0/dist/corrupted-text.global.js"
-        integrity="sha384-<paste-hash-here>"
+        integrity="sha384-bXckiUuAkcNxO6ME8+HGze7OfgazJk5p7AoYOUqp0a3ycZZmvxPGCy6vgcx1EA94"
         crossorigin="anonymous"></script>
 ```
 
-The maintainer publishes hashes alongside each release in CHANGELOG.md.
+Use the [integrity hashes for your pinned version](https://github.com/whykusanagi/corrupted-theme/blob/main/CHANGELOG.md#subresource-integrity).
 
 ## Content-Security-Policy
 

@@ -10316,14 +10316,14 @@ the CSS export also requires importing <code>./variables</code> first. See
 for no-build sites, use the CDN copy of <code>src/core/http-errors.js</code> and
 <code>src/css/error-pages.css</code> with <code>src/css/variables.css</code>.</p>
 <h3 id="navigation-and-interactive-reports" tabindex="-1">Navigation and interactive reports</h3>
-<p>The 0.4.0 paths below are for use after publication. Load the full theme
+<p>Load the full theme
 stylesheet and import each controller as an ES module from the same version.
 Use <code>src/lib/responsive-nav.js</code>, <code>src/lib/data-table.js</code>,
 <code>src/lib/trend-chart.js</code> or <code>src/lib/heatmap.js</code>. When self-hosting, preserve
 the adjacent <code>src/lib/_view.js</code> helper so relative imports resolve.
 See <a href="#interactive-reports">Interactive reports</a>.</p>
 <h3 id="game-guides-on-static-sites" tabindex="-1">Game guides on static sites</h3>
-<p>After 0.4.0 is published, pin the theme and guide script together. Add
+<p>Pin the theme and guide script together. Add
 <a href="#subresource-integrity-sri">release integrity hashes</a> for production.
 The script exposes the <a href="#game-guides">guide components</a>
 and <code>DataExplorer</code> through <code>window.CorruptedGuide</code>. Share
@@ -10360,9 +10360,9 @@ propagate within that window.</p>
 <p>For production hardening, add SRI hashes:</p>
 <div class="ref-example"><div class="ref-language">html</div><pre tabindex="0"><code>&lt;script type=&quot;module&quot;
         src=&quot;https://cdn.nikkers.cc/corrupted-theme/@0.4.0/dist/corrupted-text.global.js&quot;
-        integrity=&quot;sha384-&lt;paste-hash-here&gt;&quot;
+        integrity=&quot;sha384-bXckiUuAkcNxO6ME8+HGze7OfgazJk5p7AoYOUqp0a3ycZZmvxPGCy6vgcx1EA94&quot;
         crossorigin=&quot;anonymous&quot;&gt;&lt;/script&gt;</code></pre></div>
-<p>The maintainer publishes hashes alongside each release in CHANGELOG.md.</p>
+<p>Use the <a href="https://github.com/whykusanagi/corrupted-theme/blob/main/CHANGELOG.md#subresource-integrity" target="_blank" rel="noopener noreferrer">integrity hashes for your pinned version</a>.</p>
 <h3 id="content-security-policy" tabindex="-1">Content-Security-Policy</h3>
 <p>Include the CDN host you use in the applicable directives. A site that uses both hosts might include the following entries.</p>
 <div class="ref-example"><div class="ref-language">Example</div><pre tabindex="0"><code>script-src 'self' https://cdn.whykusanagi.xyz https://cdn.nikkers.cc;

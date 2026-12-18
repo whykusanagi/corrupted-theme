@@ -106,7 +106,7 @@ breaks callers.
 2. They never replace a theme colour in a composition.
 3. A layout must still read as on-theme with every element badge removed.
 
-### Game palettes (0.4.0 preview)
+### Game palettes (0.4.0)
 
 Game grades have stable colors across characters, equipment, crafting and
 inventory. A site selects a subset of labels and an independent element

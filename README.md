@@ -1,6 +1,6 @@
 # Corrupted Theme
 
-> **0.4.0 preview** — The new examples run from this checkout. Use the 0.4.0 npm and CDN pins below only after publication.
+> **[Release 0.4.0](https://github.com/whykusanagi/corrupted-theme/releases/tag/v0.4.0)** · [npm package](https://www.npmjs.com/package/@whykusanagi/corrupted-theme/v/0.4.0) · [CDN integrity hashes](https://github.com/whykusanagi/corrupted-theme/blob/main/CHANGELOG.md#subresource-integrity)
 
 A glassmorphic design system for cinematic websites, web applications and data visualizations. Use the CSS on its own or add JavaScript controllers for interaction.
 

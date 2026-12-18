@@ -19,6 +19,7 @@
 import { readFileSync, writeFileSync, readdirSync } from 'fs';
 import { fileURLToPath } from 'url';
 import path from 'path';
+import { groups, renderCatalog } from './example-catalog.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -35,73 +36,72 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
  * Enforced by `tests/data/nav-sync.test.js`.
  */
 export const RELEASE_DEMOS = {
-  version: '0.3.5',
+  version: '0.4.0',
   pages: [
-    'examples/http-errors.html',
+    'examples/game-guide.html',
+    'examples/game-palettes.html',
+    'examples/data-explorer.html',
+    'examples/component-gallery.html',
+    'examples/page-header.html',
+    'examples/analytics-dashboard.html',
+    'examples/analytical-article.html',
+    'examples/responsive-nav.html',
+    'examples/data-table.html',
+    'examples/trend-chart.html',
+    'examples/heatmap.html',
+    'examples/abyssal-seal.html',
   ],
 };
 
 /** Canonical menu. Targets are site-root-relative; anchors allowed. */
+const icons = {
+  Components: 'cube', Extensions: 'puzzle-piece', Data: 'chart-line',
+  Games: 'gamepad', Effects: 'wand-magic-sparkles', 'Stream & Video': 'broadcast-tower',
+};
 export const NAV = [
   { label: 'Home', icon: 'fa-home', target: 'index.html' },
-  {
-    label: 'Components', icon: 'fa-cube', target: 'examples/showcase-complete.html',
-    submenu: [
-      { label: 'All Components', icon: 'fa-layer-group', target: 'examples/showcase-complete.html' },
-      { label: 'Glass', icon: 'fa-square', target: 'examples/showcase-complete.html#glass' },
-      { label: 'Buttons', icon: 'fa-hand-pointer', target: 'examples/button.html' },
-      { label: 'Cards', icon: 'fa-clone', target: 'examples/card.html' },
-      { label: 'Forms', icon: 'fa-edit', target: 'examples/form.html' },
-      { label: 'Layouts', icon: 'fa-columns', target: 'examples/layout.html' },
-      { label: 'Editorial & Data', icon: 'fa-newspaper', target: 'examples/editorial.html' },
-      { label: 'HTTP Error Pages', icon: 'fa-triangle-exclamation', target: 'examples/http-errors.html' },
-      { label: 'Widgets', icon: 'fa-th-large', target: 'examples/components/showcase.html' },
-      { label: 'API Docs', icon: 'fa-code', target: 'examples/showcase-complete.html#api-docs' },
-    ],
-  },
-  {
-    label: 'Extensions', icon: 'fa-puzzle-piece', target: 'examples/extensions-showcase.html',
-    submenu: [
-      { label: 'All Extensions', icon: 'fa-list', target: 'examples/extensions-showcase.html' },
-      { label: 'Gallery', icon: 'fa-images', target: 'examples/extensions-showcase.html#gallery' },
-      { label: 'Lightbox', icon: 'fa-expand', target: 'examples/extensions-showcase.html#lightbox' },
-      { label: 'NSFW Blur', icon: 'fa-eye-slash', target: 'examples/extensions-showcase.html#nsfw' },
-      { label: 'Social Links', icon: 'fa-share-alt', target: 'examples/extensions-showcase.html#social' },
-      { label: 'Countdown', icon: 'fa-hourglass-half', target: 'examples/extensions-showcase.html#countdown' },
-    ],
-  },
-  {
-    label: 'Effects', icon: 'fa-wand-magic-sparkles', target: 'examples/index.html',
-    submenu: [
-      { label: 'Corrupted Flares', icon: 'fa-wand-magic-sparkles', target: 'examples/corrupted-flares.html' },
-      { label: 'Flares In Situ', icon: 'fa-image', target: 'examples/corrupted-flares-in-situ.html' },
-      { label: 'MicroGfx Posters', icon: 'fa-vector-square', target: 'examples/micro-gfx.html' },
-      { label: 'Corrupted Globe', icon: 'fa-globe', target: 'examples/corrupted-globe.html' },
-      { label: 'Corrupted Graph', icon: 'fa-circle-nodes', target: 'examples/corrupted-graph.html' },
-      { label: 'Corrupted Mandala', icon: 'fa-dharmachakra', target: 'examples/corrupted-mandala.html' },
-      { label: 'Abyssal Seal', icon: 'fa-stamp', target: 'examples/abyssal-seal.html' },
-      { label: 'Glitch Stagger Grid', icon: 'fa-border-all', target: 'examples/glitch-stagger-grid.html' },
-      { label: 'Character Corruption', icon: 'fa-terminal', target: 'examples/basic/corrupted-text.html' },
-      { label: 'Browse all →', icon: 'fa-ellipsis', target: 'examples/index.html' },
-    ],
-  },
-  {
-    label: 'Stream & Video', icon: 'fa-broadcast-tower', target: 'examples/stream-overlays.html',
-    submenu: [
-      { label: 'Stream Overlays', icon: 'fa-broadcast-tower', target: 'examples/stream-overlays.html' },
-      { label: 'Deterministic Frames', icon: 'fa-clock-rotate-left', target: 'examples/canvas-seek.html' },
-      { label: 'Canvas Transitions', icon: 'fa-random', target: 'examples/transitions.html' },
-      { label: 'Animation Gallery', icon: 'fa-th', target: 'examples/animations.html' },
-      { label: 'Animation Blocks', icon: 'fa-film', target: 'examples/animation-blocks/index.html' },
-      { label: 'Corrupted Timeline', icon: 'fa-stream', target: 'examples/corrupted-timeline.html' },
-      { label: 'CRT Effects', icon: 'fa-tv', target: 'examples/advanced/crt-effects.html' },
-      { label: 'Audio Spectrum', icon: 'fa-wave-square', target: 'examples/audio-spectrum.html' },
-      { label: 'Lipsync', icon: 'fa-microphone-lines', target: 'examples/lipsync.html' },
-      { label: 'Browse all →', icon: 'fa-ellipsis', target: 'examples/index.html' },
-    ],
-  },
-  { label: 'Docs', icon: 'fa-book', target: 'https://github.com/whykusanagi/corrupted-theme/blob/main/docs/COMPONENTS_REFERENCE.md' },
+  ...Object.entries(groups).map(([label, pages]) => {
+    const items = pages.map(([slug, icon, name]) => ({
+      label: name, icon: 'fa-' + icon, target: 'examples/' + slug + '.html'
+    }));
+    // Keep the dropdown short. The overview includes the rest of the group.
+    return {
+      label: label === 'Stream & Video' ? 'Stream' : label,
+      icon: 'fa-' + icons[label], target: items[0].target,
+      submenu: items.slice(0, 10), pages: items.map(item => item.target)
+    };
+  }),
+  { label: 'Docs', icon: 'fa-book', target: 'examples/docs.html' },
 ];
+
+// Most demos share a slug with their module. Point the rest at the
+// corresponding guide, including demos in nested directories.
+export function docsSection(page) {
+  const slug = page.replace(/^examples\//, '').replace(/\.html$/, '');
+  const sections = {
+    data: 'interactive-reports', games: 'game-guides', effects: 'animation-blocks', stream: 'stream-ticker',
+    gallery: 'gallery-system', lightbox: 'lightbox', 'nsfw-blur': 'nsfw-content-blur',
+    'social-links': 'social-links-list', countdown: 'countdown-widget', 'api-docs': 'api-documentation',
+    controls: 'interactive-components', 'text-effects': 'corruption-loading-screen',
+    index: '', docs: '', button: 'buttons', card: 'cards', form: 'complete-form-example',
+    layout: 'columns-and-grid', editorial: 'editorial--data-pages', 'http-errors': 'http-error-pages',
+    showcase: 'glass-components', 'showcase-complete': 'standard-components',
+    'components/showcase': 'utilities-and-widgets', 'interactive-components': 'interactive-components',
+    'extensions-showcase': 'extension-components', 'nikke-team-builder': 'nikke-components',
+    'game-guide': 'game-guides', 'component-gallery': 'interactive-reports',
+    'analytics-dashboard': 'interactive-reports', 'analytical-article': 'editorial--data-pages',
+    'animation-blocks/index': 'animation-blocks', animations: 'animation-blocks',
+    'anime-blocks-advanced': 'advanced-animation-blocks', 'basic/corrupted-text': 'corruptedtext',
+    'basic/typing-animation': 'typinganimation', 'advanced/decrypt-reveal': 'decryptreveal',
+    'advanced/crt-effects': 'crteffects', 'advanced/phrase-cycle': 'phrasecycle',
+    'advanced/glsl-vortex': 'corruptedvortex', 'advanced/particles-bg': 'corruptedparticles',
+    'advanced/particles-background': 'corruptedparticlesbackground', 'basic/multi-gallery': 'gallery-system',
+    'corrupted-flares-in-situ': 'corrupted-flares', 'stream-overlays': 'stream-ticker',
+    'components/png-export': 'pngexport', 'components/websocket-manager': 'websocketmanager',
+    'components/utilities': 'utilities-and-widgets',
+  };
+  return sections[slug] ?? slug;
+}
 
 /** Href from a page (root-relative path) to a target (root-relative or URL). */
 function hrefFrom(pagePath, target) {
@@ -113,7 +113,7 @@ function hrefFrom(pagePath, target) {
 
 /** True when this nav target is the page being rendered. */
 function isActive(pagePath, target) {
-  return !/^https?:/.test(target) && target.split('#')[0] === pagePath;
+  return target === pagePath;
 }
 
 /**
@@ -124,22 +124,24 @@ function isActive(pagePath, target) {
 export function renderNav(pagePath) {
   const chevron = '<i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>';
   const item = ({ label, icon, target }) =>
-    `<a href="${hrefFrom(pagePath, target)}"${isActive(pagePath, target) ? ' class="active"' : ''}><i class="fas ${icon}"></i> ${label}</a>`;
+    `<a href="${hrefFrom(pagePath, target)}"${isActive(pagePath, target) ? ' class="active" aria-current="page"' : ''}><i class="fas ${icon}"></i> ${label}</a>`;
 
   const lines = [
     '<nav class="navbar">',
-    '    <div class="navbar-content">',
+    '    <div class="navbar-content" data-ct-nav data-ct-site>',
     `      <a href="${hrefFrom(pagePath, 'index.html')}" class="navbar-logo">`,
     '        <i class="fas fa-palette"></i> Corrupted Theme',
     '      </a>',
+    '      <button type="button" class="navbar-toggle">Menu</button>',
     '      <ul class="navbar-links">',
   ];
   for (const entry of NAV) {
     if (!entry.submenu) {
-      lines.push(`        <li>${item(entry)}</li>`);
+      const section = entry.target === 'examples/docs.html' && docsSection(pagePath);
+      lines.push(`        <li>${item(section ? { ...entry, target: entry.target + '#' + section } : entry)}</li>`);
       continue;
     }
-    const active = entry.submenu.some((s) => isActive(pagePath, s.target)) || isActive(pagePath, entry.target);
+    const active = entry.pages.includes(pagePath);
     lines.push(
       '        <li class="has-submenu">',
       `          <a href="${hrefFrom(pagePath, entry.target)}"${active ? ' class="active"' : ''}>`,
@@ -152,7 +154,8 @@ export function renderNav(pagePath) {
       '        </li>',
     );
   }
-  lines.push('      </ul>', '    </div>', '  </nav>');
+  lines.push('      </ul>', '    </div>',
+    `    <script type="module" src="${hrefFrom(pagePath, 'examples/assets/site-nav.js')}"></script>`, '  </nav>');
   return lines.join('\n');
 }
 
@@ -170,13 +173,31 @@ export function navPages() {
  * right after <body…> when a page has none (owner rule: the nav is
  * identical on every page). Later inline demo navbars are untouched.
  */
-const FA_LINK = '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">';
+const FA_LINK = '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" integrity="sha384-blOohCVdhjmtROpu8+CfTnUWham9nkX7P7OZQMst+RUnhtoY/9qemFAkIKOYxDI3" crossorigin="anonymous">';
 
 export function stampNav(source, pagePath) {
+  if (pagePath === 'index.html' || pagePath === 'examples/index.html') {
+    const prefix = pagePath === 'index.html' ? 'examples/' : '';
+    source = source.replace(/<!-- Catalog -->[\s\S]*?<!-- End catalog -->/,
+      '<!-- Catalog -->\n' + renderCatalog(prefix, RELEASE_DEMOS) + '\n    <!-- End catalog -->');
+  }
+  const icon = `<link rel="icon" href="${hrefFrom(pagePath, 'examples/assets/mark.svg')}">`;
+  if (source.includes('<link rel="icon"')) {
+    source = source.replace(/<link rel="icon"[^>]*>/, icon);
+  } else {
+    source = source.replace(/^([ \t]*)<title>/m, `$1${icon}\n$1<title>`);
+  }
   // Nav icons need Font Awesome — inject the same pinned stylesheet the
   // rest of the site uses when a page lacks it (visual parity everywhere).
-  if (!source.includes('font-awesome')) {
+  const fontAwesome = /<link[^>]*href="https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/font-awesome\/[^"]+"[^>]*>/;
+  if (fontAwesome.test(source)) {
+    source = source.replace(fontAwesome, FA_LINK);
+  } else {
     source = source.replace(/(<link rel="stylesheet")/, `${FA_LINK}\n$1`);
+  }
+  const usage = hrefFrom(pagePath, 'examples/assets/usage.css');
+  if (!source.includes('href="' + usage + '"')) {
+    source = source.replace('</head>', `  <link rel="stylesheet" href="${usage}">\n</head>`);
   }
   const start = source.indexOf('<nav class="navbar">');
   if (start === -1) {

@@ -1,0 +1,36 @@
+html:has(.ref-panel[open]) { overflow: hidden; }
+dialog.ref-panel {
+  width: min(96vw, 76rem);
+  height: 92dvh;
+  max-height: 96dvh;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--border-light);
+  border-radius: var(--panel-radius);
+  background: var(--bg);
+  box-shadow: var(--shadow-float);
+  color: var(--text);
+  font: 550 1rem/1.4 system-ui, sans-serif;
+}
+dialog.ref-panel[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.ref-panel::backdrop { background: color-mix(in srgb, var(--bg) 78%, transparent); }
+.ref-panel > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .55rem 1rem;
+  border-bottom: 1px solid var(--panel-edge);
+  background: var(--surface);
+}
+.ref-panel a { color: var(--accent-light); }
+.ref-panel iframe { width: 100%; height: 100%; border: 0; }
+@media (max-width: 45rem) {
+  dialog.ref-panel {
+    width: 100%;
+    height: 100dvh;
+    max-width: 100%;
+    max-height: 100dvh;
+    border: none;
+    border-radius: 0;
+  }
+}

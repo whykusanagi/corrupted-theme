@@ -1,6 +1,6 @@
 # Cross-Language Data Contract
 
-`corrupted-theme` exposes its canonical content as three JSON files under
+`corrupted-theme` exposes its canonical content as four JSON files under
 `src/data/`. These files are designed for consumption from JavaScript (this
 package's own modules) AND from non-JS callers (notably **celeste-cli** in
 Go via `//go:embed`).
@@ -14,8 +14,12 @@ This document is the **contract** for that cross-language consumption.
 | `src/data/phrases.json` | SFW + NSFW phrases, by language × context-pool, plus romaji↔kanji pairings | [`schemas/phrases.schema.json`](../src/data/schemas/phrases.schema.json) |
 | `src/data/charsets.json` | Character sets: katakana, hiragana, kanji, symbols, blocks | [`schemas/charsets.schema.json`](../src/data/schemas/charsets.schema.json) |
 | `src/data/colors.json` | 6-hex palette + semantic-use map | [`schemas/colors.schema.json`](../src/data/schemas/colors.schema.json) |
+| `src/data/game-palettes.json` | Game rarity aliases, named swatches, scales and additional elements | [`schemas/game-palettes.schema.json`](../src/data/schemas/game-palettes.schema.json) |
 
-Each file declares a `schemaVersion` (currently `"1.0"`) for forward compat.
+Check each file’s `schemaVersion` independently. For game sites, resolve each label
+from the selected scale against `grades.*.labels` to get its color. The NIKKE
+element preset reads `elementalColors` in `colors.json`. See the
+[game palettes reference](COMPONENTS_REFERENCE.md#game-palettes).
 
 ## JS Consumption (this package)
 

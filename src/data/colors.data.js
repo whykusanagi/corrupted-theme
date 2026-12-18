@@ -44,5 +44,5 @@ export default {
     "fire": "#ef4444"
   },
   "elementalNotes": "NIKKE element colours. A defined, published component (`.element-badge`, `.element-water` … in nikke-utilities.css, `--nikke-element-*` custom properties) consumed by downstream NIKKE tools, so the hexes are a compatibility surface — changing one breaks callers. They are game data, NOT theme colours: they never carry corruption state, never replace a theme colour, and a composition must still read as on-theme with every element badge removed.",
-  "tierPaletteNotes": "Rarity/tier/burst palettes beyond the five elements remain downstream concerns and are intentionally NOT in this file."
+  "tierPaletteNotes": "Game rarity scales and additional site elements live in game-palettes.json. The NIKKE preset uses elementalColors here. Keep game data separate from theme colors."
 };

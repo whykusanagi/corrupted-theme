@@ -17,6 +17,7 @@ const dataDir = resolve(__dirname, '..', 'src', 'data');
 const targets = [
   { data: 'phrases.json',  schema: 'schemas/phrases.schema.json' },
   { data: 'charsets.json', schema: 'schemas/charsets.schema.json' },
+  { data: 'game-palettes.json', schema: 'schemas/game-palettes.schema.json' },
   { data: 'colors.json',   schema: 'schemas/colors.schema.json' },
 ];
 

@@ -121,7 +121,7 @@ export function getPhraseByContext(word, nsfw = false) {
  * Legacy category sampler — preserved for backward compat with 0.1.x's
  * `getRandomPhraseByCategory()`. Now an alias of getPhraseByContext().
  *
- * @deprecated Use getPhraseByContext() instead. Removed in 0.3.x.
+ * @deprecated Use getPhraseByContext() instead.
  */
 export function getRandomPhraseByCategory(category, nsfw = false) {
   return getPhraseByContext(category, nsfw);

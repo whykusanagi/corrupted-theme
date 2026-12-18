@@ -17,6 +17,7 @@
  * @param {string} [options.filename='export.png'] - Download filename
  * @param {number} [options.scale=2] - Render scale (1 = 1:1, 2 = retina)
  * @param {string|null} [options.backgroundColor=null] - Optional background fill (transparent if null)
+ * @param {Function} [options.renderer] - Trusted html2canvas implementation for unbundled pages
  * @returns {Promise<void>}
  */
 export async function exportElementAsPng(el, options = {}) {
@@ -29,14 +30,17 @@ export async function exportElementAsPng(el, options = {}) {
     throw new Error('exportElementAsPng: requires a browser environment');
   }
 
-  let html2canvas;
-  try {
-    html2canvas = (await import('html2canvas')).default ?? (await import('html2canvas'));
-  } catch (err) {
-    throw new Error(
-      "png-export requires 'html2canvas' as a peer dependency. " +
-      "Install with: npm install html2canvas"
-    );
+  let html2canvas = options.renderer;
+  if (typeof html2canvas !== 'function') {
+    try {
+      const module = await import('html2canvas');
+      html2canvas = module.default ?? module;
+    } catch {
+      throw new Error(
+        "png-export requires 'html2canvas' as a peer dependency. " +
+        "Install with: npm install html2canvas"
+      );
+    }
   }
 
   // Wait for fonts to load (so screenshots match what user sees)

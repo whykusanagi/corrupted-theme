@@ -20,6 +20,15 @@ node_modules/
 # Wrangler config + Worker script (bundled separately, not served as assets)
 # -----------------------------------------------------------------------------
 .wrangler/
+.npmrc
+.npmignore
+.dev.vars
+.dev.vars.*
+.superpowers/
+.design-sync/
+.celeste/
+.grimoire
+*.tgz
 wrangler.jsonc
 wrangler.toml
 worker/
@@ -45,6 +54,9 @@ CORRUPTION_BUFFER_IMPLEMENTATIONS.md
 # Internal planning docs (kept in repo for history, not for the public site)
 # -----------------------------------------------------------------------------
 docs/planning/
+docs/plans/
+docs/specs/
+docs/rfcs/
 
 # -----------------------------------------------------------------------------
 # Internal maintainer docs + governance process (owner rule 2026-07-05:
@@ -52,6 +64,11 @@ docs/planning/
 # README and dist/llms.txt)
 # -----------------------------------------------------------------------------
 docs/IMPLEMENTATION_NOTES.md
+docs/IMPLEMENTATION_VALIDATION.md
+docs/CAPABILITIES.md
+docs/LLM_PROVIDERS.md
+docs/PERSONALITY.md
+docs/ROUTING.md
 docs/governance/
 
 # -----------------------------------------------------------------------------
@@ -107,3 +124,5 @@ notes/CLAUDE-scratch.md
 .env.*
 .secrets/
 *.key
+*.map
+*.pem

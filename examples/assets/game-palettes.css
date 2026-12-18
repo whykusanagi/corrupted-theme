@@ -1,0 +1,60 @@
+.palette-demo .guide-intro .ct-guide-tools { flex: 1 1 26rem; }
+.palette-demo .guide-intro .ct-guide-field { flex: 1 1 11rem; }
+.palette-demo .guide-intro p { max-width: 54ch; }
+.crystal-art { position: absolute; }
+#grades {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.4rem), 1fr));
+  gap: .75rem;
+  margin-top: .75rem;
+}
+#grades button, #tones button {
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  border: 1px solid var(--panel-edge);
+  border-radius: var(--control-radius);
+  cursor: pointer;
+}
+#grades button {
+  display: grid;
+  justify-items: center;
+  gap: .35rem;
+  padding: 1.1rem .35rem .95rem;
+  border-top: 3px solid var(--tone);
+  background: radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--tone) 13%, var(--surface)), var(--surface) 74%);
+}
+#grades svg { width: 5rem; height: 4.6rem; margin-bottom: .32rem; color: var(--tone); }
+#grades strong { color: var(--tone); font: 650 1rem/1.4 var(--font-mono); }
+#grades span { color: var(--text-secondary); font-size: .88rem; }
+#tones { display: flex; flex-wrap: wrap; gap: .55rem; padding-block: 1.6rem; }
+#tones button { padding: .5rem 1rem; min-height: var(--control-height); font-size: .95rem; }
+.palette-demo :is(#grades,#tones) button:is(:hover,[aria-pressed="true"]) {
+  border-color: var(--tone);
+  background-color: color-mix(in srgb, var(--tone) 10%, var(--surface));
+}
+.palette-demo :is(#grades,#tones) [aria-pressed="true"] {
+  box-shadow: inset 0 -3px var(--tone);
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+.palette-demo button:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+.palette-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr)); gap: 1.25rem; }
+#chosen { margin-top: .9rem; color: var(--text-secondary); font: .87rem/1.65 var(--font-mono); }
+.palette-demo .guide-reference { margin-top: 1.2rem; }
+@media (max-width: 70rem) {
+  #grades { display: flex; flex-wrap: wrap; }
+  #grades button { min-width: 0; flex: 1 1 calc(33.333% - .75rem); }
+  #grades:has(:nth-child(7)) button { flex-basis: calc(25% - .75rem); }
+}
+@media (min-width: 52rem) and (max-width: 70rem) {
+  #grades:has(:nth-child(5)):not(:has(:nth-child(6))) button { flex-basis: calc(20% - .75rem); }
+}
+@media (max-width: 36rem) {
+  #grades { gap: .4rem; }
+  #grades button { padding: .6rem .15rem; }
+  #grades svg { width: 3rem; height: 2.75rem; }
+  #grades strong, #grades span { font-size: clamp(.65rem, 3.2vw, .81rem); }
+  #tones { gap: .4rem; padding-block: 1rem; }
+  #tones button { font-size: .85rem; padding: .4rem .65rem; }
+}

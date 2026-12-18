@@ -100,3 +100,12 @@ test('CharacterFlowParticles: decoupled from site DOM — requires container, ac
   assert.equal(inst.target, '#anything', 'target selector should be stored, not hardcoded');
   assert.equal(inst.nsfw, false, 'CharacterFlowParticles defaults nsfw:false');
 });
+
+test('FloatingCardStack confines custom colors to a single value', () => {
+  for (const color of ['red; margin: 1em', 'red" data-test="extra', 'red}', '#fff\\']) {
+    assert.equal(new FloatingCardStack(stubContainer(), { color }).color, '#8b5cf6');
+  }
+  for (const color of ['#ffeeaa', 'rgb(10 20 30)', 'var(--accent)']) {
+    assert.equal(new FloatingCardStack(stubContainer(), { color }).color, color);
+  }
+});

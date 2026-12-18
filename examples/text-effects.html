@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en" data-no-corruption-loading>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="assets/mark.svg">
+  <title>Text effects · Corrupted Theme</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" integrity="sha384-blOohCVdhjmtROpu8+CfTnUWham9nkX7P7OZQMst+RUnhtoY/9qemFAkIKOYxDI3" crossorigin="anonymous">
+<link rel="stylesheet" href="../src/css/theme.css">
+  <link rel="stylesheet" href="assets/catalog.css">
+
+  <link rel="stylesheet" href="assets/usage.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-content" data-ct-nav data-ct-site>
+      <a href="../index.html" class="navbar-logo">
+        <i class="fas fa-palette"></i> Corrupted Theme
+      </a>
+      <button type="button" class="navbar-toggle">Menu</button>
+      <ul class="navbar-links">
+        <li><a href="../index.html"><i class="fas fa-home"></i> Home</a></li>
+        <li class="has-submenu">
+          <a href="showcase-complete.html">
+            <i class="fas fa-cube"></i> Components
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="showcase-complete.html"><i class="fas fa-layer-group"></i> All Components</a>
+            <a href="page-header.html"><i class="fas fa-heading"></i> Page header</a>
+            <a href="button.html"><i class="fas fa-hand-pointer"></i> Buttons</a>
+            <a href="card.html"><i class="fas fa-clone"></i> Cards</a>
+            <a href="form.html"><i class="fas fa-pen-to-square"></i> Forms</a>
+            <a href="layout.html"><i class="fas fa-columns"></i> Layouts</a>
+            <a href="responsive-nav.html"><i class="fas fa-bars"></i> Responsive navigation</a>
+            <a href="interactive-components.html"><i class="fas fa-sliders"></i> Interactive controls</a>
+            <a href="controls.html"><i class="fas fa-sliders"></i> Control groups</a>
+            <a href="api-docs.html"><i class="fas fa-code"></i> API documentation</a>
+          </div>
+        </li>
+        <li class="has-submenu">
+          <a href="extensions-showcase.html">
+            <i class="fas fa-puzzle-piece"></i> Extensions
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="extensions-showcase.html"><i class="fas fa-layer-group"></i> All Extensions</a>
+            <a href="gallery.html"><i class="fas fa-images"></i> Gallery</a>
+            <a href="lightbox.html"><i class="fas fa-expand"></i> Lightbox</a>
+            <a href="nsfw-blur.html"><i class="fas fa-eye-slash"></i> NSFW Content Blur</a>
+            <a href="social-links.html"><i class="fas fa-share-alt"></i> Social links</a>
+            <a href="countdown.html"><i class="fas fa-hourglass-half"></i> Countdown</a>
+            <a href="basic/multi-gallery.html"><i class="fas fa-images"></i> Multiple galleries</a>
+            <a href="components/showcase.html"><i class="fas fa-th-large"></i> Widgets</a>
+            <a href="http-errors.html"><i class="fas fa-triangle-exclamation"></i> HTTP Error Pages</a>
+            <a href="components/utilities.html"><i class="fas fa-wrench"></i> Utilities</a>
+          </div>
+        </li>
+        <li class="has-submenu">
+          <a href="data.html">
+            <i class="fas fa-chart-line"></i> Data
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="data.html"><i class="fas fa-layer-group"></i> All Data</a>
+            <a href="component-gallery.html"><i class="fas fa-layer-group"></i> Component gallery</a>
+            <a href="data-table.html"><i class="fas fa-table"></i> Data table</a>
+            <a href="trend-chart.html"><i class="fas fa-chart-line"></i> Trend chart</a>
+            <a href="heatmap.html"><i class="fas fa-border-all"></i> Heatmap</a>
+            <a href="data-explorer.html"><i class="fas fa-table-list"></i> Data explorer</a>
+            <a href="analytics-dashboard.html"><i class="fas fa-chart-pie"></i> Analytics dashboard</a>
+            <a href="analytical-article.html"><i class="fas fa-newspaper"></i> Report article</a>
+            <a href="editorial.html"><i class="fas fa-paragraph"></i> Editorial elements</a>
+            <a href="corrupted-graph.html"><i class="fas fa-circle-nodes"></i> Network graph</a>
+          </div>
+        </li>
+        <li class="has-submenu">
+          <a href="games.html">
+            <i class="fas fa-gamepad"></i> Games
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="games.html"><i class="fas fa-layer-group"></i> All Games</a>
+            <a href="game-guide.html"><i class="fas fa-gamepad"></i> Game guide presets</a>
+            <a href="game-palettes.html"><i class="fas fa-gem"></i> Rarity & elements</a>
+            <a href="nikke-team-builder.html"><i class="fas fa-users"></i> Team builder</a>
+          </div>
+        </li>
+        <li class="has-submenu">
+          <a href="effects.html" class="active">
+            <i class="fas fa-wand-magic-sparkles"></i> Effects
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="effects.html"><i class="fas fa-layer-group"></i> All Effects</a>
+            <a href="abyssal-seal.html"><i class="fas fa-stamp"></i> Abyssal seal</a>
+            <a href="corrupted-mandala.html"><i class="fas fa-dharmachakra"></i> Mandala</a>
+            <a href="corrupted-flares.html"><i class="fas fa-sun"></i> Flares</a>
+            <a href="text-effects.html" class="active" aria-current="page"><i class="fas fa-language"></i> Text effects</a>
+            <a href="basic/corrupted-text.html"><i class="fas fa-terminal"></i> Character corruption</a>
+            <a href="basic/typing-animation.html"><i class="fas fa-keyboard"></i> Typing animation</a>
+            <a href="advanced/decrypt-reveal.html"><i class="fas fa-unlock"></i> Decrypt reveal</a>
+            <a href="advanced/glsl-vortex.html"><i class="fas fa-hurricane"></i> GLSL vortex</a>
+            <a href="advanced/particles-bg.html"><i class="fas fa-atom"></i> Particle field</a>
+          </div>
+        </li>
+        <li class="has-submenu">
+          <a href="stream.html">
+            <i class="fas fa-broadcast-tower"></i> Stream
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="stream.html"><i class="fas fa-layer-group"></i> All Stream & Video</a>
+            <a href="stream-overlays.html"><i class="fas fa-broadcast-tower"></i> Stream overlays</a>
+            <a href="animations.html"><i class="fas fa-film"></i> Animation gallery</a>
+            <a href="animation-blocks/index.html"><i class="fas fa-cubes"></i> Animation blocks</a>
+            <a href="corrupted-timeline.html"><i class="fas fa-stream"></i> Timeline</a>
+            <a href="canvas-seek.html"><i class="fas fa-clock-rotate-left"></i> Deterministic frames</a>
+            <a href="transitions.html"><i class="fas fa-shuffle"></i> Canvas transitions</a>
+            <a href="advanced/crt-effects.html"><i class="fas fa-tv"></i> CRT effects</a>
+            <a href="audio-spectrum.html"><i class="fas fa-wave-square"></i> Audio spectrum</a>
+            <a href="lipsync.html"><i class="fas fa-microphone-lines"></i> Lip sync</a>
+          </div>
+        </li>
+        <li><a href="docs.html#corruption-loading-screen"><i class="fas fa-book"></i> Docs</a></li>
+      </ul>
+    </div>
+    <script type="module" src="assets/site-nav.js"></script>
+  </nav>
+  <header class="ct-page-header">
+    <div class="ct-header-content">
+      <div class="ct-header-kicker">Corrupted Theme / Effects</div>
+      <h1 class="ct-header-title">Text <em>effects</em></h1>
+      <p class="ct-header-description">Try the loading screen, compare language cycles and set the intensity of individual character changes.</p>
+    </div>
+  </header>
+  <main class="showcase">
+    <nav class="catalog-jumps" aria-label="On this page">
+      <a href="#play-intro">Loading screen</a>
+      <a href="#character-corruption">Characters</a>
+      <a href="#live-corruption-demo">Intensity</a>
+    </nav>
+    <section class="showcase-section" id="corrupted">
+      <h2><i class="fas fa-bug"></i> Corrupted Animations & Text Highlighting</h2>
+
+      <h3>Corruption Loading Screen</h3>
+      <div class="card" style="max-width: 800px; margin-bottom: var(--spacing-lg);">
+        <p style="margin-bottom: var(--spacing-md);">
+          Automatic playback runs on the first visit and after 72 hours. This page opts out so you can preview it on demand.
+        </p>
+        <p style="margin-bottom: var(--spacing-md);">
+          Features: Multi-language phrases (English/Romaji/Japanese), corrupted glyphs, typing animations, progress bar, and scanline effects.
+        </p>
+        <div class="demo-container">
+          <button class="btn" type="button" id="play-intro">
+            <i class="fas fa-play"></i> Show Loading Animation
+          </button>
+          <button class="btn secondary" type="button" id="reset-intro">
+            <i class="fas fa-redo"></i> Reset 72-Hour Timer
+          </button>
+        </div>
+        <p role="status" id="intro-status"></p>
+        <a href="docs.html#corruption-loading-screen">Playback options</a>
+        <details class="usage">
+        <summary>Usage</summary>
+        <pre><code>&lt;!-- Opt out of automatic playback on the root element --&gt;
+&lt;html data-no-corruption-loading&gt;
+&lt;script type="module"&gt;
+  import { showCorruptionLoading, resetLoadingTimer }
+    from '@whykusanagi/corrupted-theme/corruption-loading';
+
+  // Inside your play button handler
+  showCorruptionLoading({ force: true });
+  // Inside your reset button handler, call resetLoadingTimer().
+&lt;/script&gt;</code></pre>
+      </details>
+      </div>
+
+      <h3>Multi-Language Corrupted Text (Japanese/English/Romaji)</h3>
+      <div class="card" style="max-width: 800px; margin-bottom: var(--spacing-lg);">
+        <p style="margin-bottom: var(--spacing-md); color: var(--text-secondary);">
+          Cycles through different language variants with smooth transitions.
+        </p>
+      </div>
+      <div class="demo-container" style="flex-direction: column; align-items: flex-start; gap: var(--spacing-lg);">
+        <div style="width: 100%;">
+          <p style="font-size: 2rem; margin-bottom: var(--spacing-md); text-align: center; width: 100%;">
+            <span class="corrupted-multilang display"
+                  data-english="Hello"
+                  data-romaji="konnichiwa"
+                  data-hiragana="こんにちは"
+                  data-katakana="コンニチハ">
+            </span>
+          </p>
+          <p style="color: var(--text-secondary); font-size: 0.9rem; text-align: center;">
+            Cycles through English → Romaji → Hiragana → Katakana<br>
+            <small>Watch for subtle glitching and language transitions</small>
+          </p>
+        </div>
+
+        <div style="width: 100%;">
+          <p style="font-size: 1.5rem; margin-bottom: var(--spacing-md); text-align: center;">
+            <span class="corrupted-multilang"
+                  data-english="Welcome"
+                  data-romaji="youkoso"
+                  data-hiragana="ようこそ">
+            </span>
+          </p>
+          <p style="color: var(--text-secondary); font-size: 0.9rem; text-align: center;">
+            Three variants: English → Romaji → Hiragana
+          </p>
+        </div>
+
+        <div style="width: 100%;">
+          <p style="font-size: 1.2rem; margin-bottom: var(--spacing-md); text-align: center;">
+            <span class="corrupted-multilang"
+                  data-english="Corrupted"
+                  data-romaji="koraputo"
+                  data-katakana="コラプト">
+            </span>
+          </p>
+          <p style="color: var(--text-secondary); font-size: 0.9rem; text-align: center;">
+            English → Romaji → Katakana
+          </p>
+        </div>
+      </div>
+
+      <details class="usage">
+        <summary>Usage</summary>
+        <pre><code>&lt;!-- Simple usage with data attributes --&gt;
+&lt;span class="corrupted-multilang"
+      data-english="Hello"
+      data-romaji="konnichiwa"
+      data-hiragana="こんにちは"
+      data-katakana="コンニチハ"&gt;
+&lt;/span&gt;
+
+&lt;!-- Display size variant --&gt;
+&lt;span class="corrupted-multilang display"
+      data-english="Welcome"
+      data-romaji="youkoso"&gt;
+&lt;/span&gt;</code></pre>
+      </details>
+
+      <h3>Standard Corrupted Text Animation</h3>
+      <div class="card" style="max-width: 800px; margin-bottom: var(--spacing-lg);">
+        <p style="margin-bottom: var(--spacing-md); color: var(--text-secondary);">
+          Continuous corruption effect with dual-layer glitching. Hover to see the layers separate slightly.
+        </p>
+      </div>
+      <div class="demo-container" style="flex-direction: column; align-items: flex-start; gap: var(--spacing-lg);">
+        <div>
+          <p style="font-size: 1.5rem; margin-bottom: var(--spacing-md);">
+            <span class="corrupted-text" data-text="CORRUPTED">CORRUPTED</span>
+          </p>
+          <p style="color: var(--text-secondary); font-size: 0.9rem;">
+            Continuous corruption effect with glitch layers
+          </p>
+        </div>
+        <div>
+          <p style="font-size: 2rem; margin-bottom: var(--spacing-md);">
+            <span class="corrupted-strong">CORRUPTED STRONG</span>
+          </p>
+          <p style="color: var(--text-secondary); font-size: 0.9rem;">
+            Strong corruption with intense glow effect
+          </p>
+        </div>
+        <div>
+          <p style="font-size: 1.2rem; margin-bottom: var(--spacing-md);">
+            <span class="glitch-word" data-text="GLITCH">GLITCH</span>
+          </p>
+          <p style="color: var(--text-secondary); font-size: 0.9rem;">
+            Hover over this text to see the fragmented glitch effect with tearing noise
+          </p>
+        </div>
+        <div>
+          <p style="font-size: 1.5rem; margin-bottom: var(--spacing-md);">
+            <span class="glitch-kanji">
+              <span class="glitch-word" data-text="CORRUPTED TEXT">CORRUPTED TEXT</span>
+            </span>
+          </p>
+          <p style="color: var(--text-secondary); font-size: 0.9rem;">
+            Text fragments and distorts on hover with clip-path animations, scanlines, and Japanese flicker
+          </p>
+        </div>
+      </div>
+
+      <h3>Text Highlighting (Code-like)</h3>
+      <div class="card" style="max-width: 800px;">
+        <p style="margin-bottom: var(--spacing-md);">
+          Use <span class="text-highlight">text-highlight</span> for inline code-like highlighting.
+        </p>
+        <p style="margin-bottom: var(--spacing-md);">
+          Or use <span class="text-highlight code">text-highlight code</span> for a darker code block style.
+        </p>
+        <p style="margin-bottom: var(--spacing-md);">
+          You can also use <span class="text-highlight accent">accent</span>,
+          <span class="text-highlight success">success</span>,
+          <span class="text-highlight warning">warning</span>, or
+          <span class="text-highlight error">error</span> variants.
+        </p>
+        <p style="margin-bottom: var(--spacing-md);">
+          Standard <code>code</code> tags also get the code block styling automatically.
+        </p>
+        <p>
+          Example: The function <code>getUserData()</code> returns a <span class="text-highlight">Promise</span>.
+        </p>
+      </div>
+
+      <h3>Syntax-like Highlighting</h3>
+      <div class="glass-code" style="margin-bottom: var(--spacing-md);">
+        <span class="code-keyword">const</span> <span class="code-variable">theme</span> = <span class="code-string">"corrupted"</span>;<br>
+        <span class="code-function">function</span> <span class="code-function">init</span>() {<br>
+        &nbsp;&nbsp;<span class="code-comment">// Initialize theme</span><br>
+        &nbsp;&nbsp;<span class="code-keyword">return</span> <span class="code-variable">theme</span>;<br>
+        }
+      </div>
+
+      <details class="usage">
+        <summary>Usage</summary>
+        <pre><code>&lt;span class="corrupted-text" data-text="CORRUPTED"&gt;CORRUPTED&lt;/span&gt;
+&lt;span class="corrupted-strong"&gt;CORRUPTED STRONG&lt;/span&gt;
+&lt;span class="text-highlight"&gt;highlighted text&lt;/span&gt;
+&lt;span class="text-highlight code"&gt;code-like text&lt;/span&gt;
+&lt;code&gt;inline code&lt;/code&gt;</code></pre>
+      </details>
+    </section>
+    <section class="showcase-section" id="character-corruption">
+      <h2><i class="fas fa-language"></i> Character-Level Corruption</h2>
+      <p style="color: var(--text-secondary); margin-bottom: var(--spacing-lg);">
+        <strong>CLI Brand Parity:</strong> Matches Celeste CLI's translation-failure aesthetic. Japanese characters are mixed <strong>INTO</strong> English words at the character level (not word replacement).
+      </p>
+
+      <h3>Choosing a text effect</h3>
+      <div class="showcase-grid" style="margin-bottom: var(--spacing-xl);">
+        <div class="glass-card" style="padding: var(--spacing-lg);">
+          <h4 style="color: var(--accent); margin-bottom: var(--spacing-md);">
+            <i class="fas fa-spinner"></i> Multilingual Cycling
+          </h4>
+          <p style="color: var(--text-secondary); margin-bottom: var(--spacing-md); font-size: 0.9rem;">
+            <code>corrupted-text.js</code>
+          </p>
+          <p style="margin-bottom: var(--spacing-md); font-size: 0.95rem;">
+            <strong>Use for:</strong> Loading screens, full-screen animations, dramatic effects
+          </p>
+          <p style="margin-bottom: var(--spacing-md); font-size: 0.95rem;">
+            <strong>Behavior:</strong> Cycles through language variants (English → Romaji → Katakana)
+          </p>
+          <div style="text-align: center; padding: var(--spacing-lg); background: rgba(217, 79, 144, 0.05); border-radius: var(--control-radius);">
+            <span class="corrupted-multilang"
+                  data-english="Loading"
+                  data-romaji="rōdo"
+                  data-katakana="ローディング">
+              Loading
+            </span>
+          </div>
+        </div>
+
+        <div class="glass-card" style="padding: var(--spacing-lg); border: 2px solid var(--accent);">
+          <h4 style="color: var(--accent); margin-bottom: var(--spacing-md);">
+            <i class="fas fa-text-height"></i> Character-Level Mixing
+          </h4>
+          <p style="color: var(--text-secondary); margin-bottom: var(--spacing-md); font-size: 0.9rem;">
+            <code>character-corruption.js</code>
+          </p>
+          <p style="margin-bottom: var(--spacing-md); font-size: 0.95rem;">
+            <strong>Use for:</strong> Dashboard titles, section headers, UI labels (matches CLI)
+          </p>
+          <p style="margin-bottom: var(--spacing-md); font-size: 0.95rem;">
+            <strong>Behavior:</strong> Mixes Japanese INTO English
+          </p>
+          <div style="text-align: center; padding: var(--spacing-lg); background: rgba(217, 79, 144, 0.05); border-radius: var(--control-radius);">
+            <span class="auto-corrupt"
+                  data-text="Loading"
+                  data-intensity="0.35"
+                  data-interval="3000"
+                  style="font-size: 1.5rem; font-weight: 600;">
+              Loading
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <h3>Corruption Intensity Levels</h3>
+      <p style="color: var(--text-secondary); margin-bottom: var(--spacing-md);">
+        Watch the text below change every 3 seconds to see the randomization effect:
+      </p>
+
+      <div style="display: flex; flex-direction: column; gap: var(--spacing-md); margin-bottom: var(--spacing-xl);">
+        <div class="glass-card" style="padding: var(--spacing-md);">
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--spacing-md);">
+            <h3 class="auto-corrupt" data-text="USAGE ANALYTICS" data-intensity="0.15" data-interval="3000" style="margin: 0; flex: 1; min-width: 200px;">USAGE ANALYTICS</h3>
+            <span class="badge">15% Minimal</span>
+          </div>
+          <p style="color: var(--text-secondary); margin-top: var(--spacing-sm); margin-bottom: 0; font-size: 0.9rem;">
+            Decorative only, critical labels
+          </p>
+        </div>
+
+        <div class="glass-card" style="padding: var(--spacing-md);">
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--spacing-md);">
+            <h3 class="auto-corrupt" data-text="USAGE ANALYTICS" data-intensity="0.25" data-interval="3000" style="margin: 0; flex: 1; min-width: 200px;">USAGE ANALYTICS</h3>
+            <span class="badge primary">25% Low</span>
+          </div>
+          <p style="color: var(--text-secondary); margin-top: var(--spacing-sm); margin-bottom: 0; font-size: 0.9rem;">
+            Section headers, readable UI
+          </p>
+        </div>
+
+        <div class="glass-card" style="padding: var(--spacing-md); border: 2px solid var(--accent);">
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--spacing-md);">
+            <h3 class="auto-corrupt" data-text="USAGE ANALYTICS" data-intensity="0.35" data-interval="3000" style="margin: 0; flex: 1; min-width: 200px;">USAGE ANALYTICS</h3>
+            <span class="badge primary">35% Medium ★ Recommended</span>
+          </div>
+          <p style="color: var(--text-secondary); margin-top: var(--spacing-sm); margin-bottom: 0; font-size: 0.9rem;">
+            Dashboard titles, brand elements
+          </p>
+        </div>
+
+        <div class="glass-card" style="padding: var(--spacing-md);">
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--spacing-md);">
+            <h3 class="auto-corrupt" data-text="USAGE ANALYTICS" data-intensity="0.45" data-interval="3000" style="margin: 0; flex: 1; min-width: 200px;">USAGE ANALYTICS</h3>
+            <span class="badge warning">45% High</span>
+          </div>
+          <p style="color: var(--text-secondary); margin-top: var(--spacing-sm); margin-bottom: 0; font-size: 0.9rem;">
+            Loading screens, dramatic effects (maximum readable)
+          </p>
+        </div>
+      </div>
+
+      <h3>Interactive Demo</h3>
+      <div class="glass-card" style="padding: var(--spacing-xl); text-align: center;">
+        <h2 id="live-corruption-demo" style="font-size: clamp(1.5rem, 5vw, 3rem); margin-bottom: var(--spacing-md);">
+          CELESTE AI DASHBOARD
+        </h2>
+        <p id="demo-output" style="color: var(--text-secondary); margin-bottom: var(--spacing-lg); font-size: 0.9rem;">
+          Click a button to see corruption at different intensities
+        </p>
+
+        <div style="display: flex; gap: var(--spacing-sm); justify-content: center; flex-wrap: wrap;">
+          <button class="btn sm secondary" onclick="setDemoIntensity(0.15)">15%</button>
+          <button class="btn sm secondary" onclick="setDemoIntensity(0.25)">25%</button>
+          <button class="btn sm" onclick="setDemoIntensity(0.35)">35% ★</button>
+          <button class="btn sm secondary" onclick="setDemoIntensity(0.45)">45%</button>
+          <button class="btn sm ghost" onclick="setDemoIntensity(0)">Reset</button>
+        </div>
+      </div>
+
+      <h3>Implementation Example</h3>
+      <details class="usage">
+        <summary>Usage</summary>
+        <pre><code>&lt;!-- Method 1: Auto-corruption with data attributes --&gt;
+&lt;h1 class="auto-corrupt"
+    data-text="CELESTE DASHBOARD"
+    data-intensity="0.35"
+    data-interval="3000"&gt;
+  CELESTE DASHBOARD
+&lt;/h1&gt;
+
+&lt;script type="module"&gt;
+  import { initAutoCorruption } from '@whykusanagi/corrupted-theme/character-corruption';
+  initAutoCorruption();
+&lt;/script&gt;
+
+&lt;!-- Method 2: Manual JavaScript --&gt;
+&lt;script type="module"&gt;
+  import { corruptTextJapanese, INTENSITY } from '@whykusanagi/corrupted-theme/character-corruption';
+
+  const title = document.getElementById('title');
+  setInterval(() => {
+    title.textContent = corruptTextJapanese('USAGE ANALYTICS', INTENSITY.MEDIUM);
+  }, 3000);
+&lt;/script&gt;</code></pre>
+      </details>
+    </section>
+  </main>
+  <script type="module" src="../src/lib/corrupted-text.js"></script>
+  <script type="module">
+    import { showCorruptionLoading, resetLoadingTimer } from '../src/lib/corruption-loading.js';
+    document.querySelector('#play-intro').addEventListener('click', () => {
+      document.querySelector('#intro-status').textContent = '';
+      showCorruptionLoading({ force: true });
+    });
+    document.querySelector('#reset-intro').addEventListener('click', () => {
+      resetLoadingTimer();
+      document.querySelector('#intro-status').textContent = 'Timer reset. The next automatic visit can play the intro.';
+    });
+  </script>
+  <script type="module">
+    // Import official corruption phrases from character-corruption.js
+    import { PERSONALITY_PHRASES, getRandomPhrase } from '../src/lib/character-corruption.js';
+
+    function initGlitchKanji() {
+      const glitchElements = document.querySelectorAll('.glitch-kanji');
+      glitchElements.forEach(el => {
+        const setPhrase = () => {
+          // Use official personality phrases (Japanese kanji)
+          const phrase = getRandomPhrase('personality', 'japanese');
+          el.setAttribute('data-jp', phrase);
+        };
+        setPhrase();
+        setInterval(setPhrase, 3000);
+      });
+    }
+
+    // Initialize on DOM ready
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initGlitchKanji);
+    } else {
+      initGlitchKanji();
+    }
+  </script>
+
+  <!-- Character Corruption & Components -->
+  <script type="module">
+    // Import character corruption module
+    import { corruptTextJapanese, INTENSITY, initAutoCorruption } from '../src/lib/character-corruption.js';
+
+
+    // Initialize auto-corruption for all .auto-corrupt elements
+    initAutoCorruption();
+
+
+
+
+    // Interactive corruption demo
+    let currentIntensity = 0;
+    let demoInterval = null;
+    const demoElement = document.getElementById('live-corruption-demo');
+    const demoOutput = document.getElementById('demo-output');
+    const originalText = 'CELESTE AI DASHBOARD';
+
+    window.setDemoIntensity = function(intensity) {
+      currentIntensity = intensity;
+
+      // Clear existing interval
+      if (demoInterval) {
+        clearInterval(demoInterval);
+        demoInterval = null;
+      }
+
+      if (intensity === 0) {
+        demoElement.textContent = originalText;
+        demoOutput.textContent = 'Original text (no corruption)';
+      } else {
+        const corrupted = corruptTextJapanese(originalText, intensity);
+        demoElement.textContent = corrupted;
+        demoOutput.textContent = `Intensity: ${Math.round(intensity * 100)}% - Output randomizes every 3 seconds`;
+
+        // Re-corrupt on interval to show randomization
+        demoInterval = setInterval(() => {
+          if (currentIntensity > 0) {
+            demoElement.textContent = corruptTextJapanese(originalText, currentIntensity);
+          }
+        }, 3000);
+      }
+    };
+
+  </script>
+</body>
+</html>

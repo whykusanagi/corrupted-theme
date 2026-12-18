@@ -1,7 +1,7 @@
 # Colour System
 
-**Package**: `@whykusanagi/corrupted-theme` 0.3.3
-**Last Updated**: 2026-08-26
+**Package**: `@whykusanagi/corrupted-theme` 0.4.0
+**Last Updated**: 2026-12-17
 **WCAG Compliance**: AA for body text. Not every colour reaches AAA — see the compliance matrix.
 
 > **Sources of truth.** The palette, surfaces and element colours come from

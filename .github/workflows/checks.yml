@@ -5,6 +5,8 @@ on:
     branches: [main]
   push:
     branches: [main]
+  release:
+    types: [published]
   workflow_dispatch:
 
 jobs:
@@ -53,7 +55,7 @@ jobs:
       # Without this, a stale commit is silently repaired in CI and merged.
       - name: Generated files are committed up to date
         run: |
-          if ! git diff --exit-code -- src/data docs/COMPONENTS_REFERENCE.md; then
+          if ! git diff --exit-code -- src/data docs/COMPONENTS_REFERENCE.md examples/docs.html; then
             echo "::error::generated files are stale — run 'npm run data:generate && npm run manifest:generate' and commit the result"
             exit 1
           fi
@@ -95,3 +97,7 @@ jobs:
             if (bad > 0) { console.error(bad, 'broken export(s)'); process.exit(1); }
             console.log('All', Object.keys(exports).length, 'exports resolve.');
           "
+
+      - name: Verify the published examples site against this release
+        if: github.event_name == 'release'
+        run: npm run verify:examples -- https://corrupted.whykusanagi.xyz

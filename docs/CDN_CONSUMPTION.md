@@ -6,13 +6,13 @@ corrupted-theme is served from a Cloudflare R2 bucket bound to BOTH:
 - `https://cdn.nikkers.cc/`
 
 Files live under the `/corrupted-theme/` prefix. Both domains serve the
-same content from the same bucket (`whykusanagi`).
+same content.
 
-## Same-Origin Rule
+## Choosing a host
 
-**Use the CDN URL matching your site's root domain.** This keeps every
-load same-origin → no CORS preflight, no CSP whitelisting, no
-third-party warnings.
+A CDN subdomain is a separate origin from your application. Check the
+application’s content policy and the CDN response for your requesting origin,
+especially for JavaScript modules and JSON.
 
 | Your site's root | CDN URL to use |
 |---|---|
@@ -28,19 +28,54 @@ styling. Generated HTML pages embed the theme tokens and styles; consuming just
 the CSS export also requires importing `./variables` first. See
 [HTTP_ERRORS.md](HTTP_ERRORS.md) for host wiring and status-code handling.
 
-The CDN upload script currently publishes `dist/` and `src/`, **not**
-`errors/`. Load static error pages from the npm package into your site's assets;
+The CDN serves `dist/` and `src/`. The static `errors/` pages are package-only. Load static error pages from the npm package into your site's assets;
 for no-build sites, use the CDN copy of `src/core/http-errors.js` and
-`src/css/error-pages.css` with `src/css/variables.css`. An `@0.3.5` CDN URL
-must not be used until that version is actually published to both hosts.
+`src/css/error-pages.css` with `src/css/variables.css`.
+
+## Navigation and interactive reports
+
+The 0.4.0 paths below are for use after publication. Load the full theme
+stylesheet and import each controller as an ES module from the same version.
+Use `src/lib/responsive-nav.js`, `src/lib/data-table.js`,
+`src/lib/trend-chart.js` or `src/lib/heatmap.js`. When self-hosting, preserve
+the adjacent `src/lib/_view.js` helper so relative imports resolve.
+See [Interactive reports](COMPONENTS_REFERENCE.md#interactive-reports).
+
+## Game guides on static sites
+
+After 0.4.0 is published, pin the theme and guide script together. Add
+[release integrity hashes](#subresource-integrity-sri) for production.
+The script exposes the [guide components](COMPONENTS_REFERENCE.md#game-guides)
+and `DataExplorer` through `window.CorruptedGuide`. Share
+[a palette](COMPONENTS_REFERENCE.md#game-palettes) across the site with
+`window.CorruptedGuide.createGamePalette('nikke')` or a custom configuration.
+
+```html
+<link rel="stylesheet" href="https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.0/dist/theme.min.css">
+<div id="guide"></div>
+<script defer src="https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.0/dist/game-guide.global.js"></script>
+<script defer src="/guide.js"></script>
+```
+
+In your site's `/guide.js`, pass the records and preset.
+
+```js
+new window.CorruptedGuide.GameGuide(document.querySelector('#guide'), {
+  preset: 'tactics',
+  characters: [{ id: 'iris', name: 'Iris', type: 'Scout', stats: { Speed: 85 } }]
+}).init();
+```
+
+When self-hosting ES modules, preserve the relative imports in `src/lib/`,
+including the underscore-prefixed helpers.
 
 ## Pinned Version Mode (Recommended for Production)
 
 ```html
 <link rel="stylesheet"
-      href="https://cdn.nikkers.cc/corrupted-theme/@0.3.6/dist/theme.min.css">
+      href="https://cdn.nikkers.cc/corrupted-theme/@0.4.0/dist/theme.min.css">
 <script type="module"
-        src="https://cdn.nikkers.cc/corrupted-theme/@0.3.6/src/lib/corrupted-text.js"></script>
+        src="https://cdn.nikkers.cc/corrupted-theme/@0.4.0/src/lib/corrupted-text.js"></script>
 ```
 
 **Pro:** Breaking changes never auto-propagate. **Con:** Manual version
@@ -66,37 +101,22 @@ For production hardening, add SRI hashes:
 
 ```html
 <script type="module"
-        src="https://cdn.nikkers.cc/corrupted-theme/@0.3.6/dist/corrupted-text.global.js"
+        src="https://cdn.nikkers.cc/corrupted-theme/@0.4.0/dist/corrupted-text.global.js"
         integrity="sha384-<paste-hash-here>"
         crossorigin="anonymous"></script>
-```
-
-Generate hashes for a specific release:
-
-```bash
-npm run generate-sri
 ```
 
 The maintainer publishes hashes alongside each release in CHANGELOG.md.
 
 ## Content-Security-Policy
 
-If your site uses CSP, the same-origin loads don't require additional
-`script-src`/`style-src` entries beyond `'self'`. The CDN subdomain IS
-a different origin from the base domain in browser security terms, but
-because both are under the same registrable domain, CSP rules using
-`https://*.whykusanagi.xyz` or `https://*.nikkers.cc` cover both.
-
-For sites that want to be explicit:
+Include the CDN host you use in the applicable directives. A site that uses both hosts might include the following entries.
 
 ```
 script-src 'self' https://cdn.whykusanagi.xyz https://cdn.nikkers.cc;
 style-src  'self' https://cdn.whykusanagi.xyz https://cdn.nikkers.cc;
 connect-src 'self' https://cdn.whykusanagi.xyz https://cdn.nikkers.cc;
 ```
-
-If you're using only your matching same-origin CDN, you only need to
-list the one you actually use.
 
 **Inline `style` attributes.** Some documented `editorial.css` patterns use a
 `style` attribute:
@@ -163,23 +183,6 @@ See `docs/CROSS_LANGUAGE_CONTRACT.md` for the JSON schema.
 The Worker that handles `@latest` sets the short max-age explicitly so
 KV pointer updates propagate within ~5 minutes globally.
 
-## Architecture
-
-Behind the scenes:
-
-- The `whykusanagi` R2 bucket is bound to four custom domains
-  (`s3.{whykusanagi.xyz, nikkers.cc}` plus `cdn.{whykusanagi.xyz,
-  nikkers.cc}`)
-- A Cloudflare Worker (`cdn-worker`) listens on
-  `cdn.{whykusanagi.xyz, nikkers.cc}/corrupted-theme/@latest/*` and
-  rewrites those requests to `/corrupted-theme/@<current_version>/*`
-- The current version pointer is stored in a KV namespace `CDN_KV`
-  and bumped on each `npm run publish-cdn`
-- All other paths pass through to R2 directly
-
-There is no CDN-side authentication; the bucket and Worker are public
-read-only.
-
 ## ESM Modules, Agent Surface & Global Builds (0.3.0+)
 
 As of 0.3.0 the CDN also serves the full ESM module tree (mirrors package.json
@@ -188,7 +191,7 @@ exports, so npm and CDN import paths stay symmetrical):
 ```html
 <script type="module">
   import { ScrollDecode } from
-    'https://cdn.whykusanagi.xyz/corrupted-theme/@0.3.6/src/lib/scroll-decode.js';
+    'https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.0/src/lib/scroll-decode.js';
   new ScrollDecode(document.querySelector('h1')).start();
 </script>
 ```
@@ -211,6 +214,7 @@ npm package during development.
 | File | Exposes |
 |---|---|
 | `dist/corrupted-text.global.js` | `window.CorruptedText` + `.corrupted-multilang` auto-scan |
+| `dist/game-guide.global.js` | `window.CorruptedGuide` with game guide components, `gameInventory` and `DataExplorer` |
 | `dist/timer-registry.global.js` | `window.TimerRegistry` |
 | `dist/toast.global.js` | `window.Toast` → `{ Toast: { show, success, error, info } }` |
 | `dist/clipboard-helpers.global.js` | `window.ClipboardHelpers` → `{ copyWithFeedback }` |

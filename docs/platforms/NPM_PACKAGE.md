@@ -3,7 +3,7 @@
 > **Celeste Brand System** | Platform Documentation
 > **Document**: @whykusanagi/corrupted-theme NPM Package
 > **Version**: 1.0.0
-> **Last Updated**: 2025-12-13
+> **Last Updated**: 2026-12-16
 
 ---
 
@@ -16,7 +16,7 @@
 5. [Design Tokens](#design-tokens)
 6. [Theming & Customization](#theming--customization)
 7. [Framework Integration](#framework-integration)
-8. [Build Configuration](#build-configuration)
+8. [Consumer bundlers](#consumer-bundlers)
 9. [Version Management](#version-management)
 10. [Migration Guide](#migration-guide)
 
@@ -28,7 +28,8 @@
 
 ### Live Demo
 
-All examples in this package are deployed to **[corrupted.whykusanagi.xyz](https://corrupted.whykusanagi.xyz/)** via Cloudflare Workers Static Assets. Auto-deploys from `main` on every merged PR. See:
+Browse published examples at [corrupted.whykusanagi.xyz](https://corrupted.whykusanagi.xyz/).
+
 - [Examples Index](https://corrupted.whykusanagi.xyz/examples/) — full catalog
 - [Buffer Corruption](https://corrupted.whykusanagi.xyz/examples/basic/typing-animation) — `TypingAnimation` with SFW/NSFW toggle
 - [Character Corruption](https://corrupted.whykusanagi.xyz/examples/basic/corrupted-text) — `CorruptedText` multi-language cycling
@@ -36,33 +37,9 @@ All examples in this package are deployed to **[corrupted.whykusanagi.xyz](https
 
 ### Package Information
 
-```json
-{
-  "name": "@whykusanagi/corrupted-theme",
-  "version": "0.3.2",
-  "description": "Premium corrupted AI aesthetic with glassmorphism and translation-failure linguistics",
-  "author": "Kusanagi <you@example.com>",
-  "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/whykusanagi/corrupted-theme"
-  }
-}
-```
-
-### Features
-
-- ✅ **4,692 lines** of production-ready CSS
-- ✅ **9 modular files** for selective imports
-- ✅ **56 components** covering all common UI patterns
-- ✅ **Design tokens** as CSS custom properties
-- ✅ **Responsive design** (mobile-first, 3 breakpoints)
-- ✅ **WCAG AA accessible** (tested contrast ratios)
-- ✅ **Framework agnostic** (React, Vue, Svelte, vanilla)
-- ✅ **8.2KB gzipped** (full theme)
-- ✅ **Zero dependencies** (pure CSS)
-
----
+`@whykusanagi/corrupted-theme` 0.4.0 provides modular CSS and optional
+JavaScript controllers. See the [component reference](../COMPONENTS_REFERENCE.md)
+for the individual imports and supported data shapes.
 
 ## Installation
 
@@ -84,172 +61,50 @@ yarn add @whykusanagi/corrupted-theme
 pnpm add @whykusanagi/corrupted-theme
 ```
 
-### CDN (Unpkg)
+### Pinned CDN stylesheet
 
 ```html
-<!-- Full theme (8.2KB gzipped) -->
-<link rel="stylesheet" href="https://unpkg.com/@whykusanagi/corrupted-theme@0.3.6/dist/theme.min.css">
+<link rel="stylesheet" href="https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.0/dist/theme.min.css">
 ```
 
-> **Preferred CDN**: Use the live-site CDN for zero-latency delivery and SRI-verified assets. See [`docs/CDN_CONSUMPTION.md`](../CDN_CONSUMPTION.md) for details.
-
-### Local Development
-
-For local development or contributing:
-
-```bash
-# Clone repository
-git clone https://github.com/whykusanagi/corrupted-theme.git
-cd corrupted-theme
-
-# Install dependencies
-npm install
-
-# Build CSS
-npm run build
-
-# Watch mode (development)
-npm run dev
-
-# Link for local testing
-npm link
-
-# In your project
-npm link @whykusanagi/corrupted-theme
-```
-
----
+> Use the 0.4.0 pins after publication. See the [CDN guide](../CDN_CONSUMPTION.md) for version and integrity guidance.
 
 ## Import Methods
 
-### Method 1: Full Theme (Simplest)
+Use the package root for the full stylesheet and a named import for each controller.
 
-Import the complete pre-bundled theme (includes all modules):
-
-```javascript
-// React/Next.js
-import '@whykusanagi/corrupted-theme/dist/theme.css';
-
-// Vue
-import '@whykusanagi/corrupted-theme/dist/theme.css';
-
-// Vanilla HTML
-<link rel="stylesheet" href="node_modules/@whykusanagi/corrupted-theme/dist/theme.css">
+```js
+import '@whykusanagi/corrupted-theme';
+import { DataTable } from '@whykusanagi/corrupted-theme/data-table';
 ```
 
-**Size**: 8.2KB gzipped
-**Best for**: Quick prototyping, small projects, simple sites
+For a [game site](../COMPONENTS_REFERENCE.md#game-guides), use the full theme
+and import `GameGuide`, `gameInventory` and `DataExplorer` from
+`@whykusanagi/corrupted-theme/game-guide`. The same records drive the guide
+and inventory. For other datasets, import `DataExplorer` directly from
+`@whykusanagi/corrupted-theme/data-explorer`.
 
----
+For a smaller selection, load the variables first. The data stylesheet
+includes the editorial table and chart styles.
 
-### Method 2: Modular Imports (Optimized)
-
-Import only the modules you need for smaller bundle size:
-
-```javascript
-// Import in specific order (CRITICAL - see Import Order below)
-import '@whykusanagi/corrupted-theme/src/css/variables.css';  // Required first
-import '@whykusanagi/corrupted-theme/src/css/base.css';       // Resets
-import '@whykusanagi/corrupted-theme/src/css/glass.css';      // Glassmorphism
-import '@whykusanagi/corrupted-theme/src/css/components.css'; // UI components
+```js
+import '@whykusanagi/corrupted-theme/variables';
+import '@whykusanagi/corrupted-theme/components';
+import '@whykusanagi/corrupted-theme/data-views-css';
 ```
-
-**Size**: 2.1KB - 8.2KB (depending on modules)
-**Best for**: Production apps, tree-shaking, performance optimization
-
----
-
-### Method 3: Direct Source (Advanced)
-
-Import raw CSS for custom builds with PostCSS:
-
-```javascript
-// Import source files (requires PostCSS setup)
-import '@whykusanagi/corrupted-theme/src/css/variables.css';
-import '@whykusanagi/corrupted-theme/src/css/components.css';
-
-// PostCSS will process:
-// - CSS nesting
-// - Custom properties
-// - Autoprefixer
-// - Minification
-```
-
-**Best for**: Custom build pipelines, advanced optimization, hybrid frameworks
-
----
 
 ## Package Structure
 
-### File Organization
-
-```
-@whykusanagi/corrupted-theme/
-├── dist/                          # Compiled output (use in production)
-│   ├── theme.css                  # Full bundle (8.2KB gzipped)
-│   └── theme.min.css              # Minified (7.8KB gzipped)
-├── src/
-│   └── css/                       # Source files (modular imports)
-│       ├── variables.css          # Design tokens (73 lines)
-│       ├── base.css               # Resets, typography (210 lines)
-│       ├── animations.css         # Keyframe animations (180 lines)
-│       ├── glass.css              # Glassmorphism effects (140 lines)
-│       ├── layout.css             # Grid, flexbox utilities (95 lines)
-│       ├── components.css         # UI components (2,800 lines)
-│       ├── interactive.css        # Hover/focus states (480 lines)
-│       ├── utilities.css          # Helper classes (320 lines)
-│       └── theme.css              # Main entry (imports all)
-├── tokens/                        # Design tokens (future)
-│   ├── design-tokens.json         # W3C DTCG format (planned)
-│   ├── tokens.css                 # Generated CSS variables (planned)
-│   └── tokens.ts                  # TypeScript types (planned)
-├── examples/                      # Usage examples
-│   ├── vanilla/                   # Plain HTML/CSS/JS
-│   ├── react/                     # React examples
-│   └── vue/                       # Vue examples
-├── docs/                          # Package documentation
-│   ├── COMPONENTS_REFERENCE.md    # Component API docs
-│   └── MIGRATION.md               # Upgrade guides
-├── package.json
-└── README.md
-```
-
-### Import Order (CRITICAL)
-
-CSS files **must** be imported in this order to ensure proper cascading:
-
-```javascript
-// 1. Variables (ALWAYS FIRST)
-import '@whykusanagi/corrupted-theme/src/css/variables.css';
-
-// 2. Base (resets, defaults)
-import '@whykusanagi/corrupted-theme/src/css/base.css';
-
-// 3. Animations (used by components)
-import '@whykusanagi/corrupted-theme/src/css/animations.css';
-
-// 4. Glass effects (backdrop-filter setup)
-import '@whykusanagi/corrupted-theme/src/css/glass.css';
-
-// 5. Layout (grid, containers)
-import '@whykusanagi/corrupted-theme/src/css/layout.css';
-
-// 6. Components (UI elements)
-import '@whykusanagi/corrupted-theme/src/css/components.css';
-
-// 7. Interactive states (hover, focus)
-import '@whykusanagi/corrupted-theme/src/css/interactive.css';
-
-// 8. Utilities (last to override)
-import '@whykusanagi/corrupted-theme/src/css/utilities.css';
-```
-
-**Why order matters**:
-- Variables must load before any styles that reference them
-- Base styles must apply before components
-- Utilities must override component defaults
-
----
+| Directory | Contents |
+|---|---|
+| `index.html` | Landing page and Home destination for the included examples |
+| `src/css/` | Theme entry, variables and component stylesheets |
+| `src/lib/` | Browser components and their private helpers |
+| `src/core/` | Shared utilities |
+| `src/data/` | Palettes, phrases and character sets |
+| `examples/` | Standalone pages and example assets |
+| `errors/` | Static HTTP error pages |
+| `docs/` | Consumer reference and platform guides |
 
 ## Design Tokens
 
@@ -393,7 +248,7 @@ Create a custom theme by overriding CSS variables:
 
 ```javascript
 // Import order: theme THEN custom overrides
-import '@whykusanagi/corrupted-theme/dist/theme.css';
+import '@whykusanagi/corrupted-theme';
 import './custom-theme.css';  // Overrides
 ```
 
@@ -436,7 +291,7 @@ text tokens; nothing in the package will do it for you.
 
 ```typescript
 // App.tsx
-import '@whykusanagi/corrupted-theme/dist/theme.css';
+import '@whykusanagi/corrupted-theme';
 import { useState } from 'react';
 
 // Optional: Type-safe design tokens
@@ -474,7 +329,7 @@ export default App;
 <!-- App.vue -->
 <script setup lang="ts">
 import { ref } from 'vue';
-import '@whykusanagi/corrupted-theme/dist/theme.css';
+import '@whykusanagi/corrupted-theme';
 
 const count = ref(0);
 </script>
@@ -496,7 +351,7 @@ const count = ref(0);
 
 ```typescript
 // app/layout.tsx
-import '@whykusanagi/corrupted-theme/dist/theme.css';
+import '@whykusanagi/corrupted-theme';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -522,7 +377,7 @@ export default function RootLayout({
 ```svelte
 <!-- App.svelte -->
 <script lang="ts">
-  import '@whykusanagi/corrupted-theme/dist/theme.css';
+  import '@whykusanagi/corrupted-theme';
   let count = 0;
 </script>
 
@@ -539,7 +394,7 @@ export default function RootLayout({
 
 ---
 
-## Build Configuration
+## Consumer bundlers
 
 ### Vite
 
@@ -664,6 +519,7 @@ Example: 0.3.2
 
 | Version | Date | Changes | Migration |
 |---------|------|---------|-----------|
+| **0.4.0** | Unreleased | Game guide presets, inventory explorer, page headers, responsive navigation, data tables, UTC trends, heatmaps and still seals | Additive. Use the full theme or import the companion CSS. |
 | **0.3.6** | 2026-11-09 | `AbyssalSeal` (`./abyssal-seal`, `./abyssal-seal-css`): procedural SVG seal of office with a typed Latin→English motto and frame-locked `seek(t)`. Three locked palettes (`abyss`, `gold`, `crimson`, RFC-0001). | Additive; import the CSS export alongside the component. |
 | **0.3.5** | 2026-10-14 | HTTP error copy and fallback (`./http-errors`), shared page CSS (`./error-pages-css`), 20 standalone `errors/<code>.html` pages, and an all-codes demo. | Additive; configure HTTP status and site-specific links in your handler. See [HTTP errors](../HTTP_ERRORS.md). |
 | **0.3.4** | 2026-10-02 | Editorial & data-page primitives (`editorial.css`, exported as `./editorial`) — one vocabulary for a blog or data page: masthead, prose blocks, card grids, entity cards, rank badges, bar sparklines, meters, ruled rows, chart frames, award rows, post index; all `ct-`-prefixed, tokens only but for the sanctioned rank scale. Declares the `--font-mono` token. | N/A — additive |
@@ -689,11 +545,11 @@ npm list @whykusanagi/corrupted-theme
 # Update to latest patch (safest)
 npm update @whykusanagi/corrupted-theme
 
-# Update to latest minor version
-npm install @whykusanagi/corrupted-theme@^0.3.2
+# After publication, accept patch updates within the 0.4 series
+npm install @whykusanagi/corrupted-theme@^0.4.0
 
 # Update to specific version
-npm install @whykusanagi/corrupted-theme@0.3.6
+npm install @whykusanagi/corrupted-theme@0.4.0
 
 # Update to latest (including major - may have breaking changes)
 npm install @whykusanagi/corrupted-theme@latest
@@ -744,7 +600,7 @@ npm install @whykusanagi/corrupted-theme
 <div class="my-card">Content</div>
 
 <!-- After -->
-<link rel="stylesheet" href="node_modules/@whykusanagi/corrupted-theme/dist/theme.css">
+<link rel="stylesheet" href="https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.0/dist/theme.min.css">
 <div class="glass-card">Content</div>  <!-- Use built-in component -->
 ```
 
@@ -778,12 +634,12 @@ npm install @whykusanagi/corrupted-theme
 
 ```javascript
 // ✅ Correct order
-import '@whykusanagi/corrupted-theme/src/css/variables.css';
-import '@whykusanagi/corrupted-theme/src/css/components.css';
+import '@whykusanagi/corrupted-theme/variables';
+import '@whykusanagi/corrupted-theme/components';
 
 // ❌ Wrong order
-import '@whykusanagi/corrupted-theme/src/css/components.css';
-import '@whykusanagi/corrupted-theme/src/css/variables.css';  // Too late!
+import '@whykusanagi/corrupted-theme/components';
+import '@whykusanagi/corrupted-theme/variables';  // Too late!
 ```
 
 ### Issue: Large Bundle Size
@@ -796,13 +652,13 @@ import '@whykusanagi/corrupted-theme/src/css/variables.css';  // Too late!
 3. Remove unused utility classes
 
 ```javascript
-// Before: 8.2KB (full theme)
-import '@whykusanagi/corrupted-theme/dist/theme.css';
+// Full theme
+import '@whykusanagi/corrupted-theme';
 
-// After: ~3KB (only what you need)
-import '@whykusanagi/corrupted-theme/src/css/variables.css';
-import '@whykusanagi/corrupted-theme/src/css/glass.css';
-import '@whykusanagi/corrupted-theme/src/css/components.css';
+// Selected stylesheets
+import '@whykusanagi/corrupted-theme/variables';
+import '@whykusanagi/corrupted-theme/glassmorphism';
+import '@whykusanagi/corrupted-theme/components';
 ```
 
 ### Issue: Backdrop-Filter Not Working
@@ -830,8 +686,8 @@ import '@whykusanagi/corrupted-theme/src/css/components.css';
 
 ---
 
-**Last Updated**: 2025-12-13
+**Last Updated**: 2026-12-16
 **Version**: 1.0.0
-**Package Version**: 0.3.2
+**Package Version**: 0.4.0
 **Maintainer**: Celeste Brand System
-**Status**: ✅ Production Ready
+**Status**: Unreleased preview

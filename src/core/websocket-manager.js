@@ -24,7 +24,7 @@ export class WebSocketManager {
    * @param {number}  [options.maxDelay=30000]       - Maximum reconnect delay cap (ms)
    * @param {boolean} [options.useExponentialBackoff=true]
    * @param {boolean} [options.autoReconnect=true]
-   * @param {boolean} [options.trackEvents=false]    - Enable event-ID dedup
+   * @param {boolean} [options.trackEvents=false]    - Deduplicate the most recent 1,024 IDs (numbers or strings up to 256 characters)
    * @param {boolean} [options.enableAck=false]      - Send ACK for events with requires_ack
    * @param {boolean} [options.handleVisibilityChange=true] - Disconnect on page-hidden
    * @param {boolean} [options.autoConnect=true]     - Connect immediately on construction
@@ -102,7 +102,8 @@ export class WebSocketManager {
       this.ws = new WebSocket(this.url);
 
       this.ws.onopen = () => {
-        console.log(`[WebSocketManager] Connected to ${this.url}`);
+        // URLs, peer data and error objects may contain credentials.
+        console.log('[WebSocketManager] Connected');
         this.reconnectAttempts = 0;
 
         if (this.options.clientId) {
@@ -113,16 +114,19 @@ export class WebSocketManager {
       };
 
       this.ws.onmessage = (event) => {
+        if (typeof event.data !== 'string') return;
+        let message;
         try {
-          const message = JSON.parse(event.data);
-          this._handleMessage(message);
-        } catch (err) {
-          console.error('[WebSocketManager] Failed to parse message:', err);
+          message = JSON.parse(event.data);
+        } catch {
+          console.error('[WebSocketManager] Invalid JSON message');
+          return;
         }
+        this._handleMessage(message);
       };
 
       this.ws.onerror = (error) => {
-        console.error('[WebSocketManager] WebSocket error:', error);
+        console.error('[WebSocketManager] WebSocket error');
         this._notifyHandlers({ type: 'connection', status: 'error', error });
       };
 
@@ -134,8 +138,8 @@ export class WebSocketManager {
           this._attemptReconnect();
         }
       };
-    } catch (err) {
-      console.error('[WebSocketManager] Failed to create WebSocket:', err);
+    } catch {
+      console.error('[WebSocketManager] Failed to create WebSocket');
       if (this.options.autoReconnect && !this._destroyed) {
         this._attemptReconnect();
       }
@@ -174,8 +178,8 @@ export class WebSocketManager {
       try {
         this.ws.send(JSON.stringify(message));
         return true;
-      } catch (err) {
-        console.error('[WebSocketManager] Failed to send message:', err);
+      } catch {
+        console.error('[WebSocketManager] Failed to send message');
         return false;
       }
     }
@@ -251,18 +255,21 @@ export class WebSocketManager {
   // ─── Private ──────────────────────────────────────────────────────────────
 
   _handleMessage(message) {
-    if (this.options.trackEvents && message.event_id) {
-      if (this.processedEventIds.has(message.event_id)) {
-        console.log(`[WebSocketManager] Ignoring duplicate event: ${message.event_id}`);
-        return;
+    const id = message?.event_id;
+    const validId = Number.isFinite(id) || (typeof id === 'string' && id.length > 0);
+    // Bound both the number and size of peer-controlled IDs kept across reconnects.
+    if (this.options.trackEvents && validId && (typeof id === 'number' || id.length <= 256)) {
+      if (this.processedEventIds.has(id)) return;
+      if (this.processedEventIds.size >= 1024) {
+        this.processedEventIds.delete(this.processedEventIds.values().next().value);
       }
-      this.processedEventIds.add(message.event_id);
+      this.processedEventIds.add(id);
     }
 
     this._notifyHandlers(message);
 
-    if (this.options.enableAck && message.requires_ack && message.event_id) {
-      this.send({ type: 'ack', event_id: message.event_id });
+    if (this.options.enableAck && validId && message.requires_ack) {
+      this.send({ type: 'ack', event_id: id });
     }
   }
 
@@ -270,8 +277,8 @@ export class WebSocketManager {
     for (const handler of this._handlers) {
       try {
         handler(message);
-      } catch (err) {
-        console.error('[WebSocketManager] Handler error:', err);
+      } catch {
+        console.error('[WebSocketManager] Handler error');
       }
     }
   }

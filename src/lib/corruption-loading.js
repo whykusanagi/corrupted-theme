@@ -7,17 +7,21 @@
  * showCorruptionLoading();
  *
  * Or auto-initialize:
- * <script src="corruption-loading.js"></script>
+ * <script type="module" src="corruption-loading.js"></script>
  */
 
 import phrasesData from '../data/phrases.data.js';
 import charsetsData from '../data/charsets.data.js';
 
 // The implementation lives in an IIFE (it predates this file being an ES
-// module). Rather than re-indent 385 lines, the IIFE assigns its two public
-// functions to these module-scope bindings, which are exported at the bottom.
-// ESM live bindings make that safe: the IIFE runs during module evaluation, so
-// importers never observe the undefined state.
+// module). It supplies the playback functions used by the public API below.
+const playbackKey = 'corruptionLoadingLastPlayed';
+
+/** Allow the next unforced call to play, without changing other site storage. */
+export function resetLoadingTimer() {
+  localStorage.removeItem(playbackKey);
+}
+
 let _showCorruptionLoading;
 let _cancelLoading;
 
@@ -25,21 +29,21 @@ let _cancelLoading;
   'use strict';
 
   // Check if loading animation should play (72-hour expiration)
-  function shouldPlayLoading() {
-    const lastPlayed = localStorage.getItem("corruptionLoadingLastPlayed");
+  function shouldPlayLoading(hours) {
+    const lastPlayed = localStorage.getItem(playbackKey);
     if (!lastPlayed) return true;
 
     const now = Date.now();
     const lastPlayedTime = parseInt(lastPlayed);
     const hoursSinceLastPlay = (now - lastPlayedTime) / (1000 * 60 * 60);
 
-    // Return true if more than 72 hours have passed
-    return hoursSinceLastPlay >= 72;
+    // Allow playback when the configured interval has elapsed
+    return hoursSinceLastPlay >= hours;
   }
 
   // Mark loading animation as played
   function markLoadingPlayed() {
-    localStorage.setItem("corruptionLoadingLastPlayed", Date.now().toString());
+    localStorage.setItem(playbackKey, Date.now().toString());
   }
 
   // Inline timer tracking (IIFE can't import ES modules)
@@ -64,7 +68,7 @@ let _cancelLoading;
   // Cancel loading screen early
   function cancelLoading() {
     _clearAllTimers();
-    const screen = document.getElementById('corruption-loading');
+    const screen = document.getElementById('corruption-loading-screen');
     if (screen) screen.remove();
     const styles = document.getElementById('corruption-loading-styles');
     if (styles) styles.remove();
@@ -80,11 +84,12 @@ let _cancelLoading;
     };
 
     // Check if should play (unless forced)
-    if (!config.force && !shouldPlayLoading()) {
+    if (!config.force && !shouldPlayLoading(config.checkInterval)) {
       return false;
     }
 
-    // Mark as played immediately to prevent multiple plays
+    // Replaying replaces the entire previous screen and its pending timers.
+    cancelLoading();
     markLoadingPlayed();
 
     // Inject styles
@@ -265,9 +270,6 @@ let _cancelLoading;
       }
     `;
 
-    // Remove existing styles if present
-    const existingStyles = document.getElementById("corruption-loading-styles");
-    if (existingStyles) existingStyles.remove();
     document.head.appendChild(style);
 
     // Create loading screen
@@ -372,12 +374,7 @@ let _cancelLoading;
     // Remove loading screen
     _setTimeout(() => {
       loadingScreen.style.opacity = "0";
-      _setTimeout(() => {
-        _clearAllTimers();
-        loadingScreen.remove();
-        const styles = document.getElementById("corruption-loading-styles");
-        if (styles) styles.remove();
-      }, 1000);
+      _setTimeout(cancelLoading, 1000);
     }, config.duration);
 
     return loadingScreen;
@@ -409,12 +406,22 @@ let _cancelLoading;
 
   // Export for modules
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { showCorruptionLoading, cancelLoading };
+    module.exports = { showCorruptionLoading, cancelLoading, resetLoadingTimer };
   }
 })();
 
-export {
-  _showCorruptionLoading as showCorruptionLoading,
-  _cancelLoading as cancelLoading,
-};
+/** Show the loading screen, or return false if the playback interval has not elapsed.
+ * @param {object} [options] - Playback settings
+ * @param {boolean} [options.force=false] - Play even during the waiting period
+ * @param {number} [options.duration=8000] - Milliseconds before fading
+ * @param {number} [options.checkInterval=72] - Hours between unforced plays
+ */
+export function showCorruptionLoading(options = {}) {
+  return _showCorruptionLoading(options);
+}
+
+/** Stop all pending animation timers and remove the loading screen and its styles. */
+export function cancelLoading() {
+  _cancelLoading();
+}
 

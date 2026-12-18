@@ -44,6 +44,24 @@ test('buildManifest covers every package export with resolvable targets', () => 
   assert.match(m.conventions.nsfw, /opt-in/);
 });
 
+test('reports expose their required inputs, defaults and companion styles', () => {
+  const entries = new Map(buildManifest().exports.map(e => [e.export, e]));
+  for (const [key, name, required] of [
+    ['./responsive-nav', 'ResponsiveNav', []],
+    ['./data-table', 'DataTable', ['title', 'columns', 'rows']],
+    ['./trend-chart', 'TrendChart', ['title', 'unit', 'summary', 'points']],
+    ['./heatmap', 'Heatmap', ['title', 'unit', 'rowLabels', 'columnLabels', 'values']]
+  ]) {
+    const entry = entries.get(key);
+    assert.deepEqual(entry.classes, [name]);
+    assert.deepEqual((entry.options ?? []).filter(o => o.required).map(o => o.name), required);
+    assert.equal(entry.requiresCss, key === './responsive-nav' ? './components' : './data-views-css');
+    assert.equal(entries.get(entry.requiresCss).type, 'css');
+    assert.ok(entry.methods[name].includes('destroy'));
+  }
+  assert.equal(entries.get('./data-table').options.find(o => o.name === 'pageSize').default, '25');
+});
+
 test('llms.txt stays dense and lists every export', () => {
   const m = buildManifest();
   const txt = renderLlmsTxt(m);

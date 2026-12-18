@@ -32,7 +32,12 @@ const CLAIMS = [
   ['page footer', /Corrupted Theme v(\d+\.\d+\.\d+)/g],
   ['hero badge', />v(\d+\.\d+\.\d+)\s*(?:—|-|&mdash;)/g],
   ['CDN pin', /corrupted-theme\/@(\d+\.\d+\.\d+)\//g],
-  ['npm install pin', /@whykusanagi\/corrupted-theme@(\d+\.\d+\.\d+)/g],
+  ['npm install pin', /@whykusanagi\/corrupted-theme@[\^~]?(\d+\.\d+\.\d+)/g],
+  ['package metadata', /\*\*Package\*\*:\s*`@whykusanagi\/corrupted-theme`\s+(\d+\.\d+\.\d+)/g],
+  ['export badge', /data-package-version>(\d+\.\d+\.\d+)</g],
+  ['gallery header', /Corrupted Theme \/ v(\d+\.\d+\.\d+)/g],
+  ['examples heading', /<h2>(\d+\.\d+\.\d+) Examples<\/h2>/g],
+  ['package guide version', /\*\*Package Version\*\*:\s*(\d+\.\d+\.\d+)/g],
   ['current-version line', /[Cc]urrent [Vv]ersion\**:?\s*\**\s*(\d+\.\d+\.\d+)/g],
 ];
 
@@ -49,7 +54,7 @@ const ILLUSTRATIVE = new Set([
 /** Release history — every past version legitimately appears here. */
 const HISTORY = (rel) => rel === 'CHANGELOG.md'
   || rel.includes('docs/planning/')
-  || rel === 'docs/specs/RELEASE_0_3_4_CLEAN_PLAN.md';
+  || /^docs\/specs\/RELEASE_[^/]*\.md$/.test(rel);
 
 function docsAndPages() {
   const out = [];

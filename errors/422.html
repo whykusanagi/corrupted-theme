@@ -82,6 +82,21 @@
   --gradient-accent: linear-gradient(135deg, #d94f90 0%, #b61b70 100%);
   --gradient-purple: linear-gradient(135deg, #8b5cf6 0%, #d94f90 100%);
 
+  /* Shared component surfaces. Keep the base palette overridable. */
+  --panel-glass: color-mix(in srgb, var(--surface) 68%, var(--glass));
+  --panel-edge: color-mix(in srgb, var(--border-light) 60%, transparent);
+  --field-edge: color-mix(in srgb, var(--border-light) 62%, var(--text-secondary));
+  --shadow-panel: 0 4px 14px color-mix(in srgb, var(--corrupted-black) 16%, transparent);
+  --shadow-float: 0 16px 44px color-mix(in srgb, var(--corrupted-black) 45%, transparent);
+  --control-height: 2.75rem;
+  --control-radius: var(--radius-sm);
+  --panel-radius: var(--radius-md);
+  --label-radius: 2px;
+  --panel-padding: clamp(1rem, 1.65vw, 1.5rem);
+  --selection-fill: color-mix(in srgb, var(--accent) 16%, var(--surface));
+  --selection-edge: color-mix(in srgb, var(--accent-light) 75%, var(--surface));
+  --gradient-title: linear-gradient(100deg, var(--accent-light), color-mix(in srgb, var(--corrupted-purple) 66%, var(--text)));
+
   /* ========== SPACING SCALE ========== */
   --spacing-xs: 0.25rem;       /* 4px */
   --spacing-sm: 0.5rem;        /* 8px */
@@ -135,6 +150,10 @@ html {
   scroll-behavior: smooth;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
 /* HTTP error pages: apply .error-page to a full-page <main>. */
 .error-page {
   min-height: 100vh;
@@ -151,17 +170,19 @@ html {
 }
 
 .error-code {
-  color: var(--accent);
+  color: var(--accent-light);
   font-size: 8rem;
   font-weight: 800;
   line-height: 1;
-  text-shadow: 0 0 20px rgba(217, 79, 144, .8), 0 0 40px rgba(139, 92, 246, .6);
+  letter-spacing: -.055em;
+  font-variant-numeric: tabular-nums;
 }
 
 .error-title {
   margin: 1rem 0;
   color: var(--text);
   font-size: clamp(1.5rem, 4vw, 2.5rem);
+  letter-spacing: -.035em;
 }
 
 .error-line {
@@ -185,8 +206,8 @@ html {
   justify-content: center;
   min-height: 44px;
   padding: .75rem 1.5rem;
-  border-radius: 999px;
-  background: linear-gradient(135deg, var(--corrupted-purple, #8b5cf6), var(--accent));
+  border-radius: var(--radius-md);
+  background: var(--accent-light);
   color: var(--corrupted-black);
   font-weight: 700;
   text-decoration: none;

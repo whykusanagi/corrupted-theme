@@ -1,0 +1,181 @@
+/* Game guides. Limit changes to an instance by setting these properties on its host. */
+@import './data-views.css';
+
+:root {
+  --ct-game-accent: var(--accent-light);
+  --ct-game-min: 14rem;
+  --ct-guide-top: 0px;
+}
+
+.ct-game {
+  min-width: 0;
+  color: var(--text);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.ct-game [hidden], .ct-guide-panel[hidden] { display: none; }
+.ct-game[data-preset="tactics"] { --ct-game-min: 12rem; }
+.ct-game[data-preset="collection"] { --ct-game-min: 16rem; }
+.ct-guide-tabs {
+  position: sticky;
+  top: var(--ct-guide-top);
+  display: flex;
+  flex-wrap: wrap;
+  z-index: 2;
+  gap: .35rem 1.4rem;
+  background: var(--bg);
+  border-bottom: 1px solid var(--panel-edge);
+  margin-bottom: 1.25rem;
+}
+.ct-guide-tab {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font: 600 .98rem/1.4 system-ui, sans-serif;
+  cursor: pointer;
+  padding: .85rem .15rem;
+}
+.ct-guide-tab:is(:hover,[aria-selected="true"]) { color: var(--text); border-color: var(--ct-game-accent); }
+.ct-guide-tab:focus-visible, .ct-game-card:focus-visible, .ct-guide-panel:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+.ct-guide-panel, .ct-game-card, .ct-game-profile { scroll-margin-top: calc(var(--ct-guide-top) + 7rem); }
+.ct-game-count { margin: 1.25rem 0 .9rem; color: var(--text-secondary); font: .85rem/1.5 var(--font-mono); }
+.ct-game-grid, .ct-skills, .ct-team-slots, .ct-bill, .ct-game-totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--ct-game-min)), 1fr));
+  gap: 1rem;
+}
+.ct-game-card, .ct-game-profile {
+  color: var(--text);
+  text-align: start;
+  background: var(--surface);
+  padding: 0;
+  min-width: 0;
+  border: 2px solid;
+  border-color: var(--ct-first) var(--ct-second) var(--ct-second) var(--ct-first);
+  border-radius: var(--panel-radius);
+  overflow: hidden;
+}
+.ct-game-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+.ct-game-card:is(:hover,:focus-visible) { background: var(--surface-elevated); }
+.ct-game-card:is(:hover,:focus-visible) strong { text-decoration: underline; text-underline-offset: .2em; }
+.ct-game-portrait {
+  background: radial-gradient(ellipse at 50% 80%, color-mix(in srgb, var(--ct-first, var(--ct-game-accent)) 23%, var(--bg-secondary)), var(--bg-secondary));
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  position: relative;
+  overflow: hidden;
+}
+.ct-game-portrait img { position: absolute; inset: 0; height: 100%; width: 100%; object-fit: contain; }
+.ct-game-portrait img.profile-avatar {
+  width: auto;
+  height: auto;
+  max-width: 82%;
+  max-height: 82%;
+  aspect-ratio: 1;
+  margin: auto;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  object-fit: cover;
+}
+.ct-monogram { font: 700 2rem/1 var(--font-mono); color: var(--text); }
+.ct-game-copy { display: grid; gap: .4rem; padding: .95rem 1rem 1.05rem; }
+.ct-game-copy strong { color: var(--text); font-size: 1.17rem; letter-spacing: -.025em; line-height: 1.3; }
+.ct-game-meta { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem .75rem; color: var(--text-secondary); font-size: .85rem; line-height: 1.5; }
+.ct-game-tier { color: var(--ct-tier-color); font: 600 .81rem/1.6 var(--font-mono); }
+.ct-game-elements, .ct-game-element { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .25rem .6rem; }
+.ct-game-element { flex-wrap: nowrap; gap: .42em; }
+.ct-game-element::before {
+  content: '';
+  width: .62em;
+  height: .62em;
+  flex: none;
+  background: var(--ct-element-color, currentColor);
+  transform: rotate(45deg);
+}
+.ct-team-slot .ct-game-meta:not(:empty) { margin-top: .45rem; }
+.ct-recipes .ct-game-tier { margin-inline-start: .75rem; }
+@media (forced-colors: active) {
+  .ct-game-element::before { border: 1px solid; }
+}
+.ct-item-grid { --ct-game-min: 19rem; }
+.ct-item-grid .ct-game-card { display: grid; grid-template-columns: min(6.5rem, 28%) 1fr; }
+.ct-item-grid .ct-game-portrait { aspect-ratio: auto; min-height: 6rem; }
+.ct-item-description { color: var(--text-secondary); font-size: .95rem; }
+.ct-game-profile {
+  margin-top: 1rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr));
+}
+.ct-game-profile .ct-game-portrait { aspect-ratio: auto; min-height: 16rem; }
+.ct-profile-info { min-width: 0; padding: clamp(1.1rem, 3vw, 2.25rem); }
+.ct-profile-info h3 { font-size: clamp(1.6rem, 3vw, 2.5rem); margin: 0 0 .5rem; letter-spacing: -.045em; }
+.ct-profile-info p { margin: 1rem 0; color: var(--text-secondary); }
+.ct-game-stats { display: grid; gap: .85rem; margin-block: 1.35rem; }
+.ct-game-stats > div { display: grid; grid-template-columns: 1fr auto; gap: .3rem 1rem; }
+.ct-game-bar { grid-column: 1/-1; }
+.ct-game-stats meter { display: block; width: 100%; height: .6rem; accent-color: var(--ct-first); }
+.ct-game-stats meter::-webkit-meter-bar { background: var(--border); border: none; }
+.ct-game-stats meter::-webkit-meter-optimum-value { background: var(--ct-first); }
+.ct-game-stats meter::-moz-meter-bar { background: var(--ct-first); }
+.ct-game-stats dt, .ct-bill dt, .ct-game-totals dt { color: var(--text-secondary); }
+.ct-game-stats dd, .ct-bill dd, .ct-game-totals dd { margin: 0; font-weight: 650; }
+.ct-skills, .ct-team-slots, .ct-bill, .ct-game-totals {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+}
+.ct-skill, .ct-team-slot, .ct-game-totals > div, .ct-bill > div {
+  margin: 0;
+  min-width: 0;
+  padding: var(--panel-padding);
+  border: 1px solid var(--panel-edge);
+  background: var(--surface);
+  border-radius: var(--panel-radius);
+}
+.ct-skill h4 { margin: 0; font-size: 1.1rem; }
+.ct-skill output { font: 650 1.1rem/var(--control-height) var(--font-mono); color: var(--text); }
+.ct-skill .ct-guide-field { flex-basis: 5rem; }
+.ct-team-slot legend { color: var(--ct-game-accent); font: 600 .88rem/1.6 var(--font-mono); padding-inline: .35rem; }
+.ct-team-slot .ct-game-portrait { aspect-ratio: 2 / 1; border-radius: var(--control-radius); }
+.ct-team-slot .ct-guide-field { margin-top: .8rem; }
+.ct-team .ct-record-bar { margin-block: 1.5rem .85rem; }
+.ct-game-totals { margin: 0; }
+.ct-game-totals dd { font-size: 1.65rem; letter-spacing: -.04em; }
+.ct-bill { grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+.ct-bill h3 { font-size: 1.2rem; margin: 0; }
+.ct-bill dl { margin: .75rem 0 0; }
+.ct-bill dl > div { display: flex; justify-content: space-between; gap: 1rem; padding: .75rem 0; border-top: 1px solid var(--panel-edge); }
+/* GameProfile({ compact: true }) for side-by-side comparisons. */
+.ct-game-profile.ct-profile-compact { margin: 0; height: 100%; grid-template-columns: 36% minmax(0, 1fr); }
+.ct-game-profile.ct-profile-compact .ct-game-portrait { min-height: 11rem; }
+.ct-profile-compact .ct-profile-info { align-self: center; padding: 1.35rem; }
+.ct-profile-compact .ct-game-tier { display: block; flex-basis: 100%; margin-top: .35rem; font-size: 1rem; }
+.ct-profile-compact .ct-game-stats:empty { display: none; }
+
+@media (max-width: 36rem) {
+  .ct-profile-compact .ct-profile-info { padding: .8rem; }
+  .ct-game-profile.ct-profile-compact .ct-game-portrait { min-height: 8rem; }
+  .ct-guide-tabs { gap: 0 .85rem; position: static; }
+  .ct-guide-tab { padding-block: .5rem; font-size: .9rem; }
+  .ct-game-grid:not(.ct-item-grid) { grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem),1fr)); gap: .65rem; }
+  .ct-game-copy { padding: .75rem; }
+  .ct-game-copy strong { font-size: 1rem; }
+  .ct-game-meta { font-size: .81rem; gap: .2rem .55rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ct-game-card { transition: none; }
+}

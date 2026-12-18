@@ -3,97 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Corrupted Theme - Complete Component Showcase</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <link rel="icon" href="assets/mark.svg">
+  <title>Interface essentials – Corrupted Theme</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" integrity="sha384-blOohCVdhjmtROpu8+CfTnUWham9nkX7P7OZQMst+RUnhtoY/9qemFAkIKOYxDI3" crossorigin="anonymous">
   <link rel="stylesheet" href="../src/css/theme.css">
   <style>
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-      line-height: 1.6;
-      padding: 0;
-      margin: 0;
-    }
-
-    .showcase {
-      max-width: 1400px;
-      margin: 0 auto;
-      padding: var(--spacing-xl);
-    }
-
-    .showcase-section {
-      margin-bottom: var(--spacing-2xl);
-    }
-
-    .showcase-section h2 {
-      color: var(--accent);
-      margin-bottom: var(--spacing-lg);
-      padding-bottom: var(--spacing-md);
-      border-bottom: 2px solid var(--border);
-      font-size: 2rem;
-    }
-
-    .showcase-section h3 {
-      color: var(--text);
-      margin-top: var(--spacing-lg);
-      margin-bottom: var(--spacing-md);
-      font-size: 1.25rem;
-    }
-
-    .showcase-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: var(--spacing-lg);
-      margin-bottom: var(--spacing-lg);
-    }
-
-    .code-example {
-      background: var(--glass-darker);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: var(--spacing-md);
-      margin-top: var(--spacing-md);
-      font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
-      font-size: 0.875rem;
-      overflow-x: auto;
-      color: var(--text-secondary);
-    }
-
-    .demo-container {
-      background: var(--glass);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: var(--spacing-lg);
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--spacing-md);
-      align-items: center;
-      justify-content: center;
-      margin-bottom: var(--spacing-md);
-    }
-
-    .hero {
-      background: var(--gradient-accent);
-      color: white;
-      padding: var(--spacing-2xl) var(--spacing-lg);
-      border-radius: var(--radius-xl);
-      text-align: center;
-      margin-bottom: var(--spacing-2xl);
-    }
-
-    .hero h1 {
-      font-size: 3rem;
-      margin-bottom: var(--spacing-md);
-      color: white;
-    }
-
-    .hero p {
-      font-size: 1.2rem;
-      margin-bottom: var(--spacing-md);
-      opacity: 0.95;
-    }
-
     .form-demo {
       max-width: 600px;
       margin: 0 auto;
@@ -113,7 +27,7 @@
 
     .comparison-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
       gap: var(--spacing-lg);
       margin-bottom: var(--spacing-lg);
     }
@@ -127,33 +41,36 @@
       color: var(--accent);
     }
   </style>
+  <link rel="stylesheet" href="assets/catalog.css">
+  <link rel="stylesheet" href="assets/usage.css">
 </head>
 <body>
   <!-- Navigation -->
   <!-- Global Navigation -->
   <nav class="navbar">
-    <div class="navbar-content">
+    <div class="navbar-content" data-ct-nav data-ct-site>
       <a href="../index.html" class="navbar-logo">
         <i class="fas fa-palette"></i> Corrupted Theme
       </a>
+      <button type="button" class="navbar-toggle">Menu</button>
       <ul class="navbar-links">
         <li><a href="../index.html"><i class="fas fa-home"></i> Home</a></li>
         <li class="has-submenu">
-          <a href="showcase-complete.html">
+          <a href="showcase-complete.html" class="active">
             <i class="fas fa-cube"></i> Components
             <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
           </a>
           <div class="submenu">
             <a href="showcase-complete.html"><i class="fas fa-layer-group"></i> All Components</a>
-            <a href="showcase-complete.html#glass"><i class="fas fa-square"></i> Glass</a>
+            <a href="page-header.html"><i class="fas fa-heading"></i> Page header</a>
             <a href="button.html"><i class="fas fa-hand-pointer"></i> Buttons</a>
             <a href="card.html"><i class="fas fa-clone"></i> Cards</a>
-            <a href="form.html"><i class="fas fa-edit"></i> Forms</a>
+            <a href="form.html"><i class="fas fa-pen-to-square"></i> Forms</a>
             <a href="layout.html"><i class="fas fa-columns"></i> Layouts</a>
-            <a href="editorial.html"><i class="fas fa-newspaper"></i> Editorial & Data</a>
-            <a href="http-errors.html"><i class="fas fa-triangle-exclamation"></i> HTTP Error Pages</a>
-            <a href="components/showcase.html"><i class="fas fa-th-large"></i> Widgets</a>
-            <a href="showcase-complete.html#api-docs"><i class="fas fa-code"></i> API Docs</a>
+            <a href="responsive-nav.html"><i class="fas fa-bars"></i> Responsive navigation</a>
+            <a href="interactive-components.html"><i class="fas fa-sliders"></i> Interactive controls</a>
+            <a href="controls.html"><i class="fas fa-sliders"></i> Control groups</a>
+            <a href="api-docs.html"><i class="fas fa-code"></i> API documentation</a>
           </div>
         </li>
         <li class="has-submenu">
@@ -162,120 +79,145 @@
             <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
           </a>
           <div class="submenu">
-            <a href="extensions-showcase.html"><i class="fas fa-list"></i> All Extensions</a>
-            <a href="extensions-showcase.html#gallery"><i class="fas fa-images"></i> Gallery</a>
-            <a href="extensions-showcase.html#lightbox"><i class="fas fa-expand"></i> Lightbox</a>
-            <a href="extensions-showcase.html#nsfw"><i class="fas fa-eye-slash"></i> NSFW Blur</a>
-            <a href="extensions-showcase.html#social"><i class="fas fa-share-alt"></i> Social Links</a>
-            <a href="extensions-showcase.html#countdown"><i class="fas fa-hourglass-half"></i> Countdown</a>
+            <a href="extensions-showcase.html"><i class="fas fa-layer-group"></i> All Extensions</a>
+            <a href="gallery.html"><i class="fas fa-images"></i> Gallery</a>
+            <a href="lightbox.html"><i class="fas fa-expand"></i> Lightbox</a>
+            <a href="nsfw-blur.html"><i class="fas fa-eye-slash"></i> NSFW Content Blur</a>
+            <a href="social-links.html"><i class="fas fa-share-alt"></i> Social links</a>
+            <a href="countdown.html"><i class="fas fa-hourglass-half"></i> Countdown</a>
+            <a href="basic/multi-gallery.html"><i class="fas fa-images"></i> Multiple galleries</a>
+            <a href="components/showcase.html"><i class="fas fa-th-large"></i> Widgets</a>
+            <a href="http-errors.html"><i class="fas fa-triangle-exclamation"></i> HTTP Error Pages</a>
+            <a href="components/utilities.html"><i class="fas fa-wrench"></i> Utilities</a>
           </div>
         </li>
         <li class="has-submenu">
-          <a href="index.html">
+          <a href="data.html">
+            <i class="fas fa-chart-line"></i> Data
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="data.html"><i class="fas fa-layer-group"></i> All Data</a>
+            <a href="component-gallery.html"><i class="fas fa-layer-group"></i> Component gallery</a>
+            <a href="data-table.html"><i class="fas fa-table"></i> Data table</a>
+            <a href="trend-chart.html"><i class="fas fa-chart-line"></i> Trend chart</a>
+            <a href="heatmap.html"><i class="fas fa-border-all"></i> Heatmap</a>
+            <a href="data-explorer.html"><i class="fas fa-table-list"></i> Data explorer</a>
+            <a href="analytics-dashboard.html"><i class="fas fa-chart-pie"></i> Analytics dashboard</a>
+            <a href="analytical-article.html"><i class="fas fa-newspaper"></i> Report article</a>
+            <a href="editorial.html"><i class="fas fa-paragraph"></i> Editorial elements</a>
+            <a href="corrupted-graph.html"><i class="fas fa-circle-nodes"></i> Network graph</a>
+          </div>
+        </li>
+        <li class="has-submenu">
+          <a href="games.html">
+            <i class="fas fa-gamepad"></i> Games
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="games.html"><i class="fas fa-layer-group"></i> All Games</a>
+            <a href="game-guide.html"><i class="fas fa-gamepad"></i> Game guide presets</a>
+            <a href="game-palettes.html"><i class="fas fa-gem"></i> Rarity & elements</a>
+            <a href="nikke-team-builder.html"><i class="fas fa-users"></i> Team builder</a>
+          </div>
+        </li>
+        <li class="has-submenu">
+          <a href="effects.html">
             <i class="fas fa-wand-magic-sparkles"></i> Effects
             <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
           </a>
           <div class="submenu">
-            <a href="corrupted-flares.html"><i class="fas fa-wand-magic-sparkles"></i> Corrupted Flares</a>
-            <a href="corrupted-flares-in-situ.html"><i class="fas fa-image"></i> Flares In Situ</a>
-            <a href="micro-gfx.html"><i class="fas fa-vector-square"></i> MicroGfx Posters</a>
-            <a href="corrupted-globe.html"><i class="fas fa-globe"></i> Corrupted Globe</a>
-            <a href="corrupted-graph.html"><i class="fas fa-circle-nodes"></i> Corrupted Graph</a>
-            <a href="corrupted-mandala.html"><i class="fas fa-dharmachakra"></i> Corrupted Mandala</a>
-            <a href="abyssal-seal.html"><i class="fas fa-stamp"></i> Abyssal Seal</a>
-            <a href="glitch-stagger-grid.html"><i class="fas fa-border-all"></i> Glitch Stagger Grid</a>
-            <a href="basic/corrupted-text.html"><i class="fas fa-terminal"></i> Character Corruption</a>
-            <a href="index.html"><i class="fas fa-ellipsis"></i> Browse all →</a>
+            <a href="effects.html"><i class="fas fa-layer-group"></i> All Effects</a>
+            <a href="abyssal-seal.html"><i class="fas fa-stamp"></i> Abyssal seal</a>
+            <a href="corrupted-mandala.html"><i class="fas fa-dharmachakra"></i> Mandala</a>
+            <a href="corrupted-flares.html"><i class="fas fa-sun"></i> Flares</a>
+            <a href="text-effects.html"><i class="fas fa-language"></i> Text effects</a>
+            <a href="basic/corrupted-text.html"><i class="fas fa-terminal"></i> Character corruption</a>
+            <a href="basic/typing-animation.html"><i class="fas fa-keyboard"></i> Typing animation</a>
+            <a href="advanced/decrypt-reveal.html"><i class="fas fa-unlock"></i> Decrypt reveal</a>
+            <a href="advanced/glsl-vortex.html"><i class="fas fa-hurricane"></i> GLSL vortex</a>
+            <a href="advanced/particles-bg.html"><i class="fas fa-atom"></i> Particle field</a>
           </div>
         </li>
         <li class="has-submenu">
-          <a href="stream-overlays.html">
-            <i class="fas fa-broadcast-tower"></i> Stream & Video
+          <a href="stream.html">
+            <i class="fas fa-broadcast-tower"></i> Stream
             <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
           </a>
           <div class="submenu">
-            <a href="stream-overlays.html"><i class="fas fa-broadcast-tower"></i> Stream Overlays</a>
-            <a href="canvas-seek.html"><i class="fas fa-clock-rotate-left"></i> Deterministic Frames</a>
-            <a href="transitions.html"><i class="fas fa-random"></i> Canvas Transitions</a>
-            <a href="animations.html"><i class="fas fa-th"></i> Animation Gallery</a>
-            <a href="animation-blocks/index.html"><i class="fas fa-film"></i> Animation Blocks</a>
-            <a href="corrupted-timeline.html"><i class="fas fa-stream"></i> Corrupted Timeline</a>
-            <a href="advanced/crt-effects.html"><i class="fas fa-tv"></i> CRT Effects</a>
-            <a href="audio-spectrum.html"><i class="fas fa-wave-square"></i> Audio Spectrum</a>
-            <a href="lipsync.html"><i class="fas fa-microphone-lines"></i> Lipsync</a>
-            <a href="index.html"><i class="fas fa-ellipsis"></i> Browse all →</a>
+            <a href="stream.html"><i class="fas fa-layer-group"></i> All Stream & Video</a>
+            <a href="stream-overlays.html"><i class="fas fa-broadcast-tower"></i> Stream overlays</a>
+            <a href="animations.html"><i class="fas fa-film"></i> Animation gallery</a>
+            <a href="animation-blocks/index.html"><i class="fas fa-cubes"></i> Animation blocks</a>
+            <a href="corrupted-timeline.html"><i class="fas fa-stream"></i> Timeline</a>
+            <a href="canvas-seek.html"><i class="fas fa-clock-rotate-left"></i> Deterministic frames</a>
+            <a href="transitions.html"><i class="fas fa-shuffle"></i> Canvas transitions</a>
+            <a href="advanced/crt-effects.html"><i class="fas fa-tv"></i> CRT effects</a>
+            <a href="audio-spectrum.html"><i class="fas fa-wave-square"></i> Audio spectrum</a>
+            <a href="lipsync.html"><i class="fas fa-microphone-lines"></i> Lip sync</a>
           </div>
         </li>
-        <li><a href="https://github.com/whykusanagi/corrupted-theme/blob/main/docs/COMPONENTS_REFERENCE.md"><i class="fas fa-book"></i> Docs</a></li>
+        <li><a href="docs.html#glass-components"><i class="fas fa-book"></i> Docs</a></li>
       </ul>
     </div>
+    <script type="module" src="assets/site-nav.js"></script>
   </nav>
 
-  <div class="showcase">
-    <!-- Hero Section -->
-    <section class="hero">
-      <h1>Corrupted Theme</h1>
-      <p>Complete Component Showcase</p>
-      <p style="font-size: 1rem; opacity: 0.9;">
-        A comprehensive dark design system with glassmorphism effects, ready for any application
-      </p>
-    </section>
+  <header class="ct-page-header">
+    <div class="ct-header-content">
+      <div class="ct-header-kicker">Corrupted theme / Examples</div>
+      <h1 class="ct-header-title">Interface <em>essentials</em></h1>
+      <p class="ct-header-description">Compare surfaces, button styles and status colors. Each example uses the same theme as the component library.</p>
+    </div>
+  </header>
 
-    <!-- 0.2.0 New Components Banner -->
-    <section class="showcase-section" id="new-in-020" style="margin-bottom: var(--spacing-xl);">
-      <h2><i class="fas fa-layer-group"></i> 0.2.0 New Components</h2>
-      <p style="color: var(--text-secondary); margin-bottom: var(--spacing-lg);">
-        New in this release: Animation Blocks, CRT Effects, Decrypt Reveal, Phrase Cycle, Particles Background,
-        Widgets Showcase, Utilities, PNG Export, and WebSocket Manager.
-      </p>
-      <div style="display: flex; flex-wrap: wrap; gap: var(--spacing-md);">
-        <a href="animation-blocks/index.html" class="btn btn-sm"><i class="fas fa-film"></i> Animation Blocks</a>
-        <a href="advanced/crt-effects.html" class="btn btn-sm"><i class="fas fa-tv"></i> CRT Effects</a>
-        <a href="advanced/decrypt-reveal.html" class="btn btn-sm"><i class="fas fa-key"></i> Decrypt Reveal</a>
-        <a href="advanced/phrase-cycle.html" class="btn btn-sm"><i class="fas fa-history"></i> Phrase Cycle</a>
-        <a href="advanced/particles-background.html" class="btn btn-sm"><i class="fas fa-atom"></i> Particles Background</a>
-        <a href="components/showcase.html" class="btn btn-sm"><i class="fas fa-th-large"></i> Widgets Showcase</a>
-        <a href="components/utilities.html" class="btn btn-sm"><i class="fas fa-tools"></i> Utilities</a>
-        <a href="components/png-export.html" class="btn btn-sm"><i class="fas fa-file-image"></i> PNG Export</a>
-        <a href="components/websocket-manager.html" class="btn btn-sm"><i class="fas fa-plug"></i> WebSocket Demo</a>
-      </div>
-    </section>
+  <main class="showcase">
+    <nav class="catalog-jumps" aria-label="Explore components">
+      <a href="#glass-components"><i class="fas fa-layer-group" aria-hidden="true"></i>Glass</a>
+      <a href="#standard-components"><i class="fas fa-shapes" aria-hidden="true"></i>Base controls</a>
+      <a href="#badges"><i class="fas fa-tag" aria-hidden="true"></i>Badges</a>
+      <a href="#forms"><i class="fas fa-pen-to-square" aria-hidden="true"></i>Forms</a>
+      <a href="#utilities"><i class="fas fa-tools" aria-hidden="true"></i>Utilities</a>
+      <a href="showcase-complete.html"><i class="fas fa-cube" aria-hidden="true"></i>Full library</a>
+    </nav>
+
 
     <!-- Glass Components Section -->
     <section class="showcase-section" id="glass-components">
-      <h2><i class="fas fa-cube"></i> Glass Components</h2>
+      <h2 id="glass"><i class="fas fa-cube"></i> Glass components</h2>
       <p style="color: var(--text-secondary); margin-bottom: var(--spacing-lg);">
-        Reusable glass components perfect for API documentation, dashboards, and modern web applications.
+        Glass surfaces use a translucent fill and a fine border. Compare the resting state with a focused or hovered card.
       </p>
 
       <h3>Glass Card</h3>
       <div class="showcase-grid">
         <div class="glass-card" style="padding: var(--spacing-lg);">
-          <h4 style="margin-bottom: var(--spacing-md); color: var(--accent);">Glass Card</h4>
-          <p>This is a glass-card component with backdrop blur and hover effects. Perfect for containers and panels.</p>
+          <h4>Project overview</h4>
+          <p>A frosted card keeps the title and description legible over a tinted background. Perfect for containers and panels.</p>
         </div>
         <div class="glass-card" style="padding: var(--spacing-lg);">
-          <h4 style="margin-bottom: var(--spacing-md); color: var(--accent);">Hover Me</h4>
-          <p>Hover over this card to see the enhanced shadow and border effects.</p>
+          <h4>Keyboard focus</h4>
+          <p><a href="card.html">Explore card layouts</a> to compare compact and large variants.</p>
         </div>
       </div>
-      <div class="code-example">
-&lt;div class="glass-card" style="padding: 1.5rem;"&gt;
+      <details class="usage">
+        <summary>Usage</summary>
+        <pre><code>&lt;div class="glass-card" style="padding: 1.5rem;"&gt;
   &lt;h4&gt;Card Title&lt;/h4&gt;
   &lt;p&gt;Card content goes here&lt;/p&gt;
-&lt;/div&gt;
-      </div>
+&lt;/div&gt;</code></pre>
+      </details>
 
       <h3>Glass Input</h3>
       <div class="form-demo">
         <label for="glass-name">Name</label>
-        <input type="text" id="glass-name" class="glass-input" placeholder="Enter your name">
+        <input type="text" id="glass-name" class="glass-input" aria-label="Name" placeholder="Enter your name">
         
         <label for="glass-email">Email</label>
         <input type="email" id="glass-email" class="glass-input" placeholder="your@email.com">
         
         <label for="glass-message">Message</label>
-        <textarea id="glass-message" class="glass-input" rows="4" placeholder="Your message here..."></textarea>
+        <textarea id="glass-message" class="glass-input" rows="4" aria-label="Message" placeholder="Your message here..."></textarea>
         
         <label for="glass-select">Category</label>
         <select id="glass-select" class="glass-input">
@@ -285,25 +227,27 @@
           <option>Feedback</option>
         </select>
       </div>
-      <div class="code-example">
-&lt;input type="text" class="glass-input" placeholder="Enter text..."&gt;
+      <details class="usage">
+        <summary>Usage</summary>
+        <pre><code>&lt;input type="text" class="glass-input" placeholder="Enter text..."&gt;
 &lt;textarea class="glass-input"&gt;&lt;/textarea&gt;
 &lt;select class="glass-input"&gt;
   &lt;option&gt;Option 1&lt;/option&gt;
-&lt;/select&gt;
-      </div>
+&lt;/select&gt;</code></pre>
+      </details>
 
       <h3>Glass Button</h3>
       <div class="demo-container">
         <button class="glass-button"><i class="fas fa-rocket"></i> Glass Button</button>
-        <a href="#" class="glass-button"><i class="fas fa-link"></i> Link Button</a>
+        <a href="button.html" class="glass-button"><i class="fas fa-link"></i> Link Button</a>
         <button class="glass-button" disabled>Disabled</button>
       </div>
-      <div class="code-example">
-&lt;button class="glass-button"&gt;Click Me&lt;/button&gt;
+      <details class="usage">
+        <summary>Usage</summary>
+        <pre><code>&lt;button class="glass-button"&gt;Click Me&lt;/button&gt;
 &lt;a href="#" class="glass-button"&gt;Link Button&lt;/a&gt;
-&lt;button class="glass-button" disabled&gt;Disabled&lt;/button&gt;
-      </div>
+&lt;button class="glass-button" disabled&gt;Disabled&lt;/button&gt;</code></pre>
+      </details>
 
       <h3>Glass Code</h3>
       <div style="margin-bottom: var(--spacing-md);">
@@ -313,10 +257,11 @@ const theme = {
   glass: "rgba(20, 12, 40, 0.7)"
 };</pre>
       </div>
-      <div class="code-example">
-&lt;pre class="glass-code"&gt;const example = "Hello, World!";&lt;/pre&gt;
-&lt;code class="glass-code"&gt;inline code&lt;/code&gt;
-      </div>
+      <details class="usage">
+        <summary>Usage</summary>
+        <pre><code>&lt;pre class="glass-code"&gt;const example = "Hello, World!";&lt;/pre&gt;
+&lt;code class="glass-code"&gt;inline code&lt;/code&gt;</code></pre>
+      </details>
     </section>
 
     <!-- Standard Components Section -->
@@ -326,20 +271,20 @@ const theme = {
       <h3>Cards</h3>
       <div class="showcase-grid">
         <div class="card">
-          <h4 style="margin-bottom: var(--spacing-md); color: var(--accent);">Standard Card</h4>
-          <p>This is a standard card component with glass effect.</p>
-          <button class="btn btn-sm" style="margin-top: var(--spacing-md);">Action</button>
+          <h4>Standard Card</h4>
+          <p>An opaque panel for a short summary and an action.</p>
+          <button class="btn sm" style="margin-top: var(--spacing-md);">Action</button>
         </div>
         <div class="card sm">
-          <h4 style="margin-bottom: var(--spacing-md); color: var(--accent);">Small Card</h4>
+          <h4>Small Card</h4>
           <p>Card with reduced padding.</p>
         </div>
         <div class="card lg">
-          <h4 style="margin-bottom: var(--spacing-md); color: var(--accent);">Large Card</h4>
+          <h4>Large Card</h4>
           <p>Card with increased padding for more content.</p>
         </div>
         <div class="frosted-card">
-          <h4 style="margin-bottom: var(--spacing-md); color: var(--accent);">Frosted Card</h4>
+          <h4>Frosted Card</h4>
           <p>Enhanced glass effect with stronger blur.</p>
         </div>
       </div>
@@ -347,26 +292,26 @@ const theme = {
       <h3>Buttons</h3>
       <div class="demo-container">
         <button class="btn"><i class="fas fa-mouse"></i> Primary</button>
-        <button class="btn btn-secondary"><i class="fas fa-star"></i> Secondary</button>
-        <button class="btn btn-ghost"><i class="fas fa-ghost"></i> Ghost</button>
-        <button class="btn btn-sm">Small</button>
-        <button class="btn btn-lg">Large</button>
+        <button class="btn secondary"><i class="fas fa-star"></i> Secondary</button>
+        <button class="btn ghost"><i class="fas fa-ghost"></i> Ghost</button>
+        <button class="btn sm">Small</button>
+        <button class="btn lg">Large</button>
         <button class="btn" disabled>Disabled</button>
       </div>
 
       <h3>Alerts</h3>
       <div style="display: grid; gap: var(--spacing-md); max-width: 800px;">
-        <div class="alert alert-success">
-          <i class="fas fa-check-circle"></i> Success! Operation completed successfully.
+        <div class="alert success">
+          <i class="fas fa-check-circle"></i> Saved the new report settings.
         </div>
-        <div class="alert alert-info">
-          <i class="fas fa-info-circle"></i> Info: Here's some helpful information.
+        <div class="alert info">
+          <i class="fas fa-info-circle"></i> The report uses sample traffic.
         </div>
-        <div class="alert alert-warning">
-          <i class="fas fa-exclamation-triangle"></i> Warning: Please review this carefully.
+        <div class="alert warning">
+          <i class="fas fa-exclamation-triangle"></i> One day has missing readings.
         </div>
-        <div class="alert alert-error">
-          <i class="fas fa-times-circle"></i> Error: Something went wrong.
+        <div class="alert error">
+          <i class="fas fa-times-circle"></i> Could not load the request log. Try again.
         </div>
       </div>
     </section>
@@ -378,11 +323,12 @@ const theme = {
       <h3>Standard Badges</h3>
       <div class="demo-container">
         <span class="badge">Default</span>
-        <span class="badge badge-primary">Primary</span>
-        <span class="badge badge-secondary">Secondary</span>
-        <span class="badge badge-success">Success</span>
-        <span class="badge badge-warning">Warning</span>
-        <span class="badge badge-error">Error</span>
+        <span class="badge primary">Primary</span>
+        <span class="badge secondary">Secondary</span>
+        <span class="badge success">Success</span>
+        <span class="badge warning">Warning</span>
+        <span class="badge info">Info</span>
+        <span class="badge error">Error</span>
       </div>
 
       <h3>API Method Badges</h3>
@@ -393,11 +339,12 @@ const theme = {
         <span class="badge badge-method">PUT</span>
         <span class="badge badge-method">DELETE</span>
       </div>
-      <div class="code-example">
-&lt;span class="badge badge-method"&gt;API&lt;/span&gt;
+      <details class="usage">
+        <summary>Usage</summary>
+        <pre><code>&lt;span class="badge badge-method"&gt;API&lt;/span&gt;
 &lt;span class="badge badge-get"&gt;GET&lt;/span&gt;
-&lt;span class="badge badge-post"&gt;POST&lt;/span&gt;
-      </div>
+&lt;span class="badge badge-post"&gt;POST&lt;/span&gt;</code></pre>
+      </details>
 
       <h3>Tags</h3>
       <div class="demo-container">
@@ -429,7 +376,7 @@ const theme = {
         </select>
 
         <label for="message">Message</label>
-        <textarea id="message" rows="4" placeholder="Your message here..."></textarea>
+        <textarea id="message" rows="4" aria-label="Message" placeholder="Your message here..."></textarea>
 
         <label style="display: flex; align-items: center; margin-top: var(--spacing-md);">
           <input type="checkbox" style="width: auto; margin-right: var(--spacing-sm);">
@@ -507,21 +454,21 @@ const theme = {
     <!-- Color Palette Section -->
     <section class="showcase-section">
       <h2><i class="fas fa-palette"></i> Color Palette</h2>
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--spacing-lg);">
-        <div style="background: var(--accent); padding: var(--spacing-lg); border-radius: var(--radius-lg); text-align: center; color: white;">
-          <strong>Accent</strong><br>#d94f90
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: var(--spacing-lg);">
+        <div style="background: var(--accent); padding: var(--spacing-lg); border-radius: var(--radius-lg); text-align: center; color: var(--corrupted-black);">
+          <strong style="color: inherit;">Accent</strong><br>#d94f90
         </div>
-        <div style="background: var(--accent-light); padding: var(--spacing-lg); border-radius: var(--radius-lg); text-align: center; color: white;">
-          <strong>Accent Light</strong><br>#e86ca8
+        <div style="background: var(--accent-light); padding: var(--spacing-lg); border-radius: var(--radius-lg); text-align: center; color: var(--corrupted-black);">
+          <strong style="color: inherit;">Accent Light</strong><br>#e86ca8
         </div>
-        <div style="background: var(--accent-dark); padding: var(--spacing-lg); border-radius: var(--radius-lg); text-align: center; color: white;">
+        <div style="background: var(--accent-dark); padding: var(--spacing-lg); border-radius: var(--radius-lg); text-align: center; color: var(--text);">
           <strong>Accent Dark</strong><br>#b61b70
         </div>
         <div style="background: var(--bg); border: 2px solid var(--border); padding: var(--spacing-lg); border-radius: var(--radius-lg); text-align: center;">
           <strong>Background</strong><br>#0a0a0a
         </div>
         <div style="background: var(--text); padding: var(--spacing-lg); border-radius: var(--radius-lg); text-align: center; color: var(--bg);">
-          <strong>Text</strong><br>#f5f1f8
+          <strong style="color: inherit;">Text</strong><br>#f5f1f8
         </div>
         <div style="background: var(--glass); border: 1px solid var(--border); padding: var(--spacing-lg); border-radius: var(--radius-lg); text-align: center;">
           <strong>Glass</strong><br>rgba(20, 12, 40, 0.7)
@@ -537,54 +484,35 @@ const theme = {
 
     <!-- Footer -->
     <footer style="text-align: center; padding: var(--spacing-2xl) var(--spacing-lg); margin-top: var(--spacing-2xl); border-top: 1px solid var(--border); color: var(--text-secondary);">
-      <p><strong>Corrupted Theme</strong> v0.3.6 • Built with <i class="fas fa-heart" style="color: var(--accent);"></i> by whykusanagi</p>
+      <p><strong>Corrupted Theme</strong> v0.4.0 • Built with <i class="fas fa-heart" style="color: var(--accent);"></i> by whykusanagi</p>
       <p style="font-size: 0.875rem; margin-top: var(--spacing-md);">
-        <a href="https://github.com/whykusanagi/corrupted-theme#readme" class="link">Documentation</a> •
-        <a href="#customization" class="link">Customization</a> •
+        <a href="docs.html" class="link">Documentation</a> •
+        <a href="#utilities" class="link">Customization</a> •
         <a href="https://github.com/whykusanagi/corrupted-theme" class="link">GitHub</a>
       </p>
     </footer>
-  </div>
+    <!-- Effects and utilities Banner -->
+    <section class="showcase-section" id="new-in-020" style="margin-bottom: var(--spacing-xl);">
+      <h2><i class="fas fa-layer-group"></i> Effects and utilities</h2>
+      <p style="color: var(--text-secondary); margin-bottom: var(--spacing-lg);">
+        Explore Animation Blocks, CRT Effects, Decrypt Reveal, Phrase Cycle, Particles Background,
+        Widgets Showcase, Utilities, PNG Export, and WebSocket Manager.
+      </p>
+      <div style="display: flex; flex-wrap: wrap; gap: var(--spacing-md);">
+        <a href="animation-blocks/index.html" class="btn sm secondary"><i class="fas fa-film"></i> Animation Blocks</a>
+        <a href="advanced/crt-effects.html" class="btn sm secondary"><i class="fas fa-tv"></i> CRT Effects</a>
+        <a href="advanced/decrypt-reveal.html" class="btn sm secondary"><i class="fas fa-key"></i> Decrypt Reveal</a>
+        <a href="advanced/phrase-cycle.html" class="btn sm secondary"><i class="fas fa-history"></i> Phrase Cycle</a>
+        <a href="advanced/particles-background.html" class="btn sm secondary"><i class="fas fa-atom"></i> Particles Background</a>
+        <a href="components/showcase.html" class="btn sm secondary"><i class="fas fa-th-large"></i> Widgets Showcase</a>
+        <a href="components/utilities.html" class="btn sm secondary"><i class="fas fa-tools"></i> Utilities</a>
+        <a href="components/png-export.html" class="btn sm secondary"><i class="fas fa-file-image"></i> PNG Export</a>
+        <a href="components/websocket-manager.html" class="btn sm secondary"><i class="fas fa-plug"></i> WebSocket Demo</a>
+      </div>
+    </section>
 
-  <script>
-    // Smooth scroll for navigation links
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-      anchor.addEventListener('click', function(e) {
-        e.preventDefault();
-        const target = document.querySelector(this.getAttribute('href'));
-        if (target) {
-          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          // Update active state
-          document.querySelectorAll('.navbar-links a').forEach(link => {
-            link.classList.remove('active');
-          });
-          this.classList.add('active');
-        }
-      });
-    });
+  </main>
 
-    // Update active nav on scroll
-    const sections = document.querySelectorAll('.showcase-section');
-    const navLinks = document.querySelectorAll('.navbar-links a');
-
-    window.addEventListener('scroll', () => {
-      let current = '';
-      sections.forEach(section => {
-        const sectionTop = section.offsetTop;
-        const sectionHeight = section.clientHeight;
-        if (window.pageYOffset >= sectionTop - 200) {
-          current = section.getAttribute('id');
-        }
-      });
-
-      navLinks.forEach(link => {
-        link.classList.remove('active');
-        if (link.getAttribute('href') === `#${current}`) {
-          link.classList.add('active');
-        }
-      });
-    });
-  </script>
 </body>
 </html>
 

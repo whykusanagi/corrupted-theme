@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="assets/mark.svg">
   <title>Corrupted Theme - Interactive Components Demo</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" integrity="sha384-blOohCVdhjmtROpu8+CfTnUWham9nkX7P7OZQMst+RUnhtoY/9qemFAkIKOYxDI3" crossorigin="anonymous">
 <link rel="stylesheet" href="../src/css/theme.css">
   <style>
     body {
@@ -16,26 +17,8 @@
       margin: 0;
     }
 
-    .demo {
-      max-width: 900px;
-      margin: 0 auto;
-      padding: var(--spacing-xl);
-    }
-
-    .demo h1 {
-      color: var(--accent);
-      margin-bottom: var(--spacing-sm);
-    }
-
     .demo-section {
       margin-bottom: var(--spacing-2xl);
-    }
-
-    .demo-section h2 {
-      color: var(--accent-light);
-      border-bottom: 1px solid var(--border);
-      padding-bottom: var(--spacing-sm);
-      margin-bottom: var(--spacing-lg);
     }
 
     .demo-row {
@@ -56,31 +39,34 @@
       color: var(--text-secondary);
     }
   </style>
+  <link rel="stylesheet" href="assets/catalog.css">
+  <link rel="stylesheet" href="assets/usage.css">
 </head>
 <body>
   <nav class="navbar">
-    <div class="navbar-content">
+    <div class="navbar-content" data-ct-nav data-ct-site>
       <a href="../index.html" class="navbar-logo">
         <i class="fas fa-palette"></i> Corrupted Theme
       </a>
+      <button type="button" class="navbar-toggle">Menu</button>
       <ul class="navbar-links">
         <li><a href="../index.html"><i class="fas fa-home"></i> Home</a></li>
         <li class="has-submenu">
-          <a href="showcase-complete.html">
+          <a href="showcase-complete.html" class="active">
             <i class="fas fa-cube"></i> Components
             <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
           </a>
           <div class="submenu">
             <a href="showcase-complete.html"><i class="fas fa-layer-group"></i> All Components</a>
-            <a href="showcase-complete.html#glass"><i class="fas fa-square"></i> Glass</a>
+            <a href="page-header.html"><i class="fas fa-heading"></i> Page header</a>
             <a href="button.html"><i class="fas fa-hand-pointer"></i> Buttons</a>
             <a href="card.html"><i class="fas fa-clone"></i> Cards</a>
-            <a href="form.html"><i class="fas fa-edit"></i> Forms</a>
+            <a href="form.html"><i class="fas fa-pen-to-square"></i> Forms</a>
             <a href="layout.html"><i class="fas fa-columns"></i> Layouts</a>
-            <a href="editorial.html"><i class="fas fa-newspaper"></i> Editorial & Data</a>
-            <a href="http-errors.html"><i class="fas fa-triangle-exclamation"></i> HTTP Error Pages</a>
-            <a href="components/showcase.html"><i class="fas fa-th-large"></i> Widgets</a>
-            <a href="showcase-complete.html#api-docs"><i class="fas fa-code"></i> API Docs</a>
+            <a href="responsive-nav.html"><i class="fas fa-bars"></i> Responsive navigation</a>
+            <a href="interactive-components.html" class="active" aria-current="page"><i class="fas fa-sliders"></i> Interactive controls</a>
+            <a href="controls.html"><i class="fas fa-sliders"></i> Control groups</a>
+            <a href="api-docs.html"><i class="fas fa-code"></i> API documentation</a>
           </div>
         </li>
         <li class="has-submenu">
@@ -89,61 +75,97 @@
             <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
           </a>
           <div class="submenu">
-            <a href="extensions-showcase.html"><i class="fas fa-list"></i> All Extensions</a>
-            <a href="extensions-showcase.html#gallery"><i class="fas fa-images"></i> Gallery</a>
-            <a href="extensions-showcase.html#lightbox"><i class="fas fa-expand"></i> Lightbox</a>
-            <a href="extensions-showcase.html#nsfw"><i class="fas fa-eye-slash"></i> NSFW Blur</a>
-            <a href="extensions-showcase.html#social"><i class="fas fa-share-alt"></i> Social Links</a>
-            <a href="extensions-showcase.html#countdown"><i class="fas fa-hourglass-half"></i> Countdown</a>
+            <a href="extensions-showcase.html"><i class="fas fa-layer-group"></i> All Extensions</a>
+            <a href="gallery.html"><i class="fas fa-images"></i> Gallery</a>
+            <a href="lightbox.html"><i class="fas fa-expand"></i> Lightbox</a>
+            <a href="nsfw-blur.html"><i class="fas fa-eye-slash"></i> NSFW Content Blur</a>
+            <a href="social-links.html"><i class="fas fa-share-alt"></i> Social links</a>
+            <a href="countdown.html"><i class="fas fa-hourglass-half"></i> Countdown</a>
+            <a href="basic/multi-gallery.html"><i class="fas fa-images"></i> Multiple galleries</a>
+            <a href="components/showcase.html"><i class="fas fa-th-large"></i> Widgets</a>
+            <a href="http-errors.html"><i class="fas fa-triangle-exclamation"></i> HTTP Error Pages</a>
+            <a href="components/utilities.html"><i class="fas fa-wrench"></i> Utilities</a>
           </div>
         </li>
         <li class="has-submenu">
-          <a href="index.html">
+          <a href="data.html">
+            <i class="fas fa-chart-line"></i> Data
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="data.html"><i class="fas fa-layer-group"></i> All Data</a>
+            <a href="component-gallery.html"><i class="fas fa-layer-group"></i> Component gallery</a>
+            <a href="data-table.html"><i class="fas fa-table"></i> Data table</a>
+            <a href="trend-chart.html"><i class="fas fa-chart-line"></i> Trend chart</a>
+            <a href="heatmap.html"><i class="fas fa-border-all"></i> Heatmap</a>
+            <a href="data-explorer.html"><i class="fas fa-table-list"></i> Data explorer</a>
+            <a href="analytics-dashboard.html"><i class="fas fa-chart-pie"></i> Analytics dashboard</a>
+            <a href="analytical-article.html"><i class="fas fa-newspaper"></i> Report article</a>
+            <a href="editorial.html"><i class="fas fa-paragraph"></i> Editorial elements</a>
+            <a href="corrupted-graph.html"><i class="fas fa-circle-nodes"></i> Network graph</a>
+          </div>
+        </li>
+        <li class="has-submenu">
+          <a href="games.html">
+            <i class="fas fa-gamepad"></i> Games
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="games.html"><i class="fas fa-layer-group"></i> All Games</a>
+            <a href="game-guide.html"><i class="fas fa-gamepad"></i> Game guide presets</a>
+            <a href="game-palettes.html"><i class="fas fa-gem"></i> Rarity & elements</a>
+            <a href="nikke-team-builder.html"><i class="fas fa-users"></i> Team builder</a>
+          </div>
+        </li>
+        <li class="has-submenu">
+          <a href="effects.html">
             <i class="fas fa-wand-magic-sparkles"></i> Effects
             <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
           </a>
           <div class="submenu">
-            <a href="corrupted-flares.html"><i class="fas fa-wand-magic-sparkles"></i> Corrupted Flares</a>
-            <a href="corrupted-flares-in-situ.html"><i class="fas fa-image"></i> Flares In Situ</a>
-            <a href="micro-gfx.html"><i class="fas fa-vector-square"></i> MicroGfx Posters</a>
-            <a href="corrupted-globe.html"><i class="fas fa-globe"></i> Corrupted Globe</a>
-            <a href="corrupted-graph.html"><i class="fas fa-circle-nodes"></i> Corrupted Graph</a>
-            <a href="corrupted-mandala.html"><i class="fas fa-dharmachakra"></i> Corrupted Mandala</a>
-            <a href="abyssal-seal.html"><i class="fas fa-stamp"></i> Abyssal Seal</a>
-            <a href="glitch-stagger-grid.html"><i class="fas fa-border-all"></i> Glitch Stagger Grid</a>
-            <a href="basic/corrupted-text.html"><i class="fas fa-terminal"></i> Character Corruption</a>
-            <a href="index.html"><i class="fas fa-ellipsis"></i> Browse all →</a>
+            <a href="effects.html"><i class="fas fa-layer-group"></i> All Effects</a>
+            <a href="abyssal-seal.html"><i class="fas fa-stamp"></i> Abyssal seal</a>
+            <a href="corrupted-mandala.html"><i class="fas fa-dharmachakra"></i> Mandala</a>
+            <a href="corrupted-flares.html"><i class="fas fa-sun"></i> Flares</a>
+            <a href="text-effects.html"><i class="fas fa-language"></i> Text effects</a>
+            <a href="basic/corrupted-text.html"><i class="fas fa-terminal"></i> Character corruption</a>
+            <a href="basic/typing-animation.html"><i class="fas fa-keyboard"></i> Typing animation</a>
+            <a href="advanced/decrypt-reveal.html"><i class="fas fa-unlock"></i> Decrypt reveal</a>
+            <a href="advanced/glsl-vortex.html"><i class="fas fa-hurricane"></i> GLSL vortex</a>
+            <a href="advanced/particles-bg.html"><i class="fas fa-atom"></i> Particle field</a>
           </div>
         </li>
         <li class="has-submenu">
-          <a href="stream-overlays.html">
-            <i class="fas fa-broadcast-tower"></i> Stream & Video
+          <a href="stream.html">
+            <i class="fas fa-broadcast-tower"></i> Stream
             <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
           </a>
           <div class="submenu">
-            <a href="stream-overlays.html"><i class="fas fa-broadcast-tower"></i> Stream Overlays</a>
-            <a href="canvas-seek.html"><i class="fas fa-clock-rotate-left"></i> Deterministic Frames</a>
-            <a href="transitions.html"><i class="fas fa-random"></i> Canvas Transitions</a>
-            <a href="animations.html"><i class="fas fa-th"></i> Animation Gallery</a>
-            <a href="animation-blocks/index.html"><i class="fas fa-film"></i> Animation Blocks</a>
-            <a href="corrupted-timeline.html"><i class="fas fa-stream"></i> Corrupted Timeline</a>
-            <a href="advanced/crt-effects.html"><i class="fas fa-tv"></i> CRT Effects</a>
-            <a href="audio-spectrum.html"><i class="fas fa-wave-square"></i> Audio Spectrum</a>
-            <a href="lipsync.html"><i class="fas fa-microphone-lines"></i> Lipsync</a>
-            <a href="index.html"><i class="fas fa-ellipsis"></i> Browse all →</a>
+            <a href="stream.html"><i class="fas fa-layer-group"></i> All Stream & Video</a>
+            <a href="stream-overlays.html"><i class="fas fa-broadcast-tower"></i> Stream overlays</a>
+            <a href="animations.html"><i class="fas fa-film"></i> Animation gallery</a>
+            <a href="animation-blocks/index.html"><i class="fas fa-cubes"></i> Animation blocks</a>
+            <a href="corrupted-timeline.html"><i class="fas fa-stream"></i> Timeline</a>
+            <a href="canvas-seek.html"><i class="fas fa-clock-rotate-left"></i> Deterministic frames</a>
+            <a href="transitions.html"><i class="fas fa-shuffle"></i> Canvas transitions</a>
+            <a href="advanced/crt-effects.html"><i class="fas fa-tv"></i> CRT effects</a>
+            <a href="audio-spectrum.html"><i class="fas fa-wave-square"></i> Audio spectrum</a>
+            <a href="lipsync.html"><i class="fas fa-microphone-lines"></i> Lip sync</a>
           </div>
         </li>
-        <li><a href="https://github.com/whykusanagi/corrupted-theme/blob/main/docs/COMPONENTS_REFERENCE.md"><i class="fas fa-book"></i> Docs</a></li>
+        <li><a href="docs.html#interactive-components"><i class="fas fa-book"></i> Docs</a></li>
       </ul>
     </div>
+    <script type="module" src="assets/site-nav.js"></script>
   </nav>
 
 
-<div class="demo">
-  <h1>Interactive Components</h1>
-  <p style="color: var(--text-secondary); margin-bottom: var(--spacing-xl);">
-    All components use <code>data-ct-*</code> attributes for zero-JS-config initialization.
-  </p>
+<main class="demo specimen">
+  <header class="specimen-head">
+      <div class="ct-header-kicker">Corrupted theme / Components</div>
+      <h1>Interactive components</h1>
+      <p>Try each control, then expand Usage for its markup and JavaScript imports.</p>
+    </header>
 
   <!-- ==================== MODAL ==================== -->
   <div class="demo-section">
@@ -152,22 +174,49 @@
       <button class="btn" data-ct-toggle="modal" data-ct-target="#demo-modal">Open Modal</button>
     </div>
 
-    <div class="modal-overlay" id="demo-modal">
+    <div class="modal-overlay" id="demo-modal" role="dialog" aria-modal="true" aria-labelledby="demo-modal-title">
       <div class="modal">
         <div class="modal-header">
-          <h3 class="modal-title">Corruption Protocol</h3>
-          <button class="modal-close">&times;</button>
+          <h3 class="modal-title" id="demo-modal-title">Corruption Protocol</h3>
+          <button class="modal-close" aria-label="Close dialog">&times;</button>
         </div>
         <div class="modal-body">
           <p>This modal was opened via <code>data-ct-toggle="modal"</code>.</p>
           <p>Close it by clicking the X, clicking outside, or pressing Escape.</p>
         </div>
         <div class="modal-footer">
-          <button class="btn secondary" data-ct-toggle="modal" data-ct-target="#demo-modal">Cancel</button>
-          <button class="btn" data-ct-toggle="modal" data-ct-target="#demo-modal">Confirm</button>
+          <button class="btn secondary" data-ct-dismiss="modal">Cancel</button>
+          <button class="btn" data-ct-dismiss="modal">Confirm</button>
         </div>
       </div>
     </div>
+    <details class="usage">
+      <summary>Usage</summary>
+      <pre><code>&lt;div style="display:flex;gap:1rem;flex-wrap:wrap"&gt;
+  &lt;button class="btn" data-ct-toggle="modal" data-ct-target="#demo-modal"&gt;Open Modal&lt;/button&gt;
+&lt;/div&gt;
+
+&lt;div class="modal-overlay" id="demo-modal" role="dialog" aria-modal="true" aria-labelledby="demo-modal-title"&gt;
+  &lt;div class="modal"&gt;
+    &lt;div class="modal-header"&gt;
+      &lt;h3 class="modal-title" id="demo-modal-title"&gt;Corruption Protocol&lt;/h3&gt;
+      &lt;button class="modal-close" aria-label="Close dialog"&gt;&amp;times;&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div class="modal-body"&gt;
+      &lt;p&gt;This modal was opened via &lt;code&gt;data-ct-toggle="modal"&lt;/code&gt;.&lt;/p&gt;
+      &lt;p&gt;Close it by clicking the X, clicking outside, or pressing Escape.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;div class="modal-footer"&gt;
+      &lt;button class="btn secondary" data-ct-dismiss="modal"&gt;Cancel&lt;/button&gt;
+      &lt;button class="btn" data-ct-dismiss="modal"&gt;Confirm&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;script type="module"&gt;
+  import '@whykusanagi/corrupted-theme/components-js';
+&lt;/script&gt;</code></pre>
+    </details>
   </div>
 
   <!-- ==================== DROPDOWN ==================== -->
@@ -175,25 +224,52 @@
     <h2>Dropdown</h2>
     <div class="demo-row">
       <div class="dropdown">
-        <button class="dropdown-toggle" data-ct-toggle="dropdown">Actions</button>
+        <button class="dropdown-toggle" data-ct-toggle="dropdown">Reports</button>
         <div class="dropdown-menu">
-          <a href="#" class="dropdown-item">Edit</a>
-          <a href="#" class="dropdown-item">Duplicate</a>
+          <a href="analytics-dashboard.html" class="dropdown-item">Dashboard</a>
+          <a href="data-explorer.html" class="dropdown-item">Data explorer</a>
           <div class="dropdown-divider"></div>
-          <a href="#" class="dropdown-item">Delete</a>
+          <a href="analytical-article.html" class="dropdown-item">Report article</a>
         </div>
       </div>
 
       <div class="dropdown">
         <button class="dropdown-toggle" data-ct-toggle="dropdown">Settings</button>
         <div class="dropdown-menu">
-          <a href="#" class="dropdown-item">Profile</a>
-          <a href="#" class="dropdown-item">Preferences</a>
-          <a href="#" class="dropdown-item">Logout</a>
+          <a href="social-links.html" class="dropdown-item">Profile</a>
+          <a href="controls.html#digest-options" class="dropdown-item">Preferences</a>
+          <a href="form.html" class="dropdown-item">Forms</a>
         </div>
       </div>
     </div>
     <p style="color: var(--text-secondary); font-size: 0.9rem;">Click outside to close. Multiple dropdowns don't conflict.</p>
+    <details class="usage">
+      <summary>Usage</summary>
+      <pre><code>&lt;div style="display:flex;gap:1rem;flex-wrap:wrap"&gt;
+  &lt;div class="dropdown"&gt;
+    &lt;button class="dropdown-toggle" data-ct-toggle="dropdown"&gt;Reports&lt;/button&gt;
+    &lt;div class="dropdown-menu"&gt;
+      &lt;a href="analytics-dashboard.html" class="dropdown-item"&gt;Dashboard&lt;/a&gt;
+      &lt;a href="data-explorer.html" class="dropdown-item"&gt;Data explorer&lt;/a&gt;
+      &lt;div class="dropdown-divider"&gt;&lt;/div&gt;
+      &lt;a href="analytical-article.html" class="dropdown-item"&gt;Report article&lt;/a&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;div class="dropdown"&gt;
+    &lt;button class="dropdown-toggle" data-ct-toggle="dropdown"&gt;Settings&lt;/button&gt;
+    &lt;div class="dropdown-menu"&gt;
+      &lt;a href="social-links.html" class="dropdown-item"&gt;Profile&lt;/a&gt;
+      &lt;a href="controls.html#digest-options" class="dropdown-item"&gt;Preferences&lt;/a&gt;
+      &lt;a href="form.html" class="dropdown-item"&gt;Forms&lt;/a&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;script type="module"&gt;
+  import '@whykusanagi/corrupted-theme/components-js';
+&lt;/script&gt;</code></pre>
+    </details>
   </div>
 
   <!-- ==================== TABS ==================== -->
@@ -201,7 +277,7 @@
     <h2>Tabs</h2>
     <div class="tabs">
       <button class="tab active" data-ct-target="#tab-overview">Overview</button>
-      <button class="tab" data-ct-target="#tab-code">Code</button>
+      <button class="tab" data-ct-target="#tab-code">Panel IDs</button>
       <button class="tab" data-ct-target="#tab-api">API</button>
     </div>
 
@@ -213,11 +289,8 @@
     </div>
     <div class="tab-content" id="tab-code">
       <div class="glass-card" style="padding: 1.5rem; margin-top: var(--spacing-md);">
-        <h3>Code Example</h3>
-        <pre><code>&lt;div class="tabs"&gt;
-  &lt;button class="tab active" data-ct-target="#panel-1"&gt;Tab 1&lt;/button&gt;
-  &lt;button class="tab" data-ct-target="#panel-2"&gt;Tab 2&lt;/button&gt;
-&lt;/div&gt;</code></pre>
+        <h3>Tabs</h3>
+        <p>Each tab points to its panel using the panel ID.</p>
       </div>
     </div>
     <div class="tab-content" id="tab-api">
@@ -226,6 +299,37 @@
         <p>Import <code>destroyComponents()</code> to tear down all managers.</p>
       </div>
     </div>
+    <details class="usage">
+      <summary>Usage</summary>
+      <pre><code>&lt;div class="tabs"&gt;
+  &lt;button class="tab active" data-ct-target="#tab-overview"&gt;Overview&lt;/button&gt;
+  &lt;button class="tab" data-ct-target="#tab-code"&gt;Panel IDs&lt;/button&gt;
+  &lt;button class="tab" data-ct-target="#tab-api"&gt;API&lt;/button&gt;
+&lt;/div&gt;
+
+&lt;div class="tab-content active" id="tab-overview"&gt;
+  &lt;div class="glass-card" style="padding: 1.5rem; margin-top: var(--spacing-md);"&gt;
+    &lt;h3&gt;Overview&lt;/h3&gt;
+    &lt;p&gt;Tabs switch between panels using &lt;code&gt;data-ct-target&lt;/code&gt; pointing to panel IDs.&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;div class="tab-content" id="tab-code"&gt;
+  &lt;div class="glass-card" style="padding: 1.5rem; margin-top: var(--spacing-md);"&gt;
+    &lt;h3&gt;Tabs&lt;/h3&gt;
+    &lt;p&gt;Each tab points to its panel using the panel ID.&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;div class="tab-content" id="tab-api"&gt;
+  &lt;div class="glass-card" style="padding: 1.5rem; margin-top: var(--spacing-md);"&gt;
+    &lt;h3&gt;API Reference&lt;/h3&gt;
+    &lt;p&gt;Import &lt;code&gt;destroyComponents()&lt;/code&gt; to tear down all managers.&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;script type="module"&gt;
+  import '@whykusanagi/corrupted-theme/components-js';
+&lt;/script&gt;</code></pre>
+    </details>
   </div>
 
   <!-- ==================== COLLAPSE ==================== -->
@@ -238,6 +342,20 @@
         <p>The existing <code>.collapse.show</code> CSS class controls visibility.</p>
       </div>
     </div>
+    <details class="usage">
+      <summary>Usage</summary>
+      <pre><code>&lt;button class="btn secondary" data-ct-toggle="collapse" data-ct-target="#collapse-details"&gt;Toggle Details&lt;/button&gt;
+&lt;div class="collapse" id="collapse-details" style="margin-top: var(--spacing-md);"&gt;
+  &lt;div class="glass-card" style="padding: 1.5rem;"&gt;
+    &lt;p&gt;This section is toggled via &lt;code&gt;data-ct-toggle="collapse"&lt;/code&gt;.&lt;/p&gt;
+    &lt;p&gt;The existing &lt;code&gt;.collapse.show&lt;/code&gt; CSS class controls visibility.&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;script type="module"&gt;
+  import '@whykusanagi/corrupted-theme/components-js';
+&lt;/script&gt;</code></pre>
+    </details>
   </div>
 
   <!-- ==================== ACCORDION ==================== -->
@@ -245,24 +363,51 @@
     <h2>Accordion</h2>
     <div class="accordion">
       <div class="accordion-item active">
-        <div class="accordion-header">What is Corrupted Theme?</div>
+        <button type="button" class="accordion-header">What is Corrupted Theme?</button>
         <div class="accordion-body">
           <p>A visual aesthetic NPM package simulating neural corruption, data degradation, and system instability.</p>
         </div>
       </div>
       <div class="accordion-item">
-        <div class="accordion-header">How do I install it?</div>
+        <button type="button" class="accordion-header">How do I install it?</button>
         <div class="accordion-body">
           <p><code>npm install @whykusanagi/corrupted-theme</code></p>
         </div>
       </div>
       <div class="accordion-item">
-        <div class="accordion-header">Does it require JavaScript?</div>
+        <button type="button" class="accordion-header">Does it require JavaScript?</button>
         <div class="accordion-body">
           <p>CSS works standalone. JavaScript adds interactivity (accordion toggle, modal, dropdown, etc.).</p>
         </div>
       </div>
     </div>
+    <details class="usage">
+      <summary>Usage</summary>
+      <pre><code>&lt;div class="accordion"&gt;
+  &lt;div class="accordion-item active"&gt;
+    &lt;button type="button" class="accordion-header"&gt;What is Corrupted Theme?&lt;/button&gt;
+    &lt;div class="accordion-body"&gt;
+      &lt;p&gt;A visual aesthetic NPM package simulating neural corruption, data degradation, and system instability.&lt;/p&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class="accordion-item"&gt;
+    &lt;button type="button" class="accordion-header"&gt;How do I install it?&lt;/button&gt;
+    &lt;div class="accordion-body"&gt;
+      &lt;p&gt;&lt;code&gt;npm install @whykusanagi/corrupted-theme&lt;/code&gt;&lt;/p&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class="accordion-item"&gt;
+    &lt;button type="button" class="accordion-header"&gt;Does it require JavaScript?&lt;/button&gt;
+    &lt;div class="accordion-body"&gt;
+      &lt;p&gt;CSS works standalone. JavaScript adds interactivity (accordion toggle, modal, dropdown, etc.).&lt;/p&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;script type="module"&gt;
+  import '@whykusanagi/corrupted-theme/components-js';
+&lt;/script&gt;</code></pre>
+    </details>
   </div>
 
   <!-- ==================== CAROUSEL ==================== -->
@@ -275,6 +420,20 @@
         <div class="carousel-slide">Slide 3 — System Instability</div>
       </div>
     </div>
+    <details class="usage">
+      <summary>Usage</summary>
+      <pre><code>&lt;div class="carousel" data-ct-autoplay data-ct-interval="4000"&gt;
+  &lt;div class="carousel-inner"&gt;
+    &lt;div class="carousel-slide active"&gt;Slide 1 — Corruption Injection&lt;/div&gt;
+    &lt;div class="carousel-slide"&gt;Slide 2 — Neural Degradation&lt;/div&gt;
+    &lt;div class="carousel-slide"&gt;Slide 3 — System Instability&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;script type="module"&gt;
+  import '@whykusanagi/corrupted-theme/carousel';
+&lt;/script&gt;</code></pre>
+    </details>
   </div>
 
   <!-- ==================== TOAST ==================== -->
@@ -283,15 +442,23 @@
     <div class="demo-row">
       <button class="btn" onclick="window._showToast('success')">Success</button>
       <button class="btn secondary" onclick="window._showToast('warning')">Warning</button>
-      <button class="btn" style="background: var(--accent-secondary);" onclick="window._showToast('error')">Error</button>
+      <button class="btn secondary" onclick="window._showToast('error')">Error</button>
       <button class="btn ghost" onclick="window._showToast('info')">Info</button>
     </div>
+    <details class="usage">
+      <summary>Usage</summary>
+      <pre><code>&lt;button class="btn" id="notify"&gt;Success&lt;/button&gt;
+&lt;script type="module"&gt;
+  import { toast } from '@whykusanagi/corrupted-theme/components-js';
+  document.querySelector('#notify').onclick = () =&gt; toast.success('This is a success notification.');
+&lt;/script&gt;</code></pre>
+    </details>
   </div>
-</div>
+</main>
 
 <!-- Scripts -->
 <script type="module">
-  import { showToast, toast } from '../src/lib/components.js';
+  import { toast } from '../src/lib/components.js';
   import '../src/lib/carousel.js'; // Auto-initializes carousels with data-ct-autoplay
 
   // Toast demo helper

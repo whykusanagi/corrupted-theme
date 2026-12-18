@@ -19,9 +19,12 @@
  *
  * @example Background seal
  *   import { AbyssalSeal } from '@whykusanagi/corrupted-theme/abyssal-seal';
- *   // plus <link rel="stylesheet" href="…/src/css/abyssal-seal.css">
+ *   import '@whykusanagi/corrupted-theme/abyssal-seal-css';
+ *   // The SVG fills its positioned parent. Give the parent a size before mounting.
+ *   // <div style="position:relative;width:min(100%,15rem);aspect-ratio:1"><svg id="seal"></svg></div>
+ *   const svgEl = document.querySelector('#seal');
  *   const seal = new AbyssalSeal(svgEl, { legendTop: 'SEAL OF THE ARCHIVE', palette: 'gold', seed: 7 });
- *   seal.init().resize(svgEl.clientWidth, svgEl.clientHeight).setActive(true).play();
+ *   seal.init().setActive(true).play();
  *
  * @example Deterministic video export (frame-locked)
  *   import { seekAnimations } from '@whykusanagi/corrupted-theme/time-utils';
@@ -41,20 +44,23 @@
 
 import { seededRandom } from '../core/random-utils.js';
 import { pickSeededPhrase } from './_overlay-shared.js';
+import { mount } from './_view.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const MONO = '"Courier New", Monaco, monospace';
 const C = 540;                       // authored canvas centre (1080 x 1080)
 
 /**
- * Built-in palettes, locked by docs/rfcs/RFC-0001-abyssal-seal-palettes.md.
+ * Built-in palettes, pinned by the palette tests.
  * Pick one by name (options.palette). Do not add or retune values here without
- * updating the RFC, the pinned test and the colour-sweep exceptions.
+ * updating the pinned test and the colour-sweep exceptions.
  */
 export const SEAL_PALETTES = Object.freeze({
   abyss: Object.freeze({ pink: '#ff82d9', violet: '#b08aff', iceCyan: '#7ef0ff', cyan: '#00ffff', plum: '#3a1828', accent: '#d94f90', white: '#ffffff' }),
   gold: Object.freeze({ pink: '#ffd36b', violet: '#c9a227', iceCyan: '#ffe9a0', cyan: '#fff1b8', plum: '#3a2a10', accent: '#e0b040', white: '#fffaf0' }),
   crimson: Object.freeze({ pink: '#ff3b5c', violet: '#a0182e', iceCyan: '#ff8095', cyan: '#ffb3c0', plum: '#3a0810', accent: '#d0203a', white: '#fff0f2' }),
+  ink: Object.freeze({ pink: '#7a0f26', violet: '#7a0f26', iceCyan: '#7a0f26', cyan: '#7a0f26', plum: '#7a0f26', accent: '#7a0f26', white: '#7a0f26' }),
+  gilt: Object.freeze({ pink: '#c2921d', violet: '#a87a16', iceCyan: '#d2aa3c', cyan: '#b8891c', plum: '#b98a1c', accent: '#c2921d', white: '#8a610a' }),
 });
 
 const DEFAULT_TYPING = { type: 2.2, holdLatin: 2.6, resolve: 1.4, holdEnglish: 4.0 };
@@ -139,7 +145,8 @@ export function mottoCycle(typing = DEFAULT_TYPING) {
  * @param {string|null} [options.sigilHref=null] - Centre image (tinted via its alpha); null = a 4-point star
  * @param {string|null} [options.sigilColor=null] - Sigil tint; null = colors.pink
  * @param {boolean} [options.talons=true] - Rosary+key (left) and lightning cables (right)
- * @param {'abyss'|'gold'|'crimson'} [options.palette='abyss'] - Built-in palette, locked by RFC-0001; exact hexes are exported as SEAL_PALETTES. Unknown names throw RangeError
+ * @param {'abyss'|'gold'|'crimson'|'ink'|'gilt'} [options.palette='abyss'] - Built-in palette, exact hexes are exported as SEAL_PALETTES. Unknown names throw RangeError
+ * @param {boolean} [options.flat=false] - Still print mode with any palette: no halo or plate fill, full opacity, no animations, and an immediate English motto without a cursor. Glow filters are unchanged
  * @param {object}  [options.colors] - One-off tint overrides applied on top of the palette
  * @param {number}  [options.size=0.96] - Seal diameter as a fraction of min(W,H)
  * @param {number}  [options.rotationSpeed=1] - Ring rotation multiplier
@@ -165,6 +172,7 @@ export class AbyssalSeal {
       sigilColor: options.sigilColor ?? null,
       talons:     options.talons ?? true,
       palette,
+      flat:       options.flat ?? false,
       colors:     { ...SEAL_PALETTES[palette], ...(options.colors || {}) },
       size:       options.size ?? 0.96,
       rotationSpeed: options.rotationSpeed ?? 1,
@@ -257,7 +265,7 @@ export class AbyssalSeal {
 
   /** Drive seek() from requestAnimationFrame (live use). @returns {this} */
   play() {
-    if (this._raf || typeof requestAnimationFrame !== 'function') return this;
+    if (this.options.flat || this._raf || typeof requestAnimationFrame !== 'function') return this;
     const t0 = performance.now();
     const step = () => {
       if (this._raf === null || this._destroyed) return;   // stop()/destroy() ran mid-frame
@@ -302,13 +310,17 @@ export class AbyssalSeal {
   }
 
   _rebuild() {
-    const svg = this.svg, P = this.options.colors, id = this._id;
+    const svg = this.svg, P = this.options.colors, id = this._id, flat = this.options.flat;
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     svg.setAttribute('viewBox', `0 0 ${this.currentW} ${this.currentH}`);
 
     const el = (name, attrs, parent) => {
       const n = document.createElementNS(SVG_NS, name);
-      for (const [k, v] of Object.entries(attrs)) if (v !== undefined && v !== null) n.setAttribute(k, String(v));
+      for (const [k, v] of Object.entries(attrs)) {
+        // All generated classes control animation; omit fixed opacity too for print.
+        if (flat && (k === 'class' || k === 'opacity')) continue;
+        if (v !== undefined && v !== null) n.setAttribute(k, String(v));
+      }
       parent.appendChild(n);
       return n;
     };
@@ -359,7 +371,7 @@ export class AbyssalSeal {
     });
     legend(this.options.legendTop, `${id}-top`, 44, 10, P.white);
     const bot = legend(this._motto.latin, `${id}-bot`, 27, 9, P.iceCyan);
-    for (const x of [C - 452, C + 452]) el('path', { d: star(16), transform: `translate(${x},${C})`, fill: P.white, class: 'abyssal-seal-twinkle', filter: GLOW }, root);
+    for (const x of [C - 452, C + 452]) el('path', { d: star(16), transform: `translate(${x},${C})`, fill: P.white, class: 'abyssal-seal-twinkle abyssal-seal-star', filter: GLOW }, root);
 
     // ---- outer data band
     el('circle', { cx: C, cy: C, r: 392, fill: 'none', stroke: P.violet, 'stroke-width': 1.5 }, root);
@@ -368,7 +380,7 @@ export class AbyssalSeal {
     el('textPath', { href: `#${id}-data` }, dt).textContent = this._dataRing;
 
     // ---- field: halo, mandorla, dashed quadrant arcs, inner band
-    el('circle', { cx: C, cy: C, r: 340, fill: `url(#${id}-halo)` }, root);
+    if (!flat) el('circle', { cx: C, cy: C, r: 340, fill: `url(#${id}-halo)` }, root);
     const ves = `M ${C} ${C - 300} Q ${C + 250} ${C} ${C} ${C + 300} Q ${C - 250} ${C} ${C} ${C - 300} Z`;
     el('path', { d: ves, fill: 'none', stroke: P.iceCyan, 'stroke-width': 1.5, opacity: 0.8 }, root);
     el('path', { d: ves, fill: 'none', stroke: P.pink, 'stroke-width': 1, opacity: 0.5, transform: `rotate(90 ${C} ${C})` }, root);
@@ -387,7 +399,7 @@ export class AbyssalSeal {
     const starCols = [P.white, P.cyan, P.pink, P.iceCyan];
     this.options.lawLabels.slice(0, 6).forEach((label, i) => {
       const a = ((-145 + i * 22) * Math.PI) / 180, x = C + Math.cos(a) * 262, y = C + 20 + Math.sin(a) * 262;
-      el('path', { d: star(15), transform: `translate(${x},${y})`, fill: starCols[i % 4], class: 'abyssal-seal-twinkle', style: `animation-delay:${-i * 0.4}s`, filter: GLOW }, root);
+      el('path', { d: star(15), transform: `translate(${x},${y})`, fill: starCols[i % 4], class: 'abyssal-seal-twinkle abyssal-seal-star', style: `animation-delay:${-i * 0.4}s`, filter: GLOW }, root);
       el('text', { x, y: y + 30, 'font-family': MONO, 'font-size': 14, 'text-anchor': 'middle', fill: P.iceCyan, 'letter-spacing': 2 }, root).textContent = label;
     });
 
@@ -403,15 +415,15 @@ export class AbyssalSeal {
     // ---- motto plate
     const W = 520, H = 50, y = C + 150;
     el('path', { d: `M ${C - W / 2 + 14} ${y} H ${C + W / 2 - 14} L ${C + W / 2} ${y + 14} V ${y + H - 14} L ${C + W / 2 - 14} ${y + H} H ${C - W / 2 + 14} L ${C - W / 2} ${y + H - 14} V ${y + 14} Z`,
-      fill: 'rgba(15,15,26,.88)', stroke: P.cyan, 'stroke-width': 2, filter: GLOW }, root);
+      fill: flat ? 'none' : 'rgba(15,15,26,.88)', stroke: P.cyan, 'stroke-width': 2, filter: GLOW }, root);
     el('rect', { x: C - W / 2 + 10, y: y + H - 6, width: (W - 20) * 0.72, height: 2, fill: P.pink }, root);
     el('text', { x: C, y: y + H / 2 + 1, 'font-family': MONO, 'font-size': 22, 'font-weight': 'bold', 'letter-spacing': 3, 'text-anchor': 'middle', 'dominant-baseline': 'middle', fill: P.white }, root).textContent = this.options.plate;
     el('text', { x: C, y: y + H + 24, 'font-family': MONO, 'font-size': 13, 'letter-spacing': 4, 'text-anchor': 'middle', fill: P.violet }, root).textContent = this.options.tagline;
 
     // ---- typed motto. Widths are measured lazily on the first seek(): text has no
     // layout while the svg is display:none, which is the state right after init().
-    this._typed = { paths: bot, botPath, latStart: null, engStart: null };
-    for (const tp of bot) tp.textContent = this._motto.latin;
+    this._typed = flat ? null : { paths: bot, botPath, latStart: null, engStart: null };
+    for (const tp of bot) tp.textContent = flat ? this._motto.english : this._motto.latin;
   }
 
   /** Where each motto line starts when centred WITHOUT a cursor; null if no layout yet. */
@@ -468,6 +480,55 @@ export class AbyssalSeal {
         class: 'abyssal-seal-twinkle', style: `animation-delay:${-i * 0.3}s` }, T);
     }
   }
+}
+
+/**
+ * Mount the gallery's decorative seal and engraved lines in a PageHeader visual slot.
+ * Load the theme and abyssal-seal-css. Destroy this view before destroying its header.
+ * @param {HTMLElement} host - The visual slot, or an empty child of it when controls share the slot
+ * @param {object} [options] - AbyssalSeal options. Omit flat to respect reduced motion and use still print palettes.
+ * @returns {object} The seal instance and an idempotent destroy() that restores the host
+ */
+export function mountHeaderSeal(host, options = {}) {
+  const doc = host.ownerDocument;
+  const svgNode = tag => doc.createElementNS('http://www.w3.org/2000/svg', tag);
+  const svg = svgNode('svg');
+  const paper = ['ink', 'gilt'].includes(options.palette);
+  const flat = options.flat ?? (paper || !!doc.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  const seal = new AbyssalSeal(svg, { seed: 7, size: .93, legendTop: 'CORRUPTED THEME', ...options, flat });
+  const release = mount(host, fragment => {
+    const frame = doc.createElement('div');
+    frame.className = 'ct-header-seal';
+    if (paper) frame.classList.add('is-paper');
+    frame.setAttribute('aria-hidden', 'true');
+    frame.append(svg);
+    const waves = svgNode('svg');
+    waves.setAttribute('aria-hidden', 'true');
+    waves.setAttribute('class', 'ct-header-waves');
+    waves.setAttribute('viewBox', '0 0 1100 440');
+    waves.setAttribute('preserveAspectRatio', 'none');
+    const path = svgNode('path');
+    const lines = [];
+    for (let j = 0; j < 56; j++) {
+      for (let x = 0; x <= 1100; x += 5) {
+        const y = 248 + 1.5 * (j - 28) + 62 * Math.sin(x / 95 + j / 31)
+          + 54 * Math.cos(x / 152 - j / 21) + 27 * Math.sin(x / 65 - j / 25);
+        lines.push((x ? 'L' : 'M') + x + ' ' + y.toFixed(1));
+      }
+    }
+    path.setAttribute('d', lines.join(''));
+    waves.append(path);
+    fragment.append(waves, frame);
+    seal.init().setActive(true);
+  });
+  seal.play();
+  let active = true;
+  return { seal, destroy() {
+    if (!active) return;
+    active = false;
+    seal.destroy();
+    release();
+  }};
 }
 
 export default AbyssalSeal;

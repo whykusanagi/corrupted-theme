@@ -3,32 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="../assets/mark.svg">
   <title>Animation Blocks - Corrupted Theme</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" integrity="sha384-blOohCVdhjmtROpu8+CfTnUWham9nkX7P7OZQMst+RUnhtoY/9qemFAkIKOYxDI3" crossorigin="anonymous">
   <link rel="stylesheet" href="../../src/css/theme.css">
   <style>
-    .container {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: var(--spacing-lg);
-    }
-
-    .example-group {
-      margin-bottom: var(--spacing-2xl);
-      background: var(--glass);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-    }
-
-    .example-group h3 {
-      color: var(--accent);
-      margin: 0;
-      font-size: 1rem;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-    }
-
     .block-header {
       display: flex;
       align-items: center;
@@ -40,7 +19,7 @@
 
     .block-meta {
       font-size: 0.75rem;
-      color: var(--text-muted);
+      color: var(--text-secondary);
     }
 
     /* Demo stage — all animation-blocks append children here */
@@ -71,7 +50,7 @@
     }
 
     .status-text {
-      color: var(--text-muted);
+      color: var(--text-secondary);
       font-size: 0.75rem;
       align-self: center;
       margin-left: auto;
@@ -89,14 +68,17 @@
       100% { background-position: 0 100%; }
     }
   </style>
+  <link rel="stylesheet" href="../assets/catalog.css">
+  <link rel="stylesheet" href="../assets/usage.css">
 </head>
 <body>
   <!-- Global Navigation -->
   <nav class="navbar">
-    <div class="navbar-content">
+    <div class="navbar-content" data-ct-nav data-ct-site>
       <a href="../../index.html" class="navbar-logo">
         <i class="fas fa-palette"></i> Corrupted Theme
       </a>
+      <button type="button" class="navbar-toggle">Menu</button>
       <ul class="navbar-links">
         <li><a href="../../index.html"><i class="fas fa-home"></i> Home</a></li>
         <li class="has-submenu">
@@ -106,15 +88,15 @@
           </a>
           <div class="submenu">
             <a href="../showcase-complete.html"><i class="fas fa-layer-group"></i> All Components</a>
-            <a href="../showcase-complete.html#glass"><i class="fas fa-square"></i> Glass</a>
+            <a href="../page-header.html"><i class="fas fa-heading"></i> Page header</a>
             <a href="../button.html"><i class="fas fa-hand-pointer"></i> Buttons</a>
             <a href="../card.html"><i class="fas fa-clone"></i> Cards</a>
-            <a href="../form.html"><i class="fas fa-edit"></i> Forms</a>
+            <a href="../form.html"><i class="fas fa-pen-to-square"></i> Forms</a>
             <a href="../layout.html"><i class="fas fa-columns"></i> Layouts</a>
-            <a href="../editorial.html"><i class="fas fa-newspaper"></i> Editorial & Data</a>
-            <a href="../http-errors.html"><i class="fas fa-triangle-exclamation"></i> HTTP Error Pages</a>
-            <a href="../components/showcase.html"><i class="fas fa-th-large"></i> Widgets</a>
-            <a href="../showcase-complete.html#api-docs"><i class="fas fa-code"></i> API Docs</a>
+            <a href="../responsive-nav.html"><i class="fas fa-bars"></i> Responsive navigation</a>
+            <a href="../interactive-components.html"><i class="fas fa-sliders"></i> Interactive controls</a>
+            <a href="../controls.html"><i class="fas fa-sliders"></i> Control groups</a>
+            <a href="../api-docs.html"><i class="fas fa-code"></i> API documentation</a>
           </div>
         </li>
         <li class="has-submenu">
@@ -123,68 +105,104 @@
             <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
           </a>
           <div class="submenu">
-            <a href="../extensions-showcase.html"><i class="fas fa-list"></i> All Extensions</a>
-            <a href="../extensions-showcase.html#gallery"><i class="fas fa-images"></i> Gallery</a>
-            <a href="../extensions-showcase.html#lightbox"><i class="fas fa-expand"></i> Lightbox</a>
-            <a href="../extensions-showcase.html#nsfw"><i class="fas fa-eye-slash"></i> NSFW Blur</a>
-            <a href="../extensions-showcase.html#social"><i class="fas fa-share-alt"></i> Social Links</a>
-            <a href="../extensions-showcase.html#countdown"><i class="fas fa-hourglass-half"></i> Countdown</a>
+            <a href="../extensions-showcase.html"><i class="fas fa-layer-group"></i> All Extensions</a>
+            <a href="../gallery.html"><i class="fas fa-images"></i> Gallery</a>
+            <a href="../lightbox.html"><i class="fas fa-expand"></i> Lightbox</a>
+            <a href="../nsfw-blur.html"><i class="fas fa-eye-slash"></i> NSFW Content Blur</a>
+            <a href="../social-links.html"><i class="fas fa-share-alt"></i> Social links</a>
+            <a href="../countdown.html"><i class="fas fa-hourglass-half"></i> Countdown</a>
+            <a href="../basic/multi-gallery.html"><i class="fas fa-images"></i> Multiple galleries</a>
+            <a href="../components/showcase.html"><i class="fas fa-th-large"></i> Widgets</a>
+            <a href="../http-errors.html"><i class="fas fa-triangle-exclamation"></i> HTTP Error Pages</a>
+            <a href="../components/utilities.html"><i class="fas fa-wrench"></i> Utilities</a>
           </div>
         </li>
         <li class="has-submenu">
-          <a href="../index.html">
+          <a href="../data.html">
+            <i class="fas fa-chart-line"></i> Data
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="../data.html"><i class="fas fa-layer-group"></i> All Data</a>
+            <a href="../component-gallery.html"><i class="fas fa-layer-group"></i> Component gallery</a>
+            <a href="../data-table.html"><i class="fas fa-table"></i> Data table</a>
+            <a href="../trend-chart.html"><i class="fas fa-chart-line"></i> Trend chart</a>
+            <a href="../heatmap.html"><i class="fas fa-border-all"></i> Heatmap</a>
+            <a href="../data-explorer.html"><i class="fas fa-table-list"></i> Data explorer</a>
+            <a href="../analytics-dashboard.html"><i class="fas fa-chart-pie"></i> Analytics dashboard</a>
+            <a href="../analytical-article.html"><i class="fas fa-newspaper"></i> Report article</a>
+            <a href="../editorial.html"><i class="fas fa-paragraph"></i> Editorial elements</a>
+            <a href="../corrupted-graph.html"><i class="fas fa-circle-nodes"></i> Network graph</a>
+          </div>
+        </li>
+        <li class="has-submenu">
+          <a href="../games.html">
+            <i class="fas fa-gamepad"></i> Games
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="../games.html"><i class="fas fa-layer-group"></i> All Games</a>
+            <a href="../game-guide.html"><i class="fas fa-gamepad"></i> Game guide presets</a>
+            <a href="../game-palettes.html"><i class="fas fa-gem"></i> Rarity & elements</a>
+            <a href="../nikke-team-builder.html"><i class="fas fa-users"></i> Team builder</a>
+          </div>
+        </li>
+        <li class="has-submenu">
+          <a href="../effects.html">
             <i class="fas fa-wand-magic-sparkles"></i> Effects
             <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
           </a>
           <div class="submenu">
-            <a href="../corrupted-flares.html"><i class="fas fa-wand-magic-sparkles"></i> Corrupted Flares</a>
-            <a href="../corrupted-flares-in-situ.html"><i class="fas fa-image"></i> Flares In Situ</a>
-            <a href="../micro-gfx.html"><i class="fas fa-vector-square"></i> MicroGfx Posters</a>
-            <a href="../corrupted-globe.html"><i class="fas fa-globe"></i> Corrupted Globe</a>
-            <a href="../corrupted-graph.html"><i class="fas fa-circle-nodes"></i> Corrupted Graph</a>
-            <a href="../corrupted-mandala.html"><i class="fas fa-dharmachakra"></i> Corrupted Mandala</a>
-            <a href="../abyssal-seal.html"><i class="fas fa-stamp"></i> Abyssal Seal</a>
-            <a href="../glitch-stagger-grid.html"><i class="fas fa-border-all"></i> Glitch Stagger Grid</a>
-            <a href="../basic/corrupted-text.html"><i class="fas fa-terminal"></i> Character Corruption</a>
-            <a href="../index.html"><i class="fas fa-ellipsis"></i> Browse all →</a>
+            <a href="../effects.html"><i class="fas fa-layer-group"></i> All Effects</a>
+            <a href="../abyssal-seal.html"><i class="fas fa-stamp"></i> Abyssal seal</a>
+            <a href="../corrupted-mandala.html"><i class="fas fa-dharmachakra"></i> Mandala</a>
+            <a href="../corrupted-flares.html"><i class="fas fa-sun"></i> Flares</a>
+            <a href="../text-effects.html"><i class="fas fa-language"></i> Text effects</a>
+            <a href="../basic/corrupted-text.html"><i class="fas fa-terminal"></i> Character corruption</a>
+            <a href="../basic/typing-animation.html"><i class="fas fa-keyboard"></i> Typing animation</a>
+            <a href="../advanced/decrypt-reveal.html"><i class="fas fa-unlock"></i> Decrypt reveal</a>
+            <a href="../advanced/glsl-vortex.html"><i class="fas fa-hurricane"></i> GLSL vortex</a>
+            <a href="../advanced/particles-bg.html"><i class="fas fa-atom"></i> Particle field</a>
           </div>
         </li>
         <li class="has-submenu">
-          <a href="../stream-overlays.html" class="active">
-            <i class="fas fa-broadcast-tower"></i> Stream & Video
+          <a href="../stream.html" class="active">
+            <i class="fas fa-broadcast-tower"></i> Stream
             <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
           </a>
           <div class="submenu">
-            <a href="../stream-overlays.html"><i class="fas fa-broadcast-tower"></i> Stream Overlays</a>
-            <a href="../canvas-seek.html"><i class="fas fa-clock-rotate-left"></i> Deterministic Frames</a>
-            <a href="../transitions.html"><i class="fas fa-random"></i> Canvas Transitions</a>
-            <a href="../animations.html"><i class="fas fa-th"></i> Animation Gallery</a>
-            <a href="index.html" class="active"><i class="fas fa-film"></i> Animation Blocks</a>
-            <a href="../corrupted-timeline.html"><i class="fas fa-stream"></i> Corrupted Timeline</a>
-            <a href="../advanced/crt-effects.html"><i class="fas fa-tv"></i> CRT Effects</a>
-            <a href="../audio-spectrum.html"><i class="fas fa-wave-square"></i> Audio Spectrum</a>
-            <a href="../lipsync.html"><i class="fas fa-microphone-lines"></i> Lipsync</a>
-            <a href="../index.html"><i class="fas fa-ellipsis"></i> Browse all →</a>
+            <a href="../stream.html"><i class="fas fa-layer-group"></i> All Stream & Video</a>
+            <a href="../stream-overlays.html"><i class="fas fa-broadcast-tower"></i> Stream overlays</a>
+            <a href="../animations.html"><i class="fas fa-film"></i> Animation gallery</a>
+            <a href="index.html" class="active" aria-current="page"><i class="fas fa-cubes"></i> Animation blocks</a>
+            <a href="../corrupted-timeline.html"><i class="fas fa-stream"></i> Timeline</a>
+            <a href="../canvas-seek.html"><i class="fas fa-clock-rotate-left"></i> Deterministic frames</a>
+            <a href="../transitions.html"><i class="fas fa-shuffle"></i> Canvas transitions</a>
+            <a href="../advanced/crt-effects.html"><i class="fas fa-tv"></i> CRT effects</a>
+            <a href="../audio-spectrum.html"><i class="fas fa-wave-square"></i> Audio spectrum</a>
+            <a href="../lipsync.html"><i class="fas fa-microphone-lines"></i> Lip sync</a>
           </div>
         </li>
-        <li><a href="https://github.com/whykusanagi/corrupted-theme/blob/main/docs/COMPONENTS_REFERENCE.md"><i class="fas fa-book"></i> Docs</a></li>
+        <li><a href="../docs.html#animation-blocks"><i class="fas fa-book"></i> Docs</a></li>
       </ul>
     </div>
+    <script type="module" src="../assets/site-nav.js"></script>
   </nav>
 
-  <div class="container">
-    <h1><i class="fas fa-film"></i> Animation Blocks</h1>
-    <p style="color: var(--text-secondary); margin-bottom: var(--spacing-md);">
-      The 10 original animation block classes, each with a Start/Stop/Destroy lifecycle.
+  <main class="container specimen">
+    <header class="specimen-head">
+      <div class="ct-header-kicker">Corrupted theme / Motion</div>
+      <h1>Animation Blocks</h1>
+      <p>The 10 original animation block classes, each with a Start/Stop/Destroy lifecycle.
       All ship in <code>src/lib/animation-blocks.js</code>. 0.3.0 added 17 more classes to the
-      same module plus new components with their own demo pages:
-    </p>
-    <p style="margin-bottom: var(--spacing-2xl);">
+      same module plus new components with their own demo pages:</p>
+    </header>
+    <p class="hero-actions" style="margin-bottom: var(--spacing-2xl);">
       <a class="btn" href="../animations.html"><i class="fas fa-th"></i> Animation Gallery (all demos)</a>
-      <a class="btn" href="../transitions.html"><i class="fas fa-random"></i> Canvas Transitions</a>
-      <a class="btn" href="../stream-overlays.html"><i class="fas fa-broadcast-tower"></i> Stream Overlays</a>
-      <a class="btn" href="../corrupted-timeline.html"><i class="fas fa-stream"></i> Timeline</a>
-      <a class="btn" href="../glitch-stagger-grid.html"><i class="fas fa-border-all"></i> Stagger Grid</a>
+      <a class="btn secondary" href="../transitions.html"><i class="fas fa-random"></i> Canvas Transitions</a>
+      <a class="btn secondary" href="../stream-overlays.html"><i class="fas fa-broadcast-tower"></i> Stream Overlays</a>
+      <a class="btn secondary" href="../corrupted-timeline.html"><i class="fas fa-stream"></i> Timeline</a>
+      <a class="btn secondary" href="../glitch-stagger-grid.html"><i class="fas fa-border-all"></i> Stagger Grid</a>
     </p>
 
     <!-- ════════════════════════════════════════════════════════════════════
@@ -200,8 +218,8 @@
       <div class="demo-stage" id="demo-title-decoder"></div>
       <div class="block-controls">
         <button class="btn" id="btn-td-start">Start</button>
-        <button class="btn" id="btn-td-stop">Stop</button>
-        <button class="btn" id="btn-td-destroy">Destroy</button>
+        <button class="btn secondary" id="btn-td-stop">Stop</button>
+        <button class="btn ghost" id="btn-td-destroy">Destroy</button>
         <span class="status-text" id="status-td">idle</span>
       </div>
     </section>
@@ -218,8 +236,8 @@
       <div class="demo-stage" id="demo-progress-bar"></div>
       <div class="block-controls">
         <button class="btn" id="btn-pb-start">Start</button>
-        <button class="btn" id="btn-pb-stop">Stop</button>
-        <button class="btn" id="btn-pb-destroy">Destroy</button>
+        <button class="btn secondary" id="btn-pb-stop">Stop</button>
+        <button class="btn ghost" id="btn-pb-destroy">Destroy</button>
         <span class="status-text" id="status-pb">idle</span>
       </div>
     </section>
@@ -236,8 +254,8 @@
       <div class="demo-stage" id="demo-scanline"></div>
       <div class="block-controls">
         <button class="btn" id="btn-sl-start">Start</button>
-        <button class="btn" id="btn-sl-stop">Stop</button>
-        <button class="btn" id="btn-sl-destroy">Destroy</button>
+        <button class="btn secondary" id="btn-sl-stop">Stop</button>
+        <button class="btn ghost" id="btn-sl-destroy">Destroy</button>
         <span class="status-text" id="status-sl">idle</span>
       </div>
     </section>
@@ -254,8 +272,8 @@
       <div class="demo-stage demo-stage--tall" id="demo-terminal-boot"></div>
       <div class="block-controls">
         <button class="btn" id="btn-tb-start">Start</button>
-        <button class="btn" id="btn-tb-stop">Stop</button>
-        <button class="btn" id="btn-tb-destroy">Destroy</button>
+        <button class="btn secondary" id="btn-tb-stop">Stop</button>
+        <button class="btn ghost" id="btn-tb-destroy">Destroy</button>
         <span class="status-text" id="status-tb">idle</span>
       </div>
     </section>
@@ -272,8 +290,8 @@
       <div class="demo-stage" id="demo-glitch-pulse"></div>
       <div class="block-controls">
         <button class="btn" id="btn-gp-start">Start</button>
-        <button class="btn" id="btn-gp-stop">Stop</button>
-        <button class="btn" id="btn-gp-destroy">Destroy</button>
+        <button class="btn secondary" id="btn-gp-stop">Stop</button>
+        <button class="btn ghost" id="btn-gp-destroy">Destroy</button>
         <span class="status-text" id="status-gp">idle</span>
       </div>
     </section>
@@ -290,8 +308,8 @@
       <div class="demo-stage" id="demo-ascii-border"></div>
       <div class="block-controls">
         <button class="btn" id="btn-ab-start">Start</button>
-        <button class="btn" id="btn-ab-stop">Stop</button>
-        <button class="btn" id="btn-ab-destroy">Destroy</button>
+        <button class="btn secondary" id="btn-ab-stop">Stop</button>
+        <button class="btn ghost" id="btn-ab-destroy">Destroy</button>
         <span class="status-text" id="status-ab">idle</span>
       </div>
     </section>
@@ -308,8 +326,8 @@
       <div class="demo-stage demo-stage--tall" id="demo-sysdiag"></div>
       <div class="block-controls">
         <button class="btn" id="btn-sd-start">Start</button>
-        <button class="btn" id="btn-sd-stop">Stop</button>
-        <button class="btn" id="btn-sd-destroy">Destroy</button>
+        <button class="btn secondary" id="btn-sd-stop">Stop</button>
+        <button class="btn ghost" id="btn-sd-destroy">Destroy</button>
         <span class="status-text" id="status-sd">idle</span>
       </div>
     </section>
@@ -326,8 +344,8 @@
       <div class="demo-stage demo-stage--tall" id="demo-multibar"></div>
       <div class="block-controls">
         <button class="btn" id="btn-mb-start">Start</button>
-        <button class="btn" id="btn-mb-stop">Stop</button>
-        <button class="btn" id="btn-mb-destroy">Destroy</button>
+        <button class="btn secondary" id="btn-mb-stop">Stop</button>
+        <button class="btn ghost" id="btn-mb-destroy">Destroy</button>
         <span class="status-text" id="status-mb">idle</span>
       </div>
     </section>
@@ -344,8 +362,8 @@
       <div class="demo-stage" id="demo-datatx"></div>
       <div class="block-controls">
         <button class="btn" id="btn-dt-start">Start</button>
-        <button class="btn" id="btn-dt-stop">Stop</button>
-        <button class="btn" id="btn-dt-destroy">Destroy</button>
+        <button class="btn secondary" id="btn-dt-stop">Stop</button>
+        <button class="btn ghost" id="btn-dt-destroy">Destroy</button>
         <span class="status-text" id="status-dt">idle</span>
       </div>
     </section>
@@ -362,13 +380,27 @@
       <div class="demo-stage demo-stage--tall" id="demo-terminal-prompt"></div>
       <div class="block-controls">
         <button class="btn" id="btn-tp-start">Start</button>
-        <button class="btn" id="btn-tp-stop">Stop</button>
-        <button class="btn" id="btn-tp-destroy">Destroy</button>
+        <button class="btn secondary" id="btn-tp-stop">Stop</button>
+        <button class="btn ghost" id="btn-tp-destroy">Destroy</button>
         <span class="status-text" id="status-tp">idle</span>
       </div>
     </section>
 
-  </div>
+      <details class="usage">
+      <summary>Usage</summary>
+      <pre><code>&lt;div id="title-stage" style="position:relative; overflow:hidden; height:9rem; background:var(--bg)"&gt;&lt;/div&gt;
+&lt;button class="btn secondary" id="title-play"&gt;Play title&lt;/button&gt;
+
+&lt;script type="module"&gt;
+  import { TitleDecoder } from '@whykusanagi/corrupted-theme/animation-blocks';
+
+  const title = new TitleDecoder(document.querySelector('#title-stage'), {
+    finalText: 'CELESTE ONLINE', duration: 1800, fontSize: '20px'
+  });
+  document.querySelector('#title-play').onclick = () =&gt; { title.stop(); title.play(); };
+&lt;/script&gt;</code></pre>
+    </details>
+</main>
 
   <script type="module">
     import {

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <title>Equipment of the midnight sun</title>
+  <defs>
+    <linearGradient id="gem" x1=".3" x2=".7" y2="1">
+      <stop stop-color="#fff"/><stop offset=".38" stop-color="currentColor"/><stop offset="1" stop-color="#302044"/>
+    </linearGradient>
+    <linearGradient id="shadow" x2=".18" y2="1">
+      <stop stop-color="#545179"/><stop offset="1" stop-color="#111021"/>
+    </linearGradient>
+    <pattern id="stars" width="92" height="89" patternUnits="userSpaceOnUse">
+      <path d="M22 44h2m11 16h1m24-45h2m10 65h3" stroke="#fff" stroke-width="2"/>
+      <path d="M12 22l1 5 5 1-5 1-1 5-1-5-5-1 5-1Z" fill="currentColor"/>
+    </pattern>
+    <g id="back">
+      <path fill="url(#stars)" opacity=".5" d="M0 0h400v300H0z"/>
+      <g stroke="currentColor" fill="none">
+        <circle cx="200" cy="154" r="127" opacity=".5"/>
+        <circle cx="200" cy="154" r="134" stroke-width="3" stroke-dasharray="1 10" opacity=".75"/>
+        <path opacity=".5" d="M16 154h368M200 0v300M64 68l272 172M64 240l272-172"/>
+        <circle cx="200" cy="154" r="103" fill="currentColor" fill-opacity=".22" stroke-width="2"/>
+      </g>
+      <g fill="currentColor"><path d="M45 138l5 11 11 5-11 5-5 11-5-11-11-5 11-5ZM355 138l5 11 11 5-11 5-5 11-5-11-11-5 11-5Z"/></g>
+    </g>
+    <g id="relic">
+      <use href="#back"/>
+      <path fill="url(#shadow)" stroke="currentColor" stroke-width="5" d="M200 31l92 88-29 116-63 39-63-39-29-116Z"/>
+      <path fill="url(#gem)" stroke="#111029" stroke-width="6" d="M200 43l69 84-69 124-69-124Z"/>
+      <path fill="currentColor" stroke="#111029" stroke-width="5" d="M200 88l34 43-34 78-34-78Z"/>
+      <path fill="white" d="M200 100l8 26 25 8-25 7-8 33-8-33-25-7 25-8Z"/>
+    </g>
+  </defs>
+  <view id="ruby" viewBox="3200 0 400 300"/>
+  <view id="ice" viewBox="3600 0 400 300"/>
+  <view id="jade" viewBox="4000 0 400 300"/>
+  <view id="sun" viewBox="4400 0 400 300"/>
+  <use color="#ff829b" x="3200" href="#relic"/><use color="#88c7ff" x="3600" href="#relic"/>
+  <use color="#7de4c5" x="4000" href="#relic"/><use color="#ffbd78" x="4400" href="#relic"/>
+</svg>

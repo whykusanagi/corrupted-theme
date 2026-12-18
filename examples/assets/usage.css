@@ -1,0 +1,96 @@
+/* Site-wide disclosure for recipes. Native details keeps the sample readable offline. */
+details.usage {
+  min-width: 0;
+  max-width: 100%;
+  margin-block: 1rem;
+  border: 1px solid var(--panel-edge);
+  border-radius: var(--panel-radius);
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  font: .94rem/1.55 var(--font-body, system-ui, sans-serif);
+  overflow-wrap: anywhere;
+}
+details.usage > summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  min-height: 3rem;
+  padding: .7rem 1rem;
+  gap: .8rem;
+  font-weight: 600;
+  color: var(--text);
+}
+details.usage > summary::-webkit-details-marker { display: none; }
+details.usage > summary::before {
+  content: '</>';
+  color: var(--accent-light);
+  font: 600 .85rem var(--font-mono);
+}
+details.usage > summary::after {
+  content: '';
+  height: .52rem;
+  width: .52rem;
+  margin: 0 .3rem .25rem auto;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+details.usage[open] > summary::after { transform: rotate(225deg); margin-block: .25rem 0; }
+details.usage[open] > summary { border-bottom: 1px solid var(--panel-edge); }
+details.usage > summary:hover, details.usage[open] > summary { color: var(--accent-light); }
+details.usage > summary:focus-visible { outline: 2px solid var(--accent-light); outline-offset: 2px; }
+details.usage > :where(p, ul, .sample-head, output, a) { margin: .85rem 1rem; }
+details.usage > :where(output, a) { display: inline-block; }
+details.usage .usage-tools { display: flex; justify-content: flex-end; align-items: center; padding: .6rem 1rem 0; gap: .75rem; }
+details.usage .usage-tools span { font-size: .85rem; color: var(--text-secondary); }
+details.usage pre, details.usage pre code {
+  display: block;
+  max-width: 100%;
+  max-height: 30rem;
+  min-width: 0;
+  margin: 0;
+  padding: 1rem;
+  border: none;
+  border-radius: 0;
+  color: var(--text);
+  background: transparent;
+  font: .86rem/1.65 var(--font-mono);
+  white-space: pre;
+  overflow: auto;
+  text-align: left;
+  tab-size: 2;
+}
+details.usage pre code { padding: 0; max-height: none; overflow: visible; }
+@media print { details.usage .usage-tools { display: none; } }
+
+/* Keep six category menus on one row while leaving room for each disclosure. */
+@media (min-width: 769px) and (max-width: 860px) {
+  .ct-responsive-nav [data-ct-site] .navbar-links { gap: 0; }
+}
+@media (min-width: 769px) and (max-width: 1023px) {
+  .ct-responsive-nav [data-ct-site] .navbar-links > li:first-child { display: none; }
+  .ct-responsive-nav [data-ct-site] .navbar-links > li > a { font-size: .825rem; }
+}
+@media (min-width: 1200px) and (max-width: 1360px) {
+  .ct-responsive-nav [data-ct-site] .navbar-links { gap: .65rem; }
+  .ct-responsive-nav [data-ct-site] .navbar-links > li > a > i { display: none; }
+}
+
+/* Keep every menu entry reachable in short windows. */
+@media (min-width: 769px) {
+  .ct-responsive-nav [data-ct-site] .submenu {
+    max-height: calc(100dvh - var(--navbar-h) - 1.5rem);
+    overflow-y: auto;
+  }
+}
+
+.usage-wrap { width: min(100% - 2rem, 75rem); margin-inline: auto; }
+:is(.ui-layer, .overlay) > details.usage {
+  width: min(100%, 34rem);
+  pointer-events: auto;
+}
+.studio-tools.controls details.usage { width: 100%; flex: 0 0 auto; margin: 0; }
+.studio-tools.controls details.usage[open] pre { max-height: 40dvh; }
+.studio-tools.controls .usage-tools { flex-wrap: wrap; }

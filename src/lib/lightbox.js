@@ -212,7 +212,7 @@ export class Lightbox {
           <path d="M15 18l-6-6 6-6"/>
         </svg>
       </button>
-      <img class="lightbox-image" src="" alt="">
+      <img class="lightbox-image" alt="">
       <button class="lightbox-next" aria-label="Next image">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M9 18l6-6-6-6"/>

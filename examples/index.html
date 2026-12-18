@@ -3,437 +3,23 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Corrupted Theme - Design System</title>
-  <meta name="description" content="A dark, glassmorphic design system with pink/purple accents. Production-ready components for modern web applications.">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <link rel="icon" href="assets/mark.svg">
+  <title>Example directory – Corrupted Theme</title>
+  <meta name="description" content="Live examples of dark UI controls, data visualizations and motion effects for the web.">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" integrity="sha384-blOohCVdhjmtROpu8+CfTnUWham9nkX7P7OZQMst+RUnhtoY/9qemFAkIKOYxDI3" crossorigin="anonymous">
   <link rel="stylesheet" href="../src/css/theme.css">
-  <style>
-    /* ========== LANDING PAGE STYLES ========== */
-    :root {
-      --landing-max-width: 1400px;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      min-height: 100vh;
-    }
-
-    /* Hero Section */
-    .hero {
-      position: relative;
-      padding: 8rem var(--spacing-xl) 6rem;
-      text-align: center;
-      background: 
-        radial-gradient(ellipse at 20% 80%, rgba(217, 79, 144, 0.15) 0%, transparent 50%),
-        radial-gradient(ellipse at 80% 20%, rgba(139, 92, 246, 0.1) 0%, transparent 50%),
-        var(--bg);
-      overflow: hidden;
-    }
-
-    .hero::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-      opacity: 0.03;
-      pointer-events: none;
-    }
-
-    .hero-content {
-      position: relative;
-      max-width: 900px;
-      margin: 0 auto;
-      z-index: 1;
-    }
-
-    .hero-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--spacing-sm);
-      padding: var(--spacing-xs) var(--spacing-md);
-      background: rgba(217, 79, 144, 0.15);
-      border: 1px solid rgba(217, 79, 144, 0.3);
-      border-radius: var(--radius-full);
-      font-size: 0.85rem;
-      color: var(--accent-light);
-      margin-bottom: var(--spacing-lg);
-    }
-
-    .hero h1 {
-      font-size: clamp(2.5rem, 6vw, 4.5rem);
-      font-weight: 800;
-      line-height: 1.1;
-      margin-bottom: var(--spacing-lg);
-      background: linear-gradient(135deg, var(--text) 0%, var(--accent-light) 50%, var(--accent) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-
-    .hero-description {
-      font-size: 1.25rem;
-      color: var(--text-secondary);
-      max-width: 700px;
-      margin: 0 auto var(--spacing-xl);
-      line-height: 1.7;
-    }
-
-    .hero-actions {
-      display: flex;
-      gap: var(--spacing-md);
-      justify-content: center;
-      flex-wrap: wrap;
-    }
-
-    .hero-actions .btn {
-      padding: var(--spacing-md) var(--spacing-xl);
-      font-size: 1rem;
-      font-weight: 600;
-    }
-
-    .hero-actions .btn-secondary {
-      background: transparent;
-      border: 2px solid var(--border);
-      color: var(--text);
-    }
-
-    .hero-actions .btn-secondary:hover {
-      border-color: var(--accent);
-      background: rgba(217, 79, 144, 0.1);
-    }
-
-    /* Main Content */
-    .main-content {
-      max-width: var(--landing-max-width);
-      margin: 0 auto;
-      padding: var(--spacing-2xl) var(--spacing-xl);
-    }
-
-    /* Section Headers */
-    .section-header {
-      text-align: center;
-      margin-bottom: var(--spacing-2xl);
-    }
-
-    .section-header h2 {
-      font-size: 2rem;
-      font-weight: 700;
-      margin-bottom: var(--spacing-sm);
-      color: var(--text);
-    }
-
-    .section-header p {
-      font-size: 1.1rem;
-      color: var(--text-secondary);
-      max-width: 600px;
-      margin: 0 auto;
-    }
-
-    /* Category Grid */
-    .category-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: var(--spacing-lg);
-      margin-bottom: var(--spacing-3xl);
-    }
-
-    .category-card {
-      position: relative;
-      padding: var(--spacing-xl);
-      background: var(--glass);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-xl);
-      text-decoration: none;
-      color: var(--text);
-      transition: all var(--transition-normal);
-      overflow: hidden;
-    }
-
-    .category-card::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 4px;
-      background: var(--gradient-accent);
-      opacity: 0;
-      transition: opacity var(--transition-normal);
-    }
-
-    .category-card:hover {
-      border-color: var(--accent);
-      transform: translateY(-4px);
-      box-shadow: var(--shadow-accent-lg);
-    }
-
-    .category-card:hover::before {
-      opacity: 1;
-    }
-
-    .category-icon {
-      width: 56px;
-      height: 56px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: rgba(217, 79, 144, 0.1);
-      border-radius: var(--radius-lg);
-      font-size: 1.5rem;
-      color: var(--accent);
-      margin-bottom: var(--spacing-md);
-    }
-
-    .category-card h3 {
-      font-size: 1.25rem;
-      font-weight: 600;
-      margin-bottom: var(--spacing-sm);
-      display: flex;
-      align-items: center;
-      gap: var(--spacing-sm);
-    }
-
-    .category-card h3 .badge {
-      font-size: 0.7rem;
-      padding: 2px 8px;
-    }
-
-    .category-card p {
-      font-size: 0.95rem;
-      color: var(--text-secondary);
-      line-height: 1.6;
-      margin-bottom: var(--spacing-md);
-    }
-
-    .category-card .card-footer {
-      display: flex;
-      align-items: center;
-      gap: var(--spacing-sm);
-      font-size: 0.9rem;
-      color: var(--accent);
-      font-weight: 500;
-    }
-
-    .category-card .card-footer i {
-      transition: transform var(--transition-fast);
-    }
-
-    .category-card:hover .card-footer i {
-      transform: translateX(4px);
-    }
-
-    /* Quick Links Section */
-    .quick-links {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: var(--spacing-md);
-      margin-bottom: var(--spacing-3xl);
-    }
-
-    .quick-link {
-      display: flex;
-      align-items: center;
-      gap: var(--spacing-md);
-      padding: var(--spacing-md) var(--spacing-lg);
-      background: var(--glass-darker);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      color: var(--text);
-      text-decoration: none;
-      transition: all var(--transition-fast);
-    }
-
-    .quick-link:hover {
-      background: var(--glass);
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    .quick-link i {
-      font-size: 1.2rem;
-      width: 24px;
-      text-align: center;
-    }
-
-    /* Features Grid */
-    .features-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: var(--spacing-lg);
-      margin-bottom: var(--spacing-3xl);
-    }
-
-    .feature-item {
-      padding: var(--spacing-lg);
-      background: var(--glass-darker);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-    }
-
-    .feature-item i {
-      font-size: 1.5rem;
-      color: var(--accent);
-      margin-bottom: var(--spacing-md);
-    }
-
-    .feature-item h4 {
-      font-size: 1.1rem;
-      margin-bottom: var(--spacing-sm);
-      color: var(--text);
-    }
-
-    .feature-item p {
-      font-size: 0.9rem;
-      color: var(--text-secondary);
-      line-height: 1.6;
-    }
-
-    /* Code Install Block */
-    .install-block {
-      background: var(--glass-darker);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: var(--spacing-lg);
-      margin-bottom: var(--spacing-3xl);
-    }
-
-    .install-block h3 {
-      font-size: 1.1rem;
-      margin-bottom: var(--spacing-md);
-      color: var(--text);
-    }
-
-    .install-code {
-      display: flex;
-      align-items: center;
-      gap: var(--spacing-md);
-      background: rgba(0, 0, 0, 0.3);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: var(--spacing-md) var(--spacing-lg);
-      font-family: 'SF Mono', 'Fira Code', monospace;
-      font-size: 0.95rem;
-    }
-
-    .install-code code {
-      flex: 1;
-      color: var(--accent-light);
-    }
-
-    .install-code button {
-      background: transparent;
-      border: none;
-      color: var(--text-secondary);
-      cursor: pointer;
-      padding: var(--spacing-sm);
-      transition: color var(--transition-fast);
-    }
-
-    .install-code button:hover {
-      color: var(--accent);
-    }
-
-    /* Footer */
-    .landing-footer {
-      border-top: 1px solid var(--border);
-      padding: var(--spacing-2xl) var(--spacing-xl);
-      text-align: center;
-    }
-
-    .footer-content {
-      max-width: var(--landing-max-width);
-      margin: 0 auto;
-    }
-
-    .footer-links {
-      display: flex;
-      justify-content: center;
-      gap: var(--spacing-xl);
-      flex-wrap: wrap;
-      margin-bottom: var(--spacing-lg);
-    }
-
-    .footer-links a {
-      color: var(--text-secondary);
-      text-decoration: none;
-      transition: color var(--transition-fast);
-    }
-
-    .footer-links a:hover {
-      color: var(--accent);
-    }
-
-    .footer-meta {
-      font-size: 0.9rem;
-      color: var(--text-muted);
-    }
-
-    .footer-meta a {
-      color: var(--accent);
-      text-decoration: none;
-    }
-
-    /* Stats Bar */
-    .stats-bar {
-      display: flex;
-      justify-content: center;
-      gap: var(--spacing-2xl);
-      flex-wrap: wrap;
-      padding: var(--spacing-xl) 0;
-      margin-bottom: var(--spacing-2xl);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .stat-item {
-      text-align: center;
-    }
-
-    .stat-value {
-      font-size: 2rem;
-      font-weight: 700;
-      color: var(--accent);
-      display: block;
-    }
-
-    .stat-label {
-      font-size: 0.9rem;
-      color: var(--text-secondary);
-    }
-
-    /* Responsive */
-    @media (max-width: 768px) {
-      .hero {
-        padding: 6rem var(--spacing-lg) 4rem;
-      }
-
-      .hero h1 {
-        font-size: 2.5rem;
-      }
-
-      .hero-description {
-        font-size: 1.1rem;
-      }
-
-      .category-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .stats-bar {
-        gap: var(--spacing-lg);
-      }
-    }
-  </style>
+  <link rel="stylesheet" href="assets/catalog.css">
+  <link rel="stylesheet" href="assets/home.css">
+  <link rel="stylesheet" href="assets/usage.css">
 </head>
 <body>
   <!-- Global Navigation -->
   <nav class="navbar">
-    <div class="navbar-content">
+    <div class="navbar-content" data-ct-nav data-ct-site>
       <a href="../index.html" class="navbar-logo">
         <i class="fas fa-palette"></i> Corrupted Theme
       </a>
+      <button type="button" class="navbar-toggle">Menu</button>
       <ul class="navbar-links">
         <li><a href="../index.html"><i class="fas fa-home"></i> Home</a></li>
         <li class="has-submenu">
@@ -443,15 +29,15 @@
           </a>
           <div class="submenu">
             <a href="showcase-complete.html"><i class="fas fa-layer-group"></i> All Components</a>
-            <a href="showcase-complete.html#glass"><i class="fas fa-square"></i> Glass</a>
+            <a href="page-header.html"><i class="fas fa-heading"></i> Page header</a>
             <a href="button.html"><i class="fas fa-hand-pointer"></i> Buttons</a>
             <a href="card.html"><i class="fas fa-clone"></i> Cards</a>
-            <a href="form.html"><i class="fas fa-edit"></i> Forms</a>
+            <a href="form.html"><i class="fas fa-pen-to-square"></i> Forms</a>
             <a href="layout.html"><i class="fas fa-columns"></i> Layouts</a>
-            <a href="editorial.html"><i class="fas fa-newspaper"></i> Editorial & Data</a>
-            <a href="http-errors.html"><i class="fas fa-triangle-exclamation"></i> HTTP Error Pages</a>
-            <a href="components/showcase.html"><i class="fas fa-th-large"></i> Widgets</a>
-            <a href="showcase-complete.html#api-docs"><i class="fas fa-code"></i> API Docs</a>
+            <a href="responsive-nav.html"><i class="fas fa-bars"></i> Responsive navigation</a>
+            <a href="interactive-components.html"><i class="fas fa-sliders"></i> Interactive controls</a>
+            <a href="controls.html"><i class="fas fa-sliders"></i> Control groups</a>
+            <a href="api-docs.html"><i class="fas fa-code"></i> API documentation</a>
           </div>
         </li>
         <li class="has-submenu">
@@ -460,498 +46,562 @@
             <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
           </a>
           <div class="submenu">
-            <a href="extensions-showcase.html"><i class="fas fa-list"></i> All Extensions</a>
-            <a href="extensions-showcase.html#gallery"><i class="fas fa-images"></i> Gallery</a>
-            <a href="extensions-showcase.html#lightbox"><i class="fas fa-expand"></i> Lightbox</a>
-            <a href="extensions-showcase.html#nsfw"><i class="fas fa-eye-slash"></i> NSFW Blur</a>
-            <a href="extensions-showcase.html#social"><i class="fas fa-share-alt"></i> Social Links</a>
-            <a href="extensions-showcase.html#countdown"><i class="fas fa-hourglass-half"></i> Countdown</a>
+            <a href="extensions-showcase.html"><i class="fas fa-layer-group"></i> All Extensions</a>
+            <a href="gallery.html"><i class="fas fa-images"></i> Gallery</a>
+            <a href="lightbox.html"><i class="fas fa-expand"></i> Lightbox</a>
+            <a href="nsfw-blur.html"><i class="fas fa-eye-slash"></i> NSFW Content Blur</a>
+            <a href="social-links.html"><i class="fas fa-share-alt"></i> Social links</a>
+            <a href="countdown.html"><i class="fas fa-hourglass-half"></i> Countdown</a>
+            <a href="basic/multi-gallery.html"><i class="fas fa-images"></i> Multiple galleries</a>
+            <a href="components/showcase.html"><i class="fas fa-th-large"></i> Widgets</a>
+            <a href="http-errors.html"><i class="fas fa-triangle-exclamation"></i> HTTP Error Pages</a>
+            <a href="components/utilities.html"><i class="fas fa-wrench"></i> Utilities</a>
           </div>
         </li>
         <li class="has-submenu">
-          <a href="index.html" class="active">
+          <a href="data.html">
+            <i class="fas fa-chart-line"></i> Data
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="data.html"><i class="fas fa-layer-group"></i> All Data</a>
+            <a href="component-gallery.html"><i class="fas fa-layer-group"></i> Component gallery</a>
+            <a href="data-table.html"><i class="fas fa-table"></i> Data table</a>
+            <a href="trend-chart.html"><i class="fas fa-chart-line"></i> Trend chart</a>
+            <a href="heatmap.html"><i class="fas fa-border-all"></i> Heatmap</a>
+            <a href="data-explorer.html"><i class="fas fa-table-list"></i> Data explorer</a>
+            <a href="analytics-dashboard.html"><i class="fas fa-chart-pie"></i> Analytics dashboard</a>
+            <a href="analytical-article.html"><i class="fas fa-newspaper"></i> Report article</a>
+            <a href="editorial.html"><i class="fas fa-paragraph"></i> Editorial elements</a>
+            <a href="corrupted-graph.html"><i class="fas fa-circle-nodes"></i> Network graph</a>
+          </div>
+        </li>
+        <li class="has-submenu">
+          <a href="games.html">
+            <i class="fas fa-gamepad"></i> Games
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="games.html"><i class="fas fa-layer-group"></i> All Games</a>
+            <a href="game-guide.html"><i class="fas fa-gamepad"></i> Game guide presets</a>
+            <a href="game-palettes.html"><i class="fas fa-gem"></i> Rarity & elements</a>
+            <a href="nikke-team-builder.html"><i class="fas fa-users"></i> Team builder</a>
+          </div>
+        </li>
+        <li class="has-submenu">
+          <a href="effects.html">
             <i class="fas fa-wand-magic-sparkles"></i> Effects
             <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
           </a>
           <div class="submenu">
-            <a href="corrupted-flares.html"><i class="fas fa-wand-magic-sparkles"></i> Corrupted Flares</a>
-            <a href="corrupted-flares-in-situ.html"><i class="fas fa-image"></i> Flares In Situ</a>
-            <a href="micro-gfx.html"><i class="fas fa-vector-square"></i> MicroGfx Posters</a>
-            <a href="corrupted-globe.html"><i class="fas fa-globe"></i> Corrupted Globe</a>
-            <a href="corrupted-graph.html"><i class="fas fa-circle-nodes"></i> Corrupted Graph</a>
-            <a href="corrupted-mandala.html"><i class="fas fa-dharmachakra"></i> Corrupted Mandala</a>
-            <a href="abyssal-seal.html"><i class="fas fa-stamp"></i> Abyssal Seal</a>
-            <a href="glitch-stagger-grid.html"><i class="fas fa-border-all"></i> Glitch Stagger Grid</a>
-            <a href="basic/corrupted-text.html"><i class="fas fa-terminal"></i> Character Corruption</a>
-            <a href="index.html" class="active"><i class="fas fa-ellipsis"></i> Browse all →</a>
+            <a href="effects.html"><i class="fas fa-layer-group"></i> All Effects</a>
+            <a href="abyssal-seal.html"><i class="fas fa-stamp"></i> Abyssal seal</a>
+            <a href="corrupted-mandala.html"><i class="fas fa-dharmachakra"></i> Mandala</a>
+            <a href="corrupted-flares.html"><i class="fas fa-sun"></i> Flares</a>
+            <a href="text-effects.html"><i class="fas fa-language"></i> Text effects</a>
+            <a href="basic/corrupted-text.html"><i class="fas fa-terminal"></i> Character corruption</a>
+            <a href="basic/typing-animation.html"><i class="fas fa-keyboard"></i> Typing animation</a>
+            <a href="advanced/decrypt-reveal.html"><i class="fas fa-unlock"></i> Decrypt reveal</a>
+            <a href="advanced/glsl-vortex.html"><i class="fas fa-hurricane"></i> GLSL vortex</a>
+            <a href="advanced/particles-bg.html"><i class="fas fa-atom"></i> Particle field</a>
           </div>
         </li>
         <li class="has-submenu">
-          <a href="stream-overlays.html" class="active">
-            <i class="fas fa-broadcast-tower"></i> Stream & Video
+          <a href="stream.html">
+            <i class="fas fa-broadcast-tower"></i> Stream
             <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
           </a>
           <div class="submenu">
-            <a href="stream-overlays.html"><i class="fas fa-broadcast-tower"></i> Stream Overlays</a>
-            <a href="canvas-seek.html"><i class="fas fa-clock-rotate-left"></i> Deterministic Frames</a>
-            <a href="transitions.html"><i class="fas fa-random"></i> Canvas Transitions</a>
-            <a href="animations.html"><i class="fas fa-th"></i> Animation Gallery</a>
-            <a href="animation-blocks/index.html"><i class="fas fa-film"></i> Animation Blocks</a>
-            <a href="corrupted-timeline.html"><i class="fas fa-stream"></i> Corrupted Timeline</a>
-            <a href="advanced/crt-effects.html"><i class="fas fa-tv"></i> CRT Effects</a>
-            <a href="audio-spectrum.html"><i class="fas fa-wave-square"></i> Audio Spectrum</a>
-            <a href="lipsync.html"><i class="fas fa-microphone-lines"></i> Lipsync</a>
-            <a href="index.html" class="active"><i class="fas fa-ellipsis"></i> Browse all →</a>
+            <a href="stream.html"><i class="fas fa-layer-group"></i> All Stream & Video</a>
+            <a href="stream-overlays.html"><i class="fas fa-broadcast-tower"></i> Stream overlays</a>
+            <a href="animations.html"><i class="fas fa-film"></i> Animation gallery</a>
+            <a href="animation-blocks/index.html"><i class="fas fa-cubes"></i> Animation blocks</a>
+            <a href="corrupted-timeline.html"><i class="fas fa-stream"></i> Timeline</a>
+            <a href="canvas-seek.html"><i class="fas fa-clock-rotate-left"></i> Deterministic frames</a>
+            <a href="transitions.html"><i class="fas fa-shuffle"></i> Canvas transitions</a>
+            <a href="advanced/crt-effects.html"><i class="fas fa-tv"></i> CRT effects</a>
+            <a href="audio-spectrum.html"><i class="fas fa-wave-square"></i> Audio spectrum</a>
+            <a href="lipsync.html"><i class="fas fa-microphone-lines"></i> Lip sync</a>
           </div>
         </li>
-        <li><a href="https://github.com/whykusanagi/corrupted-theme/blob/main/docs/COMPONENTS_REFERENCE.md"><i class="fas fa-book"></i> Docs</a></li>
+        <li><a href="docs.html"><i class="fas fa-book"></i> Docs</a></li>
       </ul>
     </div>
+    <script type="module" src="assets/site-nav.js"></script>
   </nav>
 
   <!-- Hero Section -->
-  <section class="hero">
-    <div class="hero-content">
-      <div class="hero-badge">
-        <i class="fas fa-sparkles"></i>
-        <span>v0.3.6 — Production Ready</span>
-      </div>
-      <h1>Corrupted Theme</h1>
-      <p class="hero-description">
-        A dark, glassmorphic design system with pink/purple accents. 
-        Production-tested components for building modern, visually striking web applications.
-      </p>
-      <div class="hero-actions">
-        <a href="showcase-complete.html" class="btn">
-          <i class="fas fa-eye"></i> View Components
-        </a>
-        <a href="https://github.com/whykusanagi/corrupted-theme" class="btn btn-secondary" target="_blank">
-          <i class="fab fa-github"></i> GitHub
-        </a>
+  <header class="ct-page-header">
+    <div class="ct-header-content">
+      <div class="ct-header-kicker">v0.4.0 — Preview</div>
+      <h1 class="ct-header-title">Example <em>directory</em></h1>
+      <p class="ct-header-description">Search working examples, compare component states and copy the code for your project.</p>
+      <div class="ct-header-actions">
+        <a href="component-gallery.html" class="btn"><i class="fas fa-chart-line" aria-hidden="true"></i> Explore data gallery</a>
+        <a href="#directory" class="btn secondary">Browse examples ↓</a>
       </div>
     </div>
-  </section>
+  </header>
 
-  <!-- Main Content -->
   <main class="main-content">
+    <nav class="catalog-jumps" aria-label="Review components">
+      <a href="showcase-complete.html"><i class="fas fa-layer-group" aria-hidden="true"></i> Component library</a>
+      <a href="page-header.html">Page header</a>
+      <a href="button.html">Buttons</a>
+      <a href="card.html">Cards</a>
+      <a href="form.html">Forms</a>
+      <a href="extensions-showcase.html">Extensions</a>
+      <a href="#install">Install ↓</a>
+    </nav>
+    <div id="directory">
+    <!-- Catalog -->
+    <div class="directory-tools" role="search" aria-label="Examples" hidden>
+      <div class="directory-row">
+        <label class="directory-search">
+          <i class="fas fa-search" aria-hidden="true"></i>
+          <input type="search" aria-label="Search examples" placeholder="Search examples" autocomplete="off">
+        </label>
+        <div role="group" aria-label="Filter examples">
+          <button type="button" class="btn ghost" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="btn ghost" data-filter="new" aria-pressed="false">New in 0.4.0</button>
+          <button type="button" class="btn ghost" data-filter="Components" aria-pressed="false">Components</button>
+          <button type="button" class="btn ghost" data-filter="Extensions" aria-pressed="false">Extensions</button>
+          <button type="button" class="btn ghost" data-filter="Data" aria-pressed="false">Data</button>
+          <button type="button" class="btn ghost" data-filter="Games" aria-pressed="false">Games</button>
+          <button type="button" class="btn ghost" data-filter="Effects" aria-pressed="false">Effects</button>
+          <button type="button" class="btn ghost" data-filter="Stream & Video" aria-pressed="false">Stream & Video</button>
+          <button type="button" class="btn ghost" data-filter="Reference" aria-pressed="false">Reference</button>
+        </div>
+        <span role="status" aria-live="polite"></span>
+      </div>
+      <div class="directory-empty" hidden>
+        <p>No matching examples. Try another term or category.</p>
+        <button class="btn secondary" type="button">Clear filters</button>
+      </div>
+    </div>
+    <!-- Release examples -->
+    <section class="directory-group" data-release>
+      <h2>0.4.0 Examples</h2>
+      <div class="quick-links">
+        <a href="game-guide.html" class="quick-link" data-category="Games">
+          <i class="fas fa-gamepad" aria-hidden="true"></i>
+          <div><h3>Game guide presets</h3><p>Browse a roster, build a team and plan crafting materials.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="game-palettes.html" class="quick-link" data-category="Games">
+          <i class="fas fa-gem" aria-hidden="true"></i>
+          <div><h3>Rarity & elements</h3><p>Compare game palettes on characters and equipment.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="data-explorer.html" class="quick-link" data-category="Data">
+          <i class="fas fa-table-list" aria-hidden="true"></i>
+          <div><h3>Data explorer</h3><p>Choose columns, share filtered views and inspect records.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="component-gallery.html" class="quick-link" data-category="Data">
+          <i class="fas fa-layer-group" aria-hidden="true"></i>
+          <div><h3>Component gallery</h3><p>Filter a live report and inspect individual rows.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="page-header.html" class="quick-link" data-category="Components">
+          <i class="fas fa-heading" aria-hidden="true"></i>
+          <div><h3>Page header</h3><p>Edit the headline and artwork, then copy the markup.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="analytics-dashboard.html" class="quick-link" data-category="Data">
+          <i class="fas fa-chart-pie" aria-hidden="true"></i>
+          <div><h3>Analytics dashboard</h3><p>Compare activity across periods and regions.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="analytical-article.html" class="quick-link" data-category="Data">
+          <i class="fas fa-newspaper" aria-hidden="true"></i>
+          <div><h3>Report article</h3><p>Read charts and findings in an editorial layout.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="responsive-nav.html" class="quick-link" data-category="Components">
+          <i class="fas fa-bars" aria-hidden="true"></i>
+          <div><h3>Responsive navigation</h3><p>Try a keyboard menu at desktop and mobile widths.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="data-table.html" class="quick-link" data-category="Data">
+          <i class="fas fa-table" aria-hidden="true"></i>
+          <div><h3>Data table</h3><p>Sort, filter and page through records.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="trend-chart.html" class="quick-link" data-category="Data">
+          <i class="fas fa-chart-line" aria-hidden="true"></i>
+          <div><h3>Trend chart</h3><p>Explore a time series with missing observations.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="heatmap.html" class="quick-link" data-category="Data">
+          <i class="fas fa-border-all" aria-hidden="true"></i>
+          <div><h3>Heatmap</h3><p>Compare intensity across a grid of values.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="abyssal-seal.html" class="quick-link" data-category="Effects">
+          <i class="fas fa-stamp" aria-hidden="true"></i>
+          <div><h3>Abyssal seal</h3><p>Compare animated, ink and gilt versions.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </section>
+    <section class="directory-group">
+      <h2>Components</h2>
+      <div class="quick-links">
+        <a href="showcase-complete.html" class="quick-link" data-category="Components">
+          <i class="fas fa-layer-group" aria-hidden="true"></i>
+          <div><h3>All Components</h3><p>Try basic controls, headers, cards and layouts.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="button.html" class="quick-link" data-category="Components">
+          <i class="fas fa-hand-pointer" aria-hidden="true"></i>
+          <div><h3>Buttons</h3><p>Compare primary, secondary and grouped actions.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="card.html" class="quick-link" data-category="Components">
+          <i class="fas fa-clone" aria-hidden="true"></i>
+          <div><h3>Cards</h3><p>Combine content, metrics and actions in panels.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="form.html" class="quick-link" data-category="Components">
+          <i class="fas fa-pen-to-square" aria-hidden="true"></i>
+          <div><h3>Forms</h3><p>Try inputs, selection controls and validation.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="layout.html" class="quick-link" data-category="Components">
+          <i class="fas fa-columns" aria-hidden="true"></i>
+          <div><h3>Layouts</h3><p>Arrange columns, grids and responsive content.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="interactive-components.html" class="quick-link" data-category="Components">
+          <i class="fas fa-sliders" aria-hidden="true"></i>
+          <div><h3>Interactive controls</h3><p>Test interface states and event handling.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="controls.html" class="quick-link" data-category="Components">
+          <i class="fas fa-sliders" aria-hidden="true"></i>
+          <div><h3>Control groups</h3><p>Combine buttons, progress bars, menus, sliders and switches.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="api-docs.html" class="quick-link" data-category="Components">
+          <i class="fas fa-code" aria-hidden="true"></i>
+          <div><h3>API documentation</h3><p>Present endpoints, parameters and responses.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="showcase.html" class="quick-link" data-category="Components">
+          <i class="fas fa-palette" aria-hidden="true"></i>
+          <div><h3>Interface essentials</h3><p>Compare typography, colors and common controls.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </section>
+    <section class="directory-group">
+      <h2>Extensions</h2>
+      <div class="quick-links">
+        <a href="extensions-showcase.html" class="quick-link" data-category="Extensions">
+          <i class="fas fa-layer-group" aria-hidden="true"></i>
+          <div><h3>All Extensions</h3><p>Try galleries, content warnings, profiles and countdowns.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="gallery.html" class="quick-link" data-category="Extensions">
+          <i class="fas fa-images" aria-hidden="true"></i>
+          <div><h3>Gallery</h3><p>Filter Celeste portraits and choose a grid density.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="lightbox.html" class="quick-link" data-category="Extensions">
+          <i class="fas fa-expand" aria-hidden="true"></i>
+          <div><h3>Lightbox</h3><p>Configure a full-screen portrait viewer.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="nsfw-blur.html" class="quick-link" data-category="Extensions">
+          <i class="fas fa-eye-slash" aria-hidden="true"></i>
+          <div><h3>NSFW Content Blur</h3><p>Set warning labels, reveal and reset a blurred portrait.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="social-links.html" class="quick-link" data-category="Extensions">
+          <i class="fas fa-share-alt" aria-hidden="true"></i>
+          <div><h3>Social links</h3><p>Customize a profile and choose an avatar size.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="countdown.html" class="quick-link" data-category="Extensions">
+          <i class="fas fa-hourglass-half" aria-hidden="true"></i>
+          <div><h3>Countdown</h3><p>Set a date and preview six frames for Celeste.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="basic/multi-gallery.html" class="quick-link" data-category="Extensions">
+          <i class="fas fa-images" aria-hidden="true"></i>
+          <div><h3>Multiple galleries</h3><p>Run separate image collections on one page.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="components/showcase.html" class="quick-link" data-category="Extensions">
+          <i class="fas fa-th-large" aria-hidden="true"></i>
+          <div><h3>Widgets</h3><p>Explore standalone interactive widgets.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="http-errors.html" class="quick-link" data-category="Extensions">
+          <i class="fas fa-triangle-exclamation" aria-hidden="true"></i>
+          <div><h3>HTTP Error Pages</h3><p>Preview twenty standalone error screens.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="components/utilities.html" class="quick-link" data-category="Extensions">
+          <i class="fas fa-wrench" aria-hidden="true"></i>
+          <div><h3>Utilities</h3><p>Explore helpers for everyday application code.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="components/png-export.html" class="quick-link" data-category="Extensions">
+          <i class="fas fa-download" aria-hidden="true"></i>
+          <div><h3>PNG export</h3><p>Save a rendered element at different scales.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="components/websocket-manager.html" class="quick-link" data-category="Extensions">
+          <i class="fas fa-plug" aria-hidden="true"></i>
+          <div><h3>WebSocket manager</h3><p>Try connection controls and JSON messages.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </section>
+    <section class="directory-group">
+      <h2>Data</h2>
+      <div class="quick-links">
+        <a href="data.html" class="quick-link" data-category="Data">
+          <i class="fas fa-layer-group" aria-hidden="true"></i>
+          <div><h3>All Data</h3><p>Explore tables, heatmaps and charts in one place.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="editorial.html" class="quick-link" data-category="Data">
+          <i class="fas fa-paragraph" aria-hidden="true"></i>
+          <div><h3>Editorial elements</h3><p>Lay out figures, tables and article text.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="corrupted-graph.html" class="quick-link" data-category="Data">
+          <i class="fas fa-circle-nodes" aria-hidden="true"></i>
+          <div><h3>Network graph</h3><p>Draw connected nodes on a canvas.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="corrupted-globe.html" class="quick-link" data-category="Data">
+          <i class="fas fa-globe" aria-hidden="true"></i>
+          <div><h3>Globe</h3><p>Explore a rotating world visualization.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </section>
+    <section class="directory-group">
+      <h2>Games</h2>
+      <div class="quick-links">
+        <a href="games.html" class="quick-link" data-category="Games">
+          <i class="fas fa-layer-group" aria-hidden="true"></i>
+          <div><h3>All Games</h3><p>Compare guide presets, rarity scales and teams.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="nikke-team-builder.html" class="quick-link" data-category="Games">
+          <i class="fas fa-users" aria-hidden="true"></i>
+          <div><h3>Team builder</h3><p>Build a team with selectable character cards.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </section>
+    <section class="directory-group">
+      <h2>Effects</h2>
+      <div class="quick-links">
+        <a href="effects.html" class="quick-link" data-category="Effects">
+          <i class="fas fa-layer-group" aria-hidden="true"></i>
+          <div><h3>All Effects</h3><p>Explore illustrations, text animation and particle effects.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="corrupted-mandala.html" class="quick-link" data-category="Effects">
+          <i class="fas fa-dharmachakra" aria-hidden="true"></i>
+          <div><h3>Mandala</h3><p>Draw a radial, geometric pattern.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="corrupted-flares.html" class="quick-link" data-category="Effects">
+          <i class="fas fa-sun" aria-hidden="true"></i>
+          <div><h3>Flares</h3><p>Adjust light and lens effects.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="text-effects.html" class="quick-link" data-category="Effects">
+          <i class="fas fa-language" aria-hidden="true"></i>
+          <div><h3>Text effects</h3><p>Preview a loading screen and change text intensity.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="basic/corrupted-text.html" class="quick-link" data-category="Effects">
+          <i class="fas fa-terminal" aria-hidden="true"></i>
+          <div><h3>Character corruption</h3><p>Scramble individual letters in a phrase.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="basic/typing-animation.html" class="quick-link" data-category="Effects">
+          <i class="fas fa-keyboard" aria-hidden="true"></i>
+          <div><h3>Typing animation</h3><p>Reveal a message through a changing text buffer.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="advanced/decrypt-reveal.html" class="quick-link" data-category="Effects">
+          <i class="fas fa-unlock" aria-hidden="true"></i>
+          <div><h3>Decrypt reveal</h3><p>Resolve scrambled characters into readable text.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="advanced/glsl-vortex.html" class="quick-link" data-category="Effects">
+          <i class="fas fa-hurricane" aria-hidden="true"></i>
+          <div><h3>GLSL vortex</h3><p>Render a swirling shader in WebGL.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="advanced/particles-bg.html" class="quick-link" data-category="Effects">
+          <i class="fas fa-atom" aria-hidden="true"></i>
+          <div><h3>Particle field</h3><p>Tune particle speed, density and connections.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="advanced/particles-background.html" class="quick-link" data-category="Effects">
+          <i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i>
+          <div><h3>Particle backdrop</h3><p>Apply a particle layer behind a content panel.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="advanced/phrase-cycle.html" class="quick-link" data-category="Effects">
+          <i class="fas fa-rotate" aria-hidden="true"></i>
+          <div><h3>Phrase cycle</h3><p>Rotate through a sequence of messages.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="scroll-decode.html" class="quick-link" data-category="Effects">
+          <i class="fas fa-arrows-up-down" aria-hidden="true"></i>
+          <div><h3>Scroll decode</h3><p>Reveal text as you scroll.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="glitch-stagger-grid.html" class="quick-link" data-category="Effects">
+          <i class="fas fa-grip" aria-hidden="true"></i>
+          <div><h3>Staggered grid</h3><p>Offset glitch transitions across tiles.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="corrupted-flares-in-situ.html" class="quick-link" data-category="Effects">
+          <i class="fas fa-image" aria-hidden="true"></i>
+          <div><h3>Flares in context</h3><p>Compare light effects over a scene.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="micro-gfx.html" class="quick-link" data-category="Effects">
+          <i class="fas fa-vector-square" aria-hidden="true"></i>
+          <div><h3>Poster graphics</h3><p>Explore compact compositions for posters.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </section>
+    <section class="directory-group">
+      <h2>Stream & Video</h2>
+      <div class="quick-links">
+        <a href="stream.html" class="quick-link" data-category="Stream & Video">
+          <i class="fas fa-layer-group" aria-hidden="true"></i>
+          <div><h3>All Stream & Video</h3><p>Try overlays, animation blocks and video tools.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="stream-overlays.html" class="quick-link" data-category="Stream & Video">
+          <i class="fas fa-broadcast-tower" aria-hidden="true"></i>
+          <div><h3>Stream overlays</h3><p>Preview graphics for a live broadcast.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="animations.html" class="quick-link" data-category="Stream & Video">
+          <i class="fas fa-film" aria-hidden="true"></i>
+          <div><h3>Animation gallery</h3><p>Browse effects side by side.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="animation-blocks/index.html" class="quick-link" data-category="Stream & Video">
+          <i class="fas fa-cubes" aria-hidden="true"></i>
+          <div><h3>Animation blocks</h3><p>Compose scenes from reusable animations.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="corrupted-timeline.html" class="quick-link" data-category="Stream & Video">
+          <i class="fas fa-stream" aria-hidden="true"></i>
+          <div><h3>Timeline</h3><p>Arrange animation events over time.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="canvas-seek.html" class="quick-link" data-category="Stream & Video">
+          <i class="fas fa-clock-rotate-left" aria-hidden="true"></i>
+          <div><h3>Deterministic frames</h3><p>Jump to a specific frame on the canvas.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="transitions.html" class="quick-link" data-category="Stream & Video">
+          <i class="fas fa-shuffle" aria-hidden="true"></i>
+          <div><h3>Canvas transitions</h3><p>Move between scenes with animated wipes.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="advanced/crt-effects.html" class="quick-link" data-category="Stream & Video">
+          <i class="fas fa-tv" aria-hidden="true"></i>
+          <div><h3>CRT effects</h3><p>Simulate an analog display with scan lines.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="audio-spectrum.html" class="quick-link" data-category="Stream & Video">
+          <i class="fas fa-wave-square" aria-hidden="true"></i>
+          <div><h3>Audio spectrum</h3><p>Visualize sound as frequency bands.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="lipsync.html" class="quick-link" data-category="Stream & Video">
+          <i class="fas fa-microphone-lines" aria-hidden="true"></i>
+          <div><h3>Lip sync</h3><p>Pair a voice track with an animated avatar.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="anime-blocks-advanced.html" class="quick-link" data-category="Stream & Video">
+          <i class="fas fa-microchip" aria-hidden="true"></i>
+          <div><h3>Advanced animation blocks</h3><p>Explore complex animated sequences.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </section>
+    <section class="directory-group">
+      <h2>Reference</h2>
+      <div class="quick-links">
+        <a href="docs.html" class="quick-link" data-category="Reference">
+          <i class="fas fa-book" aria-hidden="true"></i>
+          <div><h3>Documentation</h3><p>Find component markup, module options and setup examples.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </section>
+    <!-- End catalog -->
+    </div>
     <!-- Stats Bar -->
     <div class="stats-bar">
       <div class="stat-item">
-        <span class="stat-value">50+</span>
-        <span class="stat-label">Components</span>
+        <span class="stat-value">60</span>
+        <span class="stat-label">JS Modules</span>
       </div>
       <div class="stat-item">
-        <span class="stat-value">100+</span>
+        <span class="stat-value">97</span>
         <span class="stat-label">CSS Variables</span>
       </div>
       <div class="stat-item">
-        <span class="stat-value">5</span>
+        <span class="stat-value">6</span>
         <span class="stat-label">Extension Modules</span>
       </div>
       <div class="stat-item">
-        <span class="stat-value">A11y</span>
-        <span class="stat-label">WCAG AA</span>
+        <span class="stat-value">20</span>
+        <span class="stat-label">HTTP error pages</span>
       </div>
     </div>
 
-    <!-- Quick Install -->
-    <div class="install-block">
-      <h3><i class="fas fa-download"></i> Quick Install</h3>
+    <section id="install" class="install-block">
+      <h2>Install the published version</h2>
+      <p>These commands use the latest public release. Preview features may differ.</p>
       <div class="install-code">
         <code>npm install @whykusanagi/corrupted-theme</code>
-        <button onclick="copyInstall()" title="Copy to clipboard">
-          <i class="fas fa-copy"></i>
-        </button>
+        <button type="button" aria-label="Copy npm command" hidden><i class="fas fa-copy" aria-hidden="true"></i></button>
       </div>
-      <div class="install-code" style="margin-top: var(--spacing-md);">
-        <code><span style="color: var(--text-secondary);">Or via CDN:</span> &lt;link rel="stylesheet" href="https://cdn.whykusanagi.xyz/corrupted-theme/@latest/dist/theme.min.css"&gt;</code>
+      <div class="install-code">
+        <code>&lt;link rel="stylesheet" href="https://cdn.whykusanagi.xyz/corrupted-theme/@latest/dist/theme.min.css"&gt;</code>
+        <button type="button" aria-label="Copy CDN link" hidden><i class="fas fa-copy" aria-hidden="true"></i></button>
       </div>
-    </div>
-
-    <!-- Documentation Categories -->
-    <section>
-      <div class="section-header">
-        <h2>Explore the Design System</h2>
-        <p>Everything you need to build beautiful, accessible interfaces</p>
-      </div>
-
-      <div class="category-grid">
-        <!-- Core Components -->
-        <a href="showcase-complete.html" class="category-card">
-          <div class="category-icon">
-            <i class="fas fa-cube"></i>
-          </div>
-          <h3>Core Components</h3>
-          <p>
-            Complete UI component library including buttons, cards, modals, forms, 
-            navigation, tables, and more with glassmorphism effects.
-          </p>
-          <div class="card-footer">
-            Browse 40+ components <i class="fas fa-arrow-right"></i>
-          </div>
-        </a>
-
-        <!-- Extensions -->
-        <a href="extensions-showcase.html" class="category-card">
-          <div class="category-icon">
-            <i class="fas fa-puzzle-piece"></i>
-          </div>
-          <h3>
-            Extensions
-            <span class="badge badge-primary">New</span>
-          </h3>
-          <p>
-            Production-tested modules: Gallery system with lightbox, NSFW content blur,
-            social links, countdown widgets, and more.
-          </p>
-          <div class="card-footer">
-            Explore extensions <i class="fas fa-arrow-right"></i>
-          </div>
-        </a>
-
-        <!-- Corruption Components -->
-        <a href="basic/corrupted-text.html" class="category-card">
-          <div class="category-icon">
-            <i class="fas fa-terminal"></i>
-          </div>
-          <h3>
-            Corruption Effects
-            <span class="badge badge-primary">v1.1</span>
-          </h3>
-          <p>
-            Character-level glitch and phrase buffer corruption animations.
-            SFW mode (default) with optional NSFW mode. Neural network decoding aesthetic.
-          </p>
-          <div class="card-footer">
-            View examples <i class="fas fa-arrow-right"></i>
-          </div>
-        </a>
-
-        <!-- Glass Components -->
-        <a href="showcase-complete.html#glass" class="category-card">
-          <div class="category-icon">
-            <i class="fas fa-square"></i>
-          </div>
-          <h3>Glass Components</h3>
-          <p>
-            Signature glassmorphism components with backdrop blur, dual shadows, 
-            and smooth transitions. Cards, inputs, buttons, and code blocks.
-          </p>
-          <div class="card-footer">
-            View glass styles <i class="fas fa-arrow-right"></i>
-          </div>
-        </a>
-
-        <!-- API Documentation -->
-        <a href="showcase-complete.html#api-docs" class="category-card">
-          <div class="category-icon">
-            <i class="fas fa-code"></i>
-          </div>
-          <h3>API Documentation</h3>
-          <p>
-            Ready-made components for building API documentation: endpoints, 
-            method badges (GET/POST/PUT/DELETE), parameters, and responses.
-          </p>
-          <div class="card-footer">
-            See API components <i class="fas fa-arrow-right"></i>
-          </div>
-        </a>
-
-        <!-- Nikke Components -->
-        <a href="showcase-complete.html#nikke" class="category-card">
-          <div class="category-icon">
-            <i class="fas fa-gamepad"></i>
-          </div>
-          <h3>Nikke Components</h3>
-          <p>
-            Game-specific UI components: element badges, team position cards, 
-            unit selection buttons, and themed styling for Nikke applications.
-          </p>
-          <div class="card-footer">
-            Explore Nikke UI <i class="fas fa-arrow-right"></i>
-          </div>
-        </a>
-
-        <!-- Animations -->
-        <a href="showcase-complete.html#corrupted" class="category-card">
-          <div class="category-icon">
-            <i class="fas fa-magic"></i>
-          </div>
-          <h3>Animations & Effects</h3>
-          <p>
-            Corruption loading screens, glitch text effects, multi-language animations,
-            syntax highlighting, and motion utilities.
-          </p>
-          <div class="card-footer">
-            See animations <i class="fas fa-arrow-right"></i>
-          </div>
-        </a>
-
-        <!-- 0.3.6 AbyssalSeal -->
-        <a href="abyssal-seal.html" class="category-card">
-          <div class="category-icon">
-            <i class="fas fa-stamp"></i>
-          </div>
-          <h3>Abyssal Seal</h3>
-          <p>A procedural SVG seal of office: rotating dial, data bands, a sigil slot and a motto that types in Latin then resolves to English. Three locked palettes.</p>
-          <div class="card-footer">
-            Open the seal <i class="fas fa-arrow-right"></i>
-          </div>
-        </a>
-
-        <!-- 0.3.5 HTTP error pages -->
-        <a href="http-errors.html" class="category-card">
-          <div class="category-icon">
-            <i class="fas fa-triangle-exclamation"></i>
-          </div>
-          <h3>HTTP Error Pages</h3>
-          <p>Preview 20 themed 4xx and 5xx status pages, with reusable CSS and server-side error copy.</p>
-          <div class="card-footer">
-            Browse error pages <i class="fas fa-arrow-right"></i>
-          </div>
-        </a>
-
-        <!-- 0.3.0 Components -->
-        <a href="animations.html" class="category-card">
-          <div class="category-icon">
-            <i class="fas fa-wave-square"></i>
-          </div>
-          <h3>
-            0.3.0 Components
-                      </h3>
-          <p>
-            Stream overlay suite, CorruptedMandala, canvas transitions,
-            ScrollDecode, CorruptedTimeline, and GlitchStaggerGrid. One gallery
-            holds every animation demo.
-          </p>
-          <div class="card-footer">
-            Explore 0.3.0 <i class="fas fa-arrow-right"></i>
-          </div>
-        </a>
-
-      </div>
-    </section>
-
-    <!-- Release examples -->
-    <section>
-      <div class="section-header">
-        <h2>0.3.6 Examples</h2>
-        <p>AbyssalSeal: a frame-locked digital seal with locked palettes.</p>
-      </div>
-      <div class="quick-links">
-        <a href="abyssal-seal.html" class="quick-link">
-          <i class="fas fa-stamp"></i>
-          <span>Abyssal Seal (0.3.6)</span>
-        </a>
-      </div>
-    </section>
-
-    <!-- Earlier examples -->
-    <section>
-      <div class="section-header">
-        <h2>Latest Examples</h2>
-        <p>Newest components first — flares and generative visuals, then the animation, overlay and transition set</p>
-      </div>
-
-      <div class="quick-links">
-        <a href="http-errors.html" class="quick-link">
-          <i class="fas fa-triangle-exclamation"></i>
-          <span>HTTP Error Pages (0.3.5)</span>
-        </a>
-        <a href="editorial.html" class="quick-link">
-          <i class="fas fa-newspaper"></i>
-          <span>Editorial &amp; Data Pages (0.3.4)</span>
-        </a>
-        <a href="lipsync.html" class="quick-link">
-          <i class="fas fa-microphone-lines"></i>
-          <span>Lipsync envelope (0.3.4)</span>
-        </a>
-        <a href="corrupted-flares.html" class="quick-link">
-          <i class="fas fa-wand-magic-sparkles"></i>
-          <span>Corrupted Flares (0.3.3)</span>
-        </a>
-        <a href="corrupted-flares-in-situ.html" class="quick-link">
-          <i class="fas fa-image"></i>
-          <span>Flares In Situ (0.3.3)</span>
-        </a>
-        <a href="corrupted-globe.html" class="quick-link">
-          <i class="fas fa-globe"></i>
-          <span>Corrupted Globe (0.3.2)</span>
-        </a>
-        <a href="corrupted-graph.html" class="quick-link">
-          <i class="fas fa-circle-nodes"></i>
-          <span>Corrupted Graph (0.3.2)</span>
-        </a>
-        <a href="micro-gfx.html" class="quick-link">
-          <i class="fas fa-vector-square"></i>
-          <span>MicroGfx Posters (0.3.2)</span>
-        </a>
-        <a href="audio-spectrum.html" class="quick-link">
-          <i class="fas fa-wave-square"></i>
-          <span>Audio Spectrum (0.3.2)</span>
-        </a>
-        <a href="canvas-seek.html" class="quick-link">
-          <i class="fas fa-clock-rotate-left"></i>
-          <span>Deterministic Frames (0.3.2)</span>
-        </a>
-        <a href="animations.html" class="quick-link">
-          <i class="fas fa-th"></i>
-          <span>Animation Gallery (all demos)</span>
-        </a>
-        <a href="stream-overlays.html" class="quick-link">
-          <i class="fas fa-broadcast-tower"></i>
-          <span>Stream Overlay Suite</span>
-        </a>
-        <a href="corrupted-mandala.html" class="quick-link">
-          <i class="fas fa-dharmachakra"></i>
-          <span>Corrupted Mandala</span>
-        </a>
-        <a href="transitions.html" class="quick-link">
-          <i class="fas fa-random"></i>
-          <span>Canvas Transitions</span>
-        </a>
-        <a href="scroll-decode.html" class="quick-link">
-          <i class="fas fa-scroll"></i>
-          <span>Scroll Decode</span>
-        </a>
-        <a href="corrupted-timeline.html" class="quick-link">
-          <i class="fas fa-stream"></i>
-          <span>Corrupted Timeline</span>
-        </a>
-        <a href="glitch-stagger-grid.html" class="quick-link">
-          <i class="fas fa-border-all"></i>
-          <span>Glitch Stagger Grid</span>
-        </a>
-      </div>
-    </section>
-
-    <!-- Quick Links -->
-    <section>
-      <div class="section-header">
-        <h2>Quick Links</h2>
-        <p>Jump directly to what you need</p>
-      </div>
-
-      <div class="quick-links">
-        <a href="button.html" class="quick-link">
-          <i class="fas fa-hand-pointer"></i>
-          <span>Buttons</span>
-        </a>
-        <a href="card.html" class="quick-link">
-          <i class="fas fa-square"></i>
-          <span>Cards</span>
-        </a>
-        <a href="form.html" class="quick-link">
-          <i class="fas fa-edit"></i>
-          <span>Forms</span>
-        </a>
-        <a href="layout.html" class="quick-link">
-          <i class="fas fa-columns"></i>
-          <span>Layout</span>
-        </a>
-        <a href="extensions-showcase.html#gallery-system" class="quick-link">
-          <i class="fas fa-images"></i>
-          <span>Gallery</span>
-        </a>
-        <a href="extensions-showcase.html#countdown" class="quick-link">
-          <i class="fas fa-hourglass-half"></i>
-          <span>Countdown</span>
-        </a>
-        <a href="extensions-showcase.html#social-links" class="quick-link">
-          <i class="fas fa-share-alt"></i>
-          <span>Social Links</span>
-        </a>
-        <a href="advanced/glsl-vortex.html" class="quick-link">
-          <i class="fas fa-hurricane"></i>
-          <span>GLSL Vortex</span>
-        </a>
-        <a href="advanced/particles-bg.html" class="quick-link">
-          <i class="fas fa-atom"></i>
-          <span>Particles BG</span>
-        </a>
-        <a href="nikke-team-builder.html" class="quick-link">
-          <i class="fas fa-users"></i>
-          <span>Team Builder</span>
-        </a>
-        <a href="basic/corrupted-text.html" class="quick-link">
-          <i class="fas fa-terminal"></i>
-          <span>Character Corruption</span>
-        </a>
-        <a href="basic/typing-animation.html" class="quick-link">
-          <i class="fas fa-keyboard"></i>
-          <span>Buffer Corruption</span>
-        </a>
-      </div>
-    </section>
-
-    <!-- Features -->
-    <section>
-      <div class="section-header">
-        <h2>Why Corrupted Theme?</h2>
-        <p>Built for developers who demand quality</p>
-      </div>
-
-      <div class="features-grid">
-        <div class="feature-item">
-          <i class="fas fa-paint-brush"></i>
-          <h4>Distinctive Aesthetic</h4>
-          <p>Dark glassmorphism with pink/purple accents. Stand out from generic Bootstrap clones.</p>
-        </div>
-        <div class="feature-item">
-          <i class="fas fa-universal-access"></i>
-          <h4>Accessible</h4>
-          <p>WCAG AA compliant. Semantic HTML, keyboard navigation, focus indicators, reduced motion support.</p>
-        </div>
-        <div class="feature-item">
-          <i class="fas fa-sliders-h"></i>
-          <h4>Fully Customizable</h4>
-          <p>100+ CSS variables. Override colors, spacing, borders, shadows—everything.</p>
-        </div>
-        <div class="feature-item">
-          <i class="fas fa-feather"></i>
-          <h4>Zero Dependencies</h4>
-          <p>Pure CSS with optional JS enhancements. No jQuery, no frameworks, no bloat.</p>
-        </div>
-        <div class="feature-item">
-          <i class="fas fa-mobile-alt"></i>
-          <h4>Responsive</h4>
-          <p>Mobile-first design. Every component adapts beautifully from phone to desktop.</p>
-        </div>
-        <div class="feature-item">
-          <i class="fas fa-check-double"></i>
-          <h4>Production Tested</h4>
-          <p>Battle-tested on whykusanagi.xyz. Real-world components, not just demos.</p>
-        </div>
-      </div>
+      <span id="copy-result" role="status"></span>
     </section>
   </main>
 
-  <!-- Footer -->
   <footer class="landing-footer">
     <div class="footer-content">
       <div class="footer-links">
-        <a href="https://github.com/whykusanagi/corrupted-theme#readme"><i class="fas fa-book"></i> Documentation</a>
-        <a href="showcase-complete.html"><i class="fas fa-list"></i> Component Reference</a>
+        <a href="docs.html"><i class="fas fa-book"></i> Documentation</a>
+        <a href="docs.html#javascript-api"><i class="fas fa-list"></i> Component Reference</a>
         <a href="https://github.com/whykusanagi/corrupted-theme" target="_blank"><i class="fab fa-github"></i> GitHub</a>
         <a href="https://www.npmjs.com/package/@whykusanagi/corrupted-theme" target="_blank"><i class="fab fa-npm"></i> npm</a>
       </div>
       <p class="footer-meta">
-        Corrupted Theme v0.3.6 • Built with <i class="fas fa-heart" style="color: var(--accent);"></i> by
+        Corrupted Theme v0.4.0 • Built with <i class="fas fa-heart" style="color: var(--accent);"></i> by
         <a href="https://whykusanagi.xyz" target="_blank">@whykusanagi</a>
       </p>
     </div>
   </footer>
 
-  <script>
-    function copyInstall() {
-      navigator.clipboard.writeText('npm install @whykusanagi/corrupted-theme');
-      const btn = document.querySelector('.install-code button');
-      const originalHTML = btn.innerHTML;
-      btn.innerHTML = '<i class="fas fa-check"></i>';
-      setTimeout(() => {
-        btn.innerHTML = originalHTML;
-      }, 2000);
-    }
-  </script>
+  <script type="module" src="assets/home.js"></script>
 </body>
 </html>

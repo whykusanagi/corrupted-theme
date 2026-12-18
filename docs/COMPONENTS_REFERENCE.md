@@ -1,20 +1,42 @@
-# Corrupted Theme - Complete Component Reference
+# Corrupted Theme component reference
 
-This document provides a comprehensive reference for all components available in the Corrupted Theme. Every example mirrors the styles in `src/css` (no pseudocode), uses real class names, and is ready for copy/paste into production builds or AI-driven scaffolding.
+## Getting started
 
-**Usage guidelines**
-- Keep `.glass-*`, `.btn`, `.badge`, `.api-*`, `.nikke-*` classes intact—do not rename components when integrating.
-- Modifier classes follow dot-notation in CSS (e.g., `.btn.secondary`), so the HTML must include both class names (`class="btn secondary"`).
-- JavaScript helpers are optional; the base CSS degrades gracefully when you omit scripts or run with `prefers-reduced-motion: reduce`.
+Install the package in an application that can import CSS.
+
+```sh
+npm install @whykusanagi/corrupted-theme
+```
+
+Import the theme once in your application entry point. Add the controls
+module if you use interactive menus, modals, tabs or accordions.
+
+```js
+import '@whykusanagi/corrupted-theme';
+import '@whykusanagi/corrupted-theme/components-js';
+```
+
+For a secondary button, put both CSS classes on the same element.
+
+```html
+<button type="button" class="btn secondary">Compare builds</button>
+```
+
+For a static website, follow the [CDN guide](CDN_CONSUMPTION.md#choosing-a-host).
+Match the stylesheet and module versions. The npm and CDN defaults track
+the published release, which may differ from a local preview.
 
 ## Table of Contents
 
 1. [Glass Components](#glass-components)
 2. [Standard Components](#standard-components)
+   - [Page header](#page-header) | [Cards](#cards) | [Buttons](#buttons) | [Badges](#badges)
 3. [Interactive Components](#interactive-components)
    - [Modals](#modals) | [Tooltips](#tooltips) | [Dropdowns](#dropdowns) | [Tabs](#tabs) | [Collapse](#collapse) | [Carousel](#carousel)
 4. [Lifecycle Management](#lifecycle-management)
 5. [Data Display](#data-display)
+   - [Game guides](#game-guides) | [Rarity and elements](#game-palettes)
+   - [Interactive reports](#interactive-reports)
    - [Editorial & Data Pages](#editorial--data-pages)
 6. [Navigation](#navigation)
 7. [API Documentation](#api-documentation)
@@ -28,14 +50,17 @@ This document provides a comprehensive reference for all components available in
     - [Countdown Widget](#countdown-widget)
 11. [JavaScript Corruption Components](#javascript-corruption-components)
     - [CorruptedText](#corruptedtext) | [CorruptedParticles](#corruptedparticles) | [CorruptedVortex](#corruptedvortex) | [Character Corruption](#character-corruption) | [Corruption Loading Screen](#corruption-loading-screen)
-12. [Primitive Corruption Modules](#primitive-corruption-modules)
+12. [Corruption character sets](#corruptioncharsets)
     - [TypingAnimation](#typinganimation) | [DecryptReveal](#decryptreveal) | [PhraseCycle](#phrasecycle) | [CRTEffects](#crteffects) | [Animation Blocks](#animation-blocks)
-
----
+13. [Utilities and widgets](#utilities-and-widgets)
+14. [JavaScript API](#javascript-api)
 
 ## Glass Components
 
-Reusable glass components perfect for API documentation, dashboards, and modern web applications.
+The [component library](../examples/showcase-complete.html) shows these controls
+in a working report. Override `--panel-glass`, `--panel-edge` and `--field-edge`
+to change surface and input contrast. Use `--shadow-panel` for cards and
+`--shadow-float` for popovers. `--gradient-title` sets the title gradient.
 
 ### Glass Card
 
@@ -50,9 +75,8 @@ Primary container component with enhanced glass effect.
 
 **Features:**
 - Backdrop blur effect
-- Dual shadow system (outer + inset)
-- Hover state with lifted effect
-- Smooth transitions
+- Subtle shadow and a border that responds to hover and focus within the card
+- Linked cards use a brighter surface on hover and keyboard focus
 
 ### Glass Input
 
@@ -73,7 +97,8 @@ Form input fields with glass styling.
 
 ### Glass Button
 
-Action buttons with gradient and glass blur.
+Primary actions use dark text on a solid pink surface. Use `.glass-btn` for a
+translucent secondary action.
 
 ```html
 <button class="glass-button">Click Me</button>
@@ -82,10 +107,8 @@ Action buttons with gradient and glass blur.
 ```
 
 **Features:**
-- Gradient background
-- Lift animation on hover
-- Accent color border
-- Glass blur effect
+- Default minimum height of `2.75rem`, adjustable with `--control-height`
+- Visible keyboard focus and a brighter fill on hover
 
 ### Glass Code
 
@@ -105,7 +128,123 @@ Code block display component.
 
 ## Standard Components
 
+### Page header
+
+Try the [header editor](../examples/page-header.html) to copy HTML or JavaScript.
+The full theme includes the header. For a smaller import, load
+`@whykusanagi/corrupted-theme/variables` and
+`@whykusanagi/corrupted-theme/page-header-css`. Load `/components` as well
+if you use buttons. The orbit is an embedded decorative SVG mask.
+
+```html
+<header class="ct-page-header">
+  <div class="ct-header-content">
+    <div class="ct-header-kicker">Reports / June</div>
+    <h1 class="ct-header-title">Regional <em>activity</em></h1>
+    <p class="ct-header-description">Explore requests across five regions.</p>
+    <div class="ct-header-actions">
+      <a class="btn" href="/reports">Open report</a>
+    </div>
+  </div>
+</header>
+```
+
+Use any heading level with `.ct-header-title`. The label, emphasis, description
+and actions are optional. Add `.ct-header-plain` to the outer element to hide
+the orbit. Set `--ct-header-image` to a CSS `url(...)` for a custom mask.
+At 780px of available width or less the artwork fades behind the copy.
+
+For dynamic content, start with `<header id="intro"></header>`.
+
+```js
+import { PageHeader } from '@whykusanagi/corrupted-theme/page-header';
+
+const intro = new PageHeader(document.querySelector('#intro'), {
+  kicker: 'Reports / June',
+  title: 'Regional',
+  accent: 'activity',
+  description: 'Explore requests across five regions.',
+  level: 1,
+  artwork: true
+}).init();
+
+const link = document.createElement('a');
+link.className = 'btn';
+link.href = '/reports';
+link.textContent = 'Open report';
+intro.actions.append(link);
+intro.setContent({ kicker: 'Reports / July' });
+```
+
+`title` requires nonempty text. The renderer treats all strings as plain text.
+`level` defaults to 1 and accepts integers from 1 to 6. `artwork` defaults to
+`true`. Use an empty string to remove optional copy. `setContent()` preserves
+the action elements and their focus. Call `intro.destroy()` when unmounting to
+restore the host's original children.
+
+### Custom header artwork
+
+Open the [seal editor](../examples/page-header.html?artwork=seal) or choose **Use this header**
+in the [component gallery](../examples/component-gallery.html) to bring over its palette
+and motion setting. Choose **HTML** for a self-hosted page or **JavaScript** for a
+bundler that loads CSS. Start with `<header id="intro"></header>` for JavaScript.
+
+```js
+import '@whykusanagi/corrupted-theme';
+import '@whykusanagi/corrupted-theme/abyssal-seal-css';
+import { PageHeader } from '@whykusanagi/corrupted-theme/page-header';
+import { mountHeaderSeal } from '@whykusanagi/corrupted-theme/abyssal-seal';
+
+const header = new PageHeader(document.querySelector('#intro'), {
+  title: 'Component', accent: 'gallery', artwork: 'custom'
+}).init();
+const art = mountHeaderSeal(header.visual, { palette: 'gold' });
+
+// On teardown, call art.destroy() before header.destroy().
+```
+
+`artwork: true` shows the orbit. `false` removes it. `'custom'` shows
+`header.visual` beside the copy and below it at widths up to 780px.
+`header.setContent()` keeps both `header.actions` and `header.visual`, including
+their children. Hiding a visual keeps it mounted. Destroy a running visual when
+you replace it. The default orbit accepts a mask via `--ct-header-image`.
+Use `--ct-header-gutter` to set the side inset.
+
+`mountHeaderSeal(host, options)` also accepts an empty child of the visual slot
+so controls can sit beside the art. It accepts AbyssalSeal options and returns
+`{ seal, destroy }`. The gallery defaults are seed 7, size 0.93 and the legend
+“CORRUPTED THEME”. Choose `abyss`, `gold`, `crimson`, `ink` or `gilt`.
+Omit `flat` to respect reduced motion at mount and keep ink and gilt still by
+default. Set `flat: true` for a static seal or `flat: false` for motion.
+`art.destroy()` stops the seal and restores the host's original children.
+
+For an image, skip the seal imports and append an `img` with an appropriate
+`alt` to `header.visual`. This static equivalent only needs the theme CSS.
+
+```html
+<header class="ct-page-header ct-header-custom">
+  <div class="ct-header-content">
+    <div class="ct-header-copy">
+      <h1 class="ct-header-title">Atlas</h1>
+    </div>
+    <div class="ct-header-visual">
+      <img src="art/atlas.svg" alt="">
+    </div>
+  </div>
+</header>
+```
+
+Keep the two columns directly inside `.ct-header-content`. For a self-hosted seal,
+copy the editor's HTML including the extra stylesheet and module script. Serve the
+package's `src` directory alongside the page with its relative imports intact.
+Replace example image paths with files on your own site.
+
 ### Cards
+
+Use `.card` for an opaque panel and `.glass-card` for a frosted overlay.
+Override `--panel-radius` and `--panel-padding` for panels, `--control-radius`
+for buttons and fields, and `--label-radius` for tags and badges. Their default
+corner radii are 8px, 4px and 2px respectively.
 
 ```html
 <div class="card">
@@ -128,6 +267,17 @@ Code block display component.
 <button class="btn" disabled>Disabled</button>
 ```
 
+The [period selector](../examples/button.html) uses a button group. Mark the
+current choice with `aria-pressed="true"` and update each button when the
+selection changes. The same styles apply to `.btn-group-vertical`.
+
+```html
+<div class="btn-group" role="group" aria-label="Reporting period">
+  <button type="button" class="btn" aria-pressed="true">7 days</button>
+  <button type="button" class="btn" aria-pressed="false">14 days</button>
+</div>
+```
+
 ### Badges
 
 ```html
@@ -135,6 +285,7 @@ Code block display component.
 <span class="badge primary">Primary</span>
 <span class="badge success">Success</span>
 <span class="badge warning">Warning</span>
+<span class="badge info">Info</span>
 <span class="badge error">Error</span>
 
 <!-- API Method Badges -->
@@ -146,10 +297,10 @@ Code block display component.
 ### Alerts
 
 ```html
-<div class="alert alert-success">Success message</div>
-<div class="alert alert-info">Info message</div>
-<div class="alert alert-warning">Warning message</div>
-<div class="alert alert-error">Error message</div>
+<div class="alert success">Success message</div>
+<div class="alert info">Info message</div>
+<div class="alert warning">Warning message</div>
+<div class="alert error">Error message</div>
 ```
 
 ### Links
@@ -175,25 +326,26 @@ import { openModal, closeModal, destroyComponents } from '@whykusanagi/corrupted
 <button class="btn" data-ct-toggle="modal" data-ct-target="#my-modal">Open Modal</button>
 
 <!-- Modal overlay -->
-<div class="modal-overlay" id="my-modal">
+<div class="modal-overlay" id="my-modal" role="dialog" aria-modal="true" aria-labelledby="my-title">
   <div class="modal">
     <div class="modal-header">
-      <h3 class="modal-title">Modal Title</h3>
-      <button class="modal-close">&times;</button>
+      <h3 class="modal-title" id="my-title">Modal Title</h3>
+      <button class="modal-close" aria-label="Close dialog">&times;</button>
     </div>
     <div class="modal-body">
       <p>Modal content goes here</p>
     </div>
     <div class="modal-footer">
-      <button class="btn secondary" data-ct-toggle="modal" data-ct-target="#my-modal">Cancel</button>
-      <button class="btn">Confirm</button>
+      <button class="btn secondary" data-ct-dismiss="modal">Cancel</button>
+      <button class="btn" data-ct-dismiss="modal">Confirm</button>
     </div>
   </div>
 </div>
 ```
 
 **Features:**
-- Close button (`.modal-close`) auto-wired
+- Close with `.modal-close` or `data-ct-dismiss="modal"`
+- Tab cycles through the dialog controls. Closing returns focus to the opener.
 - Click overlay background to close
 - Escape key closes active modals
 - Body scroll lock while open
@@ -209,8 +361,8 @@ closeModal('#my-modal');
 
 ```html
 <span class="tooltip">
-  Hover me
-  <span class="tooltip-content top">Tooltip text</span>
+  <button class="btn secondary" aria-describedby="tip">Details</button>
+  <span class="tooltip-content top" id="tip" role="tooltip">Tooltip text</span>
 </span>
 
 <!-- Positions: top, bottom, left, right -->
@@ -237,6 +389,7 @@ closeModal('#my-modal');
 
 **Features:**
 - Click toggle to open/close
+- Use Up or Down to move between items and Escape to return to the toggle
 - Click outside to close
 - Multiple dropdowns don't conflict
 
@@ -339,14 +492,335 @@ destroyComponents();
 Gallery and Carousel support multiple independent instances on the same page:
 
 ```javascript
-const gallery1 = initGallery('#gallery-1');
-const gallery2 = initGallery('#gallery-2');
+const gallery1 = initGallery('#gallery-1', { filterBarSelector: '#filter-bar-1' });
+const gallery2 = initGallery('#gallery-2', { filterBarSelector: '#filter-bar-2' });
 // Each has independent filters, lightbox, and state
 
 gallery1.destroy(); // Only destroys gallery1
 ```
 
 ---
+
+## Game guides
+
+Use the [Orbit Guard demo](../examples/game-guide.html) to try all three presets.
+The [inventory explorer](../examples/data-explorer.html) reads the same
+[sample records](../examples/assets/guide-data.js). Each site supplies its own data,
+art, routes and game rules. The components handle rendering, navigation and filtering.
+
+| Preset | Roster filters | Team | Inventory |
+|---|---|---|---|
+| `rpg` (default) | Class, element, rarity | Party of three | Equipment |
+| `tactics` | Role, faction, rarity | Squad of four | Loadouts |
+| `collection` | Category, series, rarity | Hidden | Items |
+
+Load the full theme once. Provide a host for each view, such as
+`<div id="guide"></div>` and `<div id="inventory"></div>`.
+Sites using a classic script can use the same API through
+[`window.CorruptedGuide`](CDN_CONSUMPTION.md#game-guides-on-static-sites).
+
+```js
+import '@whykusanagi/corrupted-theme';
+import { GameGuide, gameInventory, DataExplorer } from '@whykusanagi/corrupted-theme/game-guide';
+
+const data = {
+  preset: 'rpg',
+  colors: { Tide: '#00ffff' },
+  characters: [{
+    id: 'iris', name: 'Iris', type: 'Scout', tier: 4, elements: ['Tide'],
+    stats: { Power: 32, Armor: 0 },
+    skills: [{ name: 'Surge', description: 'Boost speed.', values: [5, 8, 12], unit: '%' }]
+  }],
+  items: [{ id: 'lens', name: 'Lens', type: 'Optic', stats: { Power: 3, Armor: 0 } }],
+  recipes: [{ id: 'lens', name: 'Lens', ingredients: [{ id: 'glass', name: 'Glass', quantity: 2 }] }]
+};
+
+const guide = new GameGuide(document.querySelector('#guide'), data).init();
+const inventory = new DataExplorer(document.querySelector('#inventory'), {
+  ...gameInventory(data), stateKey: 'stock'
+}).init();
+```
+
+Only populated sections appear. Each instance supports `destroy()` to restore the host's original content.
+Use a separate host per instance. The optional `/game-guide-css` stylesheet includes
+`/data-views-css` for sites already loading the theme variables and components.
+
+### Game palettes
+
+[Compare rarity and element presets](../examples/game-palettes.html). Share one
+palette across every page of a site. A character's outline shows its first two
+elements. An equipment outline uses its grade. Both show the same rarity label
+and color for a given grade. The labels remain visible without color.
+
+```js
+// site-palette.js
+import { createGamePalette } from '@whykusanagi/corrupted-theme/game-guide';
+
+export const palette = createGamePalette('nikke');
+```
+
+```js
+import { palette } from './site-palette.js';
+import { GameGuide, DataExplorer, gameInventory } from '@whykusanagi/corrupted-theme/game-guide';
+
+const data = {
+  palette,
+  characters: [{ id: 'iris', name: 'Iris', elements: ['Wind'], tier: 'SSR' }],
+  items: [{ id: 'lens', name: 'Lens', tier: 'SSR' }]
+};
+new GameGuide(document.querySelector('#guide'), data).init();
+new DataExplorer(document.querySelector('#inventory'), gameInventory(data)).init();
+```
+
+Static sites can call `window.CorruptedGuide.createGamePalette` from the
+[classic script](CDN_CONSUMPTION.md#game-guides-on-static-sites). The palette is
+immutable and local to the views you pass it to. It leaves the document's theme
+and other guides untouched. Import the same settings on each page.
+
+| Swatch | Color key | Loot | Extended gacha | NIKKE |
+|---|---|---|---|---|
+| Pearl | `gray` | Common | N | — |
+| Jade | `green` | Uncommon | HN | — |
+| Sapphire | `blue` | Rare | R | R |
+| Amethyst | `purple` | Epic | SR | SR |
+| Gold | `gold` | Legendary | SSR | SSR |
+| Amber | `orange` | Mythic | EX | — |
+| Orchid | `magenta` | Ascendant | MMR | — |
+
+Use `palette: 'nikke'` for three grades and the five existing NIKKE elements.
+Use `palette: 'promilia'` for the standard five grades and the ten elements on
+the [Promilia site](https://promilia.abysscodex.com/site.css). Wind is green
+in NIKKE and amber-orange on that site. The default `corrupted` palette pairs
+the standard grades with Ember, Frost, Tide, Void, Solar and Wind.
+
+You can select `rarity` (`standard`, `loot`, `nikke`, `gacha`) independently
+of `elements` (`corrupted`, `nikke`, `promilia`). Standard ends at Legendary.
+EX and MMR are library conventions for the extended example. UR also maps to
+orange when included in a custom scale.
+
+```js
+const palette = createGamePalette({
+  elements: 'promilia',
+  colors: { Aether: '#00ffff' },
+  tiers: ['R', 'SR', 'SSR', 'EX', { label: 'Celestial', color: 'magenta' }]
+});
+```
+
+- Use `tiers` in ascending order to replace the selected scale. A record's
+  `tier` accepts a listed label or a one-based position. Prefer labels when
+  the scale may grow. The numeric position controls sorting. The label controls
+  color, so omitting grades leaves the other colors intact. Matching ignores
+  case and surrounding whitespace. Unmapped legacy string labels use Pearl.
+  Give new labels an explicit color key. Reserved labels reject conflicting colors.
+- Use `colors` to add or override elements with six-digit hex values. Set
+  `tiers` and `colors` when creating the palette. A shared palette and a second
+  set of overrides on an individual component would be ambiguous.
+- `palette.grade('SSR')` returns the local tier number, label, color key,
+  swatch name and hex value. `palette.element('Wind')` returns a hex value
+  or `undefined`. Use `palette.grades` and `palette.colors` to build legends.
+  For custom markup, `palette.rarityBadge(parent, 'SSR')` and
+  `palette.elementBadge(parent, 'Wind')` append and return labeled spans.
+- Use the same `palette` with standalone catalogs, profiles, teams and recipes.
+  Recipes inherit equipment grades by item ID. Explicit grades on a recipe
+  or ingredient must agree with any other grade for the same ID.
+  Inventory filters and details show labels while sorting by numeric tier.
+
+### Adapting a game
+
+- **Records** need a unique string `id` within their group and a `name`. Optional fields include
+  `aliases` for localized search, `description`, `type`, `elements`, `tier`, `stats`, `skills`,
+  `image` and `href`. Use relative or HTTP(S) URLs. A card with an `href` goes to that page.
+  Other cards open an inline profile. Use `portrait: 'avatar'` with an image to
+  reuse the circular `.profile-avatar` style on cards, profiles and team slots.
+  Omit `image` to show initials.
+- **Appearance** uses a shared [game palette](#game-palettes). Set `--ct-guide-top`
+  to the height of a fixed header.
+- **Labels** can override any of `roster`, `type`, `element`, `tier`, `team`, `items`,
+  `crafting`, `itemType`, `member` and `item` through the `labels` object.
+  Set `pageSize` to change the default of 24 cards. Set `slots` from 0 to 12.
+  Zero hides the team builder.
+- **Measurements** accept finite numbers or `null` for unknown values. A skill needs a
+  name and description. Add a `values` array for the level selector and an optional `unit`.
+- **Team rules** allow one item per distinct member. Set `equippable: false` to keep an
+  item in the catalog only. Use `canEquip(character, item)` to restrict gear by class or
+  other game rules. By default the builder sums each stat across the selected characters
+  and gear. Omit stats that a piece does not affect. For example, a character with
+  `{ HP: 100 }` and gear with `{ ATK: 5 }` yield both totals. Use `null` for an
+  unknown contribution, which makes that stat's total unknown. For a custom formula, supply
+  `calculate(selection)` and optional `resultTitle`. Each selected slot contains
+  `{ index, character, item }` with a zero-based index and an optional item. Return an
+  object of named measurements. The hook can read extra fields from your records.
+- **Recipes** use a stable output ID and name, a positive integer `output` per batch
+  (default 1) and an `ingredients` array. Each ingredient has an ID, name and positive
+  whole quantity. Reuse a recipe ID to reference a craftable ingredient. Shared inputs
+  are combined before rounding batches. Cycles and unsafe integer totals are rejected.
+
+### Using a single component
+
+Import any of these from `@whykusanagi/corrupted-theme/game-guide`.
+
+| Component | Options and behavior |
+|---|---|
+| `GameCatalog` | Supply `records` for a searchable grid. Add `items: true` for inventory cards. |
+| `GameProfile` | Supply `record` and optional per-stat `maxima` for the meters. Use `compact: true` for side-by-side profiles and `items: true` for equipment. |
+| `TeamBuilder` | Supply `characters`, optional `items` and at least one slot. |
+| `RecipeBook` | Supply `recipes`. Call `materials(id, quantity)` for the list of raw inputs, even before mounting. |
+| `GuideTabs` | Give direct child panels unique `data-section` values and a `data-label` each. All panels can remain readable before enhancement. Arrow keys, Home and End change sections. |
+| `DataExplorer` | Supply `title`, typed `columns`, `rows`, optional exact filter keys in `facets`, and optional `pageSize` (default 25). Also exported from `/data-explorer`. |
+
+See [game palettes](../examples/game-palettes.html) for matching character and item
+profiles with copyable records. Set `--ct-game-min` on the guide host for the
+default minimum card width (14rem). Tactics, collection, item grids and narrow
+screens have their own sizes.
+
+`gameInventory(data)` returns explorer options for a guide. It includes public record IDs,
+names, categories, types, elements, tiers and the union of all stat fields. Stat keys
+start with `stat:` to avoid collisions. Missing measurements become `null`.
+The generic explorer also works with unrelated datasets. It shows **every declared field**
+in the details panel, including columns hidden in the table. Only pass public data.
+
+**Sharing is optional.** Set a unique `stateKey` starting with a letter and using letters,
+digits, underscores or hyphens to store view state in the URL. Searches, selections
+and IDs can then appear in copied links, logs and browser history. Leave this option
+out for private views. To share an open explorer record, name a unique, nonempty
+declared column in `rowKey`. The inventory helper supplies this automatically.
+
+## Interactive reports
+
+### Example compositions
+
+Start with [Components](../examples/showcase-complete.html), [Extensions](../examples/extensions-showcase.html),
+[Data](../examples/data.html), [Games](../examples/games.html), [Effects](../examples/effects.html)
+or [Stream and Video](../examples/stream.html). Each category opens with a working overview.
+Jump to a section, expand **Usage** for the code or follow **Explore** for variations and controls.
+For example, [change the header artwork](../examples/page-header.html?artwork=seal),
+[configure the warning](../examples/nsfw-blur.html) or [filter a gallery](../examples/gallery.html).
+
+Load the theme CSS first. The snippets use package imports with a bundler or an import map.
+Replace example image paths with your own assets. Layout files and example scripts belong
+to the site. Keep your own data, controls and routes in your app.
+
+| Example | Supported library features | Page-specific choices |
+|---|---|---|
+| [Component gallery](../examples/component-gallery.html) | [Header visual slot and seal](#custom-header-artwork), TrendChart, Heatmap, DataTable, ResponsiveNav | [Ranking buttons, region dialog, periods and SVG export](../examples/assets/gallery.js), [grid and controls](../examples/assets/gallery.css) |
+| [Dashboard](../examples/analytics-dashboard.html) and [article](../examples/analytical-article.html) | Chart and table views, print colors | [Column widths, print layout and page links](../examples/assets/report.css) |
+| [Palette comparison](../examples/game-palettes.html) | Shared palette and compact GameProfile for characters and gear | [Swatches, selection links and preview records](../examples/assets/game-palettes.js) |
+| [Game guide](../examples/game-guide.html) | GuideTabs, GameCatalog, TeamBuilder and RecipeBook | [Layout](../examples/assets/guide.css), game records and navigation |
+| [Button toolbar](../examples/button.html#variables) | `.btn`, `.secondary`, `--accent-light`, `--control-height` and `--control-radius` | The toolbar's local padding and links |
+| [Blur and lightbox](../examples/extensions-showcase.html#nsfw) | [Reveal, hide and scoped filters](#nsfw-content-blur) | Warning copy, sample images and reset button |
+| [Mandala](../examples/corrupted-mandala.html) | [Seek and restore CSS animations](#time-utils) | Scrubber and preset controls |
+
+For guide controls, group labels with `.ct-guide-tools` and put
+`.ct-guide-field` on each label around its text and input. The game pages
+use those classes for preset menus and set their flex widths locally.
+
+For the gallery's chart panels, heatmap spacing and denser rows, put
+`class="ct-data-compact"` on the container you pass to **each** view.
+It adapts to the container width. Add `ct-data-print` to the report wrapper
+to print dark table text on a transparent background and keep trends together.
+Both classes ship in the theme and `/data-views-css`. No selectors inside the
+generated views are needed.
+
+```html
+<div id="traffic" class="ct-data-compact"></div>
+<div id="weekday" class="ct-data-compact"></div>
+<div id="log" class="ct-data-compact"></div>
+```
+
+Try the [component gallery](../examples/component-gallery.html) to compare the
+same date range in the chart, ranking and heatmap. Select a region to see its
+readings and filter the log. **Export SVG** saves the all-region summary for
+the selected period. These interactions are implemented in the example.
+
+Load the full theme once or use `/variables` with `/components` for navigation
+and `/data-views-css` for reports. Each controller owns one container. Call
+`init()` to mount it and `destroy()` to restore the original markup. Provide
+a static summary or table inside the container for readers without JavaScript.
+
+### Connect a table to a trend
+
+Give the page a `<div id="readings"></div>` and a `<div id="trend"></div>`.
+Each row below has a unique date. Sorting by count changes the table order.
+The chart keeps chronological order and includes every matching page.
+
+```js
+import { DataTable } from '@whykusanagi/corrupted-theme/data-table';
+import { TrendChart } from '@whykusanagi/corrupted-theme/trend-chart';
+
+const chart = new TrendChart(document.getElementById('trend'), {
+  title: 'Daily traffic', unit: 'Visits', summary: 'Waiting for readings.', points: []
+}).init();
+
+const table = new DataTable(document.getElementById('readings'), {
+  title: 'Log', pageSize: 2,
+  columns: [
+    { key: 'day', label: 'UTC date', type: 'text' },
+    { key: 'count', label: 'Visits', type: 'number' }
+  ],
+  rows: [
+    { day: '2026-01-01', count: 12 }, { day: '2026-01-02', count: 0 },
+    { day: '2026-01-05', count: null }, { day: '2026-01-09', count: 7 }
+  ],
+  onChange({ matches }) {
+    const points = matches.map(row => ({ time: Date.parse(row.day), value: row.count }))
+      .sort((a, b) => a.time - b.time);
+    const observed = points.filter(p => p.value !== null).length;
+    chart.setData(points, observed + ' of ' + points.length + ' days measured.');
+  }
+}).init();
+
+table.setView({ sort: { key: 'count', dir: 'asc' } });
+```
+
+- [DataTable](#data-table) searches declared text fields with a case-insensitive
+  substring query. Filters match all specified fields exactly. Sorting uses
+  English collation for text and numeric order for numbers. Ties preserve input
+  order and nulls stay last. `total` counts all input rows. `matches` is a copy
+  of the filtered records before pagination. Call `table.setColumns(keys)` with
+  a nonempty subset of keys to change visibility. Pass `onInspect(row, button, index)`
+  to add a Details button. The index is a zero-based position in the full set of matches.
+  A column may supply `format(value)` for the searchable text and filter label,
+  and `render(node, value, row)` to populate nonempty cells and detail fields.
+  Use trusted callbacks and text nodes. Missing values keep their “No data” label.
+  Reset the query with
+  `table.setView({ query: '', filters: {}, sort: null, page: 1 })`.
+- [TrendChart](#trend-chart) expects strictly increasing UTC epoch milliseconds.
+  A finite value of zero draws a point. An explicit `null` breaks the line.
+  The **Exact values** control reveals the underlying UTC table.
+- [Heatmap](#heatmap) accepts unique row and column labels and a rectangular
+  array such as `[[0, null], [4, 8]]`. Supply a unit. Missing cells are labelled
+  and excluded from the scale. Use `setData(values)` for new measurements on
+  the same axes. Create a new instance when the axes change.
+
+The [dashboard](../examples/analytics-dashboard.html) aggregates two regions
+by date. The [article](../examples/analytical-article.html) presents the same
+observations with a printable table.
+
+### Enhance a navigation menu
+
+```html
+<nav class="navbar" aria-label="Reports">
+  <div class="navbar-content" data-ct-nav>
+    <button type="button" class="navbar-toggle">Menu</button>
+    <ul class="navbar-links">
+      <li class="has-submenu">
+        <a href="/reports">Reports</a>
+        <div class="submenu"><a href="/reports/daily">Daily</a></div>
+      </li>
+    </ul>
+  </div>
+</nav>
+```
+
+```js
+import { ResponsiveNav } from '@whykusanagi/corrupted-theme/responsive-nav';
+const menu = new ResponsiveNav(document.querySelector('nav.navbar')).init();
+```
+
+The `data-ct-nav` wrapper keeps links available before enhancement. Each
+parent link retains its destination and gets a separate submenu button.
+Escape closes the innermost disclosure and returns focus to its button.
+See the [two-menu example](../examples/responsive-nav.html).
 
 ## Data Display
 
@@ -427,7 +901,6 @@ index. Every class is `ct-`-prefixed. A *state* is an `is-*` or `has-*` modifier
 `ct-` element (`.ct-card.is-raised`, `.ct-card.has-tick`); a named *variant*
 with vocabulary of its own keeps a `ct-` name (`.ct-warn`, `.ct-callout-aside`,
 `.ct-ranks-corrupted`). Live demo: [`examples/editorial.html`](../examples/editorial.html).
-Design decisions: [`docs/specs/EDITORIAL_PRIMITIVES.md`](specs/EDITORIAL_PRIMITIVES.md).
 
 The **markup is the contract**, not just the class list. Several blocks only
 style correctly in the wrapper shown here, as noted below. Put `.ct-article`
@@ -952,10 +1425,9 @@ sit on and so the worst case for light text:
 
 ### Migrating from a hand-copied version
 
-Sites that carried their own copy of these blocks can delete it and keep
-most of their markup. The class and variable mapping, and the handful of
-markup changes, are in
-[`docs/specs/EDITORIAL_PRIMITIVES.md`](specs/EDITORIAL_PRIMITIVES.md) §8.
+Compare your article markup with the [editorial example](../examples/editorial.html).
+Load the theme first and keep site overrides in a separate stylesheet. Remove
+duplicate rules one block at a time, checking narrow screens and keyboard focus.
 
 ---
 
@@ -1076,7 +1548,7 @@ Complete API documentation components for building readable API docs.
   <p class="api-description">
     Retrieve a list of all available units.
   </p>
-  
+
   <div class="api-params">
     <h4 style="color: var(--accent);">Query Parameters</h4>
     <div class="api-param">
@@ -1086,7 +1558,7 @@ Complete API documentation components for building readable API docs.
       <p class="api-param-description">Filter by element type</p>
     </div>
   </div>
-  
+
   <div class="api-response">
     <div class="api-response-title">Response (200 OK)</div>
     <pre class="api-response-code">{
@@ -1213,13 +1685,13 @@ Game-specific components for Nikke applications.
   <form>
     <label for="name">Name</label>
     <input type="text" id="name" class="glass-input" required>
-    
+
     <label for="email">Email</label>
     <input type="email" id="email" class="glass-input" required>
-    
+
     <label for="message">Message</label>
     <textarea id="message" class="glass-input" rows="4"></textarea>
-    
+
     <button type="submit" class="glass-button">Submit</button>
   </form>
 </div>
@@ -1312,11 +1784,17 @@ Production-tested components from whykusanagi.xyz for galleries, social links, c
 
 ### Gallery System
 
-Responsive gallery grid with filtering and lightbox integration.
+Importing the gallery module enhances `.gallery-container` automatically. For
+explicit setup, add `data-ct-gallery-manual` to the container before importing.
+Each [independent gallery](../examples/basic/multi-gallery.html) can select a
+filter bar or its buttons. Use `filterBarSelector: null` for no filters.
+Automatic setup looks for a preceding filter bar. A single gallery can also
+use page-wide filter buttons. Call `gallery.refresh()` after adding cards and
+`gallery.destroy()` on teardown. Reinitializing a root replaces its listeners.
 
 **Filter Bar:**
 ```html
-<div class="filter-bar">
+<div class="filter-bar" id="my-filters">
   <button class="filter-btn active" data-filter="all">All</button>
   <button class="filter-btn" data-filter="photos">Photos</button>
   <button class="filter-btn" data-filter="art">Art</button>
@@ -1325,7 +1803,7 @@ Responsive gallery grid with filtering and lightbox integration.
 
 **Gallery Container:**
 ```html
-<div class="gallery-container" id="my-gallery">
+<div class="gallery-container" id="my-gallery" data-ct-gallery-manual>
   <div class="gallery-item" data-tags="photos">
     <img src="image.jpg" alt="Description">
     <div class="gallery-caption">
@@ -1350,7 +1828,7 @@ Responsive gallery grid with filtering and lightbox integration.
 import { initGallery } from '@whykusanagi/corrupted-theme/gallery';
 
 const gallery = initGallery('#my-gallery', {
-  filterBarSelector: '.filter-bar .filter-btn',
+  filterBarSelector: '#my-filters',
   enableLightbox: true,
   enableNsfw: true,
   filterAnimation: true,
@@ -1402,35 +1880,32 @@ gallery.closeLightbox();
 
 ### NSFW Content Blur
 
-Content warning overlay with click-to-reveal functionality.
+Try the [warning gallery](../examples/nsfw-blur.html). Click, press
+Enter or press Space once to reveal an image and again to open the lightbox.
+Previous and Next skip covered images. The browser downloads the image before
+reveal. Blur is a visual warning and provides no access control.
 
 ```html
-<!-- Default warning text -->
-<div class="gallery-item nsfw-content">
-  <img src="sensitive-image.jpg" alt="Description">
-</div>
-
-<!-- Custom warning text -->
-<div class="gallery-item nsfw-content" data-warning="Sensitive Content">
-  <img src="image.jpg" alt="Description">
+<div class="gallery-container" id="warning-gallery" data-ct-gallery-manual>
+  <div class="gallery-item nsfw-content" data-warning="Sensitive · Reveal">
+    <img src="image.jpg" alt="Mountain landscape">
+  </div>
 </div>
 ```
 
-**States:**
-- Default: Blurred with "18+ Click to View" overlay
-- `.revealed`: Blur removed, overlay hidden
+```js
+import { initGallery } from '@whykusanagi/corrupted-theme/gallery';
 
-**JavaScript API:**
-```javascript
-const gallery = initGallery('#gallery', {
-  enableNsfw: true,
-  nsfwWarning: 'Click to View',
-  onNsfwReveal: (element) => console.log('Revealed:', element)
+const gallery = initGallery('#warning-gallery', {
+  enableNsfw: true, filterBarSelector: null, nsfwWarning: 'Click to view'
 });
-
-// Manual reveal
-gallery.revealNsfw(element);
+const card = document.querySelector('#warning-gallery .nsfw-content');
+// In your own controls, call gallery.revealNsfw(card) or gallery.hideNsfw(card).
 ```
+
+`data-warning` overrides `nsfwWarning` per item. The gallery adds `.revealed` and
+calls `onNsfwReveal(element)` once per reveal. Hiding the card closes its viewer.
+Use [NsfwReveal](#nsfwreveal) for a single target outside a gallery.
 
 ---
 
@@ -1443,7 +1918,7 @@ Link-in-bio style layout for social profiles.
   <img src="avatar.jpg" alt="Profile" class="profile-avatar">
   <h1 class="profile-name">@username</h1>
   <p class="profile-bio">Your bio text here.</p>
-  
+
   <div class="link-list">
     <!-- Platform-specific hover colors -->
     <a href="#" class="link-item twitter">
@@ -1505,7 +1980,7 @@ import { initCountdown } from '@whykusanagi/corrupted-theme/countdown';
 initCountdown({
   config: {
     title: 'Product Launch',
-    eventDate: '2025-04-01T00:00:00-07:00',
+    eventDate: new Date(new Date().getFullYear() + 1, 0, 1).toISOString(),
     completedMessage: 'Now Available!',
     character: {
       image: 'character.png',
@@ -1522,17 +1997,21 @@ initCountdown({
       }
     },
     popup: {
-      message: '<strong>Pre-order now!</strong>',
+      message: 'Pre-order now!',
       frequency: 15000,
       duration: 5000
     }
   }
 });
-
-// Or load from JSON via URL parameter
-// Access: page.html?event=kirara loads /data/countdown/kirara.json
-initCountdown();
 ```
+
+Try the [shape selector](../examples/countdown.html) for a
+live configuration. For JSON, replace the inline call with
+`initCountdown({ event: 'new-year' })` and serve `data/countdown/new-year.json`
+relative to your page. A bare `initCountdown()` reads `?event=new-year`.
+URL parameters `title` and `date` override the corresponding fields. Popup
+messages take plain text. `popup.colors` controls the popup alone. Initializing
+another countdown replaces the current one. Call `destroyCountdown()` on teardown.
 
 **Shape Types:**
 - `diamond` - Rotated square (default)
@@ -1565,7 +2044,7 @@ initCountdown();
     }
   },
   popup: {
-    message: string,          // HTML content
+    message: string,          // Plain text
     frequency: number,        // Ms between popups
     duration: number,         // Ms popup visible
     colors: {
@@ -1666,9 +2145,9 @@ const particles = new CorruptedParticles(canvas, options);
 | `count` | number | `60` | Number of particles to render |
 | `speed` | number | `1.0` | Global speed multiplier for particle movement |
 | `lineDistance` | number | `150` | Max distance between particles for connection lines (px) |
-| `includeLewd` | boolean | `false` | Enable 18+ phrase mode (logs console warning) |
+| `nsfw` | boolean | `false` | Enable 18+ phrase mode |
 
-> **Deprecated option:** `includeLewd` is a deprecated alias for `nsfw`. It is forwarded automatically with a one-time console warning. Removed in 0.3.0 — migrate to `nsfw: true` instead.
+> **Deprecated option:** `includeLewd` is a deprecated alias for `nsfw`. It is forwarded automatically with a one-time console warning. Use `nsfw: true` instead.
 
 **Methods:**
 
@@ -1789,6 +2268,23 @@ Full-screen cinematic loading curtain with dramatic corruption animation.
 
 **Source:** `src/lib/corruption-loading.js`
 
+Importing `@whykusanagi/corrupted-theme/corruption-loading` in a browser
+plays the intro once per 72 hours. Set `data-no-corruption-loading` on
+`<html>` before the module loads for a [manual preview](../examples/text-effects.html#play-intro).
+
+```js
+import { showCorruptionLoading, cancelLoading, resetLoadingTimer }
+  from '@whykusanagi/corrupted-theme/corruption-loading';
+
+document.querySelector('#play-intro').onclick = () => showCorruptionLoading({ force: true });
+document.querySelector('#reset-intro').onclick = resetLoadingTimer;
+```
+
+`duration` is in milliseconds (default 8000). `checkInterval` sets the waiting
+period in hours for a manual call. `force: true` bypasses that check.
+`cancelLoading()` removes the active intro. `resetLoadingTimer()` clears the
+saved playback time for this origin, leaving other site storage intact.
+
 ---
 
 ## Related Documentation
@@ -1839,7 +2335,7 @@ All getters return a `string` — index directly with `Math.random()` or pass as
 
 Streaming / typed reveal. The string **grows over time**, character-by-character, with a continuous phrase-buffer flicker visible to the right of the revealed text (the "neural network decoding" effect). Settles on the final character once typed.
 
-Implements **Pattern 2 (Phrase Flickering / Buffer Corruption)** from `CORRUPTED_THEME_SPEC.md`. Char-advance and buffer-flicker run on independent timers so the buffer is always visible while typing is in progress (not probabilistic).
+The cursor advances independently of the flicker timer, so the changing character buffer stays visible while typing.
 
 **Distinct from DecryptReveal and PhraseCycle:**
 - **TypingAnimation** = streaming/typed reveal — string length GROWS over time
@@ -1902,7 +2398,7 @@ typing.destroy();      // full teardown; instance not reusable
 
 These are the same pools used internally; exposed for callers who want to build custom buffer behaviors.
 
-**Related:** see [DecryptReveal](#decryptreveal) and [PhraseCycle](#phrasecycle) for the other two text-reveal patterns. See `CORRUPTED_THEME_SPEC.md` Pattern 2 for the canonical buffer-corruption design.
+**Related:** see [DecryptReveal](#decryptreveal) and [PhraseCycle](#phrasecycle) for the other two text-reveal patterns.
 
 ---
 
@@ -1955,7 +2451,7 @@ dr.destroy();     // full teardown; instance not reusable after this
 | `destroy()` | `void` | stop() + remove Visibility listener + mark destroyed |
 | `getActiveCount()` | `number` | Number of tracked animations (may include finished ones not yet auto-removed) |
 | `isAnimating(id)` | `boolean` | Whether animation `id` is still running |
-| `cleanupAll()` | `void` | **Deprecated** — alias for `stop()`. Removed in 0.3.x |
+| `cleanupAll()` | `void` | **Deprecated** — alias for `stop()`. |
 
 **Standalone one-shot export** (no manager instance needed — returns a cleanup `Function`):
 
@@ -2129,7 +2625,7 @@ block.stop();          // cancel in-progress animation; leaves DOM in place
 block.destroy();       // cancel + remove all DOM nodes created by this block
 ```
 
-> **Note on `lewdMode`:** The `lewdMode` option is a deprecated alias for `nsfw`. It is forwarded with a one-time `console.warn` per class. Removed in 0.3.0 — use `nsfw: true` instead.
+> **Note on `lewdMode`:** The `lewdMode` option is a deprecated alias for `nsfw`. It is forwarded with a one-time `console.warn` per class. Use `nsfw: true` instead.
 
 **Composition helpers:**
 
@@ -2141,7 +2637,7 @@ block.destroy();       // cancel + remove all DOM nodes created by this block
 
 ### TitleDecoder
 
-Character-by-character decode from corruption to readable text. Implements Canonical Pattern 1 (`CORRUPTED_THEME_SPEC.md §5.1`).
+Character-by-character decode from corruption to readable text.
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
@@ -2483,9 +2979,9 @@ bg.destroy();  // stop + remove canvas + remove listeners; instance not reusable
 
 ---
 
-## New 0.2.0 Components (Plan #6)
+## Utilities and widgets
 
-The following components were added in `0.2.0` as part of the base-components plan. All are importable via the package exports listed in `package.json`.
+Import individual widgets and utilities from the package paths below.
 
 ---
 
@@ -2658,7 +3154,10 @@ lb.destroy();
 **Type:** Class
 **Since:** 0.2.0
 
-Wraps any element with a CSS blur filter + click overlay. First click removes the blur. The target element's parent must have `position: relative` (or similar) for the absolute overlay to stack correctly.
+Places a warning button over a standalone target inside a positioned parent
+(usually `position: relative`). Click, Enter or Space removes the blur.
+`destroy()` restores the original filter and classes. See the
+[standalone example](../examples/components/showcase.html#nsfw-stage).
 
 ```js
 import { NsfwReveal } from '@whykusanagi/corrupted-theme/nsfw-reveal';
@@ -2757,37 +3256,6 @@ Methods: `connect()`, `disconnect()`, `send(msg)`, `on(handler)`, `off(handler)`
 
 ---
 
-### TimerRegistry
-
-**Module:** `@whykusanagi/corrupted-theme/decrypt-reveal` (internal; also used directly in lib components)
-**Source:** `src/core/timer-registry.js`
-**Type:** Class
-**Since:** 0.1.x (merged with TimerManager API in 0.2.0)
-
-Centralized timer tracking for component lifecycle cleanup. Wraps `setTimeout`, `setInterval`, and `requestAnimationFrame` so all pending async work can be cancelled in a single `clearAll()` call.
-
-**0.2.0 additions:**
-- `destroyed` flag: guards new timers after `destroy()`, suppresses callbacks
-- `getCount()`: returns `{ timers, intervals, total }` breakdown
-- `destroy()`: calls `clearAll()` then sets `destroyed = true`
-
-```js
-import { TimerRegistry } from '@whykusanagi/corrupted-theme/decrypt-reveal';
-// or import directly for internal use:
-// import { TimerRegistry } from '@whykusanagi/corrupted-theme/src/core/timer-registry.js';
-
-const timers = new TimerRegistry();
-timers.setTimeout(() => { /* … */ }, 1000);
-timers.setInterval(() => { /* … */ }, 500);
-timers.requestAnimationFrame((ts) => { /* … */ });
-
-timers.getCount();  // { timers: 1, intervals: 1, total: 2 }
-timers.clearAll();  // cancels all pending
-timers.destroy();   // clearAll + marks instance destroyed
-```
-
----
-
 ### random-utils
 
 **Module:** `@whykusanagi/corrupted-theme/random-utils`
@@ -2826,10 +3294,21 @@ randomSample(['a','b','c','d'], 2);// ['c','a']  (no replacement)
 
 **Module:** `@whykusanagi/corrupted-theme/time-utils`
 **Source:** `src/core/time-utils.js`
-**Type:** Pure function module
+**Type:** Formatting and animation helpers
 **Since:** 0.2.0
 
-Date/time formatting helpers. All functions are pure — no side effects, no DOM dependency. Used internally by `ClockWidget`.
+The formatting helpers work without a DOM. To scrub the [mandala](../examples/corrupted-mandala.html),
+seek its SVG descendants in seconds. Repeated seeks preserve the starting delays.
+Resume restores the inline delay and play state from before the first seek.
+An animation that was paused stays paused.
+
+```js
+import { seekAnimations, resumeAnimations } from '@whykusanagi/corrupted-theme/time-utils';
+
+const svg = document.querySelector('#mandala-svg');
+seekAnimations(svg, 1.25);
+resumeAnimations(svg);
+```
 
 **Note:** `formatDuration` accepts **seconds**, not milliseconds.
 
@@ -2939,7 +3418,7 @@ Multi-layer parallax tiled background with depth opacity, blur, and brightness f
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `--seamless-background-image` | `url('./pattern.png')` | Tile image URL |
+| `--seamless-background-image` | `none` | Supply a tile with `url(...)` from your site |
 
 **Layer classes** (apply to `.seamless-background` elements)
 
@@ -2980,15 +3459,11 @@ Multi-layer parallax tiled background with depth opacity, blur, and brightness f
 
 ---
 
-**Last Updated:** 2026-05-18
-**Version:** 2.3
-**Status:** Complete and Production Ready
-
 <!-- MANIFEST:START -->
-## Machine-Readable Surface (auto-generated — do not edit by hand)
+## JavaScript API
 
 Full manifest: `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/dist/manifest.json` · LLM surface: `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/dist/llms.txt`
-Regenerate: `npm run manifest:generate` (v0.3.6, 53 JS exports)
+Version 0.4.0 · 60 JavaScript exports
 
 Container expectations: overlay-suite and block components position themselves
 absolutely inside their container, so give the container `position: relative`
@@ -3013,20 +3488,20 @@ from the local tree instead — e.g.
 | `@whykusanagi/corrupted-theme/countdown` | initCountdown, destroyCountdown | countdown-widget.js — Event Countdown Widget with Configurable Shapes |
 | `@whykusanagi/corrupted-theme/typing-animation` | — | Typing Animation with Buffer Corruption |
 | `@whykusanagi/corrupted-theme/corrupted-text` | — | Corrupted Text Animation |
-| `@whykusanagi/corrupted-theme/corruption-loading` | — | Corruption Loading Animation A dramatic loading screen with corrupted text, glyphs, and multi-language phrases |
+| `@whykusanagi/corrupted-theme/corruption-loading` | resetLoadingTimer, showCorruptionLoading, cancelLoading | Corruption Loading Animation A dramatic loading screen with corrupted text, glyphs, and multi-language phrases |
 | `@whykusanagi/corrupted-theme/character-corruption` | corruptTextJapanese, corruptTextSemantic, initAutoCorruption, stopAutoCorruption | Character-Level Japanese Corruption Matches Celeste CLI's CorruptTextJapanese() implementation |
 | `@whykusanagi/corrupted-theme/components-js` | initAccordions, toggleCollapse, showCollapse, hideCollapse | Component Helpers JavaScript utilities for interactive Bootstrap-equivalent components |
 | `@whykusanagi/corrupted-theme/carousel` | initCarousel, destroyCarousel | Carousel / Slideshow Component |
 | `@whykusanagi/corrupted-theme/corrupted-globe` | CorruptedGlobe | CorruptedGlobe — orthographic wireframe globe with great-circle arcs. |
 | `@whykusanagi/corrupted-theme/corrupted-graph` | CorruptedGraph | CorruptedGraph — node-and-edge graph on canvas, in the corrupted aesthetic. |
-| `@whykusanagi/corrupted-theme/micro-gfx` | fitTitle | MicroGfx — seeded generative instrument graphics. |
-| `@whykusanagi/corrupted-theme/corrupted-flares` | CorruptedFlares | CorruptedFlares — geometric micro-VFX flares that decay on their own clock, for compositing over video, artwork or a transparent overlay layer. |
+| `@whykusanagi/corrupted-theme/micro-gfx` | fitTitle, MicroGfx | MicroGfx — seeded generative instrument graphics. |
+| `@whykusanagi/corrupted-theme/corrupted-flares` | CorruptedFlares, FLARE_RECIPES, FLARE_GRID | CorruptedFlares — geometric micro-VFX flares that decay on their own clock, for compositing over video, artwork or a transparent overlay layer. |
 | `@whykusanagi/corrupted-theme/canvas-seek` | createFrameClock, createDissolve | Frame-deterministic canvas rendering. |
 | `@whykusanagi/corrupted-theme/lipsync` | rms, smoothRms, mouthTarget, approach | Audio amplitude envelope — RMS → smoothing → clamped 0..1 target. |
 | `@whykusanagi/corrupted-theme/audio-spectrum` | AudioSpectrum | AudioSpectrum — canvas spectrum driven by real audio. |
 | `@whykusanagi/corrupted-theme/corrupted-vortex` | — | src/lib/corrupted-vortex.js |
 | `@whykusanagi/corrupted-theme/corrupted-particles` | CorruptedParticles | src/lib/corrupted-particles.js |
-| `@whykusanagi/corrupted-theme/corruption-charsets` | — | CorruptionCharsets |
+| `@whykusanagi/corrupted-theme/corruption-charsets` | CorruptionCharsets | CorruptionCharsets |
 | `@whykusanagi/corrupted-theme/decrypt-reveal` | DecryptReveal, decodeText | DecryptReveal |
 | `@whykusanagi/corrupted-theme/crt-effects` | CRTEffects, injectCRTStyles, applyCRTGlow | src/lib/crt-effects.js |
 | `@whykusanagi/corrupted-theme/animation-blocks` | TitleDecoder, ProgressBar, ScanlineSweep, TerminalBoot | Animation Building Blocks ========================= Ten modular animation components that compose into full transition scenes |
@@ -3036,8 +3511,15 @@ from the local tree instead — e.g.
 | `@whykusanagi/corrupted-theme/clipboard-helpers` | copyWithFeedback | Clipboard helper utilities. |
 | `@whykusanagi/corrupted-theme/url-state` | serializeFormToParams, applyParamsToForm, buildShareUrl | URL state serialization helpers. |
 | `@whykusanagi/corrupted-theme/websocket-manager` | WebSocketManager | WebSocketManager — auto-reconnecting WebSocket wrapper. |
-| `@whykusanagi/corrupted-theme/toast` | — | Toast — singleton notification helper. |
-| `@whykusanagi/corrupted-theme/http-errors` | getHttpError | Return the copy for a status code, or the generic fallback for an unlisted code. |
+| `@whykusanagi/corrupted-theme/toast` | Toast | Toast — singleton notification helper. |
+| `@whykusanagi/corrupted-theme/responsive-nav` | ResponsiveNav | ResponsiveNav — keyboard and mobile disclosure controls for a labelled navbar with real links. |
+| `@whykusanagi/corrupted-theme/page-header` | PageHeader | PageHeader — optional renderer for the CSS page header. |
+| `@whykusanagi/corrupted-theme/game-guide` | GameGuide, GuideTabs, GameCatalog, GameProfile | GameGuide — configurable game sites with an interactive roster, equipment, teams and crafting. |
+| `@whykusanagi/corrupted-theme/data-explorer` | DataExplorer | DataExplorer — filter and inspect tabular records with shareable views. |
+| `@whykusanagi/corrupted-theme/data-table` | DataTable | DataTable — searchable, sortable native table with paged rows and a full filtered snapshot. |
+| `@whykusanagi/corrupted-theme/trend-chart` | TrendChart | TrendChart — one time series on an elapsed UTC axis, with gaps and an exact-value table. |
+| `@whykusanagi/corrupted-theme/heatmap` | Heatmap | Heatmap — an accessible matrix of exact numbers, with a five-step scale and explicit missing values. |
+| `@whykusanagi/corrupted-theme/http-errors` | getHttpError, httpErrors, defaultHttpError | Return the copy for a status code, or the generic fallback for an unlisted code. |
 | `@whykusanagi/corrupted-theme/clock-widget` | ClockWidget | ClockWidget — cycling multi-timezone clock display. |
 | `@whykusanagi/corrupted-theme/event-bar` | EventBar | EventBar — horizontal status row with label + content + optional icon. |
 | `@whykusanagi/corrupted-theme/logo-banner` | LogoBanner | LogoBanner — positioned logo with optional subtitle and reveal animation. |
@@ -3050,7 +3532,7 @@ from the local tree instead — e.g.
 | `@whykusanagi/corrupted-theme/terminal-takeover` | TerminalTakeover | TerminalTakeover — container-filling "system corrupted" terminal card (size the container to the viewport for a full-screen takeover). |
 | `@whykusanagi/corrupted-theme/stream-ticker` | StreamTicker | StreamTicker — ambient corner logo + scrolling corruption ticker. |
 | `@whykusanagi/corrupted-theme/corrupted-mandala` | CorruptedMandala | CorruptedMandala — procedural SVG sacred-geometry background. |
-| `@whykusanagi/corrupted-theme/abyssal-seal` | AbyssalSeal, mottoState, mottoCycle | AbyssalSeal — procedural SVG "seal of office" in CorruptedMandala's visual language. |
+| `@whykusanagi/corrupted-theme/abyssal-seal` | AbyssalSeal, mottoState, mottoCycle, mountHeaderSeal | AbyssalSeal — procedural SVG "seal of office" in CorruptedMandala's visual language. |
 | `@whykusanagi/corrupted-theme/terminal-vocab` | generateHex, generateKatakana, generateHiragana, getRandomCharacter | Terminal vocabulary + charset generators for transition effects. |
 | `@whykusanagi/corrupted-theme/abyssal-cables` | AbyssalCableSystem | Abyssal Cables - Tentacle/Cable System for Neural Corruption Transitions |
 | `@whykusanagi/corrupted-theme/geometric-morpher` | GeometricMorpher | Geometric Morpher Transition - ENHANCED WITH BUILDING BLOCKS |
@@ -3060,7 +3542,7 @@ from the local tree instead — e.g.
 | `@whykusanagi/corrupted-theme/scroll-decode` | ScrollDecode | ScrollDecode — text decodes as it scrolls into view. |
 | `@whykusanagi/corrupted-theme/corrupted-timeline` | CorruptedTimeline | CorruptedTimeline — sequence animation blocks into one orchestrated scene. |
 | `@whykusanagi/corrupted-theme/glitch-stagger-grid` | GlitchStaggerGrid | GlitchStaggerGrid — Pattern 4: staggered grid corruption. |
-| `@whykusanagi/corrupted-theme/corruption-easings` | — | Corruption easing + stagger presets. |
+| `@whykusanagi/corrupted-theme/corruption-easings` | EASINGS, STAGGER | Corruption easing + stagger presets. |
 
 ### `gallery`
 
@@ -3075,6 +3557,7 @@ gallery.js — Gallery System with Lightbox and NSFW Support
     - returns: Gallery instance with filter, openLightbox, closeLightbox, destroy, etc.
   - `destroyGallery(instance)` — Destroys a gallery instance. If no instance is passed, destroys the default instance.
     - `instance`: `Gallery` — Gallery instance to destroy
+
 ### `lightbox`
 
 lightbox.js — Standalone Lightbox for the Corrupted Theme
@@ -3092,9 +3575,6 @@ lightbox.js — Standalone Lightbox for the Corrupted Theme
     - `direction`: `number` — 1 or -1
   - `destroy()` — Remove DOM element, cancel all event listeners, and release state.
 
-```js
-new Lightbox(containerEl).start();
-```
 ### `countdown`
 
 countdown-widget.js — Event Countdown Widget with Configurable Shapes
@@ -3104,13 +3584,9 @@ countdown-widget.js — Event Countdown Widget with Configurable Shapes
 - Properties:
   - `title`: `string` — Title displayed above countdown
   - `eventDate`: `string` — ISO 8601 date string for target time
-  - `[basicMessage]`: `string` — Short description
-  - `[detailedMessage]`: `string` — HTML message with links
   - `[completedMessage]`: `string` — Message shown when countdown ends
-  - `[style='compact']`: `string` — Widget style variant
   - `[character]`: `CharacterConfig` — Character image configuration
   - `[popup]`: `PopupConfig` — Popup message configuration
-  - `[colors]`: `Object` — Popup color overrides
   - `image`: `string` — Character image URL or path
   - `[rotation=0]`: `number` — Image rotation in degrees
   - `[objectPosition]`: `string` — CSS object-position value
@@ -3119,14 +3595,14 @@ countdown-widget.js — Event Countdown Widget with Configurable Shapes
   - `[type='diamond']`: `string` — Shape type
   - `[color]`: `string` — CSS background value
   - `[borderColor]`: `string` — Hex color for border
-  - `[pattern=false]`: `boolean` — Use pattern overlay
   - `[image]`: `string` — Overlay image URL
   - `[position='behind']`: `string` — 'behind' or 'front'
   - `[animation]`: `string` — Animation type ('float' or null)
   - `[rotation]`: `number` — Overlay rotation
-  - `message`: `string` — HTML content for popup
+  - `message`: `string` — Plain text for popup
   - `[frequency=10000]`: `number` — Ms between popups
   - `[duration=5000]`: `number` — Ms popup stays visible
+  - `[colors]`: `Object` — Popup color overrides
 - Functions:
   - `initCountdown(options = {})` → `Promise<Object>` — Initializes the countdown widget
     - `options`: `Object` — Initialization options
@@ -3145,15 +3621,16 @@ countdown-widget.js — Event Countdown Widget with Configurable Shapes
 | `containerId` | `string` |  | Container element ID |
 | `configPath` | `string` |  | Path to config JSON files |
 | `assetBasePath` | `string` |  | Base path for assets |
+
 ### `typing-animation`
 
 Typing Animation with Buffer Corruption
 
-- npm: `import { … } from '@whykusanagi/corrupted-theme/typing-animation'`
+- npm: `import * as component from '@whykusanagi/corrupted-theme/typing-animation'`
 - CDN (ES module): `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/core/typing-animation.js`
 
 _SFW Mode (Default)_
-```js
+
 ```javascript
 const element = document.querySelector('.typing-text');
 const typing = new TypingAnimation(element, {
@@ -3165,16 +3642,14 @@ const typing = new TypingAnimation(element, {
 
 typing.start('Neural corruption detected...');
 ```
-```
 
 _NSFW Mode (Explicit Opt-in)_
-```js
+
 ```javascript
 // ⚠️ 18+ Content Warning
 const typing = new TypingAnimation(element, {
   nsfw: true  // Explicit opt-in for NSFW phrases
 });
-```
 ```
 
 | Option | Type | Default | Description |
@@ -3188,16 +3663,17 @@ const typing = new TypingAnimation(element, {
 | `nsfw` | `boolean` | `false` | Enable NSFW phrases (explicit opt-in required) |
 | `onComplete` | `Function` | `null` | Callback when typing completes |
 | `glitchChance` | `number` |  | DEPRECATED. Ignored; buffer is always-on. Fires a one-time console.warn per page load. Use bufferEnabled: false to disable buffer. |
+
 ### `corrupted-text`
 
 Corrupted Text Animation
 
-- npm: `import { … } from '@whykusanagi/corrupted-theme/corrupted-text'`
+- npm: `import * as component from '@whykusanagi/corrupted-theme/corrupted-text'`
 - CDN (ES module): `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/lib/corrupted-text.js`
 - Browser-only: touches `document` at import time (do not import in Node/SSR)
 
 _Basic Usage (Auto-initialization via data attributes)_
-```js
+
 ```html
 <span class="corrupted-multilang"
       data-english="Hello World"
@@ -3207,10 +3683,9 @@ _Basic Usage (Auto-initialization via data attributes)_
       data-kanji="今日は">
 </span>
 ```
-```
 
 _Manual Initialization_
-```js
+
 ```javascript
 const element = document.querySelector('.my-text');
 const corrupted = new CorruptedText(element, {
@@ -3225,7 +3700,6 @@ corrupted.stop();
 corrupted.restart();
 corrupted.settle('Final Text');
 ```
-```
 
 | Option | Type | Default | Description |
 |---|---|---|---|
@@ -3234,12 +3708,28 @@ corrupted.settle('Final Text');
 | `startDelay` | `number` | `0` | Initial delay before animation starts (ms) |
 | `loop` | `boolean` | `true` | Whether to loop through variants continuously |
 | `finalText` | `string\|null` | `null` | Text to settle on after cycle (if loop=false) |
+
 ### `corruption-loading`
 
 Corruption Loading Animation A dramatic loading screen with corrupted text, glyphs, and multi-language phrases
 
-- npm: `import { … } from '@whykusanagi/corrupted-theme/corruption-loading'`
+- npm: `import { resetLoadingTimer } from '@whykusanagi/corrupted-theme/corruption-loading'`
 - CDN (ES module): `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/lib/corruption-loading.js`
+- Functions:
+  - `resetLoadingTimer()` — Allow the next unforced call to play, without changing other site storage.
+  - `showCorruptionLoading(options = {})` — Show the loading screen, or return false if the playback interval has not elapsed.
+    - `options`: `object` — Playback settings
+    - `options.force` (default `false`): `boolean` — Play even during the waiting period
+    - `options.duration` (default `8000`): `number` — Milliseconds before fading
+    - `options.checkInterval` (default `72`): `number` — Hours between unforced plays
+  - `cancelLoading()` — Stop all pending animation timers and remove the loading screen and its styles.
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `force` | `boolean` | `false` | Play even during the waiting period |
+| `duration` | `number` | `8000` | Milliseconds before fading |
+| `checkInterval` | `number` | `72` | Hours between unforced plays |
+
 ### `character-corruption`
 
 Character-Level Japanese Corruption Matches Celeste CLI's CorruptTextJapanese() implementation
@@ -3281,6 +3771,7 @@ Character-Level Japanese Corruption Matches Celeste CLI's CorruptTextJapanese() 
 | `interval` | `number` | `3000` | Re-corruption interval (0 = no repeat) |
 | `className` | `string` | `''` | Additional CSS classes |
 | `tag` | `string` | `'span'` | HTML tag to create |
+
 ### `components-js`
 
 Component Helpers JavaScript utilities for interactive Bootstrap-equivalent components
@@ -3309,6 +3800,7 @@ Component Helpers JavaScript utilities for interactive Bootstrap-equivalent comp
 | `type` | `string` | `'info'` | Toast type (success, warning, error, info) |
 | `duration` | `number` | `5000` | Auto-dismiss duration (0 = no auto-dismiss) |
 | `onClose` | `Function` |  | Callback when toast is closed |
+
 ### `carousel`
 
 Carousel / Slideshow Component
@@ -3332,6 +3824,7 @@ Carousel / Slideshow Component
 | `keyboard` | `boolean` | `true` | Enable keyboard navigation |
 | `touch` | `boolean` | `true` | Enable touch/swipe |
 | `pauseOnHover` | `boolean` | `true` | Pause autoplay on hover |
+
 ### `corrupted-globe`
 
 CorruptedGlobe — orthographic wireframe globe with great-circle arcs.
@@ -3366,6 +3859,7 @@ CorruptedGlobe — orthographic wireframe globe with great-circle arcs.
     - returns: [lat, lon]
 
 _Traffic converging on one location_
+
 ```js
 import { CorruptedGlobe } from '@whykusanagi/corrupted-theme/corrupted-globe';
 const globe = new CorruptedGlobe(canvasEl, {
@@ -3389,6 +3883,7 @@ globe.fire({ lat: 51.5, lon: -0.13 }, { weight: 0.8 });
 | `maxArcs` | `number` | `200` | Cap on queued arcs; the oldest is dropped past it |
 | `interactive` | `{drag:boolean}` |  | Pointer drag to rotate |
 | `reducedMotion` | `boolean\|'auto'` | `'auto'` | Honour prefers-reduced-motion |
+
 ### `corrupted-graph`
 
 CorruptedGraph — node-and-edge graph on canvas, in the corrupted aesthetic.
@@ -3414,6 +3909,7 @@ CorruptedGraph — node-and-edge graph on canvas, in the corrupted aesthetic.
   - `reheat(alpha = 0.4)` — Reheat so the graph responds to an interaction.
 
 _Bipartite — accounts on the left, shared attributes on the right_
+
 ```js
 import { CorruptedGraph } from '@whykusanagi/corrupted-theme/corrupted-graph';
 const g = new CorruptedGraph(canvasEl, {
@@ -3446,6 +3942,7 @@ g.start();
 | `reducedMotion` | `boolean\|'auto'` | `'auto'` |  |
 | `onSelect` | `Function\|null` |  | (node\|null) => void; caller owns any HTML |
 | `onHover` | `Function\|null` |  | (node\|null) => void |
+
 ### `micro-gfx`
 
 MicroGfx — seeded generative instrument graphics.
@@ -3504,6 +4001,7 @@ const blob = await MicroGfx.toPNG(art, { scale: 2 });
 | `degrade` | `{warp:number,erode:number,grain:number}` |  | Pattern 5 knobs, each 0..1 |
 | `text` | `{title:string,eyebrow:string,serial:string,nameplate:string}` |  | each field independently optional; caller strings are set as element text, never parsed as markup |
 | `nsfw` | `boolean` | `false` | allow NSFW phrases in the glyph layer |
+
 ### `corrupted-flares`
 
 CorruptedFlares — geometric micro-VFX flares that decay on their own clock, for compositing over video, artwork or a transparent overlay layer.
@@ -3574,6 +4072,7 @@ CorruptedFlares — geometric micro-VFX flares that decay on their own clock, fo
   - `FLARE_RECIPES.staticFlash(ctx, t, r, color, opts)`
 
 _VFX pass over artwork — the common case_
+
 ```js
 import { CorruptedFlares } from '@whykusanagi/corrupted-theme/corrupted-flares';
 ctx.save();
@@ -3583,6 +4082,7 @@ ctx.restore();
 ```
 
 _Frame-locked for offline capture_
+
 ```js
 import { createFrameClock } from '@whykusanagi/corrupted-theme/canvas-seek';
 const clock = createFrameClock({ fps: 30, seed: 42 });
@@ -3591,6 +4091,7 @@ CorruptedFlares.drawAt(ctx, 'starBurst', clock, { size: 80, ramp: true });
 ```
 
 _Transparent board for an overlay_
+
 ```js
 const flares = new CorruptedFlares(stage, { seed: 42, plate: false });
 flares.start();
@@ -3612,6 +4113,7 @@ const png = await flares.toPNG({ scale: 2 });
 | `rounded` | `boolean` | `true` | Round cell corners via clip |
 | `plate` | `boolean` | `true` | Draw the dark cell tile and its border. Set `false` for a fully transparent board you can composite over video, artwork or an OBS scene — this also drops the per-cell clip, so glow bleeds between cells the way an overlay should. |
 | `onSettled` | `() => void` |  | Fired each time the whole board reaches its settled end state. Re-arms across `restart()`, so a caller flipping a button between Pause and Replay gets the event every cycle, not only the first. Not fired by `settle()`, which is a direct jump rather than the animation arriving there. |
+
 ### `canvas-seek`
 
 Frame-deterministic canvas rendering.
@@ -3632,6 +4134,7 @@ Frame-deterministic canvas rendering.
     - returns: `at(tMs)` reports the envelope at an elapsed time. `phase` is one of `reveal`, `hold`, `dissolve`, `gone`. `progress` is 0..1 WITHIN the current phase. `revealed` is 0..1 across the whole envelope and is the value that drives a text reveal: it rises 0→1 during reveal, stays 1 through hold, falls 1→0 during dissolve, and is 0 once gone. To render it, take `Math.floor(revealed * text.length)` — it is a fraction, not a count — and show that many characters from the START of the string, replacing the rest with corruption glyphs. Left-to-right is the convention the package's decode primitives use; nothing here enforces it.
 
 _Deterministic capture_
+
 ```js
 import { createFrameClock } from '@whykusanagi/corrupted-theme/canvas-seek';
 const clock = createFrameClock({ fps: 30, seed: 1234 });
@@ -3646,6 +4149,7 @@ const rng = clock.rngAt('particles');   // same values every time
 | `revealMs` | `number` | `800` |  |
 | `holdMs` | `number` | `1200` |  |
 | `dissolveMs` | `number` | `800` |  |
+
 ### `lipsync`
 
 Audio amplitude envelope — RMS → smoothing → clamped 0..1 target.
@@ -3669,6 +4173,7 @@ Audio amplitude envelope — RMS → smoothing → clamped 0..1 target.
     - `step` (default `0.35`): `number`
 
 _Drive a corruption intensity from an analyser_
+
 ```js
 import { rms, smoothRms, mouthTarget, approach } from
   '@whykusanagi/corrupted-theme/lipsync';
@@ -3678,6 +4183,7 @@ function frame(buffer) {
   weight = approach(weight, mouthTarget(smoothed));
 }
 ```
+
 ### `audio-spectrum`
 
 AudioSpectrum — canvas spectrum driven by real audio.
@@ -3713,12 +4219,14 @@ spectrum.start();
 | `palette` | `string[]` |  | low → high colour ramp |
 | `reconnectDestination` | `boolean` | `true` | keep audio audible |
 | `reducedMotion` | `boolean\|'auto'` | `'auto'` |  |
+
 ### `corrupted-vortex`
 
 src/lib/corrupted-vortex.js
 
-- npm: `import { … } from '@whykusanagi/corrupted-theme/corrupted-vortex'`
+- npm: `import * as component from '@whykusanagi/corrupted-theme/corrupted-vortex'`
 - CDN (ES module): `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/lib/corrupted-vortex.js`
+
 ### `corrupted-particles`
 
 src/lib/corrupted-particles.js
@@ -3732,15 +4240,13 @@ src/lib/corrupted-particles.js
   - `stop()`
   - `destroy()`
 
-```js
-new CorruptedParticles(containerEl).start();
-```
 ### `corruption-charsets`
 
 CorruptionCharsets
 
-- npm: `import { … } from '@whykusanagi/corrupted-theme/corruption-charsets'`
+- npm: `import { CorruptionCharsets } from '@whykusanagi/corrupted-theme/corruption-charsets'`
 - CDN (ES module): `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/core/corruption-charsets.js`
+
 ### `decrypt-reveal`
 
 DecryptReveal
@@ -3774,13 +4280,10 @@ DecryptReveal
     - `opts`: `object`
     - returns: cleanup — call to cancel early
 
-```js
-new DecryptReveal({  }).start();
-```
-
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `charset` | `string` |  | Default charset for decode operations. Overridable per-call. Defaults to CorruptionCharsets.standard. |
+
 ### `crt-effects`
 
 src/lib/crt-effects.js
@@ -3827,10 +4330,6 @@ src/lib/crt-effects.js
     - `color` (default `'#d94f90'`): `string` — glow color (default: --corrupted-magenta2)
     - `intensity` (default `20`): `number` — drop-shadow blur radius in px
 
-```js
-new CRTEffects(containerEl, { autoStart: false, scanlines: true }).start();
-```
-
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `autoStart` | `boolean` | `false` | call start() on construction |
@@ -3840,6 +4339,7 @@ new CRTEffects(containerEl, { autoStart: false, scanlines: true }).start();
 | `flicker` | `boolean` | `false` | enable opacity flicker |
 | `flickerIntensity` | `number` | `0.05` |  |
 | `flickerFrequency` | `number` | `100` | ms base interval |
+
 ### `animation-blocks`
 
 Animation Building Blocks ========================= Ten modular animation components that compose into full transition scenes. Each block follows the package-canonical API:
@@ -3983,6 +4483,7 @@ Animation Building Blocks ========================= Ten modular animation compon
 | `glowColor` | `string` | `purple` | One of purple\|magenta\|black\|cyan\|yellow\|red. |
 | `target` | `HTMLElement\|string` |  | Character element (or CSS selector) whose edges emit particles; spawns from container center when absent. |
 | `scaleWrapper` | `HTMLElement\|string` |  | Element (or selector) applying a CSS scale() transform, so bounds math stays correct. |
+
 ### `corrupted-particles-background`
 
 src/lib/corrupted-particles-background.js
@@ -3995,10 +4496,6 @@ src/lib/corrupted-particles-background.js
   - `stop()` — Pause rendering without tearing down. Resumes on start() or visibilitychange.
   - `destroy()` — Tear down completely: stop animation, remove canvas from DOM, remove listeners. After destroy() this instance cannot be reused.
 
-```js
-new CorruptedParticlesBackground({ targetSelector: '.glass-backdrop', nsfw: false }).start();
-```
-
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `targetSelector` | `string` | `'.glass-backdrop'` | CSS selector for the element the canvas is inserted before. |
@@ -4007,6 +4504,7 @@ new CorruptedParticlesBackground({ targetSelector: '.glass-backdrop', nsfw: fals
 | `speed` | `number` | `0.5` | Particle speed multiplier. |
 | `lineDistance` | `number` | `100` | Max distance for connection lines. |
 | `canvasId` | `string` | `'particles-bg'` | id attribute on the injected canvas. |
+
 ### `random-utils`
 
 Random utility functions. Centralized random selection and variance helpers.
@@ -4039,6 +4537,7 @@ Random utility functions. Centralized random selection and variance helpers.
   - `seededRandom(seed)` → `() => number` — Create a deterministic pseudo-random generator (mulberry32). Same seed → same sequence, across runs and engines. Seed a generator with a frame index to make any animation renderable to video with identical output per frame. mulberry32 PRNG.
     - `seed`: `number` — Any number; coerced to uint32
     - returns: Generator returning floats in [0, 1)
+
 ### `time-utils`
 
 Time utility functions. Centralized date/time formatting helpers.
@@ -4070,6 +4569,9 @@ Time utility functions. Centralized date/time formatting helpers.
   - `seekAnimations(root, timeSeconds)` — Freeze every CSS animation under a root at an absolute time. Pauses each animated element and seeks it via negative animation-delay; each animation resolves to its own phase (t mod duration), so one call correctly seeks a 60s ring, a 40s ring, and a 3.2s pulse alike. Combine with seededRandom() to render CSS-animated components to video frames deterministically (recipe: docs/RENDER_TO_VIDEO.md).
     - `root`: `Element|Document` — Container whose descendants get frozen
     - `timeSeconds`: `number` — Absolute animation time to seek to (>= 0)
+  - `resumeAnimations(root)` — Restore each descendant's inline delay and play state from before the first seek.
+    - `root`: `Element|Document` — Previously passed to seekAnimations
+
 ### `clipboard-helpers`
 
 Clipboard helper utilities.
@@ -4089,6 +4591,7 @@ Clipboard helper utilities.
 |---|---|---|---|
 | `successLabel` | `string` | `'COPIED'` | Label shown on the button after copy |
 | `durationMs` | `number` | `1200` | How long to show the success label (ms) |
+
 ### `url-state`
 
 URL state serialization helpers.
@@ -4106,6 +4609,7 @@ URL state serialization helpers.
     - `formEl`: `Element|null` — Form to serialize (null produces a clean URL)
     - `baseUrl`: `string` — Base URL to attach params to.
     - returns: Absolute URL string with serialized form state as query params
+
 ### `websocket-manager`
 
 WebSocketManager — auto-reconnecting WebSocket wrapper.
@@ -4141,21 +4645,23 @@ ws.destroy();
 
 | Option | Type | Default | Description |
 |---|---|---|---|
+| `url` | `string` | Required | WebSocket URL (required) |
 | `clientId` | `string` |  | Client identifier for auto-registration |
 | `maxAttempts` | `number` | `10` | Max reconnect attempts |
 | `baseDelay` | `number` | `2000` | Base reconnect delay (ms) |
 | `maxDelay` | `number` | `30000` | Maximum reconnect delay cap (ms) |
 | `useExponentialBackoff` | `boolean` | `true` |  |
 | `autoReconnect` | `boolean` | `true` |  |
-| `trackEvents` | `boolean` | `false` | Enable event-ID dedup |
+| `trackEvents` | `boolean` | `false` | Deduplicate the most recent 1,024 IDs (numbers or strings up to 256 characters) |
 | `enableAck` | `boolean` | `false` | Send ACK for events with requires_ack |
 | `handleVisibilityChange` | `boolean` | `true` | Disconnect on page-hidden |
 | `autoConnect` | `boolean` | `true` | Connect immediately on construction |
+
 ### `toast`
 
 Toast — singleton notification helper.
 
-- npm: `import { … } from '@whykusanagi/corrupted-theme/toast'`
+- npm: `import { Toast } from '@whykusanagi/corrupted-theme/toast'`
 - CDN (ES module): `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/lib/toast.js`
 - Requires stylesheet: `./toast-css` → `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/css/toast.css`
 - `Toast` methods:
@@ -4171,6 +4677,267 @@ Toast.success('OK', { duration: 3000 });
 Toast.error('Failed');
 Toast.info('Loading...');
 ```
+
+### `responsive-nav`
+
+ResponsiveNav — keyboard and mobile disclosure controls for a labelled navbar with real links.
+
+- npm: `import { ResponsiveNav } from '@whykusanagi/corrupted-theme/responsive-nav'`
+- CDN (ES module): `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/lib/responsive-nav.js`
+- Requires stylesheet: `./components` → `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/css/components.css`
+- Constructor: `new ResponsiveNav(nav)`
+- Methods:
+  - `init()` — Attach disclosure buttons without replacing existing links.
+  - `destroy()` — Remove generated controls and restore the original panel and toggle attributes.
+
+```js
+import { ResponsiveNav } from '@whykusanagi/corrupted-theme/responsive-nav';
+const menu = new ResponsiveNav(document.querySelector('nav.navbar')).init();
+```
+
+### `page-header`
+
+PageHeader — optional renderer for the CSS page header.
+
+- npm: `import { PageHeader } from '@whykusanagi/corrupted-theme/page-header'`
+- CDN (ES module): `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/lib/page-header.js`
+- Constructor: `new PageHeader(host, options)`
+- Methods:
+  - `init()` — Mount once. Append links to actions and your own artwork to visual. Both nodes survive setContent().
+  - `setContent(changes)` — Update only the supplied fields, preserving action nodes and their focus.
+  - `destroy()` — Restore the original nodes, including any listeners on the fallback.
+
+```js
+new PageHeader(host, { title: 'Theme', accent: 'extensions' }).init();
+```
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `title` | `string` | Required | Required plain text. |
+| `accent` | `string` |  | Highlighted suffix, separated by a space. |
+| `kicker` | `string` |  | Small label above the heading. |
+| `description` | `string` |  | Supporting copy below the heading. |
+| `level` | `number` | `1` | Heading level from 1 to 6. |
+| `artwork` | `boolean\|'custom'` | `true` | Show the orbit, hide it with false, or use the visual slot with 'custom'. |
+
+### `game-guide`
+
+GameGuide — configurable game sites with an interactive roster, equipment, teams and crafting.
+
+- npm: `import { GameGuide } from '@whykusanagi/corrupted-theme/game-guide'`
+- CDN (ES module): `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/lib/game-guide.js`
+- Requires stylesheet: `./game-guide-css` → `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/css/game-guide.css`
+- Functions:
+  - `createGamePalette(options)` → `object` — Create a reusable site palette with independent rarity and element presets.
+    - `options`: `object|string` — Preset name or preset, rarity, elements, tiers and colors
+    - returns: Frozen palette with grade, element, rarityBadge and elementBadge helpers
+  - `gameInventory(options)` — Derive DataExplorer options from a guide without exposing routes, skill text or extra fields.
+
+```js
+import { GameGuide } from '@whykusanagi/corrupted-theme/game-guide';
+new GameGuide(host, { preset: 'rpg', characters: [{ id: 'r', name: 'Rune', tier: 3 }] }).init();
+```
+
+**GameGuide** options (methods: `init()`, `destroy()`):
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `preset` | `string` | `'rpg'` | rpg, tactics or collection |
+| `characters` | `object[]` |  | Members with stable id, name and optional stats |
+| `items` | `object[]` |  | Inventory cards |
+| `recipes` | `object[]` |  | Craftable outputs |
+| `pageSize` | `number` | `24` | Cards per page |
+| `slots` | `number` |  | Override team capacity, zero hides the team builder |
+| `labels` | `object` |  | Override individual section or field labels |
+| `palette` | `object\|string` |  | Shared game palette or preset name |
+| `colors` | `object` |  | Element names mapped to six-digit hex colors |
+| `tiers` | `Array` |  | Ordered labels or custom label and color pairs |
+| `canEquip` | `Function` |  | Test whether a character can use an item |
+| `resultTitle` | `string` |  | Heading for calculated team measurements |
+| `calculate` | `Function` |  | Return named team measurements from selected slots |
+| `stateKey` | `string` |  | Opt into public, shareable query parameters |
+
+**GuideTabs** options (methods: `init()`, `destroy()`):
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `title` | `string` | `'Guide sections'` | Accessible name of the tab list |
+| `stateKey` | `string` |  | Public URL prefix |
+
+**GameCatalog** options (methods: `init()`, `destroy()`):
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `records` | `object[]` | Required | Characters or inventory entries with id and name |
+| `items` | `boolean` | `false` | Show inventory styling |
+| `palette` | `object\|string` |  | Shared game palette or preset name |
+| `preset` | `string` | `'rpg'` | rpg, tactics or collection |
+| `pageSize` | `number` | `24` | Cards per page |
+| `stateKey` | `string` |  | Public URL prefix |
+
+**GameProfile** options (methods: `init()`, `destroy()`):
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `record` | `object` | Required | One character or item with id and name |
+| `maxima` | `object` |  | Upper bounds keyed by stat name |
+| `compact` | `boolean` | `false` | Use a narrow portrait and tighter spacing |
+| `items` | `boolean` | `false` | Show inventory styling |
+| `palette` | `object\|string` |  | Shared game palette or preset name |
+| `preset` | `string` | `'rpg'` | rpg, tactics or collection |
+
+**TeamBuilder** options (methods: `init()`, `destroy()`):
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `characters` | `object[]` | Required | Selectable members |
+| `items` | `object[]` |  | Available equipment |
+| `slots` | `number` |  | One to twelve slots, default from preset |
+| `canEquip` | `Function` |  | Test a character and item pair |
+| `calculate` | `Function` |  | Return named measurements from selected slots |
+| `resultTitle` | `string` |  | Heading for the results |
+| `preset` | `string` | `'rpg'` | rpg, tactics or collection |
+| `palette` | `object\|string` |  | Shared game palette or preset name |
+| `stateKey` | `string` |  | Public URL prefix |
+
+**RecipeBook** options (methods: `materials()`, `init()`, `destroy()`):
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `items` | `object[]` |  | Inventory grades shared by output and ingredient ID |
+| `recipes` | `object[]` | Required | Output records with id, name, optional batch output and ingredients |
+| `palette` | `object\|string` |  | Shared game palette or preset name |
+| `stateKey` | `string` |  | Public URL prefix |
+
+**DataExplorer** options (methods: `init()`, `destroy()`):
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `title` | `string` | Required | Table caption |
+| `columns` | `object[]` | Required | Declared DataTable columns, including all inspectable fields |
+| `rows` | `object[]` | Required | Ordered records with text, numbers or null |
+| `facets` | `string[]` |  | Exact filter keys |
+| `stateKey` | `string` |  | Unique public query parameter prefix |
+| `rowKey` | `string` |  | Unique public field to share an open record |
+| `pageSize` | `number` | `25` | Rows per page |
+
+### `data-explorer`
+
+DataExplorer — filter and inspect tabular records with shareable views.
+
+- npm: `import { DataExplorer } from '@whykusanagi/corrupted-theme/data-explorer'`
+- CDN (ES module): `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/lib/data-explorer.js`
+- Requires stylesheet: `./data-views-css` → `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/css/data-views.css`
+- Constructor: `new DataExplorer(host, options)`
+- Methods:
+  - `init()`
+  - `destroy()`
+
+```js
+new DataExplorer(host, { title: 'Inventory', columns, rows, facets: ['type'], stateKey: 'inventory' }).init();
+```
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `title` | `string` | Required | Table caption |
+| `columns` | `object[]` | Required | Declared DataTable columns, including all inspectable fields |
+| `rows` | `object[]` | Required | Ordered records with text, numbers or null |
+| `facets` | `string[]` |  | Exact filter keys |
+| `stateKey` | `string` |  | Unique public query parameter prefix |
+| `rowKey` | `string` |  | Unique public field to share an open record |
+| `pageSize` | `number` | `25` | Rows per page |
+
+### `data-table`
+
+DataTable — searchable, sortable native table with paged rows and a full filtered snapshot.
+
+- npm: `import { DataTable } from '@whykusanagi/corrupted-theme/data-table'`
+- CDN (ES module): `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/lib/data-table.js`
+- Requires stylesheet: `./data-views-css` → `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/css/data-views.css`
+- Constructor: `new DataTable(host, options)`
+- Methods:
+  - `init()` — Render the initial view and notify once.
+  - `setData(rows)` — Replace the data, retaining criteria and clamping the page.
+    - `rows`: `object[]` — Records matching the declared columns
+  - `setView(patch)` — Change search, exact filters, order or one-based page. Reset with '', {}, null and 1.
+    - `patch`: `object` — Optional query, filters, sort ({key, dir: 'asc' or 'desc'} or null), page
+  - `setColumns(keys)` — Display a nonempty subset of declared keys. Filtering still uses the complete record.
+  - `destroy()` — Restore the original content.
+
+```js
+import { DataTable } from '@whykusanagi/corrupted-theme/data-table';
+const table = new DataTable(host, {
+  title: 'Requests', columns: [{ key: 'n', label: 'Count', type: 'number' }],
+  rows: [{ n: 12 }, { n: 2 }]
+}).init();
+table.setView({ sort: { key: 'n', dir: 'asc' } });
+```
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `title` | `string` | Required | Table caption |
+| `columns` | `object[]` | Required | Unique key, label and type ('text' or 'number') per column |
+| `rows` | `object[]` | Required | Records with a value or explicit null for every column |
+| `pageSize` | `number` | `25` | Rows per page |
+| `onInspect` | `Function` |  | Add a Details button. Receives a row copy, its button and zero-based match index. |
+| `onChange` | `Function` |  | Receives query, filters, sort, page, total and all matches on mount and change |
+
+### `trend-chart`
+
+TrendChart — one time series on an elapsed UTC axis, with gaps and an exact-value table.
+
+- npm: `import { TrendChart } from '@whykusanagi/corrupted-theme/trend-chart'`
+- CDN (ES module): `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/lib/trend-chart.js`
+- Requires stylesheet: `./data-views-css` → `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/css/data-views.css`
+- Constructor: `new TrendChart(host, options)`
+- Methods:
+  - `init()` — Mount a responsive chart with an expandable table.
+  - `setData(points, summary = this.summary)` — Replace the series and optionally its narrative in one update.
+    - `points`: `object[]` — Increasing {time, value} pairs. Null breaks the line.
+    - `summary`: `string` — New accessible description
+  - `destroy()` — Disconnect sizing and restore the original content.
+
+```js
+import { TrendChart } from '@whykusanagi/corrupted-theme/trend-chart';
+new TrendChart(host, { title: 'Traffic', unit: 'Visits', summary: 'Two visits recorded.',
+  points: [{ time: Date.UTC(2026, 0, 1), value: 2 }] }).init();
+```
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `title` | `string` | Required | Figure title |
+| `unit` | `string` | Required | Measurement unit |
+| `summary` | `string` | Required | Plain-language description of the series |
+| `points` | `object[]` | Required | Increasing UTC epoch milliseconds (time) and number or null (value) |
+
+### `heatmap`
+
+Heatmap — an accessible matrix of exact numbers, with a five-step scale and explicit missing values.
+
+- npm: `import { Heatmap } from '@whykusanagi/corrupted-theme/heatmap'`
+- CDN (ES module): `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/lib/heatmap.js`
+- Requires stylesheet: `./data-views-css` → `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/css/data-views.css`
+- Constructor: `new Heatmap(host, options)`
+- Methods:
+  - `init()` — Mount the labelled matrix.
+  - `setData(values)` — Replace the values on the same axes and recompute the scale.
+    - `values`: `Array[]` — One array per row, or [] for an empty view
+  - `destroy()` — Restore the original content.
+
+```js
+import { Heatmap } from '@whykusanagi/corrupted-theme/heatmap';
+new Heatmap(host, { title: 'Traffic', unit: 'Visits', rowLabels: ['East'],
+  columnLabels: ['Mon', 'Tue'], values: [[0, null]] }).init();
+```
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `title` | `string` | Required | Table caption |
+| `unit` | `string` | Required | Measurement unit |
+| `rowLabels` | `string[]` | Required | Unique row headers |
+| `columnLabels` | `string[]` | Required | Unique column headers |
+| `values` | `Array[]` | Required | Rectangular array of finite numbers or nulls |
+
 ### `http-errors`
 
 Return the copy for a status code, or the generic fallback for an unlisted code.
@@ -4179,6 +4946,7 @@ Return the copy for a status code, or the generic fallback for an unlisted code.
 - CDN (ES module): `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/core/http-errors.js`
 - Functions:
   - `getHttpError(code)` — Return the copy for a status code, or the generic fallback for an unlisted code.
+
 ### `clock-widget`
 
 ClockWidget — cycling multi-timezone clock display.
@@ -4207,6 +4975,7 @@ widget.start();
 | `cycleMs` | `number` | `10000` | ms between timezone rotations |
 | `format` | `'12h'\|'24h'` | `'12h'` | Time format |
 | `showDate` | `boolean` | `true` | Whether to render the date line |
+
 ### `event-bar`
 
 EventBar — horizontal status row with label + content + optional icon.
@@ -4232,6 +5001,7 @@ new EventBar(document.getElementById('events'), {
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `items` | `Array<{label: string, content: string, icon?: string}>` | `[]` |  |
+
 ### `logo-banner`
 
 LogoBanner — positioned logo with optional subtitle and reveal animation.
@@ -4267,6 +5037,7 @@ banner.show();
 | `animation` | `'fade'\|'slide'\|'none'` | `'fade'` |  |
 | `position` | `'top-left'\|'top-right'\|'top-center'\|'center'\|'bottom-left'\|'bottom-right'` | `'top-right'` |  |
 | `zIndex` | `number` | `250` |  |
+
 ### `png-export`
 
 Export a DOM element to a PNG file.
@@ -4280,6 +5051,7 @@ Export a DOM element to a PNG file.
     - `options.filename` (default `'export.png'`): `string` — Download filename
     - `options.scale` (default `2`): `number` — Render scale (1 = 1:1, 2 = retina)
     - `options.backgroundColor` (default `null`): `string|null` — Optional background fill (transparent if null)
+    - `options.renderer`: `Function` — Trusted html2canvas implementation for unbundled pages
 
 ```js
 const { exportElementAsPng } = await import('@whykusanagi/corrupted-theme/png-export');
@@ -4295,6 +5067,8 @@ await exportElementAsPng(document.getElementById('card'), {
 | `filename` | `string` | `'export.png'` | Download filename |
 | `scale` | `number` | `2` | Render scale (1 = 1:1, 2 = retina) |
 | `backgroundColor` | `string\|null` | `null` | Optional background fill (transparent if null) |
+| `renderer` | `Function` |  | Trusted html2canvas implementation for unbundled pages |
+
 ### `nsfw-reveal`
 
 NsfwReveal — blur-until-clicked overlay.
@@ -4318,6 +5092,7 @@ nr.destroy();
 |---|---|---|---|
 | `warning` | `string` | `'NSFW — click to reveal'` |  |
 | `blurPx` | `number` | `20` | Blur radius in pixels. |
+
 ### `phrase-cycle`
 
 PhraseCycle — discrete phrase-state cycling primitive.
@@ -4332,6 +5107,7 @@ PhraseCycle — discrete phrase-state cycling primitive.
   - `isRunning()` → `boolean` — Whether the cycle is currently running.
 
 _Basic settling cycle_
+
 ```js
 import { PhraseCycle } from '@whykusanagi/corrupted-theme/phrase-cycle';
 const cycle = new PhraseCycle(element, {
@@ -4343,6 +5119,7 @@ cycle.start();
 ```
 
 _Looping (no settle)_
+
 ```js
 new PhraseCycle(loaderEl, {
   phrases: ['Loading.', 'Loading..', 'Loading...'],
@@ -4358,6 +5135,7 @@ new PhraseCycle(loaderEl, {
 | `duration` | `number\|null` | `null` | Total ms before settling. null = phrases.length × interval (one full pass) |
 | `finalText` | `string\|null` | `null` | Text written after cycle ends. null = leave last-shown phrase visible |
 | `loop` | `boolean` | `false` | If true, cycle forever; ignore duration + finalText |
+
 ### `chromatic-pulse`
 
 ChromaticPulse — RGB-split chromatic-aberration pulse on any element.
@@ -4375,6 +5153,7 @@ ChromaticPulse — RGB-split chromatic-aberration pulse on any element.
   - `destroy()` — Tear down and release the element reference. Not reusable after.
 
 _Live (random cadence)_
+
 ```js
 import { ChromaticPulse } from '@whykusanagi/corrupted-theme/chromatic-pulse';
 const pulse = new ChromaticPulse(logoEl, { intensity: 1 });
@@ -4382,6 +5161,7 @@ pulse.start();
 ```
 
 _Deterministic frame rendering (video export)_
+
 ```js
 const pulse = new ChromaticPulse(logoEl, { seed: 42 });
 pulse.renderFrame(frameIdx, 60);   // same frame → same pixels
@@ -4393,6 +5173,7 @@ pulse.renderFrame(frameIdx, 60);   // same frame → same pixels
 | `interval` | `number[]` | `[2000,6000]` | [min,max] ms between pulse starts (live mode) |
 | `pulseMs` | `number` | `150` | Duration of one pulse |
 | `seed` | `number\|null` | `null` | Seed for deterministic cadence (null = Math.random) |
+
 ### `binary-particles`
 
 BinaryParticles — rising binary/hex/phrase token field.
@@ -4410,6 +5191,7 @@ BinaryParticles — rising binary/hex/phrase token field.
   - `destroy()` — Tear down and release references. Not reusable after.
 
 _Ambient field_
+
 ```js
 import { BinaryParticles } from '@whykusanagi/corrupted-theme/binary-particles';
 new BinaryParticles(stageEl, { count: 30, charset: 'mixed' }).start();
@@ -4424,6 +5206,7 @@ new BinaryParticles(stageEl, { count: 30, charset: 'mixed' }).start();
 | `beats` | `number[]\|null` | `null` | Beat times (s) for burst emission; null = continuous |
 | `nsfw` | `boolean` | `false` | Include NSFW phrases (opt-in) |
 | `seed` | `number\|null` | `null` | Base seed (null = random per instance) |
+
 ### `glitch-title-card`
 
 GlitchTitleCard — █▓▒░ buffer-fill intro/outro title cards.
@@ -4444,6 +5227,7 @@ GlitchTitleCard — █▓▒░ buffer-fill intro/outro title cards.
   - `destroy()` — Tear down and release references. Not reusable after.
 
 _Stream intro card_
+
 ```js
 import { GlitchTitleCard } from '@whykusanagi/corrupted-theme/glitch-title-card';
 new GlitchTitleCard(stageEl, { text: 'ABYSS ONLINE', mode: 'intro' })
@@ -4458,6 +5242,7 @@ new GlitchTitleCard(stageEl, { text: 'ABYSS ONLINE', mode: 'intro' })
 | `subtitle` | `string\|null` | `null` | Outro sub-line (null = seeded corruption phrase) |
 | `nsfw` | `boolean` | `false` | Include NSFW phrases in seeded subtitle (opt-in) |
 | `seed` | `number\|null` | `null` | Seed for deterministic subtitle/buffer |
+
 ### `terminal-takeover`
 
 TerminalTakeover — container-filling "system corrupted" terminal card (size the container to the viewport for a full-screen takeover).
@@ -4476,6 +5261,7 @@ TerminalTakeover — container-filling "system corrupted" terminal card (size th
   - `destroy()` — Tear down and release references. Not reusable after.
 
 _Beat-drop takeover_
+
 ```js
 import { TerminalTakeover } from '@whykusanagi/corrupted-theme/terminal-takeover';
 new TerminalTakeover(stageEl, { title: 'SIGNAL LOST', duration: 800 }).start();
@@ -4489,6 +5275,7 @@ new TerminalTakeover(stageEl, { title: 'SIGNAL LOST', duration: 800 }).start();
 | `duration` | `number` | `4000` | ms visible before auto-clear |
 | `nsfw` | `boolean` | `false` | Include NSFW phrases (opt-in) |
 | `seed` | `number\|null` | `null` | Seed for deterministic line picks |
+
 ### `stream-ticker`
 
 StreamTicker — ambient corner logo + scrolling corruption ticker.
@@ -4506,6 +5293,7 @@ StreamTicker — ambient corner logo + scrolling corruption ticker.
   - `destroy()` — Tear down and release references. Not reusable after.
 
 _Branded stream overlay_
+
 ```js
 import { StreamTicker } from '@whykusanagi/corrupted-theme/stream-ticker';
 new StreamTicker(stageEl, {
@@ -4524,6 +5312,7 @@ new StreamTicker(stageEl, {
 | `speed` | `number` | `120` | Ticker scroll speed, px/s |
 | `nsfw` | `boolean` | `false` | Include NSFW phrases (opt-in) |
 | `seed` | `number\|null` | `null` | Seed for deterministic phrase picks |
+
 ### `corrupted-mandala`
 
 CorruptedMandala — procedural SVG sacred-geometry background.
@@ -4544,14 +5333,20 @@ CorruptedMandala — procedural SVG sacred-geometry background.
     - `bottom`: `string` — New bottom label (undefined = keep)
   - `destroy()` — Clear the SVG and release references. Not reusable after.
 
-_Fullscreen ambient background_
+_Responsive ambient background_
+
 ```js
 import { CorruptedMandala } from '@whykusanagi/corrupted-theme/corrupted-mandala';
+import '@whykusanagi/corrupted-theme/corrupted-mandala-css';
+// The SVG fills its positioned parent. Match the frame to the drawing's aspect ratio.
+// <div style="position:relative;width:100%;aspect-ratio:16/9"><svg id="mandala"></svg></div>
+const svgEl = document.querySelector('#mandala');
 const mandala = new CorruptedMandala(svgEl, { labelTop: 'MY.CHANNEL' });
 mandala.init().resize(1920, 1080).setActive(true);
 ```
 
 _Deterministic video export_
+
 ```js
 // CSS-only animation: freeze any frame via seekAnimations
 import { seekAnimations } from '@whykusanagi/corrupted-theme/time-utils';
@@ -4571,6 +5366,7 @@ seekAnimations(svgEl, frameIdx / 60);
 | `colors` | `object` |  | Override artwork tints (see DEFAULT_COLORS) |
 | `nsfw` | `boolean` | `false` | Include NSFW phrases in seeded picks (opt-in) |
 | `seed` | `number\|null` | `null` | Seed for deterministic phrase picks |
+
 ### `abyssal-seal`
 
 AbyssalSeal — procedural SVG "seal of office" in CorruptedMandala's visual language.
@@ -4593,16 +5389,25 @@ AbyssalSeal — procedural SVG "seal of office" in CorruptedMandala's visual lan
     - `motto`: `{latin:string, english:string}` — already wrapped (e.g. '◈ … ◈')
     - `typing`: `{type:number, holdLatin:number, resolve:number, holdEnglish:number}`
   - `mottoCycle(typing = DEFAULT_TYPING)` — Total length of one motto cycle in seconds.
+  - `mountHeaderSeal(host, options = {})` → `object` — Mount the gallery's decorative seal and engraved lines in a PageHeader visual slot. Load the theme and abyssal-seal-css. Destroy this view before destroying its header.
+    - `host`: `HTMLElement` — The visual slot, or an empty child of it when controls share the slot
+    - `options`: `object` — AbyssalSeal options. Omit flat to respect reduced motion and use still print palettes.
+    - returns: The seal instance and an idempotent destroy() that restores the host
 
 _Background seal_
+
 ```js
 import { AbyssalSeal } from '@whykusanagi/corrupted-theme/abyssal-seal';
-// plus <link rel="stylesheet" href="…/src/css/abyssal-seal.css">
+import '@whykusanagi/corrupted-theme/abyssal-seal-css';
+// The SVG fills its positioned parent. Give the parent a size before mounting.
+// <div style="position:relative;width:min(100%,15rem);aspect-ratio:1"><svg id="seal"></svg></div>
+const svgEl = document.querySelector('#seal');
 const seal = new AbyssalSeal(svgEl, { legendTop: 'SEAL OF THE ARCHIVE', palette: 'gold', seed: 7 });
-seal.init().resize(svgEl.clientWidth, svgEl.clientHeight).setActive(true).play();
+seal.init().setActive(true).play();
 ```
 
 _Deterministic video export (frame-locked)_
+
 ```js
 import { seekAnimations } from '@whykusanagi/corrupted-theme/time-utils';
 // CDN: import { seekAnimations } from '…/corrupted-theme/@<ver>/src/core/time-utils.js';
@@ -4624,12 +5429,14 @@ seekAnimations(svgEl, t);   // rings, twinkles, cable flow: CSS animations
 | `sigilHref` | `string\|null` | `null` | Centre image (tinted via its alpha); null = a 4-point star |
 | `sigilColor` | `string\|null` | `null` | Sigil tint; null = colors.pink |
 | `talons` | `boolean` | `true` | Rosary+key (left) and lightning cables (right) |
-| `palette` | `'abyss'\|'gold'\|'crimson'` | `'abyss'` | Built-in palette, locked by RFC-0001; exact hexes are exported as SEAL_PALETTES. Unknown names throw RangeError |
+| `palette` | `'abyss'\|'gold'\|'crimson'\|'ink'\|'gilt'` | `'abyss'` | Built-in palette, exact hexes are exported as SEAL_PALETTES. Unknown names throw RangeError |
+| `flat` | `boolean` | `false` | Still print mode with any palette: no halo or plate fill, full opacity, no animations, and an immediate English motto without a cursor. Glow filters are unchanged |
 | `colors` | `object` |  | One-off tint overrides applied on top of the palette |
 | `size` | `number` | `0.96` | Seal diameter as a fraction of min(W,H) |
 | `rotationSpeed` | `number` | `1` | Ring rotation multiplier |
 | `typing` | `object` | `{type:2.2, holdLatin:2.6, resolve:1.4, holdEnglish:4}` | Motto phase lengths in seconds (one cycle = their sum, 10.2s) |
 | `seed` | `number\|null` | `null` | Seed for the default ring text. null = a new random seed per instance, so set one for reproducible renders |
+
 ### `terminal-vocab`
 
 Terminal vocabulary + charset generators for transition effects.
@@ -4647,6 +5454,7 @@ Terminal vocabulary + charset generators for transition effects.
   - `getRandomStatus(nsfw = false)`
   - `getRandomHeader(nsfw = false)`
   - `getRandomLoadingMessage(nsfw = false)`
+
 ### `abyssal-cables`
 
 Abyssal Cables - Tentacle/Cable System for Neural Corruption Transitions
@@ -4655,9 +5463,6 @@ Abyssal Cables - Tentacle/Cable System for Neural Corruption Transitions
 - CDN (ES module): `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/lib/abyssal-cables.js`
 - Constructor: `new AbyssalCableSystem(ctx, width, height)`
 
-```js
-new AbyssalCableSystem(containerEl).start();
-```
 ### `geometric-morpher`
 
 Geometric Morpher Transition - ENHANCED WITH BUILDING BLOCKS
@@ -4666,9 +5471,6 @@ Geometric Morpher Transition - ENHANCED WITH BUILDING BLOCKS
 - CDN (ES module): `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/lib/geometric-morpher.js`
 - Constructor: `new GeometricMorpher(container)`
 
-```js
-new GeometricMorpher(containerEl).start();
-```
 ### `neural-deserializer`
 
 Neural Deserializer Transition - ENHANCED
@@ -4677,9 +5479,6 @@ Neural Deserializer Transition - ENHANCED
 - CDN (ES module): `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/lib/neural-deserializer.js`
 - Constructor: `new NeuralDeserializer(container)`
 
-```js
-new NeuralDeserializer(containerEl).start();
-```
 ### `spectrum-terminal`
 
 Spectrum Terminal Transition - ENHANCED WITH BUILDING BLOCKS
@@ -4688,15 +5487,13 @@ Spectrum Terminal Transition - ENHANCED WITH BUILDING BLOCKS
 - CDN (ES module): `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/lib/spectrum-terminal.js`
 - Constructor: `new SpectrumTerminal(container)`
 
-```js
-new SpectrumTerminal(containerEl).start();
-```
 ### `transitions`
 
 Composite transitions barrel — 12 thin scene transitions composed from animation-blocks building blocks. Added in 0.3.0.
 
 - npm: `import { GlitchCascade } from '@whykusanagi/corrupted-theme/transitions'`
 - CDN (ES module): `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/lib/transitions/index.js`
+
 ### `scroll-decode`
 
 ScrollDecode — text decodes as it scrolls into view.
@@ -4720,6 +5517,7 @@ ScrollDecode — text decodes as it scrolls into view.
     - returns: 0..1
 
 _Portfolio section reveals_
+
 ```js
 import { ScrollDecode } from '@whykusanagi/corrupted-theme/scroll-decode';
 document.querySelectorAll('.decode-on-scroll').forEach((el) =>
@@ -4727,6 +5525,7 @@ document.querySelectorAll('.decode-on-scroll').forEach((el) =>
 ```
 
 _Scroll-scrubbed decode_
+
 ```js
 new ScrollDecode(headline, { progress: true }).start();
 ```
@@ -4738,6 +5537,7 @@ new ScrollDecode(headline, { progress: true }).start();
 | `threshold` | `number` | `0.1` | IntersectionObserver threshold (trigger modes) |
 | `duration` | `number` | `2000` | Decode duration ms (trigger modes) |
 | `charset` | `string` |  | Charset (default CorruptionCharsets.standard) |
+
 ### `corrupted-timeline`
 
 CorruptedTimeline — sequence animation blocks into one orchestrated scene.
@@ -4760,14 +5560,11 @@ CorruptedTimeline — sequence animation blocks into one orchestrated scene.
   - `stop()` — Cancel everything; entries reset to pending. Reusable.
   - `destroy()` — Stop and release references. Not reusable.
 
-```js
-new CorruptedTimeline({ autoplay: false, onComplete: null }).play();
-```
-
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `autoplay` | `boolean` | `false` | play() immediately on first add() |
 | `onComplete` | `Function\|null` | `null` | Fires once every entry has completed |
+
 ### `glitch-stagger-grid`
 
 GlitchStaggerGrid — Pattern 4: staggered grid corruption.
@@ -4787,6 +5584,7 @@ GlitchStaggerGrid — Pattern 4: staggered grid corruption.
     - returns: Delay ms per element
 
 _"Starting soon" tile wall_
+
 ```js
 import { GlitchStaggerGrid } from '@whykusanagi/corrupted-theme/glitch-stagger-grid';
 new GlitchStaggerGrid(tileWall, { origin: 'center', wave: 80 })
@@ -4800,11 +5598,12 @@ new GlitchStaggerGrid(tileWall, { origin: 'center', wave: 80 })
 | `wave` | `number` | `80` | ms per grid-unit of distance (clamped ≥40) |
 | `charset` | `string` | `'standard'` | CorruptionCharsets set name |
 | `maxConcurrent` | `number` | `12` | Simultaneous bursts (spec cap) |
+
 ### `corruption-easings`
 
 Corruption easing + stagger presets.
 
-- npm: `import { … } from '@whykusanagi/corrupted-theme/corruption-easings'`
+- npm: `import { EASINGS } from '@whykusanagi/corrupted-theme/corruption-easings'`
 - CDN (ES module): `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/core/corruption-easings.js`
 - `STAGGER` methods:
   - `STAGGER.rippleFromCenter(i, total, cols, wave = 80)` → `number` — Pattern 4 ripple: delay proportional to grid distance from center.

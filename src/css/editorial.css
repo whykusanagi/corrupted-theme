@@ -372,7 +372,7 @@
   display: block;
   width: 100%;
   height: auto;
-  border: 1px solid var(--border);
+  border: 1px solid var(--panel-edge);
   border-radius: var(--radius-lg);
 }
 
@@ -402,8 +402,8 @@
   width: 100%;
   border-collapse: collapse;
   overflow: hidden;
-  background: var(--glass);
-  border: 1px solid var(--border);
+  background: var(--panel-glass);
+  border: 1px solid var(--panel-edge);
   border-radius: var(--radius-lg);
 }
 
@@ -443,8 +443,8 @@
   position: relative;
   margin: 1.8em auto;
   padding: 1.15rem 1.35rem;
-  background: var(--glass);
-  border: 1px solid var(--border);
+  background: var(--panel-glass);
+  border: 1px solid var(--panel-edge);
   border-radius: var(--radius-md);
 }
 
@@ -530,8 +530,8 @@
   position: relative;
   margin: 1.8em auto;
   padding: 1.2rem 1.4rem 1.2rem 2.6rem;
-  background: var(--glass);
-  border: 1px solid var(--border);
+  background: var(--panel-glass);
+  border: 1px solid var(--panel-edge);
   border-radius: var(--radius-md);
 }
 
@@ -621,8 +621,8 @@
 .ct-card {
   position: relative;
   padding: 1.05rem 1.2rem;
-  background: var(--glass);
-  border: 1px solid var(--border);
+  background: var(--panel-glass);
+  border: 1px solid var(--panel-edge);
   border-radius: var(--radius-md);
 }
 
@@ -726,7 +726,7 @@
 
 .ct-media-img {
   display: block;
-  border: 1px solid var(--border);
+  border: 1px solid var(--panel-edge);
   border-radius: var(--radius-md);
 }
 
@@ -760,7 +760,7 @@
   padding: 0.55rem 0.4rem;
   text-align: center;
   background: color-mix(in srgb, var(--corrupted-black) 28%, transparent);
-  border: 1px solid var(--border);
+  border: 1px solid var(--panel-edge);
   border-radius: var(--radius-md);
 }
 
@@ -918,7 +918,7 @@
   height: 0.55rem;
   overflow: hidden;
   background: color-mix(in srgb, var(--surface-elevated) 70%, transparent);
-  border: 1px solid var(--border);
+  border: 1px solid var(--panel-edge);
   border-radius: 999px;
 }
 
@@ -987,8 +987,8 @@
   margin: 1.9em auto;
   padding: 1rem;
   overflow: hidden;
-  background: var(--glass);
-  border: 1px solid var(--border);
+  background: var(--panel-glass);
+  border: 1px solid var(--panel-edge);
   border-radius: var(--radius-md);
 }
 
@@ -1130,7 +1130,7 @@
 
 .ct-gallery a {
   display: block;
-  border: 1px solid var(--border);
+  border: 1px solid var(--panel-edge);
   border-radius: var(--radius-md);
   overflow: hidden;
 }

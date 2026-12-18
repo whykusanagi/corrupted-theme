@@ -2,7 +2,7 @@
  * NsfwReveal — blur-until-clicked overlay.
  *
  * Wraps any element with a CSS blur filter + click overlay. First click
- * removes the blur. Useful for NSFW images in galleries.
+ * removes the blur. Use on a standalone target outside gallery controls.
  *
  * The target element's parent must have `position: relative` (or similar)
  * for the absolutely-positioned overlay to sit on top of it correctly.
@@ -44,7 +44,7 @@ export class NsfwReveal {
     if (this._destroyed || this._revealed) return;
 
     if (this.target) {
-      this.target.style.filter = '';
+      this.target.style.filter = this._filter;
       this.target.classList.add('nsfw-revealed');
     }
 
@@ -71,9 +71,9 @@ export class NsfwReveal {
       this._overlay.remove();
     }
 
-    if (this.target) {
-      this.target.style.filter = '';
-      this.target.classList.remove('nsfw-content', 'nsfw-revealed');
+    if (this.target && this._initial) {
+      this.target.style.filter = this._filter;
+      for (const [name, present] of this._initial) this.target.classList.toggle(name, present);
     }
 
     this._overlay = null;
@@ -84,11 +84,16 @@ export class NsfwReveal {
 
   _init() {
     // Mark and blur the target
-    this.target.classList.add('nsfw-content');
+    this._filter = this.target.style.filter;
+    this._initial = ['nsfw-content', 'nsfw-revealed', 'nsfw-standalone']
+      .map(name => [name, this.target.classList.contains(name)]);
+    this.target.classList.add('nsfw-content', 'nsfw-standalone');
+    this.target.classList.remove('nsfw-revealed');
     this.target.style.filter = `blur(${this.options.blurPx}px)`;
 
     // Build overlay
-    this._overlay = document.createElement('div');
+    this._overlay = document.createElement('button');
+    this._overlay.type = 'button';
     this._overlay.className = 'nsfw-content-overlay';
     this._overlay.textContent = this.options.warning;
     this._overlay.style.cssText = [
@@ -99,6 +104,8 @@ export class NsfwReveal {
       'justify-content: center',
       'background: rgba(0, 0, 0, 0.8)',
       'color: #fff',
+      'border: none',
+      'font: inherit',
       'cursor: pointer',
       'font-size: 1rem',
       'z-index: 10',

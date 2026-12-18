@@ -472,7 +472,7 @@
 
 .corrupted-strong {
   animation: corruptText 1.5s ease-in-out infinite;
-  color: var(--accent);
+  color: var(--accent-light);
   text-shadow: 
     0 0 4px var(--accent),
     0 0 8px var(--accent-light),
@@ -493,9 +493,10 @@
   min-height: 1.2em;
   animation: corruptText 2s ease-in-out infinite;
   line-height: 1.4;
-  overflow: visible;
-  text-overflow: clip;
-  white-space: nowrap;
+  max-width: 100%;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 /* Handle zalgo combining characters */

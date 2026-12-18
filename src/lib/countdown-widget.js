@@ -22,16 +22,16 @@
  * <div id="countdown-widget"></div>
  * 
  * <script type="module">
- *   import { initCountdown } from '@whykusanagi/corrupted-theme/src/lib/countdown-widget.js';
+ *   import { initCountdown } from '@whykusanagi/corrupted-theme/countdown';
  *   
- *   // Using URL parameter: ?event=kirara loads /data/countdown/kirara.json
+ *   // With ?event=new-year the default path is data/countdown/new-year.json
  *   initCountdown();
  *   
  *   // Or with inline config:
  *   initCountdown({
  *     config: {
  *       title: 'Launch Countdown',
- *       eventDate: '2025-04-01T00:00:00-07:00',
+ *       eventDate: new Date(new Date().getFullYear() + 1, 0, 1).toISOString(),
  *       character: { image: 'character.png' }
  *     }
  *   });
@@ -47,13 +47,9 @@
  * @typedef {Object} CountdownConfig
  * @property {string} title - Title displayed above countdown
  * @property {string} eventDate - ISO 8601 date string for target time
- * @property {string} [basicMessage] - Short description
- * @property {string} [detailedMessage] - HTML message with links
  * @property {string} [completedMessage] - Message shown when countdown ends
- * @property {string} [style='compact'] - Widget style variant
  * @property {CharacterConfig} [character] - Character image configuration
  * @property {PopupConfig} [popup] - Popup message configuration
- * @property {ColorConfig} [colors] - Color overrides
  */
 
 /**
@@ -70,7 +66,6 @@
  * @property {string} [type='diamond'] - Shape type
  * @property {string} [color] - CSS background value
  * @property {string} [borderColor] - Hex color for border
- * @property {boolean} [pattern=false] - Use pattern overlay
  */
 
 /**
@@ -83,7 +78,7 @@
 
 /**
  * @typedef {Object} PopupConfig
- * @property {string} message - HTML content for popup
+ * @property {string} message - Plain text for popup
  * @property {number} [frequency=10000] - Ms between popups
  * @property {number} [duration=5000] - Ms popup stays visible
  * @property {Object} [colors] - Popup color overrides
@@ -93,6 +88,7 @@
 // DEFAULT CONFIGURATION
 // ============================================================================
 
+// Preserve the legacy getConfig() shape. Only fields in CountdownConfig affect rendering.
 const DEFAULT_CONFIG = {
   title: 'Event Countdown',
   eventDate: null,
@@ -228,7 +224,8 @@ function applyUrlOverrides(config) {
   if (dateOverride) overrides.eventDate = dateOverride;
   
   const titleOverride = getUrlParam('title');
-  if (titleOverride) overrides.title = decodeURIComponent(titleOverride);
+  // URLSearchParams already decoded the title, including literal percent signs.
+  if (titleOverride) overrides.title = titleOverride;
   
   return { ...config, ...overrides };
 }

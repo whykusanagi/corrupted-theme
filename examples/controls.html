@@ -1,0 +1,907 @@
+<!doctype html>
+<html lang="en" data-no-corruption-loading>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="assets/mark.svg">
+  <title>Control groups · Corrupted Theme</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" integrity="sha384-blOohCVdhjmtROpu8+CfTnUWham9nkX7P7OZQMst+RUnhtoY/9qemFAkIKOYxDI3" crossorigin="anonymous">
+<link rel="stylesheet" href="../src/css/theme.css">
+  <link rel="stylesheet" href="assets/catalog.css">
+
+  <link rel="stylesheet" href="assets/usage.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-content" data-ct-nav data-ct-site>
+      <a href="../index.html" class="navbar-logo">
+        <i class="fas fa-palette"></i> Corrupted Theme
+      </a>
+      <button type="button" class="navbar-toggle">Menu</button>
+      <ul class="navbar-links">
+        <li><a href="../index.html"><i class="fas fa-home"></i> Home</a></li>
+        <li class="has-submenu">
+          <a href="showcase-complete.html" class="active">
+            <i class="fas fa-cube"></i> Components
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="showcase-complete.html"><i class="fas fa-layer-group"></i> All Components</a>
+            <a href="page-header.html"><i class="fas fa-heading"></i> Page header</a>
+            <a href="button.html"><i class="fas fa-hand-pointer"></i> Buttons</a>
+            <a href="card.html"><i class="fas fa-clone"></i> Cards</a>
+            <a href="form.html"><i class="fas fa-pen-to-square"></i> Forms</a>
+            <a href="layout.html"><i class="fas fa-columns"></i> Layouts</a>
+            <a href="responsive-nav.html"><i class="fas fa-bars"></i> Responsive navigation</a>
+            <a href="interactive-components.html"><i class="fas fa-sliders"></i> Interactive controls</a>
+            <a href="controls.html" class="active" aria-current="page"><i class="fas fa-sliders"></i> Control groups</a>
+            <a href="api-docs.html"><i class="fas fa-code"></i> API documentation</a>
+          </div>
+        </li>
+        <li class="has-submenu">
+          <a href="extensions-showcase.html">
+            <i class="fas fa-puzzle-piece"></i> Extensions
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="extensions-showcase.html"><i class="fas fa-layer-group"></i> All Extensions</a>
+            <a href="gallery.html"><i class="fas fa-images"></i> Gallery</a>
+            <a href="lightbox.html"><i class="fas fa-expand"></i> Lightbox</a>
+            <a href="nsfw-blur.html"><i class="fas fa-eye-slash"></i> NSFW Content Blur</a>
+            <a href="social-links.html"><i class="fas fa-share-alt"></i> Social links</a>
+            <a href="countdown.html"><i class="fas fa-hourglass-half"></i> Countdown</a>
+            <a href="basic/multi-gallery.html"><i class="fas fa-images"></i> Multiple galleries</a>
+            <a href="components/showcase.html"><i class="fas fa-th-large"></i> Widgets</a>
+            <a href="http-errors.html"><i class="fas fa-triangle-exclamation"></i> HTTP Error Pages</a>
+            <a href="components/utilities.html"><i class="fas fa-wrench"></i> Utilities</a>
+          </div>
+        </li>
+        <li class="has-submenu">
+          <a href="data.html">
+            <i class="fas fa-chart-line"></i> Data
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="data.html"><i class="fas fa-layer-group"></i> All Data</a>
+            <a href="component-gallery.html"><i class="fas fa-layer-group"></i> Component gallery</a>
+            <a href="data-table.html"><i class="fas fa-table"></i> Data table</a>
+            <a href="trend-chart.html"><i class="fas fa-chart-line"></i> Trend chart</a>
+            <a href="heatmap.html"><i class="fas fa-border-all"></i> Heatmap</a>
+            <a href="data-explorer.html"><i class="fas fa-table-list"></i> Data explorer</a>
+            <a href="analytics-dashboard.html"><i class="fas fa-chart-pie"></i> Analytics dashboard</a>
+            <a href="analytical-article.html"><i class="fas fa-newspaper"></i> Report article</a>
+            <a href="editorial.html"><i class="fas fa-paragraph"></i> Editorial elements</a>
+            <a href="corrupted-graph.html"><i class="fas fa-circle-nodes"></i> Network graph</a>
+          </div>
+        </li>
+        <li class="has-submenu">
+          <a href="games.html">
+            <i class="fas fa-gamepad"></i> Games
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="games.html"><i class="fas fa-layer-group"></i> All Games</a>
+            <a href="game-guide.html"><i class="fas fa-gamepad"></i> Game guide presets</a>
+            <a href="game-palettes.html"><i class="fas fa-gem"></i> Rarity & elements</a>
+            <a href="nikke-team-builder.html"><i class="fas fa-users"></i> Team builder</a>
+          </div>
+        </li>
+        <li class="has-submenu">
+          <a href="effects.html">
+            <i class="fas fa-wand-magic-sparkles"></i> Effects
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="effects.html"><i class="fas fa-layer-group"></i> All Effects</a>
+            <a href="abyssal-seal.html"><i class="fas fa-stamp"></i> Abyssal seal</a>
+            <a href="corrupted-mandala.html"><i class="fas fa-dharmachakra"></i> Mandala</a>
+            <a href="corrupted-flares.html"><i class="fas fa-sun"></i> Flares</a>
+            <a href="text-effects.html"><i class="fas fa-language"></i> Text effects</a>
+            <a href="basic/corrupted-text.html"><i class="fas fa-terminal"></i> Character corruption</a>
+            <a href="basic/typing-animation.html"><i class="fas fa-keyboard"></i> Typing animation</a>
+            <a href="advanced/decrypt-reveal.html"><i class="fas fa-unlock"></i> Decrypt reveal</a>
+            <a href="advanced/glsl-vortex.html"><i class="fas fa-hurricane"></i> GLSL vortex</a>
+            <a href="advanced/particles-bg.html"><i class="fas fa-atom"></i> Particle field</a>
+          </div>
+        </li>
+        <li class="has-submenu">
+          <a href="stream.html">
+            <i class="fas fa-broadcast-tower"></i> Stream
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="stream.html"><i class="fas fa-layer-group"></i> All Stream & Video</a>
+            <a href="stream-overlays.html"><i class="fas fa-broadcast-tower"></i> Stream overlays</a>
+            <a href="animations.html"><i class="fas fa-film"></i> Animation gallery</a>
+            <a href="animation-blocks/index.html"><i class="fas fa-cubes"></i> Animation blocks</a>
+            <a href="corrupted-timeline.html"><i class="fas fa-stream"></i> Timeline</a>
+            <a href="canvas-seek.html"><i class="fas fa-clock-rotate-left"></i> Deterministic frames</a>
+            <a href="transitions.html"><i class="fas fa-shuffle"></i> Canvas transitions</a>
+            <a href="advanced/crt-effects.html"><i class="fas fa-tv"></i> CRT effects</a>
+            <a href="audio-spectrum.html"><i class="fas fa-wave-square"></i> Audio spectrum</a>
+            <a href="lipsync.html"><i class="fas fa-microphone-lines"></i> Lip sync</a>
+          </div>
+        </li>
+        <li><a href="docs.html#interactive-components"><i class="fas fa-book"></i> Docs</a></li>
+      </ul>
+    </div>
+    <script type="module" src="assets/site-nav.js"></script>
+  </nav>
+  <header class="ct-page-header">
+    <div class="ct-header-content">
+      <div class="ct-header-kicker">Corrupted Theme / Components</div>
+      <h1 class="ct-header-title">Control <em>groups</em></h1>
+      <p class="ct-header-description">Change the reporting period, compare button groups and try native input controls.</p>
+    </div>
+  </header>
+  <main class="showcase">
+    <nav class="catalog-jumps" aria-label="On this page">
+      <a href="#digest-options">Settings</a>
+      <a href="#progress">Progress</a>
+      <a href="#navigation">Menus</a>
+      <a href="#tables">Tables</a>
+      <a href="#new-components">Inputs</a>
+      <a href="#button-groups">Groups</a>
+    </nav>
+    <div class="sample-grid">
+      <form class="card" id="digest-options">
+        <div class="sample-head">
+          <h2>Report settings</h2>
+          <span class="sample-label">Controls</span>
+        </div>
+        <label>Reporting period
+          <select name="period">
+            <option value="week">Last 7 days</option>
+            <option value="month">Last 30 days</option>
+            <option value="quarter">Last 90 days</option>
+          </select>
+        </label>
+        <label class="form-switch">
+          <input class="form-switch-input" name="compare" type="checkbox" checked>
+          Compare with previous period
+        </label>
+        <div class="sample-actions">
+          <a class="btn" href="form.html">Explore forms <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+          <button type="reset" class="btn secondary">Reset</button>
+        </div>
+      </form>
+      <article class="card" id="digest-preview" aria-live="polite" aria-atomic="true">
+        <div class="sample-head">
+          <h2>Weekly summary</h2>
+          <span class="badge info">Sample data</span>
+        </div>
+        <div class="sample-metric">
+          <strong>18,420</strong>
+          <span class="goal">77% of 24,000 visits</span>
+        </div>
+        <div class="progress" aria-hidden="true"><div class="progress-bar" style="width:77%"></div></div>
+        <p class="comparison badge success">+1,920 since last week</p>
+        <div class="sample-actions">
+          <a class="link" href="component-gallery.html">Open data gallery <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+        </div>
+      </article>
+    </div>
+    <script type="module" src="assets/library.js"></script>
+    <section class="showcase-section" id="progress">
+      <h2><i class="fas fa-spinner"></i> Loading & Progress</h2>
+
+      <h3>Spinners</h3>
+      <div class="demo-container">
+        <div class="spinner sm"></div>
+        <div class="spinner"></div>
+        <div class="spinner lg"></div>
+      </div>
+
+      <h3>Loading Bar</h3>
+      <div style="max-width: 600px; margin-bottom: var(--spacing-lg);">
+        <div class="loading-bar">
+          <div class="loading-bar-fill"></div>
+        </div>
+      </div>
+
+      <h3>Progress bars</h3>
+      <div class="showcase-grid">
+        <div class="card">
+          <p class="sample-head"><span>Weekly target</span><strong>77%</strong></p>
+          <div class="progress" aria-hidden="true"><div class="progress-bar" style="width:77%"></div></div>
+        </div>
+        <div class="card">
+          <p class="sample-head"><span>Records checked</span><strong>140 / 140</strong></p>
+          <div class="progress" aria-hidden="true"><div class="progress-bar success" style="width:100%"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tooltips Section -->
+    <section class="showcase-section">
+      <h2><i class="fas fa-comment"></i> Tooltips</h2>
+
+      <div class="demo-container">
+        <span class="tooltip">
+          <button type="button" class="btn secondary" aria-describedby="tip-top">Top</button>
+          <span class="tooltip-content top" id="tip-top" role="tooltip">Tooltip on top</span>
+        </span>
+        <span class="tooltip">
+          <button type="button" class="btn secondary" aria-describedby="tip-bottom">Bottom</button>
+          <span class="tooltip-content bottom" id="tip-bottom" role="tooltip">Tooltip on bottom</span>
+        </span>
+        <span class="tooltip">
+          <button type="button" class="btn secondary" aria-describedby="tip-left">Left</button>
+          <span class="tooltip-content left" id="tip-left" role="tooltip">Tooltip on left</span>
+        </span>
+        <span class="tooltip">
+          <button type="button" class="btn secondary" aria-describedby="tip-right">Right</button>
+          <span class="tooltip-content right" id="tip-right" role="tooltip">Tooltip on right</span>
+        </span>
+      </div>
+    </section>
+
+    <!-- Navigation Menus Section -->
+    <section class="showcase-section" id="navigation">
+      <h2><i class="fas fa-bars"></i> Navigation Menus</h2>
+
+      <h3>Section navigation</h3>
+      <div class="card" style="margin-bottom: var(--spacing-lg);">
+        <p style="margin-bottom: var(--spacing-md); color: var(--text-secondary);">
+          This preview stays inside the card. Use the default positioning for a sticky site menu.
+        </p>
+        <nav class="navbar" aria-label="Section links" style="position: relative;">
+          <div class="navbar-content" data-ct-nav>
+            <button type="button" class="navbar-toggle">Menu</button>
+            <a href="../index.html" class="navbar-logo"><i class="fas fa-palette"></i> Corrupted Theme</a>
+            <ul class="navbar-links">
+              <li><a href="showcase.html" class="active"><i class="fas fa-cube"></i> Glass</a></li>
+              <li><a href="interactive-components.html"><i class="fas fa-shapes"></i> Components</a></li>
+              <li><a href="#navigation"><i class="fas fa-bars"></i> Navigation</a></li>
+              <li><a href="api-docs.html"><i class="fas fa-code"></i> API Docs</a></li>
+            </ul>
+          </div>
+        </nav>
+        <details class="usage">
+        <summary>Usage</summary>
+        <pre><code>&lt;nav class="navbar" aria-label="Section links"&gt;
+  &lt;div class="navbar-content" data-ct-nav&gt;
+    &lt;button type="button" class="navbar-toggle"&gt;Menu&lt;/button&gt;
+    &lt;a href="../index.html" class="navbar-logo"&gt;&lt;i class="fas fa-palette"&gt;&lt;/i&gt; Corrupted Theme&lt;/a&gt;
+    &lt;ul class="navbar-links"&gt;
+      &lt;li&gt;&lt;a href="showcase.html" class="active"&gt;&lt;i class="fas fa-cube"&gt;&lt;/i&gt; Glass&lt;/a&gt;&lt;/li&gt;
+      &lt;li&gt;&lt;a href="interactive-components.html"&gt;&lt;i class="fas fa-shapes"&gt;&lt;/i&gt; Components&lt;/a&gt;&lt;/li&gt;
+      &lt;li&gt;&lt;a href="#navigation"&gt;&lt;i class="fas fa-bars"&gt;&lt;/i&gt; Navigation&lt;/a&gt;&lt;/li&gt;
+      &lt;li&gt;&lt;a href="api-docs.html"&gt;&lt;i class="fas fa-code"&gt;&lt;/i&gt; API Docs&lt;/a&gt;&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/div&gt;
+&lt;/nav&gt;
+
+&lt;script type="module"&gt;
+  import { ResponsiveNav } from '@whykusanagi/corrupted-theme/responsive-nav';
+  new ResponsiveNav(document.querySelector('nav[aria-label="Section links"]')).init();
+&lt;/script&gt;</code></pre>
+      </details>
+      </div>
+
+      <h3>Navbar with Submenu</h3>
+      <div class="card" style="margin-bottom: var(--spacing-lg);">
+        <nav class="navbar" aria-label="Products" style="position: relative;">
+          <div class="navbar-content" data-ct-nav>
+            <button type="button" class="navbar-toggle">Menu</button>
+            <a href="../index.html" class="navbar-logo"><i class="fas fa-palette"></i> Theme</a>
+            <ul class="navbar-links">
+              <li><a href="../index.html"><i class="fas fa-home"></i> Home</a></li>
+              <li class="has-submenu">
+                <a href="card.html"><i class="fas fa-folder"></i> Products <i class="fas fa-chevron-down" style="font-size: 0.7rem; margin-left: 0.25rem;"></i></a>
+                <div class="submenu">
+                  <a href="page-header.html"><i class="fas fa-heading" aria-hidden="true"></i>Header</a>
+                  <a href="button.html"><i class="fas fa-box"></i> Buttons</a>
+                  <a href="card.html"><i class="fas fa-box"></i> Cards</a>
+                  <a href="layout.html"><i class="fas fa-box"></i> Layouts</a>
+                </div>
+              </li>
+              <li><a href="index.html"><i class="fas fa-info"></i> About</a></li>
+            </ul>
+          </div>
+        </nav>
+        <details class="usage">
+        <summary>Usage</summary>
+        <pre><code>&lt;nav class="navbar" aria-label="Products"&gt;
+  &lt;div class="navbar-content" data-ct-nav&gt;
+    &lt;button type="button" class="navbar-toggle"&gt;Menu&lt;/button&gt;
+    &lt;a href="../index.html" class="navbar-logo"&gt;&lt;i class="fas fa-palette"&gt;&lt;/i&gt; Theme&lt;/a&gt;
+    &lt;ul class="navbar-links"&gt;
+      &lt;li&gt;&lt;a href="../index.html"&gt;&lt;i class="fas fa-home"&gt;&lt;/i&gt; Home&lt;/a&gt;&lt;/li&gt;
+      &lt;li class="has-submenu"&gt;
+        &lt;a href="card.html"&gt;&lt;i class="fas fa-folder"&gt;&lt;/i&gt; Products &lt;i class="fas fa-chevron-down" style="font-size: 0.7rem; margin-left: 0.25rem;"&gt;&lt;/i&gt;&lt;/a&gt;
+        &lt;div class="submenu"&gt;
+          &lt;a href="page-header.html"&gt;&lt;i class="fas fa-heading" aria-hidden="true"&gt;&lt;/i&gt;Header&lt;/a&gt;
+          &lt;a href="button.html"&gt;&lt;i class="fas fa-box"&gt;&lt;/i&gt; Buttons&lt;/a&gt;
+          &lt;a href="card.html"&gt;&lt;i class="fas fa-box"&gt;&lt;/i&gt; Cards&lt;/a&gt;
+          &lt;a href="layout.html"&gt;&lt;i class="fas fa-box"&gt;&lt;/i&gt; Layouts&lt;/a&gt;
+        &lt;/div&gt;
+      &lt;/li&gt;
+      &lt;li&gt;&lt;a href="index.html"&gt;&lt;i class="fas fa-info"&gt;&lt;/i&gt; About&lt;/a&gt;&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/div&gt;
+&lt;/nav&gt;
+
+&lt;script type="module"&gt;
+  import { ResponsiveNav } from '@whykusanagi/corrupted-theme/responsive-nav';
+  new ResponsiveNav(document.querySelector('nav[aria-label="Products"]')).init();
+&lt;/script&gt;</code></pre>
+      </details>
+      </div>
+
+      <h3>Dropdown Menus</h3>
+      <div class="demo-container">
+        <div class="dropdown">
+          <button class="dropdown-toggle" data-ct-toggle="dropdown">
+            Dropdown Menu <i class="fas fa-chevron-down"></i>
+          </button>
+          <div class="dropdown-menu">
+            <a href="index.html" class="dropdown-item"><i class="fas fa-home"></i> Home</a>
+            <a href="social-links.html" class="dropdown-item"><i class="fas fa-user"></i> Profile</a>
+            <a href="#digest-options" class="dropdown-item"><i class="fas fa-cog"></i> Settings</a>
+            <div class="dropdown-divider"></div>
+            <a href="../index.html" class="dropdown-item"><i class="fas fa-layer-group"></i> Site home</a>
+          </div>
+        </div>
+
+        <div class="dropdown">
+          <button class="dropdown-toggle" data-ct-toggle="dropdown">
+            Reports <i class="fas fa-chevron-down"></i>
+          </button>
+          <div class="dropdown-menu">
+            <a href="analytics-dashboard.html" class="dropdown-item">Analytics dashboard</a>
+            <a href="data-explorer.html" class="dropdown-item">Data explorer</a>
+            <a href="data-table.html" class="dropdown-item">Data table</a>
+          </div>
+        </div>
+      </div>
+
+      <details class="usage">
+        <summary>Usage</summary>
+        <pre><code>&lt;div class="dropdown"&gt;
+  &lt;button class="dropdown-toggle" data-ct-toggle="dropdown"&gt;
+    Reports &lt;i class="fas fa-chevron-down"&gt;&lt;/i&gt;
+  &lt;/button&gt;
+  &lt;div class="dropdown-menu"&gt;
+    &lt;a href="analytics-dashboard.html" class="dropdown-item"&gt;Analytics dashboard&lt;/a&gt;
+    &lt;a href="data-explorer.html" class="dropdown-item"&gt;Data explorer&lt;/a&gt;
+    &lt;a href="data-table.html" class="dropdown-item"&gt;Data table&lt;/a&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;script type="module"&gt;
+  import '@whykusanagi/corrupted-theme/components-js';
+&lt;/script&gt;</code></pre>
+      </details>
+    </section>
+
+    <!-- Tabs Section -->
+    <section class="showcase-section">
+      <h2><i class="fas fa-folder"></i> Tabs</h2>
+
+      <div class="tabs">
+        <button class="tab active" data-ct-target="#tab-1">Overview</button>
+        <button class="tab" data-ct-target="#tab-2">Comparison</button>
+        <button class="tab" data-ct-target="#tab-3">Goal</button>
+      </div>
+
+      <div id="tab-1" class="tab-content active">
+        <div class="card">
+          <h4>Weekly summary</h4>
+          <p>The sample site received 18,420 visits in seven days.</p>
+        </div>
+      </div>
+
+      <div id="tab-2" class="tab-content">
+        <div class="card">
+          <h4>Previous week</h4>
+          <p>Visits rose by 1,920 from the previous week’s 16,500.</p>
+        </div>
+      </div>
+
+      <div id="tab-3" class="tab-content">
+        <div class="card">
+          <h4>Weekly target</h4>
+          <p>The weekly target is 24,000 visits. This sample is 5,580 visits short.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tables Section -->
+    <section class="showcase-section">
+      <h2 id="tables"><i class="fas fa-table"></i> Tables</h2>
+
+      <h3>Standard Table</h3>
+      <div class="table-wrap" tabindex="0"><table class="table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>John Doe</td>
+            <td>john@example.com</td>
+            <td>Admin</td>
+            <td><span class="badge success">Active</span></td>
+          </tr>
+          <tr>
+            <td>Jane Smith</td>
+            <td>jane@example.com</td>
+            <td>User</td>
+            <td><span class="badge success">Active</span></td>
+          </tr>
+          <tr>
+            <td>Bob Johnson</td>
+            <td>bob@example.com</td>
+            <td>User</td>
+            <td><span class="badge warning">Pending</span></td>
+          </tr>
+        </tbody>
+      </table></div>
+
+      <h3>Striped Table</h3>
+      <div class="table-wrap" tabindex="0"><table class="table table-striped">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Price</th>
+            <th>Stock</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Item 1</td>
+            <td>$29.99</td>
+            <td>In Stock</td>
+          </tr>
+          <tr>
+            <td>Item 2</td>
+            <td>$39.99</td>
+            <td>In Stock</td>
+          </tr>
+          <tr>
+            <td>Item 3</td>
+            <td>$19.99</td>
+            <td>Out of Stock</td>
+          </tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- Pagination Section -->
+    <section class="showcase-section">
+      <h2><i class="fas fa-list"></i> Pagination</h2>
+
+      <nav aria-label="Sample pages">
+        <ul class="pagination">
+          <li class="page-item"><button class="page-link" aria-label="Previous page" data-step="-1"><i class="fas fa-chevron-left"></i></button></li>
+          <li class="page-item"><button class="page-link" data-page="1">1</button></li>
+          <li class="page-item active"><button class="page-link" data-page="2" aria-current="page">2</button></li>
+          <li class="page-item"><button class="page-link" data-page="3">3</button></li>
+          <li class="page-item"><button class="page-link" data-page="4">4</button></li>
+          <li class="page-item"><button class="page-link" aria-label="Next page" data-step="1"><i class="fas fa-chevron-right"></i></button></li>
+        </ul>
+      </nav>
+    </section>
+
+    <!-- Breadcrumbs Section -->
+    <section class="showcase-section">
+      <h2><i class="fas fa-route"></i> Breadcrumbs</h2>
+
+      <nav class="breadcrumb">
+        <div class="breadcrumb-item">
+          <a href="../index.html">Home</a>
+        </div>
+        <div class="breadcrumb-item">
+          <a href="index.html">Examples</a>
+        </div>
+        <div class="breadcrumb-item">
+          <a href="showcase-complete.html">Components</a>
+        </div>
+        <div class="breadcrumb-item active">
+          Control groups
+        </div>
+      </nav>
+    </section>
+
+    <!-- List Groups Section -->
+    <section class="showcase-section">
+      <h2><i class="fas fa-list-ul"></i> List Groups</h2>
+
+      <div class="list-group" style="max-width: 400px;">
+        <div class="list-group-item">Item 1</div>
+        <div class="list-group-item active">Active Item</div>
+        <div class="list-group-item">Item 3</div>
+        <div class="list-group-item disabled">Disabled Item</div>
+        <div class="list-group-item">Item 5</div>
+      </div>
+    </section>
+
+    <section class="showcase-section" id="new-components">
+      <h2><i class="fas fa-plus-circle"></i> Groups, toggles and inputs</h2>
+      <p style="color: var(--text-secondary); margin-bottom: var(--spacing-lg);">
+        Try the accordion, grouped buttons and form controls with a keyboard or pointer.
+      </p>
+
+      <!-- Accordion -->
+      <h3><i class="fas fa-chevron-down"></i> Accordion / Collapse</h3>
+      <div style="max-width: 800px; margin-bottom: var(--spacing-xl);">
+        <div class="accordion">
+          <div class="accordion-item active">
+            <button type="button" class="accordion-header">What is the Corrupted Theme?</button>
+            <div class="accordion-body">
+              <p>Corrupted Theme combines dark interface components, charts and animated typography for web applications.</p>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <button type="button" class="accordion-header">How do I install it?</button>
+            <div class="accordion-body">
+              <p>Install via npm: <code>npm install @whykusanagi/corrupted-theme</code></p>
+              <p>Then import the CSS: <code>import '@whykusanagi/corrupted-theme';</code></p>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <button type="button" class="accordion-header">Is it accessible?</button>
+            <div class="accordion-body">
+              <p>Use Tab to move between controls and Enter or Space to toggle these panels. Check contrast, motion preferences and screen reader output with your own content.</p>
+            </div>
+          </div>
+        </div>
+
+        <details class="usage">
+        <summary>Usage</summary>
+        <pre><code>&lt;div class="accordion"&gt;
+  &lt;div class="accordion-item"&gt;
+    &lt;button type="button" class="accordion-header"&gt;Click to expand&lt;/button&gt;
+    &lt;div class="accordion-body"&gt;
+      &lt;p&gt;Content goes here&lt;/p&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;script type="module"&gt;
+  import { initAccordions } from '@whykusanagi/corrupted-theme/components-js';
+  // Accordions initialize on load.
+&lt;/script&gt;</code></pre>
+      </details>
+      </div>
+
+      <!-- Toast Notifications -->
+      <h3><i class="fas fa-bell"></i> Toast Notifications</h3>
+      <div style="margin-bottom: var(--spacing-xl);">
+        <div class="demo-container">
+          <button class="btn" onclick="showToastDemo('success')">
+            <i class="fas fa-check"></i> Success Toast
+          </button>
+          <button class="btn secondary" onclick="showToastDemo('warning')">
+            <i class="fas fa-exclamation-triangle"></i> Warning Toast
+          </button>
+          <button class="btn secondary" onclick="showToastDemo('error')">
+            <i class="fas fa-times"></i> Error Toast
+          </button>
+          <button class="btn secondary" onclick="showToastDemo('info')">
+            <i class="fas fa-info-circle"></i> Info Toast
+          </button>
+        </div>
+
+        <details class="usage">
+        <summary>Usage</summary>
+        <pre><code>&lt;script type="module"&gt;
+  import { toast } from '@whykusanagi/corrupted-theme/components-js';
+
+  // Success notification
+  toast.success('Data saved successfully!', 'Success', 5000);
+
+  // Warning notification
+  toast.warning('Please review your input', 'Warning', 5000);
+
+  // Error notification
+  toast.error('Failed to connect to server', 'Error', 7000);
+
+  // Info notification (no title)
+  toast.info('New features available', '', 5000);
+&lt;/script&gt;</code></pre>
+      </details>
+      </div>
+
+      <!-- Button Groups -->
+      <h3 id="button-groups">Button groups</h3>
+      <p>Use the toolbar to position and format the report title.</p>
+      <div class="showcase-grid" id="format-demo">
+        <div class="btn-toolbar">
+          <div class="btn-group" role="group" aria-label="Horizontal alignment" data-axis="justifyContent">
+            <button class="btn" aria-pressed="true" value="start">Left</button>
+            <button class="btn" aria-pressed="false" value="center">Center</button>
+            <button class="btn" aria-pressed="false" value="end">Right</button>
+          </div>
+          <div class="btn-group" role="group" aria-label="Text style">
+            <button class="btn" aria-label="Bold" aria-pressed="false" value="bold"><i class="fas fa-bold"></i></button>
+            <button class="btn" aria-label="Italic" aria-pressed="false" value="italic"><i class="fas fa-italic"></i></button>
+            <button class="btn" aria-label="Underline" aria-pressed="false" value="underline"><i class="fas fa-underline"></i></button>
+          </div>
+        </div>
+        <div class="card" id="format-preview">Regional activity</div>
+        <div class="btn-group-vertical" role="group" aria-label="Vertical alignment" data-axis="alignItems">
+          <button class="btn" aria-pressed="false" value="start">Top</button>
+          <button class="btn" aria-pressed="true" value="center">Middle</button>
+          <button class="btn" aria-pressed="false" value="end">Bottom</button>
+        </div>
+      </div>
+      <details class="usage">
+        <summary>Usage</summary>
+        <pre><code>&lt;div class="btn-group" role="group" aria-label="Horizontal alignment"&gt;
+  &lt;button class="btn" aria-pressed="true"&gt;Left&lt;/button&gt;
+  &lt;button class="btn" aria-pressed="false"&gt;Center&lt;/button&gt;
+  &lt;button class="btn" aria-pressed="false"&gt;Right&lt;/button&gt;
+&lt;/div&gt;</code></pre>
+      </details>
+      <p>For a column, use <code>.btn-group-vertical</code>. Update <code>aria-pressed</code> whenever the choice changes.</p>
+
+      <!-- Input Groups -->
+      <h3><i class="fas fa-search"></i> Input Groups</h3>
+      <div style="max-width: 600px; margin-bottom: var(--spacing-xl);">
+        <div style="margin-bottom: var(--spacing-md);">
+          <p style="color: var(--text-secondary); margin-bottom: var(--spacing-sm); font-size: 0.9rem;">Search with prepend text:</p>
+          <div class="input-group">
+            <div class="input-group-prepend">
+              <span class="input-group-text"><i class="fas fa-search"></i></span>
+            </div>
+            <input type="text" placeholder="Search...">
+          </div>
+        </div>
+
+        <div style="margin-bottom: var(--spacing-md);">
+          <p style="color: var(--text-secondary); margin-bottom: var(--spacing-sm); font-size: 0.9rem;">Input with append button:</p>
+          <div class="input-group">
+            <input type="text" placeholder="Enter email">
+            <div class="input-group-append">
+              <button class="btn">Subscribe</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-bottom: var(--spacing-md);">
+          <p style="color: var(--text-secondary); margin-bottom: var(--spacing-sm); font-size: 0.9rem;">Both prepend and append:</p>
+          <div class="input-group">
+            <div class="input-group-prepend">
+              <span class="input-group-text">$</span>
+            </div>
+            <input type="number" placeholder="0.00">
+            <div class="input-group-append">
+              <span class="input-group-text">.00</span>
+            </div>
+          </div>
+        </div>
+
+        <details class="usage">
+        <summary>Usage</summary>
+        <pre><code>&lt;div class="input-group"&gt;
+  &lt;div class="input-group-prepend"&gt;
+    &lt;span class="input-group-text"&gt;@&lt;/span&gt;
+  &lt;/div&gt;
+  &lt;input type="text" placeholder="Username"&gt;
+&lt;/div&gt;</code></pre>
+      </details>
+      </div>
+
+      <!-- Form Enhancements -->
+      <h3><i class="fas fa-check-square"></i> Form Enhancements</h3>
+      <div style="max-width: 600px; margin-bottom: var(--spacing-xl);">
+        <div style="margin-bottom: var(--spacing-lg);">
+          <h4 style="font-size: 1rem; margin-bottom: var(--spacing-md);">Custom Checkboxes & Radios</h4>
+
+          <div class="form-check">
+            <input type="checkbox" class="form-check-input" id="check1" checked>
+            <label class="form-check-label" for="check1">Enable notifications</label>
+          </div>
+          <div class="form-check">
+            <input type="checkbox" class="form-check-input" id="check2">
+            <label class="form-check-label" for="check2">Auto-save drafts</label>
+          </div>
+          <div class="form-check">
+            <input type="checkbox" class="form-check-input" id="check3" disabled>
+            <label class="form-check-label" for="check3">Disabled option</label>
+          </div>
+
+          <div style="margin-top: var(--spacing-md); padding-top: var(--spacing-md); border-top: 1px solid var(--border);"></div>
+
+          <div class="form-check">
+            <input type="radio" class="form-check-input" id="radio1" name="radio-group" checked>
+            <label class="form-check-label" for="radio1">Option 1</label>
+          </div>
+          <div class="form-check">
+            <input type="radio" class="form-check-input" id="radio2" name="radio-group">
+            <label class="form-check-label" for="radio2">Option 2</label>
+          </div>
+        </div>
+
+        <div style="margin-bottom: var(--spacing-lg);">
+          <h4 style="font-size: 1rem; margin-bottom: var(--spacing-md);">Toggle Switches</h4>
+
+          <div class="form-switch">
+            <input type="checkbox" class="form-switch-input" id="switch1" checked>
+            <label class="form-switch-label" for="switch1">Dark mode</label>
+          </div>
+          <div class="form-switch">
+            <input type="checkbox" class="form-switch-input" id="switch2">
+            <label class="form-switch-label" for="switch2">Auto-play videos</label>
+          </div>
+          <div class="form-switch">
+            <input type="checkbox" class="form-switch-input" id="switch3" disabled>
+            <label class="form-switch-label" for="switch3">Disabled switch</label>
+          </div>
+        </div>
+
+        <div style="margin-bottom: var(--spacing-lg);">
+          <h4 style="font-size: 1rem; margin-bottom: var(--spacing-md);">Range Slider</h4>
+          <input type="range" aria-label="Range value" class="form-range" min="0" max="100" value="50">
+          <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: var(--spacing-sm);">
+            Drag the slider to adjust value
+          </p>
+        </div>
+
+        <div style="margin-bottom: var(--spacing-lg);">
+          <h4 style="font-size: 1rem; margin-bottom: var(--spacing-md);">Custom Select</h4>
+          <select class="form-select" aria-label="Choose an option">
+            <option>Select an option</option>
+            <option>Option 1</option>
+            <option>Option 2</option>
+            <option>Option 3</option>
+          </select>
+        </div>
+
+        <div style="margin-bottom: var(--spacing-lg);">
+          <h4 style="font-size: 1rem; margin-bottom: var(--spacing-md);">Floating Labels</h4>
+          <div class="form-floating" style="margin-bottom: var(--spacing-md);">
+            <input type="text" id="float-input" placeholder=" ">
+            <label for="float-input">Email address</label>
+          </div>
+          <div class="form-floating">
+            <textarea id="float-textarea" placeholder=" " rows="3"></textarea>
+            <label for="float-textarea">Message</label>
+          </div>
+        </div>
+
+        <div style="margin-bottom: var(--spacing-lg);">
+          <h4 style="font-size: 1rem; margin-bottom: var(--spacing-md);">Custom File Upload</h4>
+          <div class="form-file">
+            <input type="file" id="file-input">
+            <label for="file-input" class="form-file-label">
+              <i class="fas fa-upload"></i> Choose file
+            </label>
+          </div>
+        </div>
+
+        <details class="usage">
+        <summary>Usage</summary>
+        <pre><code>&lt;!-- Checkbox --&gt;
+&lt;div class="form-check"&gt;
+  &lt;input type="checkbox" class="form-check-input" id="check1"&gt;
+  &lt;label class="form-check-label" for="check1"&gt;Label&lt;/label&gt;
+&lt;/div&gt;
+
+&lt;!-- Toggle Switch --&gt;
+&lt;div class="form-switch"&gt;
+  &lt;input type="checkbox" class="form-switch-input" id="switch1"&gt;
+  &lt;label class="form-switch-label" for="switch1"&gt;Dark mode&lt;/label&gt;
+&lt;/div&gt;
+
+&lt;!-- Range Slider --&gt;
+&lt;input type="range" class="form-range" min="0" max="100" value="50"&gt;
+
+&lt;!-- Floating Label --&gt;
+&lt;div class="form-floating"&gt;
+  &lt;input type="text" id="float-input" placeholder=" "&gt;
+  &lt;label for="float-input"&gt;Email&lt;/label&gt;
+&lt;/div&gt;</code></pre>
+      </details>
+      </div>
+
+      <!-- Utility Classes -->
+      <h3><i class="fas fa-tools"></i> Utility Classes</h3>
+      <div style="margin-bottom: var(--spacing-xl);">
+        <div class="showcase-grid">
+          <div class="glass-card" style="padding: var(--spacing-md);">
+            <h4 style="font-size: 1rem; margin-bottom: var(--spacing-sm);">Close Button</h4>
+            <button class="btn-close" aria-label="Close"></button>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: var(--spacing-sm);">
+              Standardized × close button
+            </p>
+          </div>
+
+          <div class="glass-card" style="padding: var(--spacing-md);">
+            <h4 style="font-size: 1rem; margin-bottom: var(--spacing-sm);">Text Truncate</h4>
+            <p class="text-truncate" style="max-width: 200px;">
+              This is a very long text that will be truncated with an ellipsis
+            </p>
+          </div>
+
+          <div class="glass-card" style="padding: var(--spacing-md);">
+            <h4 style="font-size: 1rem; margin-bottom: var(--spacing-sm);">Aspect Ratios</h4>
+            <div class="ratio ratio-16x9" style="background: rgba(217, 79, 144, 0.2); border-radius: var(--control-radius);">
+              <div style="display: flex; align-items: center; justify-content: center;">
+                16:9 Ratio
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card" style="padding: var(--spacing-md);">
+            <h4 style="font-size: 1rem; margin-bottom: var(--spacing-sm);">Screen Reader Only</h4>
+            <p>
+              <span class="visually-hidden">This text is only for screen readers</span>
+              Visible text
+            </p>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: var(--spacing-sm);">
+              Screen reader text
+            </p>
+          </div>
+        </div>
+
+        <details class="usage">
+        <summary>Usage</summary>
+        <pre><code>&lt;!-- Close button --&gt;
+&lt;button class="btn-close"&gt;&lt;/button&gt;
+
+&lt;!-- Text truncate --&gt;
+&lt;p class="text-truncate"&gt;Long text...&lt;/p&gt;
+
+&lt;!-- Aspect ratio containers --&gt;
+&lt;div class="ratio ratio-16x9"&gt;
+  &lt;img src="image.jpg" alt="..."&gt;
+&lt;/div&gt;
+
+&lt;!-- Screen reader only --&gt;
+&lt;span class="visually-hidden"&gt;For screen readers&lt;/span&gt;</code></pre>
+      </details>
+      </div>
+    </section>
+    <p><a class="link" href="interactive-components.html">Open modals, tabs and carousel examples ↗</a></p>
+  </main>
+  <script type="module">
+    import { toast } from '../src/lib/components.js';
+    // Toast demo function
+    window.showToastDemo = function(type) {
+      const messages = {
+        success: {
+          title: 'Success',
+          message: 'Data saved successfully! All changes have been applied.',
+        },
+        warning: {
+          title: 'Warning',
+          message: 'Please review your input before submitting the form.',
+        },
+        error: {
+          title: 'Error',
+          message: 'Failed to connect to server. Please try again later.',
+        },
+        info: {
+          title: 'Info',
+          message: 'New features are now available. Check them out!',
+        }
+      };
+
+      const config = messages[type] || messages.info;
+
+      switch(type) {
+        case 'success':
+          toast.success(config.message, config.title, 5000);
+          break;
+        case 'warning':
+          toast.warning(config.message, config.title, 5000);
+          break;
+        case 'error':
+          toast.error(config.message, config.title, 7000);
+          break;
+        case 'info':
+        default:
+          toast.info(config.message, config.title, 5000);
+          break;
+      }
+    };
+  </script>
+</body>
+</html>

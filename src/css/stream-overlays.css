@@ -13,8 +13,8 @@
   top: 32px;
   right: 32px;
   color: #ffffff;
-  font-family: 'Courier New', monospace;
-  font-size: 36px;
+  font-family: var(--font-mono, 'Courier New', monospace);
+  font-size: clamp(1.25rem, 3vw, 2.25rem);
   font-weight: bold;
   text-align: right;
   pointer-events: none;
@@ -30,15 +30,14 @@
 }
 
 .corrupted-corner-logo .logo-text {
-  text-shadow: 0 0 10px var(--accent), 0 0 20px #8b5cf6, 0 0 30px #ff00ff;
+  text-shadow: 0 2px 8px var(--bg);
 }
 
 .corrupted-corner-logo .logo-label {
-  font-size: 24px;
-  color: #ff00ff;
+  font-size: clamp(.8rem, 2vw, 1.5rem);
+  color: var(--accent-light);
   margin-top: 6px;
-  text-shadow: 0 0 8px var(--accent);
-  letter-spacing: 4px;
+  letter-spacing: .12em;
 }
 
 .corrupted-ticker {
@@ -46,11 +45,11 @@
   bottom: 18px;
   left: 0;
   width: 100%;
-  color: #d94f90aa;
-  font-family: 'Courier New', monospace;
-  font-size: 18px;
+  color: var(--accent-light);
+  font-family: var(--font-mono, 'Courier New', monospace);
+  font-size: clamp(.85rem, 1.5vw, 1.125rem);
   white-space: nowrap;
-  opacity: 0.4;
+  opacity: .85;
   pointer-events: none;
 }
 
@@ -61,7 +60,7 @@
   inset: 0;
   background: rgba(0, 0, 0, 0.55);
   color: #ff00ff;
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-mono, 'Courier New', monospace);
   font-size: 32px;
   padding: 60px;
   line-height: 1.6;
@@ -97,7 +96,7 @@
 
 .corrupted-flow-particle {
   position: absolute;
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-mono, 'Courier New', monospace);
   font-weight: 600;
   text-shadow: 0 0 6px currentColor;
   white-space: pre;

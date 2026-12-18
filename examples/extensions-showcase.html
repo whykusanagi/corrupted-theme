@@ -1,140 +1,23 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en" data-no-corruption-loading>
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Corrupted Theme - Extensions Showcase</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-  <link rel="stylesheet" href="../src/css/theme.css">
-  <style>
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-      line-height: 1.6;
-      padding: 0;
-      margin: 0;
-    }
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="assets/mark.svg">
+  <title>All Extensions · Corrupted Theme</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" integrity="sha384-blOohCVdhjmtROpu8+CfTnUWham9nkX7P7OZQMst+RUnhtoY/9qemFAkIKOYxDI3" crossorigin="anonymous">
+<link rel="stylesheet" href="../src/css/theme.css">
+  <link rel="stylesheet" href="assets/catalog.css">
 
-    .showcase {
-      max-width: 1400px;
-      margin: 0 auto;
-      padding: var(--spacing-xl);
-    }
-
-    .showcase-section {
-      margin-bottom: var(--spacing-2xl);
-      padding-bottom: var(--spacing-2xl);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .showcase-section:last-child {
-      border-bottom: none;
-    }
-
-    .showcase-section h2 {
-      color: var(--accent);
-      margin-bottom: var(--spacing-md);
-      padding-bottom: var(--spacing-md);
-      border-bottom: 2px solid var(--border);
-      font-size: 2rem;
-      display: flex;
-      align-items: center;
-      gap: var(--spacing-md);
-    }
-
-    .showcase-section h2 i {
-      font-size: 1.5rem;
-    }
-
-    .showcase-section h3 {
-      color: var(--text);
-      margin-top: var(--spacing-xl);
-      margin-bottom: var(--spacing-md);
-      font-size: 1.25rem;
-    }
-
-    .showcase-description {
-      color: var(--text-secondary);
-      margin-bottom: var(--spacing-lg);
-      max-width: 800px;
-      line-height: 1.7;
-    }
-
-    .code-example {
-      background: var(--glass-darker);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: var(--spacing-md);
-      margin-top: var(--spacing-md);
-      font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
-      font-size: 0.85rem;
-      overflow-x: auto;
-      color: var(--text-secondary);
-      white-space: pre-wrap;
-    }
-
-    .demo-container {
-      background: var(--glass);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: var(--spacing-lg);
-      margin-bottom: var(--spacing-md);
-    }
-
-    .hero {
-      background: linear-gradient(135deg, rgba(217, 79, 144, 0.3), rgba(139, 92, 246, 0.3));
-      border: 1px solid var(--border);
-      color: white;
-      padding: var(--spacing-2xl) var(--spacing-lg);
-      border-radius: var(--radius-xl);
-      text-align: center;
-      margin-bottom: var(--spacing-2xl);
-      backdrop-filter: blur(10px);
-    }
-
-    .hero h1 {
-      font-size: 2.5rem;
-      margin-bottom: var(--spacing-md);
-      color: white;
-    }
-
-    .hero p {
-      font-size: 1.1rem;
-      opacity: 0.9;
-      max-width: 600px;
-      margin: 0 auto;
-    }
-
-    /* Demo-specific styles */
-    .gallery-demo-images img {
-      width: 100%;
-      height: 200px;
-      object-fit: cover;
-    }
-
-    .countdown-demo-container {
-      min-height: 500px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .social-demo-bg {
-      background: linear-gradient(180deg, rgba(15, 15, 26, 0.9), rgba(10, 10, 10, 0.95));
-      padding: var(--spacing-2xl);
-      border-radius: var(--radius-xl);
-    }
-  </style>
+  <link rel="stylesheet" href="assets/usage.css">
 </head>
 <body>
-  <!-- Navigation -->
-  <!-- Global Navigation -->
   <nav class="navbar">
-    <div class="navbar-content">
+    <div class="navbar-content" data-ct-nav data-ct-site>
       <a href="../index.html" class="navbar-logo">
         <i class="fas fa-palette"></i> Corrupted Theme
       </a>
+      <button type="button" class="navbar-toggle">Menu</button>
       <ul class="navbar-links">
         <li><a href="../index.html"><i class="fas fa-home"></i> Home</a></li>
         <li class="has-submenu">
@@ -144,15 +27,15 @@
           </a>
           <div class="submenu">
             <a href="showcase-complete.html"><i class="fas fa-layer-group"></i> All Components</a>
-            <a href="showcase-complete.html#glass"><i class="fas fa-square"></i> Glass</a>
+            <a href="page-header.html"><i class="fas fa-heading"></i> Page header</a>
             <a href="button.html"><i class="fas fa-hand-pointer"></i> Buttons</a>
             <a href="card.html"><i class="fas fa-clone"></i> Cards</a>
-            <a href="form.html"><i class="fas fa-edit"></i> Forms</a>
+            <a href="form.html"><i class="fas fa-pen-to-square"></i> Forms</a>
             <a href="layout.html"><i class="fas fa-columns"></i> Layouts</a>
-            <a href="editorial.html"><i class="fas fa-newspaper"></i> Editorial & Data</a>
-            <a href="http-errors.html"><i class="fas fa-triangle-exclamation"></i> HTTP Error Pages</a>
-            <a href="components/showcase.html"><i class="fas fa-th-large"></i> Widgets</a>
-            <a href="showcase-complete.html#api-docs"><i class="fas fa-code"></i> API Docs</a>
+            <a href="responsive-nav.html"><i class="fas fa-bars"></i> Responsive navigation</a>
+            <a href="interactive-components.html"><i class="fas fa-sliders"></i> Interactive controls</a>
+            <a href="controls.html"><i class="fas fa-sliders"></i> Control groups</a>
+            <a href="api-docs.html"><i class="fas fa-code"></i> API documentation</a>
           </div>
         </li>
         <li class="has-submenu">
@@ -161,633 +44,508 @@
             <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
           </a>
           <div class="submenu">
-            <a href="extensions-showcase.html" class="active"><i class="fas fa-list"></i> All Extensions</a>
-            <a href="extensions-showcase.html#gallery" class="active"><i class="fas fa-images"></i> Gallery</a>
-            <a href="extensions-showcase.html#lightbox" class="active"><i class="fas fa-expand"></i> Lightbox</a>
-            <a href="extensions-showcase.html#nsfw" class="active"><i class="fas fa-eye-slash"></i> NSFW Blur</a>
-            <a href="extensions-showcase.html#social" class="active"><i class="fas fa-share-alt"></i> Social Links</a>
-            <a href="extensions-showcase.html#countdown" class="active"><i class="fas fa-hourglass-half"></i> Countdown</a>
+            <a href="extensions-showcase.html" class="active" aria-current="page"><i class="fas fa-layer-group"></i> All Extensions</a>
+            <a href="gallery.html"><i class="fas fa-images"></i> Gallery</a>
+            <a href="lightbox.html"><i class="fas fa-expand"></i> Lightbox</a>
+            <a href="nsfw-blur.html"><i class="fas fa-eye-slash"></i> NSFW Content Blur</a>
+            <a href="social-links.html"><i class="fas fa-share-alt"></i> Social links</a>
+            <a href="countdown.html"><i class="fas fa-hourglass-half"></i> Countdown</a>
+            <a href="basic/multi-gallery.html"><i class="fas fa-images"></i> Multiple galleries</a>
+            <a href="components/showcase.html"><i class="fas fa-th-large"></i> Widgets</a>
+            <a href="http-errors.html"><i class="fas fa-triangle-exclamation"></i> HTTP Error Pages</a>
+            <a href="components/utilities.html"><i class="fas fa-wrench"></i> Utilities</a>
           </div>
         </li>
         <li class="has-submenu">
-          <a href="index.html">
+          <a href="data.html">
+            <i class="fas fa-chart-line"></i> Data
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="data.html"><i class="fas fa-layer-group"></i> All Data</a>
+            <a href="component-gallery.html"><i class="fas fa-layer-group"></i> Component gallery</a>
+            <a href="data-table.html"><i class="fas fa-table"></i> Data table</a>
+            <a href="trend-chart.html"><i class="fas fa-chart-line"></i> Trend chart</a>
+            <a href="heatmap.html"><i class="fas fa-border-all"></i> Heatmap</a>
+            <a href="data-explorer.html"><i class="fas fa-table-list"></i> Data explorer</a>
+            <a href="analytics-dashboard.html"><i class="fas fa-chart-pie"></i> Analytics dashboard</a>
+            <a href="analytical-article.html"><i class="fas fa-newspaper"></i> Report article</a>
+            <a href="editorial.html"><i class="fas fa-paragraph"></i> Editorial elements</a>
+            <a href="corrupted-graph.html"><i class="fas fa-circle-nodes"></i> Network graph</a>
+          </div>
+        </li>
+        <li class="has-submenu">
+          <a href="games.html">
+            <i class="fas fa-gamepad"></i> Games
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="games.html"><i class="fas fa-layer-group"></i> All Games</a>
+            <a href="game-guide.html"><i class="fas fa-gamepad"></i> Game guide presets</a>
+            <a href="game-palettes.html"><i class="fas fa-gem"></i> Rarity & elements</a>
+            <a href="nikke-team-builder.html"><i class="fas fa-users"></i> Team builder</a>
+          </div>
+        </li>
+        <li class="has-submenu">
+          <a href="effects.html">
             <i class="fas fa-wand-magic-sparkles"></i> Effects
             <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
           </a>
           <div class="submenu">
-            <a href="corrupted-flares.html"><i class="fas fa-wand-magic-sparkles"></i> Corrupted Flares</a>
-            <a href="corrupted-flares-in-situ.html"><i class="fas fa-image"></i> Flares In Situ</a>
-            <a href="micro-gfx.html"><i class="fas fa-vector-square"></i> MicroGfx Posters</a>
-            <a href="corrupted-globe.html"><i class="fas fa-globe"></i> Corrupted Globe</a>
-            <a href="corrupted-graph.html"><i class="fas fa-circle-nodes"></i> Corrupted Graph</a>
-            <a href="corrupted-mandala.html"><i class="fas fa-dharmachakra"></i> Corrupted Mandala</a>
-            <a href="abyssal-seal.html"><i class="fas fa-stamp"></i> Abyssal Seal</a>
-            <a href="glitch-stagger-grid.html"><i class="fas fa-border-all"></i> Glitch Stagger Grid</a>
-            <a href="basic/corrupted-text.html"><i class="fas fa-terminal"></i> Character Corruption</a>
-            <a href="index.html"><i class="fas fa-ellipsis"></i> Browse all →</a>
+            <a href="effects.html"><i class="fas fa-layer-group"></i> All Effects</a>
+            <a href="abyssal-seal.html"><i class="fas fa-stamp"></i> Abyssal seal</a>
+            <a href="corrupted-mandala.html"><i class="fas fa-dharmachakra"></i> Mandala</a>
+            <a href="corrupted-flares.html"><i class="fas fa-sun"></i> Flares</a>
+            <a href="text-effects.html"><i class="fas fa-language"></i> Text effects</a>
+            <a href="basic/corrupted-text.html"><i class="fas fa-terminal"></i> Character corruption</a>
+            <a href="basic/typing-animation.html"><i class="fas fa-keyboard"></i> Typing animation</a>
+            <a href="advanced/decrypt-reveal.html"><i class="fas fa-unlock"></i> Decrypt reveal</a>
+            <a href="advanced/glsl-vortex.html"><i class="fas fa-hurricane"></i> GLSL vortex</a>
+            <a href="advanced/particles-bg.html"><i class="fas fa-atom"></i> Particle field</a>
           </div>
         </li>
         <li class="has-submenu">
-          <a href="stream-overlays.html">
-            <i class="fas fa-broadcast-tower"></i> Stream & Video
+          <a href="stream.html">
+            <i class="fas fa-broadcast-tower"></i> Stream
             <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
           </a>
           <div class="submenu">
-            <a href="stream-overlays.html"><i class="fas fa-broadcast-tower"></i> Stream Overlays</a>
-            <a href="canvas-seek.html"><i class="fas fa-clock-rotate-left"></i> Deterministic Frames</a>
-            <a href="transitions.html"><i class="fas fa-random"></i> Canvas Transitions</a>
-            <a href="animations.html"><i class="fas fa-th"></i> Animation Gallery</a>
-            <a href="animation-blocks/index.html"><i class="fas fa-film"></i> Animation Blocks</a>
-            <a href="corrupted-timeline.html"><i class="fas fa-stream"></i> Corrupted Timeline</a>
-            <a href="advanced/crt-effects.html"><i class="fas fa-tv"></i> CRT Effects</a>
-            <a href="audio-spectrum.html"><i class="fas fa-wave-square"></i> Audio Spectrum</a>
-            <a href="lipsync.html"><i class="fas fa-microphone-lines"></i> Lipsync</a>
-            <a href="index.html"><i class="fas fa-ellipsis"></i> Browse all →</a>
+            <a href="stream.html"><i class="fas fa-layer-group"></i> All Stream & Video</a>
+            <a href="stream-overlays.html"><i class="fas fa-broadcast-tower"></i> Stream overlays</a>
+            <a href="animations.html"><i class="fas fa-film"></i> Animation gallery</a>
+            <a href="animation-blocks/index.html"><i class="fas fa-cubes"></i> Animation blocks</a>
+            <a href="corrupted-timeline.html"><i class="fas fa-stream"></i> Timeline</a>
+            <a href="canvas-seek.html"><i class="fas fa-clock-rotate-left"></i> Deterministic frames</a>
+            <a href="transitions.html"><i class="fas fa-shuffle"></i> Canvas transitions</a>
+            <a href="advanced/crt-effects.html"><i class="fas fa-tv"></i> CRT effects</a>
+            <a href="audio-spectrum.html"><i class="fas fa-wave-square"></i> Audio spectrum</a>
+            <a href="lipsync.html"><i class="fas fa-microphone-lines"></i> Lip sync</a>
           </div>
         </li>
-        <li><a href="https://github.com/whykusanagi/corrupted-theme/blob/main/docs/COMPONENTS_REFERENCE.md"><i class="fas fa-book"></i> Docs</a></li>
+        <li><a href="docs.html#extension-components"><i class="fas fa-book"></i> Docs</a></li>
       </ul>
     </div>
+    <script type="module" src="assets/site-nav.js"></script>
   </nav>
+  <header class="ct-page-header">
+    <div class="ct-header-content">
+      <div class="ct-header-kicker">Corrupted Theme / Examples</div>
+      <h1 class="ct-header-title">All <em>Extensions</em></h1>
+      <p class="ct-header-description">Filter portraits, try the two-step reveal and preview an event countdown. Explore each extension to change its settings.</p>
+    </div>
+  </header>
+  <main class="showcase">
+    <nav class="catalog-jumps" aria-label="On this page">
+      <a href="#gallery">Gallery</a>
+      <a href="#lightbox">Lightbox</a>
+      <a href="#multiple">Multiple galleries</a>
+      <a href="#nsfw">NSFW Content Blur</a>
+      <a href="#social">Social links</a>
+      <a href="#utilities">Utilities</a>
+      <a href="#countdown">Countdown</a>
+      <a href="#widgets">Widgets</a>
+      <a href="#errors">HTTP error pages</a>
+      <a href="#more">More</a>
+    </nav>
+    <div class="overview-grid">
+      <section class="overview-sample full" id="gallery">
+        <div class="overview-title">
+          <h2>Gallery</h2>
+          <a class="link" href="gallery.html" aria-label="Explore Gallery">Explore <span aria-hidden="true">↗</span></a>
+        </div>
+        <p>Filter three crops of the same Celeste portrait. Open any crop to view the original.</p>
+        <div class="overview-demo">
+          <div class="filter-bar" id="demo-filter-bar">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="square">Square</button>
+            <button class="filter-btn" data-filter="portrait">Portrait</button>
+            <button class="filter-btn" data-filter="wide">Wide</button>
+          </div>
 
-  <div class="showcase">
-    <!-- Hero Section -->
-    <section class="hero">
-      <h1><i class="fas fa-puzzle-piece"></i> Extension Components</h1>
-      <p>
-        Production-tested components from whykusanagi.xyz for galleries, 
-        social links, countdowns, and more.
-      </p>
-    </section>
-
-    <!-- ======================= GALLERY SYSTEM ======================= -->
-    <section class="showcase-section" id="gallery">
-      <h2><i class="fas fa-images"></i> Gallery System</h2>
-      <p class="showcase-description">
-        A complete gallery system with responsive grid layout, category filtering, 
-        and lightbox integration. Perfect for portfolios, image galleries, and showcases.
-      </p>
-
-      <h3>Filter Bar</h3>
-      <div class="filter-bar" id="demo-filter-bar">
-        <button class="filter-btn active" data-filter="all">All</button>
-        <button class="filter-btn" data-filter="landscape">Landscapes</button>
-        <button class="filter-btn" data-filter="abstract">Abstract</button>
-        <button class="filter-btn" data-filter="portrait">Portraits</button>
-      </div>
-
-      <h3>Gallery Grid</h3>
-      <div class="gallery-container gallery-demo-images" id="demo-gallery">
-        <div class="gallery-item" data-tags="landscape">
-          <img src="https://placehold.co/400x300/1a1a2e/d94f90?text=Landscape+1" alt="Mountain landscape">
-          <div class="gallery-caption">
-            <div class="title">Mountain Vista</div>
-            <div class="meta">Landscape • Nature</div>
+          <div class="gallery-container" id="demo-gallery" data-ct-gallery-manual>
+            <div class="gallery-item square" data-tags="square">
+              <img src="assets/celeste-avatar.png" alt="Celeste">
+              <div class="gallery-caption">
+                <div class="title">Celeste · Portrait</div>
+                <div class="meta">1 : 1</div>
+              </div>
+            </div>
+            <div class="gallery-item portrait" data-tags="portrait">
+              <img src="assets/celeste-avatar.png" alt="Celeste">
+              <div class="gallery-caption">
+                <div class="title">Celeste · Vertical crop</div>
+                <div class="meta">3 : 4</div>
+              </div>
+            </div>
+            <div class="gallery-item landscape" data-tags="wide">
+              <img src="assets/celeste-avatar.png" alt="Celeste">
+              <div class="gallery-caption">
+                <div class="title">Celeste · Wide crop</div>
+                <div class="meta">16 : 9</div>
+              </div>
+            </div>
           </div>
         </div>
-        <div class="gallery-item" data-tags="abstract">
-          <img src="https://placehold.co/400x300/2d1f3d/d94f90?text=Abstract+1" alt="Abstract colors">
-          <div class="gallery-caption">
-            <div class="title">Color Flow</div>
-            <div class="meta">Abstract • Digital</div>
-          </div>
-        </div>
-        <div class="gallery-item" data-tags="portrait">
-          <img src="https://placehold.co/400x300/3d1f2d/d94f90?text=Portrait+1" alt="Portrait">
-          <div class="gallery-caption">
-            <div class="title">Portrait Study</div>
-            <div class="meta">Portrait • Photography</div>
-          </div>
-        </div>
-        <div class="gallery-item" data-tags="landscape">
-          <img src="https://placehold.co/400x300/1f2d3d/d94f90?text=Landscape+2" alt="Forest">
-          <div class="gallery-caption">
-            <div class="title">Forest Path</div>
-            <div class="meta">Landscape • Nature</div>
-          </div>
-        </div>
-        <div class="gallery-item" data-tags="abstract">
-          <img src="https://placehold.co/400x300/2d1f3d/d94f90?text=Abstract+2" alt="Abstract art">
-          <div class="gallery-caption">
-            <div class="title">Fluid Motion</div>
-            <div class="meta">Abstract • Art</div>
-          </div>
-        </div>
-        <div class="gallery-item" data-tags="portrait">
-          <img src="https://placehold.co/400x300/3d1f2d/d94f90?text=Portrait+2" alt="Portrait 2">
-          <div class="gallery-caption">
-            <div class="title">Expression</div>
-            <div class="meta">Portrait • Studio</div>
-          </div>
-        </div>
-      </div>
-
-      <h3>Gallery Variants</h3>
-      <div class="demo-container">
-        <p style="margin-bottom: var(--spacing-md); color: var(--text-secondary);">
-          <code>.gallery-container.compact</code> - Smaller grid items<br>
-          <code>.gallery-container.large</code> - Larger grid items<br>
-          <code>.gallery-item.square</code> - 1:1 aspect ratio<br>
-          <code>.gallery-item.portrait</code> - 3:4 aspect ratio<br>
-          <code>.gallery-item.landscape</code> - 16:9 aspect ratio
-        </p>
-      </div>
-
-      <div class="code-example">&lt;!-- HTML Structure --&gt;
-&lt;div class="filter-bar"&gt;
+        <details class="usage">
+          <summary>Usage</summary>
+          <pre><code>&lt;div class="filter-bar" id="demo-filter-bar"&gt;
   &lt;button class="filter-btn active" data-filter="all"&gt;All&lt;/button&gt;
-  &lt;button class="filter-btn" data-filter="photos"&gt;Photos&lt;/button&gt;
+  &lt;button class="filter-btn" data-filter="square"&gt;Square&lt;/button&gt;
+  &lt;button class="filter-btn" data-filter="portrait"&gt;Portrait&lt;/button&gt;
+  &lt;button class="filter-btn" data-filter="wide"&gt;Wide&lt;/button&gt;
 &lt;/div&gt;
 
-&lt;div class="gallery-container"&gt;
-  &lt;div class="gallery-item" data-tags="photos"&gt;
-    &lt;img src="image.jpg" alt="Description"&gt;
+&lt;div class="gallery-container" id="demo-gallery" data-ct-gallery-manual&gt;
+  &lt;div class="gallery-item square" data-tags="square"&gt;
+    &lt;img src="assets/celeste-avatar.png" alt="Celeste"&gt;
     &lt;div class="gallery-caption"&gt;
-      &lt;div class="title"&gt;Image Title&lt;/div&gt;
-      &lt;div class="meta"&gt;Category • Date&lt;/div&gt;
+      &lt;div class="title"&gt;Celeste · Portrait&lt;/div&gt;
+      &lt;div class="meta"&gt;1 : 1&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class="gallery-item portrait" data-tags="portrait"&gt;
+    &lt;img src="assets/celeste-avatar.png" alt="Celeste"&gt;
+    &lt;div class="gallery-caption"&gt;
+      &lt;div class="title"&gt;Celeste · Vertical crop&lt;/div&gt;
+      &lt;div class="meta"&gt;3 : 4&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class="gallery-item landscape" data-tags="wide"&gt;
+    &lt;img src="assets/celeste-avatar.png" alt="Celeste"&gt;
+    &lt;div class="gallery-caption"&gt;
+      &lt;div class="title"&gt;Celeste · Wide crop&lt;/div&gt;
+      &lt;div class="meta"&gt;16 : 9&lt;/div&gt;
     &lt;/div&gt;
   &lt;/div&gt;
 &lt;/div&gt;
 
-&lt;!-- JavaScript --&gt;
 &lt;script type="module"&gt;
   import { initGallery } from '@whykusanagi/corrupted-theme/gallery';
-  const gallery = initGallery('#demo-gallery');
-&lt;/script&gt;</div>
-    </section>
 
-    <!-- ======================= LIGHTBOX ======================= -->
-    <section class="showcase-section" id="lightbox">
-      <h2><i class="fas fa-expand"></i> Lightbox</h2>
-      <p class="showcase-description">
-        Fullscreen image viewer with keyboard navigation (Arrow keys, Escape), 
-        touch gestures for mobile, and image counter. Automatically integrates 
-        with the gallery system.
-      </p>
+  initGallery('#demo-gallery', { filterBarSelector: '#demo-filter-bar' });
+&lt;/script&gt;</code></pre>
+        </details>
+      </section>
+        <script type="module">
+          import { initGallery } from '../src/lib/gallery.js';
 
-      <h3>Features</h3>
-      <div class="demo-container">
-        <ul style="color: var(--text-secondary); list-style: none; padding: 0;">
-          <li style="margin-bottom: var(--spacing-sm);"><i class="fas fa-check" style="color: var(--accent); margin-right: var(--spacing-sm);"></i> Click any gallery image to open lightbox</li>
-          <li style="margin-bottom: var(--spacing-sm);"><i class="fas fa-check" style="color: var(--accent); margin-right: var(--spacing-sm);"></i> Arrow keys for navigation</li>
-          <li style="margin-bottom: var(--spacing-sm);"><i class="fas fa-check" style="color: var(--accent); margin-right: var(--spacing-sm);"></i> Escape key to close</li>
-          <li style="margin-bottom: var(--spacing-sm);"><i class="fas fa-check" style="color: var(--accent); margin-right: var(--spacing-sm);"></i> Swipe gestures on mobile</li>
-          <li style="margin-bottom: var(--spacing-sm);"><i class="fas fa-check" style="color: var(--accent); margin-right: var(--spacing-sm);"></i> Click outside image to close</li>
-          <li><i class="fas fa-check" style="color: var(--accent); margin-right: var(--spacing-sm);"></i> Image counter and captions</li>
-        </ul>
-      </div>
+          initGallery('#demo-gallery', { filterBarSelector: '#demo-filter-bar' });
+        </script>
+      <section class="overview-sample" id="lightbox">
+        <div class="overview-title">
+          <h2>Lightbox</h2>
+          <a class="link" href="lightbox.html" aria-label="Explore Lightbox">Explore <span aria-hidden="true">↗</span></a>
+        </div>
+        <p>Open a single portrait without mounting a gallery.</p>
+        <div class="overview-demo">
+          <button class="btn" id="open-portrait">View Celeste</button>
+        </div>
+        <details class="usage">
+          <summary>Usage</summary>
+          <pre><code>&lt;button class="btn" id="open-portrait"&gt;View Celeste&lt;/button&gt;
 
-      <p style="color: var(--text-secondary); margin-top: var(--spacing-lg);">
-        <i class="fas fa-info-circle" style="color: var(--accent);"></i> 
-        Try clicking any image in the gallery above to see the lightbox in action.
-      </p>
-
-      <div class="code-example">&lt;!-- Lightbox is auto-created by gallery.js --&gt;
-&lt;!-- Manual API access: --&gt;
 &lt;script type="module"&gt;
-  import { initGallery } from '@whykusanagi/corrupted-theme/gallery';
-  
-  const gallery = initGallery('#my-gallery', {
-    enableLightbox: true,
-    enableKeyboard: true,
-    onLightboxOpen: (image, index) => console.log('Opened:', image),
-    onLightboxClose: () => console.log('Closed')
-  });
-  
-  // Manual control
-  gallery.openLightbox(0);  // Open first image
-  gallery.closeLightbox(); // Close lightbox
-&lt;/script&gt;</div>
-    </section>
+  import { Lightbox } from '@whykusanagi/corrupted-theme/lightbox';
 
-    <!-- ======================= NSFW CONTENT ======================= -->
-    <section class="showcase-section" id="nsfw">
-      <h2><i class="fas fa-eye-slash"></i> NSFW Content Blur</h2>
-      <p class="showcase-description">
-        Content warning system with blur overlay that reveals on click. 
-        Perfect for galleries with age-restricted content. Automatically 
-        removes blur when opened in lightbox.
-      </p>
+  const open = document.querySelector('#open-portrait');
+  const viewer = new Lightbox(null, { lightboxId: 'portrait-viewer', onClose: () =&gt; open.focus() });
+  viewer.setImages([{ src: 'assets/celeste-avatar.png', alt: 'Celeste', caption: 'Celeste' }]);
+  open.onclick = () =&gt; viewer.open(0);
+&lt;/script&gt;</code></pre>
+        </details>
+      </section>
+        <script type="module">
+          import { Lightbox } from '../src/lib/lightbox.js';
 
-      <h3>Demo (Click to Reveal)</h3>
-      <div class="gallery-container gallery-demo-images" style="grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));">
-        <div class="gallery-item nsfw-content" data-warning="18+ Click to Reveal">
-          <img src="https://placehold.co/400x300/1a1a2e/d94f90?text=Safe+Content" alt="Ocean waves">
-          <div class="gallery-caption">
-            <div class="title">Hidden Content</div>
-            <div class="meta">Click the overlay to reveal</div>
+          const open = document.querySelector('#open-portrait');
+          const viewer = new Lightbox(null, { lightboxId: 'portrait-viewer', onClose: () => open.focus() });
+          viewer.setImages([{ src: 'assets/celeste-avatar.png', alt: 'Celeste', caption: 'Celeste' }]);
+          open.onclick = () => viewer.open(0);
+        </script>
+      <section class="overview-sample" id="multiple">
+        <div class="overview-title">
+          <h2>Multiple galleries</h2>
+          <a class="link" href="basic/multi-gallery.html" aria-label="Explore Multiple galleries">Explore <span aria-hidden="true">↗</span></a>
+        </div>
+        <p>Open either collection. Each viewer stays within its own gallery.</p>
+        <div class="overview-demo">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+            <div class="gallery-container" style="grid-template-columns:1fr" id="icons" data-ct-gallery-manual>
+              <div class="gallery-item square">
+                <img src="assets/celeste-avatar.png" alt="Celeste">
+              </div>
+            </div>
+            <div class="gallery-container" style="grid-template-columns:1fr" id="covers" data-ct-gallery-manual>
+              <div class="gallery-item landscape">
+                <img src="assets/celeste-avatar.png" alt="Celeste">
+              </div>
+            </div>
           </div>
         </div>
-        <div class="gallery-item nsfw-content" data-warning="Sensitive Content">
-          <img src="https://placehold.co/400x300/3d1f2d/d94f90?text=NSFW+Demo" alt="Sunset">
-          <div class="gallery-caption">
-            <div class="title">Custom Warning Text</div>
-            <div class="meta">Uses data-warning attribute</div>
-          </div>
-        </div>
-        <div class="gallery-item">
-          <img src="https://placehold.co/400x300/1f2d3d/d94f90?text=Landscape+3" alt="Mountains">
-          <div class="gallery-caption">
-            <div class="title">Normal Image</div>
-            <div class="meta">No NSFW class applied</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="code-example">&lt;!-- Add nsfw-content class to blur --&gt;
-&lt;div class="gallery-item nsfw-content" data-warning="18+ Click to View"&gt;
-  &lt;img src="sensitive-image.jpg" alt="Description"&gt;
-&lt;/div&gt;
-
-&lt;!-- Custom warning text --&gt;
-&lt;div class="gallery-item nsfw-content" data-warning="Sensitive Content"&gt;
-  &lt;img src="image.jpg" alt="Description"&gt;
-&lt;/div&gt;
-
-&lt;!-- JavaScript API --&gt;
-&lt;script type="module"&gt;
-  import { initGallery } from '@whykusanagi/corrupted-theme/gallery';
-  
-  const gallery = initGallery('#gallery', {
-    enableNsfw: true,
-    nsfwWarning: '18+ Click to View',
-    onNsfwReveal: (element) => console.log('Revealed:', element)
-  });
-&lt;/script&gt;</div>
-    </section>
-
-    <!-- ======================= SOCIAL LINKS ======================= -->
-    <section class="showcase-section" id="social">
-      <h2><i class="fas fa-link"></i> Social Links List</h2>
-      <p class="showcase-description">
-        Link-in-bio style social links layout with profile avatar, name, bio, 
-        and styled link buttons. Perfect for profile pages, link aggregation, 
-        and social showcases.
-      </p>
-
-      <h3>Demo</h3>
-      <div class="social-demo-bg">
-        <div class="social-links-container">
-          <img src="assets/celeste-avatar.png" 
-               alt="Profile" class="profile-avatar">
-          <h1 class="profile-name">@whykusanagi</h1>
-          <p class="profile-bio">
-            Digital artist & developer creating corrupted aesthetics. 
-            Building tools for the creative community.
-          </p>
-          <div class="link-list">
-            <a href="#" class="link-item twitter">
-              <i class="fab fa-twitter"></i> Twitter / X
-            </a>
-            <a href="#" class="link-item instagram">
-              <i class="fab fa-instagram"></i> Instagram
-            </a>
-            <a href="#" class="link-item youtube">
-              <i class="fab fa-youtube"></i> YouTube
-            </a>
-            <a href="#" class="link-item github">
-              <i class="fab fa-github"></i> GitHub
-            </a>
-            <a href="#" class="link-item discord">
-              <i class="fab fa-discord"></i> Discord
-            </a>
-            <a href="#" class="link-item">
-              <i class="fas fa-globe"></i> Website
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <h3>Avatar Sizes</h3>
-      <div class="demo-container" style="display: flex; align-items: center; justify-content: center; gap: var(--spacing-xl);">
-        <div style="text-align: center;">
-          <img src="assets/celeste-avatar.png" 
-               class="profile-avatar sm" style="margin-bottom: var(--spacing-sm);">
-          <p style="color: var(--text-secondary); font-size: 0.85rem;">.profile-avatar.sm</p>
-        </div>
-        <div style="text-align: center;">
-          <img src="assets/celeste-avatar.png" 
-               class="profile-avatar" style="margin-bottom: var(--spacing-sm);">
-          <p style="color: var(--text-secondary); font-size: 0.85rem;">.profile-avatar</p>
-        </div>
-        <div style="text-align: center;">
-          <img src="assets/celeste-avatar.png" 
-               class="profile-avatar lg" style="margin-bottom: var(--spacing-sm);">
-          <p style="color: var(--text-secondary); font-size: 0.85rem;">.profile-avatar.lg</p>
-        </div>
-      </div>
-
-      <div class="code-example">&lt;div class="social-links-container"&gt;
-  &lt;img src="profile.jpg" alt="Profile" class="profile-avatar"&gt;
-  &lt;h1 class="profile-name"&gt;@username&lt;/h1&gt;
-  &lt;p class="profile-bio"&gt;Your bio text here.&lt;/p&gt;
-  
-  &lt;div class="link-list"&gt;
-    &lt;!-- Platform-specific hover colors --&gt;
-    &lt;a href="#" class="link-item twitter"&gt;
-      &lt;i class="fab fa-twitter"&gt;&lt;/i&gt; Twitter
-    &lt;/a&gt;
-    &lt;a href="#" class="link-item instagram"&gt;
-      &lt;i class="fab fa-instagram"&gt;&lt;/i&gt; Instagram
-    &lt;/a&gt;
-    &lt;a href="#" class="link-item youtube"&gt;
-      &lt;i class="fab fa-youtube"&gt;&lt;/i&gt; YouTube
-    &lt;/a&gt;
-    &lt;a href="#" class="link-item github"&gt;
-      &lt;i class="fab fa-github"&gt;&lt;/i&gt; GitHub
-    &lt;/a&gt;
-    &lt;a href="#" class="link-item discord"&gt;
-      &lt;i class="fab fa-discord"&gt;&lt;/i&gt; Discord
-    &lt;/a&gt;
-    &lt;a href="#" class="link-item twitch"&gt;
-      &lt;i class="fab fa-twitch"&gt;&lt;/i&gt; Twitch
-    &lt;/a&gt;
-    &lt;!-- Default accent color --&gt;
-    &lt;a href="#" class="link-item"&gt;
-      &lt;i class="fas fa-globe"&gt;&lt;/i&gt; Website
-    &lt;/a&gt;
+        <details class="usage">
+          <summary>Usage</summary>
+          <pre><code>&lt;div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem"&gt;
+  &lt;div class="gallery-container" style="grid-template-columns:1fr" id="icons" data-ct-gallery-manual&gt;
+    &lt;div class="gallery-item square"&gt;
+      &lt;img src="assets/celeste-avatar.png" alt="Celeste"&gt;
+    &lt;/div&gt;
   &lt;/div&gt;
-&lt;/div&gt;</div>
-    </section>
+  &lt;div class="gallery-container" style="grid-template-columns:1fr" id="covers" data-ct-gallery-manual&gt;
+    &lt;div class="gallery-item landscape"&gt;
+      &lt;img src="assets/celeste-avatar.png" alt="Celeste"&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
 
-    <!-- ======================= COUNTDOWN WIDGET ======================= -->
-    <section class="showcase-section" id="countdown">
-      <h2><i class="fas fa-clock"></i> Countdown Widget</h2>
-      <p class="showcase-description">
-        Sophisticated event countdown widget with configurable shapes, 
-        character images, overlay effects, and animated popup messages. 
-        Supports JSON configuration for multiple events.
-      </p>
+&lt;script type="module"&gt;
+  import { initGallery } from '@whykusanagi/corrupted-theme/gallery';
 
-      <h3>Live Demo</h3>
-      <div class="demo-container countdown-demo-container">
-        <div id="countdown-widget"></div>
-      </div>
+  initGallery('#icons', { filterBarSelector: null });
+  initGallery('#covers', { filterBarSelector: null });
+&lt;/script&gt;</code></pre>
+        </details>
+      </section>
+        <script type="module">
+          import { initGallery } from '../src/lib/gallery.js';
 
-      <h3>Shape Variants</h3>
-      <div class="demo-container">
-        <p style="color: var(--text-secondary); margin-bottom: var(--spacing-md);">
-          Available shape containers (all maintain 375px base size):
-        </p>
-        <div style="display: flex; flex-wrap: wrap; gap: var(--spacing-md); justify-content: center;">
-          <span class="badge">diamond</span>
-          <span class="badge">circle</span>
-          <span class="badge">heart</span>
-          <span class="badge">star</span>
-          <span class="badge">hexagon</span>
-          <span class="badge">octagon</span>
+          initGallery('#icons', { filterBarSelector: null });
+          initGallery('#covers', { filterBarSelector: null });
+        </script>
+      <section class="overview-sample full" id="nsfw">
+        <div class="overview-title">
+          <h2>NSFW Content Blur</h2>
+          <a class="link" href="nsfw-blur.html" aria-label="Explore NSFW Content Blur">Explore <span aria-hidden="true">↗</span></a>
         </div>
-      </div>
+        <p>Activate once to reveal Celeste and again to open the viewer. Both warnings use the same portrait. Blur does not prevent downloads.</p>
+        <div class="overview-demo">
+          <div class="gallery-container " id="warning-gallery" data-ct-gallery-manual>
+            <div class="gallery-item square nsfw-content" data-tags="square" data-warning="18+ · Reveal image">
+              <img src="assets/celeste-avatar.png" alt="Celeste">
+              <div class="gallery-caption">
+                <div class="title">Celeste · Portrait</div>
+                <div class="meta">1 : 1</div>
+              </div>
+            </div>
+            <div class="gallery-item portrait nsfw-content" data-tags="portrait" data-warning="Sensitive · Reveal">
+              <img src="assets/celeste-avatar.png" alt="Celeste">
+              <div class="gallery-caption">
+                <div class="title">Celeste · Vertical crop</div>
+                <div class="meta">3 : 4</div>
+              </div>
+            </div>
+            <div class="gallery-item landscape" data-tags="wide">
+              <img src="assets/celeste-avatar.png" alt="Celeste">
+              <div class="gallery-caption">
+                <div class="title">Celeste · Wide crop</div>
+                <div class="meta">16 : 9</div>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="btn secondary" id="reset-warnings">Reset warnings</button>
+        </div>
+        <details class="usage">
+          <summary>Usage</summary>
+          <pre><code>&lt;div class="gallery-container " id="warning-gallery" data-ct-gallery-manual&gt;
+  &lt;div class="gallery-item square nsfw-content" data-tags="square" data-warning="18+ · Reveal image"&gt;
+    &lt;img src="assets/celeste-avatar.png" alt="Celeste"&gt;
+    &lt;div class="gallery-caption"&gt;
+      &lt;div class="title"&gt;Celeste · Portrait&lt;/div&gt;
+      &lt;div class="meta"&gt;1 : 1&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class="gallery-item portrait nsfw-content" data-tags="portrait" data-warning="Sensitive · Reveal"&gt;
+    &lt;img src="assets/celeste-avatar.png" alt="Celeste"&gt;
+    &lt;div class="gallery-caption"&gt;
+      &lt;div class="title"&gt;Celeste · Vertical crop&lt;/div&gt;
+      &lt;div class="meta"&gt;3 : 4&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class="gallery-item landscape" data-tags="wide"&gt;
+    &lt;img src="assets/celeste-avatar.png" alt="Celeste"&gt;
+    &lt;div class="gallery-caption"&gt;
+      &lt;div class="title"&gt;Celeste · Wide crop&lt;/div&gt;
+      &lt;div class="meta"&gt;16 : 9&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;button type="button" class="btn secondary" id="reset-warnings"&gt;Reset warnings&lt;/button&gt;
 
-      <h3>Configuration Options</h3>
-      <div class="demo-container">
-        <table class="table" style="margin-bottom: 0;">
-          <thead>
-            <tr>
-              <th>Property</th>
-              <th>Type</th>
-              <th>Description</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><code>title</code></td>
-              <td>string</td>
-              <td>Title displayed above countdown</td>
-            </tr>
-            <tr>
-              <td><code>eventDate</code></td>
-              <td>ISO 8601</td>
-              <td>Target date/time for countdown</td>
-            </tr>
-            <tr>
-              <td><code>character.image</code></td>
-              <td>string</td>
-              <td>Character image URL</td>
-            </tr>
-            <tr>
-              <td><code>character.background.type</code></td>
-              <td>string</td>
-              <td>Shape type (diamond, circle, etc.)</td>
-            </tr>
-            <tr>
-              <td><code>character.overlay</code></td>
-              <td>object</td>
-              <td>Overlay image with animation</td>
-            </tr>
-            <tr>
-              <td><code>popup</code></td>
-              <td>object</td>
-              <td>Popup message configuration</td>
-            </tr>
-            <tr>
-              <td><code>completedMessage</code></td>
-              <td>string</td>
-              <td>Message shown when countdown ends</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="code-example">&lt;!-- HTML --&gt;
-&lt;div id="countdown-widget"&gt;&lt;/div&gt;
-
-&lt;!-- JavaScript with inline config --&gt;
 &lt;script type="module"&gt;
-  import { initCountdown } from '@whykusanagi/corrupted-theme/countdown';
-  
-  initCountdown({
-    config: {
-      title: 'Product Launch',
-      eventDate: '2025-04-01T00:00:00-07:00',
-      completedMessage: 'Now Available!',
-      character: {
-        image: 'character.png',
-        rotation: 0,
-        background: {
-          type: 'diamond',
-          color: 'radial-gradient(circle, rgba(54, 83, 161, 0.6), rgba(217, 79, 144, 0.6))',
-          borderColor: '#4c2967'
-        },
-        overlay: {
-          image: 'overlay.png',
-          position: 'behind',
-          animation: 'float'
-        }
-      },
-      popup: {
-        message: '&lt;strong&gt;Don\'t miss it!&lt;/strong&gt;&lt;br&gt;Pre-order now!',
-        frequency: 15000,
-        duration: 5000
-      }
-    }
-  });
-&lt;/script&gt;
+  import { initGallery } from '@whykusanagi/corrupted-theme/gallery';
 
-&lt;!-- Or load from JSON via URL parameter --&gt;
-&lt;!-- Access: page.html?event=kirara loads /data/countdown/kirara.json --&gt;
+  const warnings = initGallery('#warning-gallery', { filterBarSelector: null });
+  document.querySelector('#reset-warnings').onclick = () =&gt; {
+    for (const card of document.querySelectorAll('#warning-gallery .nsfw-content')) {
+      warnings.hideNsfw(card);
+    }
+  };
+&lt;/script&gt;</code></pre>
+        </details>
+      </section>
+        <script type="module">
+          import { initGallery } from '../src/lib/gallery.js';
+
+          const warnings = initGallery('#warning-gallery', { filterBarSelector: null });
+          document.querySelector('#reset-warnings').onclick = () => {
+            for (const card of document.querySelectorAll('#warning-gallery .nsfw-content')) {
+              warnings.hideNsfw(card);
+            }
+          };
+        </script>
+      <section class="overview-sample" id="social">
+        <div class="overview-title">
+          <h2>Social links</h2>
+          <a class="link" href="social-links.html" aria-label="Explore Social links">Explore <span aria-hidden="true">↗</span></a>
+        </div>
+        <p>Combine a profile photo with a public link.</p>
+        <div class="overview-demo">
+          <div class="social-links-container">
+            <img src="assets/celeste-avatar.png" alt="Celeste" class="profile-avatar sm">
+            <h3 class="profile-name">Celeste</h3>
+            <div class="link-list">
+              <a href="https://github.com/whykusanagi/corrupted-theme" class="link-item github">GitHub</a>
+            </div>
+          </div>
+        </div>
+        <details class="usage">
+          <summary>Usage</summary>
+          <pre><code>&lt;div class="social-links-container"&gt;
+  &lt;img src="assets/celeste-avatar.png" alt="Celeste" class="profile-avatar sm"&gt;
+  &lt;h3 class="profile-name"&gt;Celeste&lt;/h3&gt;
+  &lt;div class="link-list"&gt;
+    &lt;a href="https://github.com/whykusanagi/corrupted-theme" class="link-item github"&gt;GitHub&lt;/a&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+        </details>
+      </section>
+      <section class="overview-sample" id="utilities">
+        <div class="overview-title">
+          <h2>Utilities</h2>
+          <a class="link" href="components/utilities.html" aria-label="Explore Utilities">Explore <span aria-hidden="true">↗</span></a>
+        </div>
+        <p>Turn elapsed seconds into a readable duration.</p>
+        <div class="overview-demo">
+          <label>Seconds <input type="number" id="seconds" min="0" max="86400" value="3661"></label>
+          <output for="seconds" id="duration"></output>
+        </div>
+        <details class="usage">
+          <summary>Usage</summary>
+          <pre><code>&lt;label&gt;Seconds &lt;input type="number" id="seconds" min="0" max="86400" value="3661"&gt;&lt;/label&gt;
+&lt;output for="seconds" id="duration"&gt;&lt;/output&gt;
+
 &lt;script type="module"&gt;
-  import { initCountdown } from '@whykusanagi/corrupted-theme/countdown';
-  initCountdown(); // Reads ?event= from URL
-&lt;/script&gt;</div>
+  import { formatDuration } from '@whykusanagi/corrupted-theme/time-utils';
 
-      <h3>JSON Configuration File</h3>
-      <div class="code-example">{
-  "title": "Manga Launch Countdown",
-  "eventDate": "2025-04-01T04:00:00-07:00",
-  "basicMessage": "Fall of Kirara manga launch",
-  "completedMessage": "Now Available! Get your copy today!",
-  "style": "compact",
-  "character": {
-    "image": "Fall_of_Kirara.png",
-    "rotation": 0,
-    "background": {
-      "type": "diamond",
-      "color": null,
-      "borderColor": "#4c2967",
-      "pattern": false
-    },
-    "overlay": {
-      "image": "Tentacle_Foil.png",
-      "position": "behind",
-      "animation": "float",
-      "rotation": null
-    }
-  },
-  "popup": {
-    "message": "📚 Pre-order now! &lt;a href='#'&gt;Shop&lt;/a&gt;",
-    "frequency": 10000,
-    "duration": 5000,
-    "colors": {
-      "bg": "#3653a1",
-      "border": "#d94f90",
-      "text": "#ffffff"
-    }
-  },
-  "colors": {
-    "primary": null,
-    "accent": null,
-    "text": null
+  const seconds = document.querySelector('#seconds');
+  const duration = document.querySelector('#duration');
+  function update() {
+    duration.value = seconds.value &amp;&amp; seconds.validity.valid
+      ? formatDuration(seconds.valueAsNumber) : 'Choose 0 to 86400 seconds';
   }
-}</div>
-    </section>
+  seconds.addEventListener('input', update);
+  update();
+&lt;/script&gt;</code></pre>
+        </details>
+      </section>
+        <script type="module">
+          import { formatDuration } from '../src/core/time-utils.js';
 
-    <section class="showcase-section" id="vortex">
-      <h2><i class="fas fa-hurricane"></i> GLSL Vortex</h2>
-      <p class="showcase-description">WebGL1 raymarched spiral tunnel with quasar multi-color mode. Full-screen canvas background with configurable speed, intensity, rotation, and hue. Zero dependencies.</p>
-      <a href="advanced/glsl-vortex.html" class="btn btn-primary"><i class="fas fa-external-link-alt"></i> Open Demo</a>
-      <h3>Usage</h3>
-      <div class="code-example">&lt;canvas id="vortex"&gt;&lt;/canvas&gt;
-&lt;script src="src/lib/corrupted-vortex.js"&gt;&lt;/script&gt;
-&lt;script&gt;
-new CorruptedVortex(document.getElementById('vortex'), {
-  speed:        1.0,
-  intensity:    1.0,
-  rotationRate: 1.0,
-  hue:          null,  // null = quasar multi-color mode
-});
-&lt;/script&gt;</div>
-    </section>
-
-    <section class="showcase-section" id="particles">
-      <h2><i class="fas fa-atom"></i> Particles BG</h2>
-      <p class="showcase-description">Canvas 2D floating corrupted Japanese phrase background. Three depth layers (far/mid/near), hover repel, click burst, phrase flickering, connection lines. SFW by default; opt-in lewd mode adds magenta/purple NSFW phrases.</p>
-      <a href="advanced/particles-bg.html" class="btn btn-primary"><i class="fas fa-external-link-alt"></i> Open Demo</a>
-      <h3>Usage</h3>
-      <div class="code-example">&lt;canvas id="bg" style="position:fixed;inset:0;width:100%;height:100%;z-index:0;"&gt;&lt;/canvas&gt;
-&lt;script src="src/lib/corrupted-particles.js"&gt;&lt;/script&gt;
-&lt;script&gt;
-new CorruptedParticles(document.getElementById('bg'), {
-  count:        60,
-  speed:        1.0,
-  lineDistance: 150,
-  includeLewd:  false,  // 18+ opt-in only
-});
-&lt;/script&gt;</div>
-    </section>
-
-    <!-- Footer -->
-    <footer style="text-align: center; padding: var(--spacing-2xl) var(--spacing-lg); margin-top: var(--spacing-xl); border-top: 1px solid var(--border); color: var(--text-secondary);">
-      <p><strong>Corrupted Theme Extensions</strong> • Production-tested components from whykusanagi.xyz</p>
-      <p style="font-size: 0.875rem; margin-top: var(--spacing-md);">
-        <a href="https://github.com/whykusanagi/corrupted-theme#readme" class="link">Documentation</a> •
-        <a href="showcase-complete.html" class="link">Full Component Library</a> •
-        <a href="https://github.com/whykusanagi/corrupted-theme" class="link">GitHub</a>
-      </p>
-    </footer>
-  </div>
-
-  <!-- Gallery & Lightbox Script -->
-  <script type="module">
-    import { initGallery } from '../src/lib/gallery.js';
-    
-    // Initialize main gallery with all features
-    const gallery = initGallery('#demo-gallery', {
-      filterBarSelector: '#demo-filter-bar .filter-btn',
-      enableLightbox: true,
-      enableNsfw: true,
-      enableKeyboard: true,
-      filterAnimation: true,
-      onFilter: (filter) => console.log('Filtered to:', filter),
-      onLightboxOpen: (image, index) => console.log('Lightbox opened:', index),
-      onNsfwReveal: (element) => console.log('NSFW revealed')
-    });
-
-    // Also init NSFW demo gallery (no filtering)
-    initGallery('.showcase-section:nth-of-type(4) .gallery-container', {
-      enableLightbox: true,
-      enableNsfw: true
-    });
-  </script>
-
-  <!-- Countdown Widget Script -->
-  <script type="module">
-    import { initCountdown } from '../src/lib/countdown-widget.js';
-    
-    // Demo countdown config (next year's date)
-    const nextYear = new Date();
-    nextYear.setFullYear(nextYear.getFullYear() + 1);
-    nextYear.setMonth(0, 1); // January 1st
-    nextYear.setHours(0, 0, 0, 0);
-
-    initCountdown({
-      config: {
-        title: 'Next Year Countdown',
-        eventDate: nextYear.toISOString(),
-        completedMessage: 'Happy New Year!',
-        character: {
-          image: 'assets/celeste-avatar.png',
-          rotation: 0,
-          background: {
-            type: 'diamond',
-            color: 'radial-gradient(circle, rgba(54, 83, 161, 0.7) 10%, rgba(217, 79, 144, 0.7) 60%)',
-            borderColor: '#4c2967'
+          const seconds = document.querySelector('#seconds');
+          const duration = document.querySelector('#duration');
+          function update() {
+            duration.value = seconds.value && seconds.validity.valid
+              ? formatDuration(seconds.valueAsNumber) : 'Choose 0 to 86400 seconds';
           }
-        },
-        popup: {
-          message: '🎉 <strong>Demo Countdown Widget</strong><br>Production-ready for your events!',
-          frequency: 12000,
-          duration: 4000
-        }
-      }
-    });
-  </script>
+          seconds.addEventListener('input', update);
+          update();
+        </script>
+      <section class="overview-sample full" id="countdown">
+        <div class="overview-title">
+          <h2>Countdown</h2>
+          <a class="link" href="countdown.html" aria-label="Explore Countdown">Explore <span aria-hidden="true">↗</span></a>
+        </div>
+        <p>Count down to January 1 in your time zone. Explore the six frame shapes and set your own event date.</p>
+        <div class="overview-demo">
+          <div id="countdown-widget"></div>
+        </div>
+        <details class="usage">
+          <summary>Usage</summary>
+          <pre><code>&lt;div id="countdown-widget"&gt;&lt;/div&gt;
 
-  <!-- Smooth scroll -->
-  <script>
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-      anchor.addEventListener('click', function(e) {
-        e.preventDefault();
-        const target = document.querySelector(this.getAttribute('href'));
-        if (target) {
-          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          // Update active nav
-          document.querySelectorAll('.navbar-links a').forEach(link => link.classList.remove('active'));
-          this.classList.add('active');
-        }
-      });
-    });
-  </script>
+&lt;script type="module"&gt;
+  import { initCountdown } from '@whykusanagi/corrupted-theme/countdown';
+
+  initCountdown({ config: {
+    title: 'New Year',
+    eventDate: new Date(new Date().getFullYear() + 1, 0, 1).toISOString(),
+    character: { image: 'assets/celeste-avatar.png', background: { type: 'diamond' } }
+  } });
+&lt;/script&gt;</code></pre>
+        </details>
+      </section>
+        <script type="module">
+          import { initCountdown } from '../src/lib/countdown-widget.js';
+
+          initCountdown({ config: {
+            title: 'New Year',
+            eventDate: new Date(new Date().getFullYear() + 1, 0, 1).toISOString(),
+            character: { image: 'assets/celeste-avatar.png', background: { type: 'diamond' } }
+          } });
+        </script>
+      <section class="overview-sample" id="widgets">
+        <div class="overview-title">
+          <h2>Widgets</h2>
+          <a class="link" href="components/showcase.html" aria-label="Explore Widgets">Explore <span aria-hidden="true">↗</span></a>
+        </div>
+        <p>A ClockWidget set to Tokyo local time.</p>
+        <div class="overview-demo">
+          <strong id="tokyo"></strong>
+        </div>
+        <details class="usage">
+          <summary>Usage</summary>
+          <pre><code>&lt;strong id="tokyo"&gt;&lt;/strong&gt;
+
+&lt;script type="module"&gt;
+  import { ClockWidget } from '@whykusanagi/corrupted-theme/clock-widget';
+
+  new ClockWidget(document.querySelector('#tokyo'), { timezones: ['Asia/Tokyo'] }).start();
+&lt;/script&gt;</code></pre>
+        </details>
+      </section>
+        <script type="module">
+          import { ClockWidget } from '../src/lib/clock-widget.js';
+
+          new ClockWidget(document.querySelector('#tokyo'), { timezones: ['Asia/Tokyo'] }).start();
+        </script>
+      <section class="overview-sample" id="errors">
+        <div class="overview-title">
+          <h2>HTTP error pages</h2>
+          <a class="link" href="http-errors.html" aria-label="Explore HTTP error pages">Explore <span aria-hidden="true">↗</span></a>
+        </div>
+        <p>Use a status code, a reason and a path back to safety.</p>
+        <div class="overview-demo">
+          <div class="card">
+            <span class="badge error">404</span>
+            <h3>Page not found</h3>
+            <a class="link" href="index.html">Browse examples</a>
+          </div>
+        </div>
+        <details class="usage">
+          <summary>Usage</summary>
+          <pre><code>&lt;div class="card"&gt;
+  &lt;span class="badge error"&gt;404&lt;/span&gt;
+  &lt;h3&gt;Page not found&lt;/h3&gt;
+  &lt;a class="link" href="index.html"&gt;Browse examples&lt;/a&gt;
+&lt;/div&gt;</code></pre>
+        </details>
+      </section>
+    </div>
+    <section class="overview-more" id="more">
+      <h2>More examples</h2>
+      <a class="link" href="components/png-export.html">PNG export ↗</a>
+      <a class="link" href="components/websocket-manager.html">WebSocket manager ↗</a>
+    </section>
+  </main>
+
 </body>
 </html>
-

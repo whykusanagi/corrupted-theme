@@ -22,6 +22,7 @@ import { EventTracker } from '../core/event-tracker.js';
  * @private
  */
 const _initTracker = new EventTracker();
+const accordions = new Set();
 
 // ========== ACCORDION / COLLAPSE ==========
 
@@ -36,30 +37,39 @@ export function initAccordions() {
       return;
     }
 
-    accordion.querySelectorAll('.accordion-item').forEach(item => {
+    const items = accordion.querySelectorAll('.accordion-item');
+    const expand = (item, open) => {
+      item.classList.toggle('active', open);
+      item.querySelector('.accordion-header')?.setAttribute('aria-expanded', String(open));
+      const body = item.querySelector('.accordion-body');
+      if (body) body.inert = !open;
+    };
+
+    items.forEach(item => {
       const header = item.querySelector('.accordion-header');
       if (!header) return;
+      expand(item, item.classList.contains('active'));
+      // Existing markup also uses plain divs. Native buttons handle both keys.
+      if (!header.matches('button, a[href], input')) {
+        header.setAttribute('role', 'button');
+        header.tabIndex = 0;
+        _initTracker.add(header, 'keydown', event => {
+          if (event.key !== 'Enter' && event.key !== ' ') return;
+          event.preventDefault();
+          header.click();
+        });
+      }
 
       _initTracker.add(header, 'click', () => {
         const wasActive = item.classList.contains('active');
 
         // Close all items in this accordion (unless it's already active)
-        accordion.querySelectorAll('.accordion-item').forEach(otherItem => {
-          if (otherItem !== item) {
-            otherItem.classList.remove('active');
-          }
-        });
-
-        // Toggle this item
-        if (wasActive) {
-          item.classList.remove('active');
-        } else {
-          item.classList.add('active');
-        }
+        items.forEach(other => expand(other, other === item && !wasActive));
       });
     });
 
     accordion.dataset.accordionInitialized = 'true';
+    accordions.add(accordion);
   });
 }
 
@@ -285,6 +295,12 @@ export const toast = {
 
 // ========== MODAL ==========
 
+function modalStops(overlay) {
+  return [...overlay.querySelectorAll('a[href], button, input, select, textarea, [tabindex], [contenteditable="true"]')]
+    .filter(el => el.tabIndex >= 0 && !el.matches(':disabled') && !el.closest('[inert]') &&
+      el.getClientRects().length && el.ownerDocument.defaultView.getComputedStyle(el).visibility === 'visible');
+}
+
 /**
  * Modal manager with lifecycle management
  *
@@ -306,6 +322,7 @@ class ModalManager {
   constructor() {
     this._events = new EventTracker();
     this._initialized = new Set();
+    this._openers = new WeakMap();
   }
 
   /**
@@ -317,10 +334,20 @@ class ModalManager {
       ? document.querySelector(selector) : selector;
     if (!overlay || this._initialized.has(overlay)) return;
 
-    const closeBtn = overlay.querySelector('.modal-close');
-    if (closeBtn) {
-      this._events.add(closeBtn, 'click', () => this.close(overlay));
-    }
+    overlay.querySelectorAll('.modal-close, [data-ct-dismiss="modal"]').forEach(button => {
+      this._events.add(button, 'click', () => this.close(overlay));
+    });
+
+    this._events.add(overlay, 'keydown', event => {
+      if (event.key !== 'Tab' || !overlay.classList.contains('active')) return;
+      const stops = modalStops(overlay);
+      const first = stops[0];
+      const last = stops.at(-1);
+      if (!stops.includes(document.activeElement) || (event.shiftKey ? first : last) === document.activeElement) {
+        event.preventDefault();
+        (event.shiftKey ? last : first)?.focus();
+      }
+    });
 
     // Close on overlay click (outside modal content)
     this._events.add(overlay, 'click', (e) => {
@@ -339,8 +366,14 @@ class ModalManager {
       ? document.querySelector(selector) : selector;
     if (!overlay) return;
 
+    this.init(overlay);
+    if (!overlay.classList.contains('active')) this._openers.set(overlay, document.activeElement);
     overlay.classList.add('active');
     document.body.style.overflow = 'hidden';
+    const stops = modalStops(overlay);
+    const initial = stops.find(el => el.matches('[autofocus]')) || stops.find(el => el.matches('.modal-close')) || stops[0];
+    if (!initial && !overlay.hasAttribute('tabindex')) overlay.tabIndex = -1;
+    (initial || overlay).focus({ preventScroll: true });
 
     overlay.dispatchEvent(new CustomEvent('modal:open', { bubbles: true }));
   }
@@ -356,6 +389,9 @@ class ModalManager {
 
     overlay.classList.remove('active');
     document.body.style.overflow = '';
+    const opener = this._openers.get(overlay);
+    this._openers.delete(overlay);
+    if (opener?.isConnected) opener.focus({ preventScroll: true });
 
     overlay.dispatchEvent(new CustomEvent('modal:close', { bubbles: true }));
   }
@@ -416,18 +452,39 @@ class DropdownManager {
   init(toggle) {
     const menu = toggle.parentElement?.querySelector('.dropdown-menu');
     if (!menu) return;
+    const open = () => {
+      this.closeAll();
+      menu.classList.add('active');
+      toggle.classList.add('active');
+      toggle.setAttribute('aria-expanded', 'true');
+    };
+    toggle.setAttribute('aria-expanded', String(menu.classList.contains('active')));
+    this._events.add(toggle.parentElement, 'keydown', event => {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        if (event.target !== toggle && !event.target.closest('.dropdown-item')) return;
+        const items = [...menu.querySelectorAll('.dropdown-item:not(:disabled, [hidden], [aria-disabled="true"])')];
+        if (!items.length) return;
+        event.preventDefault();
+        if (!menu.classList.contains('active')) open();
+        const step = event.key === 'ArrowDown' ? 1 : -1;
+        const index = items.indexOf(event.target.closest('.dropdown-item'));
+        const next = index < 0 ? (step > 0 ? 0 : items.length - 1) : (index + step + items.length) % items.length;
+        items[next].focus();
+        return;
+      }
+      if (event.key !== 'Escape' || !menu.classList.contains('active')) return;
+      event.stopPropagation();
+      this.closeAll();
+      toggle.focus();
+    });
+    this._events.add(toggle.parentElement, 'focusout', event => {
+      if (event.relatedTarget && !toggle.parentElement.contains(event.relatedTarget)) this.closeAll();
+    });
 
     this._events.add(toggle, 'click', (e) => {
       e.stopPropagation();
-      const isOpen = menu.classList.contains('active');
-
-      // Close all other dropdowns first
-      this.closeAll();
-
-      if (!isOpen) {
-        menu.classList.add('active');
-        toggle.classList.add('active');
-      }
+      if (menu.classList.contains('active')) this.closeAll();
+      else open();
     });
 
     // Setup global click-outside handler once
@@ -446,6 +503,7 @@ class DropdownManager {
     });
     document.querySelectorAll('.dropdown-toggle.active').forEach(toggle => {
       toggle.classList.remove('active');
+      toggle.setAttribute('aria-expanded', 'false');
     });
   }
 
@@ -578,6 +636,11 @@ function initComponents() {
  */
 export function destroyComponents() {
   _initTracker.removeAll();
+  for (const accordion of accordions) {
+    delete accordion.dataset.accordionInitialized;
+    accordion.querySelectorAll('.accordion-body').forEach(body => { body.inert = false; });
+  }
+  accordions.clear();
   modalManager.destroy();
   dropdownManager.destroy();
   tabManager.destroy();

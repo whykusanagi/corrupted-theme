@@ -108,10 +108,7 @@ function _hasDom() {
 function _applyLewdModeShim(Cls, opts) {
   if (opts.lewdMode !== undefined) {
     if (!Cls._warnedLewdMode) {
-       
-      console.warn(
-        `${Cls.name}: 'lewdMode' is deprecated. Use 'nsfw' instead. Removed in 0.3.0.`
-      );
+      console.warn(`${Cls.name}: 'lewdMode' is deprecated. Use 'nsfw' instead.`);
       Cls._warnedLewdMode = true;
     }
     opts.nsfw = opts.lewdMode;

@@ -3,36 +3,50 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AbyssalSeal — corrupted-theme</title>
+<link rel="icon" href="assets/mark.svg">
+  <title>AbyssalSeal — corrupted-theme</title>
 <!--
   AbyssalSeal: procedural SVG "seal of office" in CorruptedMandala's visual
   language. Zero image assets: the centre sigil is an image slot (sigilHref);
   this page uses the built-in 4-point star fallback.
   - Bottom legend types a Latin motto, holds, then resolves into English
     (Pattern: character-level corruption -> decoded state, CORRUPTED_THEME_SPEC.md).
-  - Palettes are locked: 'abyss' | 'gold' | 'crimson' (docs/rfcs/RFC-0001).
+  - Palettes are locked: 'abyss' | 'gold' | 'crimson' | 'ink' | 'gilt' (docs/rfcs/RFC-0001 and RFC-0002).
   - "Freeze at t" drives seal.seek(t) + seekAnimations(svg, t): the
     deterministic render-to-video path (docs/RENDER_TO_VIDEO.md).
 -->
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" integrity="sha384-blOohCVdhjmtROpu8+CfTnUWham9nkX7P7OZQMst+RUnhtoY/9qemFAkIKOYxDI3" crossorigin="anonymous">
 <link rel="stylesheet" href="../src/css/theme.css">
 <link rel="stylesheet" href="../src/css/abyssal-seal.css">
 <style>
-  body { margin: 0; background: var(--bg); color: var(--text); overflow: hidden; }
+  body { margin: 0; background: var(--bg); color: var(--text); }
   /* Sized to the space below the navbar so the whole seal is visible. */
-  #stage { position: relative; width: 100vw; height: calc(100vh - var(--navbar-h)); background: var(--bg-secondary); }
-  .controls { position: fixed; top: calc(var(--navbar-h) + 20px); left: 16px; z-index: 100; display: flex; flex-direction: column; gap: 8px; max-width: 260px; }
+  #stage { position: relative; width: auto; margin-left: 240px; height: calc(100vh - var(--navbar-h)); background: var(--bg-secondary); }
+  .controls { position: fixed; top: calc(var(--navbar-h) + 20px); left: 16px; z-index: 100; display: flex; flex-direction: column; gap: 8px; width: 204px; max-height: calc(100vh - var(--navbar-h) - 32px); overflow: auto; padding: 6px; }
   .controls label { font-family: 'Courier New', monospace; font-size: 0.8rem; color: var(--text-secondary); }
-  /* Selected state is a theme colour — accents carry no state meaning (§1). */
-  .controls button.active { outline: 2px solid #ffffff; outline-offset: 2px; }
+  .controls :is(button, label) { min-height: 44px; }
+  .controls a { color: var(--accent-light); }
+  #stage.paper { background: #fbf5e8; }
+  @media (max-width: 768px) {
+    #stage { height: min(90vw, 55vh); margin: 0; }
+    .controls { position: static; margin: auto; width: min(100%, 420px); max-height: none; flex-flow: row wrap; justify-content: center; }
+    .controls label, .controls h1 { width: 100%; }
+  }
+  @media print {
+    .controls, nav.navbar { display: none; }
+    #stage { margin: 0; height: 90vh; }
+  }
 </style>
+  <link rel="stylesheet" href="assets/studio.css">
+  <link rel="stylesheet" href="assets/usage.css">
 </head>
 <body>
   <nav class="navbar">
-    <div class="navbar-content">
+    <div class="navbar-content" data-ct-nav data-ct-site>
       <a href="../index.html" class="navbar-logo">
         <i class="fas fa-palette"></i> Corrupted Theme
       </a>
+      <button type="button" class="navbar-toggle">Menu</button>
       <ul class="navbar-links">
         <li><a href="../index.html"><i class="fas fa-home"></i> Home</a></li>
         <li class="has-submenu">
@@ -42,15 +56,15 @@
           </a>
           <div class="submenu">
             <a href="showcase-complete.html"><i class="fas fa-layer-group"></i> All Components</a>
-            <a href="showcase-complete.html#glass"><i class="fas fa-square"></i> Glass</a>
+            <a href="page-header.html"><i class="fas fa-heading"></i> Page header</a>
             <a href="button.html"><i class="fas fa-hand-pointer"></i> Buttons</a>
             <a href="card.html"><i class="fas fa-clone"></i> Cards</a>
-            <a href="form.html"><i class="fas fa-edit"></i> Forms</a>
+            <a href="form.html"><i class="fas fa-pen-to-square"></i> Forms</a>
             <a href="layout.html"><i class="fas fa-columns"></i> Layouts</a>
-            <a href="editorial.html"><i class="fas fa-newspaper"></i> Editorial & Data</a>
-            <a href="http-errors.html"><i class="fas fa-triangle-exclamation"></i> HTTP Error Pages</a>
-            <a href="components/showcase.html"><i class="fas fa-th-large"></i> Widgets</a>
-            <a href="showcase-complete.html#api-docs"><i class="fas fa-code"></i> API Docs</a>
+            <a href="responsive-nav.html"><i class="fas fa-bars"></i> Responsive navigation</a>
+            <a href="interactive-components.html"><i class="fas fa-sliders"></i> Interactive controls</a>
+            <a href="controls.html"><i class="fas fa-sliders"></i> Control groups</a>
+            <a href="api-docs.html"><i class="fas fa-code"></i> API documentation</a>
           </div>
         </li>
         <li class="has-submenu">
@@ -59,67 +73,124 @@
             <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
           </a>
           <div class="submenu">
-            <a href="extensions-showcase.html"><i class="fas fa-list"></i> All Extensions</a>
-            <a href="extensions-showcase.html#gallery"><i class="fas fa-images"></i> Gallery</a>
-            <a href="extensions-showcase.html#lightbox"><i class="fas fa-expand"></i> Lightbox</a>
-            <a href="extensions-showcase.html#nsfw"><i class="fas fa-eye-slash"></i> NSFW Blur</a>
-            <a href="extensions-showcase.html#social"><i class="fas fa-share-alt"></i> Social Links</a>
-            <a href="extensions-showcase.html#countdown"><i class="fas fa-hourglass-half"></i> Countdown</a>
+            <a href="extensions-showcase.html"><i class="fas fa-layer-group"></i> All Extensions</a>
+            <a href="gallery.html"><i class="fas fa-images"></i> Gallery</a>
+            <a href="lightbox.html"><i class="fas fa-expand"></i> Lightbox</a>
+            <a href="nsfw-blur.html"><i class="fas fa-eye-slash"></i> NSFW Content Blur</a>
+            <a href="social-links.html"><i class="fas fa-share-alt"></i> Social links</a>
+            <a href="countdown.html"><i class="fas fa-hourglass-half"></i> Countdown</a>
+            <a href="basic/multi-gallery.html"><i class="fas fa-images"></i> Multiple galleries</a>
+            <a href="components/showcase.html"><i class="fas fa-th-large"></i> Widgets</a>
+            <a href="http-errors.html"><i class="fas fa-triangle-exclamation"></i> HTTP Error Pages</a>
+            <a href="components/utilities.html"><i class="fas fa-wrench"></i> Utilities</a>
           </div>
         </li>
         <li class="has-submenu">
-          <a href="index.html" class="active">
+          <a href="data.html">
+            <i class="fas fa-chart-line"></i> Data
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="data.html"><i class="fas fa-layer-group"></i> All Data</a>
+            <a href="component-gallery.html"><i class="fas fa-layer-group"></i> Component gallery</a>
+            <a href="data-table.html"><i class="fas fa-table"></i> Data table</a>
+            <a href="trend-chart.html"><i class="fas fa-chart-line"></i> Trend chart</a>
+            <a href="heatmap.html"><i class="fas fa-border-all"></i> Heatmap</a>
+            <a href="data-explorer.html"><i class="fas fa-table-list"></i> Data explorer</a>
+            <a href="analytics-dashboard.html"><i class="fas fa-chart-pie"></i> Analytics dashboard</a>
+            <a href="analytical-article.html"><i class="fas fa-newspaper"></i> Report article</a>
+            <a href="editorial.html"><i class="fas fa-paragraph"></i> Editorial elements</a>
+            <a href="corrupted-graph.html"><i class="fas fa-circle-nodes"></i> Network graph</a>
+          </div>
+        </li>
+        <li class="has-submenu">
+          <a href="games.html">
+            <i class="fas fa-gamepad"></i> Games
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="games.html"><i class="fas fa-layer-group"></i> All Games</a>
+            <a href="game-guide.html"><i class="fas fa-gamepad"></i> Game guide presets</a>
+            <a href="game-palettes.html"><i class="fas fa-gem"></i> Rarity & elements</a>
+            <a href="nikke-team-builder.html"><i class="fas fa-users"></i> Team builder</a>
+          </div>
+        </li>
+        <li class="has-submenu">
+          <a href="effects.html" class="active">
             <i class="fas fa-wand-magic-sparkles"></i> Effects
             <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
           </a>
           <div class="submenu">
-            <a href="corrupted-flares.html"><i class="fas fa-wand-magic-sparkles"></i> Corrupted Flares</a>
-            <a href="corrupted-flares-in-situ.html"><i class="fas fa-image"></i> Flares In Situ</a>
-            <a href="micro-gfx.html"><i class="fas fa-vector-square"></i> MicroGfx Posters</a>
-            <a href="corrupted-globe.html"><i class="fas fa-globe"></i> Corrupted Globe</a>
-            <a href="corrupted-graph.html"><i class="fas fa-circle-nodes"></i> Corrupted Graph</a>
-            <a href="corrupted-mandala.html"><i class="fas fa-dharmachakra"></i> Corrupted Mandala</a>
-            <a href="abyssal-seal.html" class="active"><i class="fas fa-stamp"></i> Abyssal Seal</a>
-            <a href="glitch-stagger-grid.html"><i class="fas fa-border-all"></i> Glitch Stagger Grid</a>
-            <a href="basic/corrupted-text.html"><i class="fas fa-terminal"></i> Character Corruption</a>
-            <a href="index.html"><i class="fas fa-ellipsis"></i> Browse all →</a>
+            <a href="effects.html"><i class="fas fa-layer-group"></i> All Effects</a>
+            <a href="abyssal-seal.html" class="active" aria-current="page"><i class="fas fa-stamp"></i> Abyssal seal</a>
+            <a href="corrupted-mandala.html"><i class="fas fa-dharmachakra"></i> Mandala</a>
+            <a href="corrupted-flares.html"><i class="fas fa-sun"></i> Flares</a>
+            <a href="text-effects.html"><i class="fas fa-language"></i> Text effects</a>
+            <a href="basic/corrupted-text.html"><i class="fas fa-terminal"></i> Character corruption</a>
+            <a href="basic/typing-animation.html"><i class="fas fa-keyboard"></i> Typing animation</a>
+            <a href="advanced/decrypt-reveal.html"><i class="fas fa-unlock"></i> Decrypt reveal</a>
+            <a href="advanced/glsl-vortex.html"><i class="fas fa-hurricane"></i> GLSL vortex</a>
+            <a href="advanced/particles-bg.html"><i class="fas fa-atom"></i> Particle field</a>
           </div>
         </li>
         <li class="has-submenu">
-          <a href="stream-overlays.html">
-            <i class="fas fa-broadcast-tower"></i> Stream & Video
+          <a href="stream.html">
+            <i class="fas fa-broadcast-tower"></i> Stream
             <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
           </a>
           <div class="submenu">
-            <a href="stream-overlays.html"><i class="fas fa-broadcast-tower"></i> Stream Overlays</a>
-            <a href="canvas-seek.html"><i class="fas fa-clock-rotate-left"></i> Deterministic Frames</a>
-            <a href="transitions.html"><i class="fas fa-random"></i> Canvas Transitions</a>
-            <a href="animations.html"><i class="fas fa-th"></i> Animation Gallery</a>
-            <a href="animation-blocks/index.html"><i class="fas fa-film"></i> Animation Blocks</a>
-            <a href="corrupted-timeline.html"><i class="fas fa-stream"></i> Corrupted Timeline</a>
-            <a href="advanced/crt-effects.html"><i class="fas fa-tv"></i> CRT Effects</a>
-            <a href="audio-spectrum.html"><i class="fas fa-wave-square"></i> Audio Spectrum</a>
-            <a href="lipsync.html"><i class="fas fa-microphone-lines"></i> Lipsync</a>
-            <a href="index.html"><i class="fas fa-ellipsis"></i> Browse all →</a>
+            <a href="stream.html"><i class="fas fa-layer-group"></i> All Stream & Video</a>
+            <a href="stream-overlays.html"><i class="fas fa-broadcast-tower"></i> Stream overlays</a>
+            <a href="animations.html"><i class="fas fa-film"></i> Animation gallery</a>
+            <a href="animation-blocks/index.html"><i class="fas fa-cubes"></i> Animation blocks</a>
+            <a href="corrupted-timeline.html"><i class="fas fa-stream"></i> Timeline</a>
+            <a href="canvas-seek.html"><i class="fas fa-clock-rotate-left"></i> Deterministic frames</a>
+            <a href="transitions.html"><i class="fas fa-shuffle"></i> Canvas transitions</a>
+            <a href="advanced/crt-effects.html"><i class="fas fa-tv"></i> CRT effects</a>
+            <a href="audio-spectrum.html"><i class="fas fa-wave-square"></i> Audio spectrum</a>
+            <a href="lipsync.html"><i class="fas fa-microphone-lines"></i> Lip sync</a>
           </div>
         </li>
-        <li><a href="https://github.com/whykusanagi/corrupted-theme/blob/main/docs/COMPONENTS_REFERENCE.md"><i class="fas fa-book"></i> Docs</a></li>
+        <li><a href="docs.html#abyssal-seal"><i class="fas fa-book"></i> Docs</a></li>
       </ul>
     </div>
+    <script type="module" src="assets/site-nav.js"></script>
   </nav>
 
+<main>
 <div id="stage">
   <svg id="seal-svg" role="img" aria-label="AbyssalSeal demo: a rotating digital seal with a typed motto"></svg>
 </div>
-<div class="controls">
+<div class="controls studio-tools">
+  <h1>Abyssal Seal</h1>
   <button class="btn active" data-palette="abyss">abyss (default)</button>
   <button class="btn" data-palette="gold">gold</button>
   <button class="btn" data-palette="crimson">crimson</button>
-  <label>Freeze at t (seek + seekAnimations) — drag to scrub
-    <input type="range" id="scrub" min="0" max="20.4" step="0.05" style="width: 100%">
+  <button class="btn" data-palette="ink">ink</button>
+  <button class="btn" data-palette="gilt">gilt</button>
+  <label><input type="checkbox" id="flat"> Still print mode</label>
+  <label>Freeze the animation at <output id="time" for="scrub">0.00 s</output>
+    <input type="range" id="scrub" min="0" max="20.4" step="0.05" value="0" style="width: 100%">
   </label>
   <button class="btn" id="resume">Resume live</button>
+  <a href="component-gallery.html">Component gallery ↗</a>
+  <details class="usage">
+      <summary>Usage</summary>
+      <p>The SVG fills its nearest positioned parent. Set the width and aspect ratio on that parent to size the preview.</p>
+      <pre><code>&lt;div style="position:relative; width:min(100%, 15rem); aspect-ratio:1; margin-inline:auto; overflow:hidden"&gt;
+  &lt;svg id="seal" role="img" aria-label="Gold seal"&gt;&lt;/svg&gt;
+&lt;/div&gt;
+
+&lt;script type="module"&gt;
+  import '@whykusanagi/corrupted-theme/abyssal-seal-css';
+  import { AbyssalSeal } from '@whykusanagi/corrupted-theme/abyssal-seal';
+
+  new AbyssalSeal(document.querySelector('#seal'), { palette: 'gold', flat: true })
+    .init().setActive(true);
+&lt;/script&gt;</code></pre>
+    </details>
 </div>
+</main>
 
 <script type="module">
   import { AbyssalSeal } from '../src/lib/abyssal-seal.js';
@@ -127,7 +198,12 @@
 
   const svg = document.getElementById('seal-svg');
   const stage = document.getElementById('stage');
+  const flat = document.getElementById('flat');
+  const scrub = document.getElementById('scrub');
+  const time = document.getElementById('time');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let seal = null;
+  let frozen = false;
 
   // Copy is yours to set; these are the de-themed package defaults plus a motto.
   const OPTIONS = {
@@ -139,30 +215,48 @@
 
   function build(palette, btn) {
     if (seal) seal.destroy();
-    seal = new AbyssalSeal(svg, { ...OPTIONS, palette });   // unknown palette names throw
-    seal.init().resize(stage.clientWidth, stage.clientHeight).setActive(true).play();
-    document.querySelectorAll('[data-palette]').forEach(b => b.classList.toggle('active', b === btn));
+    seal = new AbyssalSeal(svg, { ...OPTIONS, palette, flat: flat.checked });
+    seal.init().resize(stage.clientWidth, stage.clientHeight).setActive(true);
+    if (frozen && !flat.checked) freeze();
+    else seal.play();
+    stage.classList.toggle('paper', palette === 'ink' || palette === 'gilt');
+    svg.setAttribute('aria-label', 'Abyssal seal in ' + palette + (seal.options.flat ? ', still' : ', animated'));
+    scrub.disabled = document.getElementById('resume').disabled = seal.options.flat;
+    document.querySelectorAll('[data-palette]').forEach(b => {
+      b.classList.toggle('active', b === btn);
+      b.setAttribute('aria-pressed', String(b === btn));
+    });
   }
 
   document.querySelectorAll('[data-palette]').forEach(b =>
     b.addEventListener('click', () => build(b.dataset.palette, b)));
+  function refresh() {
+    const btn = document.querySelector('[data-palette].active');
+    build(btn.dataset.palette, btn);
+  }
+  flat.addEventListener('change', refresh);
+  reduced.addEventListener('change', () => {
+    if (reduced.matches) { flat.checked = true; refresh(); }
+  });
 
-  document.getElementById('scrub').addEventListener('input', (e) => {
-    const t = parseFloat(e.target.value);
+  function freeze() {
+    frozen = true;
+    const t = scrub.valueAsNumber;
+    time.value = t.toFixed(2) + ' s';
     seal.stop().seek(t);          // typed motto: pure function of t
     seekAnimations(svg, t);       // rings, twinkles, cable flow
-  });
+  }
+  scrub.addEventListener('input', freeze);
   document.getElementById('resume').addEventListener('click', () => {
-    for (const el of svg.querySelectorAll('*')) {
-      if (!el.style) continue;
-      el.style.animationPlayState = '';
-      el.style.animationDelay = '';
-      delete el.__ctBaseDelay;
-    }
-    seal.play();
+    frozen = false;
+    refresh();
   });
 
-  window.addEventListener('resize', () => seal && seal.resize(stage.clientWidth, stage.clientHeight));
+  window.addEventListener('resize', () => {
+    seal.resize(stage.clientWidth, stage.clientHeight);
+    if (frozen && !flat.checked) freeze();
+  });
+  flat.checked = reduced.matches;
   build('abyss', document.querySelector('[data-palette="abyss"]'));
 </script>
 </body>

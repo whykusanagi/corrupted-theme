@@ -89,6 +89,37 @@ function resolvedHex(source, value) {
   return resolved.toLowerCase();
 }
 
+test('button labels, status badges and control boundaries retain contrast on dark panels', () => {
+  const vars = cssFile('src/css/variables.css');
+  const components = cssFile('src/css/components.css');
+  const color = value => resolvedHex(vars, value);
+  function paint(value, status) {
+    const parts = value.match(/^color-mix\(in srgb, (var\(--[\w-]+\)) (\d+)%, (var\(--[\w-]+\))\)$/);
+    if (!parts) return color(value);
+    return mix(parts[1] === 'var(--status-color)' ? status : color(parts[1]), color(parts[3]), Number(parts[2]));
+  }
+  function check(label, fg, bg, min = 4.5) {
+    const actual = ratio(fg, bg);
+    assert.ok(actual >= min, label + ' contrast fell to ' + actual.toFixed(2) + ':1');
+  }
+  const button = components.match(/\.btn,\s*\.glass-button\s*\{([^}]*)\}/)[1];
+  check('primary', color(declaration(button, 'color')), color(declaration(button, 'background')));
+  const selected = paint(rootToken(vars, '--selection-fill'));
+  check('selected', color('var(--accent-light)'), selected);
+  check('selection border', paint(rootToken(vars, '--selection-edge')), selected, 3);
+  for (const surface of ['--surface', '--surface-elevated', '--bg-secondary']) {
+    const panel = color(rootToken(vars, surface));
+    check('field edge on ' + surface, paint(rootToken(vars, '--field-edge')), panel, 3);
+    check('secondary on ' + surface, color('var(--text-secondary)'), panel);
+    check('ghost on ' + surface, color('var(--accent-light)'), panel);
+  }
+  const badge = components.match(/\n\.badge\s*\{([^}]*)\}/)[1];
+  for (const [, name, value] of components.matchAll(/\.badge\.(\w+)\s*\{\s*--status-color:\s*([^;]+);/g)) {
+    const status = color(value);
+    check(name, paint(declaration(badge, 'color'), status), paint(declaration(badge, 'background'), status));
+  }
+});
+
 /* ── claim extraction ──────────────────────────────────────────────────── */
 
 const HEX = /#[0-9a-fA-F]{6}/g;

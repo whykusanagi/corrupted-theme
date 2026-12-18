@@ -3,76 +3,39 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="assets/mark.svg">
   <title>Button Component - Corrupted Theme</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" integrity="sha384-blOohCVdhjmtROpu8+CfTnUWham9nkX7P7OZQMst+RUnhtoY/9qemFAkIKOYxDI3" crossorigin="anonymous">
   <link rel="stylesheet" href="../src/css/theme.css">
   <style>
-    .container {
-      max-width: 1000px;
-      margin: 0 auto;
-      padding: var(--spacing-lg);
-    }
-
-    .example-group {
-      margin-bottom: var(--spacing-2xl);
-      background: var(--glass);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: var(--spacing-lg);
-    }
-
-    .example-group h3 {
-      color: var(--accent);
-      margin-bottom: var(--spacing-lg);
-      font-size: 1.25rem;
-    }
-
     .button-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: var(--spacing-lg);
-      margin-bottom: var(--spacing-lg);
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+      gap: 1.25rem;
     }
-
-    .button-demo {
+    .button-report { display: grid; gap: 1.25rem; }
+    .button-report h2 { margin: 0; font-size: 1.25rem; }
+    .button-report p { margin: 0; color: var(--text-secondary); font-size: .94rem; }
+    .button-report .sample-head { gap: .85rem 1.2rem; }
+    .button-report .sample-metric { gap: 1rem; justify-content: start; }
+    .button-report .sample-actions { gap: .5rem; }
+    .button-report .trend-bars {
       display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: var(--spacing-md);
-      padding: var(--spacing-lg);
-      background: var(--bg-secondary);
-      border-radius: var(--radius-md);
+      align-items: end;
+      height: 3.75rem;
+      flex: 1 1 11rem;
+      gap: 3px;
+      border-bottom: 1px solid var(--panel-edge);
     }
-
-    .code-block {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: var(--spacing-md);
-      margin-top: var(--spacing-md);
-      font-family: 'Courier New', monospace;
-      font-size: 0.875rem;
-      color: var(--text-secondary);
-      overflow-x: auto;
+    .trend-bars span { background: var(--gradient-title); flex: 1; }
+    .trend-bars .missing {
+      height: 100%;
+      background: repeating-linear-gradient(135deg, transparent 0 4px, var(--border-light) 4px 5px);
     }
-
-    .button-variants {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: var(--spacing-lg);
-    }
-
-    .variant-showcase {
-      padding: var(--spacing-lg);
-      background: var(--bg-secondary);
-      border-radius: var(--radius-md);
-      text-align: center;
-    }
-
-    .variant-showcase p {
-      font-size: 0.875rem;
-      color: var(--text-secondary);
-      margin-top: var(--spacing-md);
+    @media (max-width: 480px) {
+      .button-report .btn-group { width: 100%; }
+      .button-report .btn-group .btn { padding-inline: .45rem; }
+      .button-report .sample-actions > * { flex: 1 1 auto; }
     }
 
     .states-demo {
@@ -103,7 +66,7 @@
 
     .icon-demo {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
       gap: var(--spacing-lg);
     }
 
@@ -113,15 +76,28 @@
       align-items: center;
       gap: var(--spacing-md);
     }
+
+    .toolbar {
+      --accent-light: #e86ca8;
+      --control-height: 3rem;
+      --control-radius: 4px;
+    }
+
+    .toolbar .btn {
+      padding-inline: 1.5rem;
+    }
   </style>
+  <link rel="stylesheet" href="assets/catalog.css">
+  <link rel="stylesheet" href="assets/usage.css">
 </head>
 <body>
   <!-- Global Navigation -->
   <nav class="navbar">
-    <div class="navbar-content">
+    <div class="navbar-content" data-ct-nav data-ct-site>
       <a href="../index.html" class="navbar-logo">
         <i class="fas fa-palette"></i> Corrupted Theme
       </a>
+      <button type="button" class="navbar-toggle">Menu</button>
       <ul class="navbar-links">
         <li><a href="../index.html"><i class="fas fa-home"></i> Home</a></li>
         <li class="has-submenu">
@@ -131,15 +107,15 @@
           </a>
           <div class="submenu">
             <a href="showcase-complete.html"><i class="fas fa-layer-group"></i> All Components</a>
-            <a href="showcase-complete.html#glass"><i class="fas fa-square"></i> Glass</a>
-            <a href="button.html" class="active"><i class="fas fa-hand-pointer"></i> Buttons</a>
+            <a href="page-header.html"><i class="fas fa-heading"></i> Page header</a>
+            <a href="button.html" class="active" aria-current="page"><i class="fas fa-hand-pointer"></i> Buttons</a>
             <a href="card.html"><i class="fas fa-clone"></i> Cards</a>
-            <a href="form.html"><i class="fas fa-edit"></i> Forms</a>
+            <a href="form.html"><i class="fas fa-pen-to-square"></i> Forms</a>
             <a href="layout.html"><i class="fas fa-columns"></i> Layouts</a>
-            <a href="editorial.html"><i class="fas fa-newspaper"></i> Editorial & Data</a>
-            <a href="http-errors.html"><i class="fas fa-triangle-exclamation"></i> HTTP Error Pages</a>
-            <a href="components/showcase.html"><i class="fas fa-th-large"></i> Widgets</a>
-            <a href="showcase-complete.html#api-docs"><i class="fas fa-code"></i> API Docs</a>
+            <a href="responsive-nav.html"><i class="fas fa-bars"></i> Responsive navigation</a>
+            <a href="interactive-components.html"><i class="fas fa-sliders"></i> Interactive controls</a>
+            <a href="controls.html"><i class="fas fa-sliders"></i> Control groups</a>
+            <a href="api-docs.html"><i class="fas fa-code"></i> API documentation</a>
           </div>
         </li>
         <li class="has-submenu">
@@ -148,143 +124,164 @@
             <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
           </a>
           <div class="submenu">
-            <a href="extensions-showcase.html"><i class="fas fa-list"></i> All Extensions</a>
-            <a href="extensions-showcase.html#gallery"><i class="fas fa-images"></i> Gallery</a>
-            <a href="extensions-showcase.html#lightbox"><i class="fas fa-expand"></i> Lightbox</a>
-            <a href="extensions-showcase.html#nsfw"><i class="fas fa-eye-slash"></i> NSFW Blur</a>
-            <a href="extensions-showcase.html#social"><i class="fas fa-share-alt"></i> Social Links</a>
-            <a href="extensions-showcase.html#countdown"><i class="fas fa-hourglass-half"></i> Countdown</a>
+            <a href="extensions-showcase.html"><i class="fas fa-layer-group"></i> All Extensions</a>
+            <a href="gallery.html"><i class="fas fa-images"></i> Gallery</a>
+            <a href="lightbox.html"><i class="fas fa-expand"></i> Lightbox</a>
+            <a href="nsfw-blur.html"><i class="fas fa-eye-slash"></i> NSFW Content Blur</a>
+            <a href="social-links.html"><i class="fas fa-share-alt"></i> Social links</a>
+            <a href="countdown.html"><i class="fas fa-hourglass-half"></i> Countdown</a>
+            <a href="basic/multi-gallery.html"><i class="fas fa-images"></i> Multiple galleries</a>
+            <a href="components/showcase.html"><i class="fas fa-th-large"></i> Widgets</a>
+            <a href="http-errors.html"><i class="fas fa-triangle-exclamation"></i> HTTP Error Pages</a>
+            <a href="components/utilities.html"><i class="fas fa-wrench"></i> Utilities</a>
           </div>
         </li>
         <li class="has-submenu">
-          <a href="index.html">
+          <a href="data.html">
+            <i class="fas fa-chart-line"></i> Data
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="data.html"><i class="fas fa-layer-group"></i> All Data</a>
+            <a href="component-gallery.html"><i class="fas fa-layer-group"></i> Component gallery</a>
+            <a href="data-table.html"><i class="fas fa-table"></i> Data table</a>
+            <a href="trend-chart.html"><i class="fas fa-chart-line"></i> Trend chart</a>
+            <a href="heatmap.html"><i class="fas fa-border-all"></i> Heatmap</a>
+            <a href="data-explorer.html"><i class="fas fa-table-list"></i> Data explorer</a>
+            <a href="analytics-dashboard.html"><i class="fas fa-chart-pie"></i> Analytics dashboard</a>
+            <a href="analytical-article.html"><i class="fas fa-newspaper"></i> Report article</a>
+            <a href="editorial.html"><i class="fas fa-paragraph"></i> Editorial elements</a>
+            <a href="corrupted-graph.html"><i class="fas fa-circle-nodes"></i> Network graph</a>
+          </div>
+        </li>
+        <li class="has-submenu">
+          <a href="games.html">
+            <i class="fas fa-gamepad"></i> Games
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="games.html"><i class="fas fa-layer-group"></i> All Games</a>
+            <a href="game-guide.html"><i class="fas fa-gamepad"></i> Game guide presets</a>
+            <a href="game-palettes.html"><i class="fas fa-gem"></i> Rarity & elements</a>
+            <a href="nikke-team-builder.html"><i class="fas fa-users"></i> Team builder</a>
+          </div>
+        </li>
+        <li class="has-submenu">
+          <a href="effects.html">
             <i class="fas fa-wand-magic-sparkles"></i> Effects
             <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
           </a>
           <div class="submenu">
-            <a href="corrupted-flares.html"><i class="fas fa-wand-magic-sparkles"></i> Corrupted Flares</a>
-            <a href="corrupted-flares-in-situ.html"><i class="fas fa-image"></i> Flares In Situ</a>
-            <a href="micro-gfx.html"><i class="fas fa-vector-square"></i> MicroGfx Posters</a>
-            <a href="corrupted-globe.html"><i class="fas fa-globe"></i> Corrupted Globe</a>
-            <a href="corrupted-graph.html"><i class="fas fa-circle-nodes"></i> Corrupted Graph</a>
-            <a href="corrupted-mandala.html"><i class="fas fa-dharmachakra"></i> Corrupted Mandala</a>
-            <a href="abyssal-seal.html"><i class="fas fa-stamp"></i> Abyssal Seal</a>
-            <a href="glitch-stagger-grid.html"><i class="fas fa-border-all"></i> Glitch Stagger Grid</a>
-            <a href="basic/corrupted-text.html"><i class="fas fa-terminal"></i> Character Corruption</a>
-            <a href="index.html"><i class="fas fa-ellipsis"></i> Browse all →</a>
+            <a href="effects.html"><i class="fas fa-layer-group"></i> All Effects</a>
+            <a href="abyssal-seal.html"><i class="fas fa-stamp"></i> Abyssal seal</a>
+            <a href="corrupted-mandala.html"><i class="fas fa-dharmachakra"></i> Mandala</a>
+            <a href="corrupted-flares.html"><i class="fas fa-sun"></i> Flares</a>
+            <a href="text-effects.html"><i class="fas fa-language"></i> Text effects</a>
+            <a href="basic/corrupted-text.html"><i class="fas fa-terminal"></i> Character corruption</a>
+            <a href="basic/typing-animation.html"><i class="fas fa-keyboard"></i> Typing animation</a>
+            <a href="advanced/decrypt-reveal.html"><i class="fas fa-unlock"></i> Decrypt reveal</a>
+            <a href="advanced/glsl-vortex.html"><i class="fas fa-hurricane"></i> GLSL vortex</a>
+            <a href="advanced/particles-bg.html"><i class="fas fa-atom"></i> Particle field</a>
           </div>
         </li>
         <li class="has-submenu">
-          <a href="stream-overlays.html">
-            <i class="fas fa-broadcast-tower"></i> Stream & Video
+          <a href="stream.html">
+            <i class="fas fa-broadcast-tower"></i> Stream
             <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
           </a>
           <div class="submenu">
-            <a href="stream-overlays.html"><i class="fas fa-broadcast-tower"></i> Stream Overlays</a>
-            <a href="canvas-seek.html"><i class="fas fa-clock-rotate-left"></i> Deterministic Frames</a>
-            <a href="transitions.html"><i class="fas fa-random"></i> Canvas Transitions</a>
-            <a href="animations.html"><i class="fas fa-th"></i> Animation Gallery</a>
-            <a href="animation-blocks/index.html"><i class="fas fa-film"></i> Animation Blocks</a>
-            <a href="corrupted-timeline.html"><i class="fas fa-stream"></i> Corrupted Timeline</a>
-            <a href="advanced/crt-effects.html"><i class="fas fa-tv"></i> CRT Effects</a>
-            <a href="audio-spectrum.html"><i class="fas fa-wave-square"></i> Audio Spectrum</a>
-            <a href="lipsync.html"><i class="fas fa-microphone-lines"></i> Lipsync</a>
-            <a href="index.html"><i class="fas fa-ellipsis"></i> Browse all →</a>
+            <a href="stream.html"><i class="fas fa-layer-group"></i> All Stream & Video</a>
+            <a href="stream-overlays.html"><i class="fas fa-broadcast-tower"></i> Stream overlays</a>
+            <a href="animations.html"><i class="fas fa-film"></i> Animation gallery</a>
+            <a href="animation-blocks/index.html"><i class="fas fa-cubes"></i> Animation blocks</a>
+            <a href="corrupted-timeline.html"><i class="fas fa-stream"></i> Timeline</a>
+            <a href="canvas-seek.html"><i class="fas fa-clock-rotate-left"></i> Deterministic frames</a>
+            <a href="transitions.html"><i class="fas fa-shuffle"></i> Canvas transitions</a>
+            <a href="advanced/crt-effects.html"><i class="fas fa-tv"></i> CRT effects</a>
+            <a href="audio-spectrum.html"><i class="fas fa-wave-square"></i> Audio spectrum</a>
+            <a href="lipsync.html"><i class="fas fa-microphone-lines"></i> Lip sync</a>
           </div>
         </li>
-        <li><a href="https://github.com/whykusanagi/corrupted-theme/blob/main/docs/COMPONENTS_REFERENCE.md"><i class="fas fa-book"></i> Docs</a></li>
+        <li><a href="docs.html#buttons"><i class="fas fa-book"></i> Docs</a></li>
       </ul>
     </div>
+    <script type="module" src="assets/site-nav.js"></script>
   </nav>
 
-  <div class="container">
-    <h1><i class="fas fa-square"></i> Button Component</h1>
-    <p style="color: var(--text-secondary); margin-bottom: var(--spacing-2xl);">
-      Complete button system with variants, sizes, states, and icon support.
-    </p>
+  <main class="container specimen">
+    <header class="specimen-head">
+      <div class="ct-header-kicker">Corrupted theme / Components</div>
+      <h1>Buttons</h1>
+      <p>Change the reporting period or export the sample traffic. Tab through the controls to check focus.</p>
+    </header>
 
-    <!-- Basic Buttons -->
-    <section id="basic" class="example-group">
-      <h3>Basic Buttons</h3>
-      <p>The fundamental button styles for your UI.</p>
-
-      <div class="button-grid">
-        <div class="button-demo">
-          <button class="btn">Primary</button>
-          <span style="font-size: 0.75rem; color: var(--text-muted);">.btn</span>
+    <section id="variants" class="card button-report" aria-label="Button examples in a sample report">
+      <div class="sample-head">
+        <div>
+          <h2>Network activity</h2>
+          <p id="interval"></p>
         </div>
-        <div class="button-demo">
-          <button class="btn btn-secondary">Secondary</button>
-          <span style="font-size: 0.75rem; color: var(--text-muted);">.btn-secondary</span>
-        </div>
-        <div class="button-demo">
-          <button class="btn btn-ghost">Ghost</button>
-          <span style="font-size: 0.75rem; color: var(--text-muted);">.btn-ghost</span>
+        <div class="btn-group" role="group" aria-label="Reporting period">
+          <button type="button" class="btn" data-period="7" aria-pressed="false">7 days</button>
+          <button type="button" class="btn" data-period="14" aria-pressed="true">14 days</button>
+          <button type="button" class="btn" data-period="28" aria-pressed="false">28 days</button>
         </div>
       </div>
-
-      <div class="code-block">
-&lt;button class="btn"&gt;Primary Button&lt;/button&gt;
-&lt;button class="btn btn-secondary"&gt;Secondary Button&lt;/button&gt;
-&lt;button class="btn btn-ghost"&gt;Ghost Button&lt;/button&gt;
+      <div class="sample-metric">
+        <div role="status"><strong id="total"></strong><p>Requests</p></div>
+        <div class="trend-bars" aria-hidden="true"></div>
+      </div>
+      <div class="sample-head">
+        <div class="sample-actions">
+          <button type="button" class="btn" id="export"><i class="fas fa-arrow-down" aria-hidden="true"></i>Export CSV</button>
+          <button type="button" class="btn secondary" id="reset">Reset</button>
+          <a href="component-gallery.html" class="btn ghost">Full report ↗</a>
+        </div>
+        <p>Hatched bars mark missing readings.</p>
       </div>
     </section>
+    <script type="module" src="assets/buttons.js"></script>
 
-    <!-- Button Variants -->
-    <section id="variants" class="example-group">
-      <h3>Button Variants</h3>
-      <p>Different button styles for different purposes.</p>
-
-      <div class="button-variants">
-        <div class="variant-showcase">
-          <button class="btn">Primary</button>
-          <p>Default action button</p>
-        </div>
-        <div class="variant-showcase">
-          <button class="btn btn-secondary">Secondary</button>
-          <p>Alternative action</p>
-        </div>
-        <div class="variant-showcase">
-          <button class="btn btn-ghost">Ghost</button>
-          <p>Subtle, minimal style</p>
-        </div>
+    <section id="basic" class="example-group">
+      <h2>Action hierarchy</h2>
+      <p>Use one primary action. Give related actions a border and keep optional links quiet.</p>
+      <div class="button-grid">
+        <div class="button-demo"><button class="btn">Primary</button><span>.btn</span></div>
+        <div class="button-demo"><button class="btn secondary">Secondary</button><span>.btn.secondary</span></div>
+        <div class="button-demo"><button class="btn ghost">Ghost</button><span>.btn.ghost</span></div>
       </div>
-
-      <div class="code-block">
-/* Primary (default) */
-&lt;button class="btn"&gt;Primary Button&lt;/button&gt;
-
-/* Secondary variant */
-&lt;button class="btn btn-secondary"&gt;Secondary Button&lt;/button&gt;
-
-/* Ghost variant */
-&lt;button class="btn btn-ghost"&gt;Ghost Button&lt;/button&gt;
-      </div>
+      <details class="usage">
+        <summary>Usage</summary>
+        <pre><code>&lt;button class="btn"&gt;Export CSV&lt;/button&gt;
+&lt;button class="btn secondary"&gt;Reset&lt;/button&gt;
+&lt;a class="btn ghost" href="report.html"&gt;Full report ↗&lt;/a&gt;</code></pre>
+      </details>
     </section>
 
     <!-- Button Sizes -->
     <section id="sizes" class="example-group">
-      <h3>Button Sizes</h3>
+      <h2>Button Sizes</h2>
       <p>Adjust button size based on context and hierarchy.</p>
 
       <div class="size-demo">
-        <button class="btn btn-sm">Small</button>
+        <button class="btn sm">Small</button>
         <button class="btn">Normal</button>
-        <button class="btn btn-lg">Large</button>
-        <button class="btn btn-block">Full Width</button>
+        <button class="btn lg">Large</button>
+        <button class="btn block">Full Width</button>
       </div>
 
-      <div class="code-block">
-&lt;button class="btn btn-sm"&gt;Small Button&lt;/button&gt;
+      <details class="usage">
+        <summary>Usage</summary>
+        <pre><code>&lt;button class="btn sm"&gt;Small Button&lt;/button&gt;
 &lt;button class="btn"&gt;Normal Button&lt;/button&gt;
-&lt;button class="btn btn-lg"&gt;Large Button&lt;/button&gt;
-&lt;button class="btn btn-block"&gt;Full Width Button&lt;/button&gt;
-      </div>
+&lt;button class="btn lg"&gt;Large Button&lt;/button&gt;
+&lt;button class="btn block"&gt;Full Width Button&lt;/button&gt;</code></pre>
+      </details>
     </section>
 
     <!-- Button States -->
     <section id="states" class="example-group">
-      <h3>Button States</h3>
+      <h2>Button States</h2>
       <p>Different states for user interaction.</p>
 
       <div class="states-demo">
@@ -294,11 +291,11 @@
         </div>
         <div class="state-row">
           <div class="state-label">Hover:</div>
-          <button class="btn" style="transform: translateY(-2px); box-shadow: 0 8px 24px rgba(217, 79, 144, 0.4);">Hover State</button>
+          <button class="btn" style="background: color-mix(in srgb, var(--accent-light) 82%, var(--text));">Hover State</button>
         </div>
         <div class="state-row">
           <div class="state-label">Active:</div>
-          <button class="btn" style="opacity: 0.9;">Active State</button>
+          <button class="btn" id="toggle" aria-pressed="true">Pin report</button>
         </div>
         <div class="state-row">
           <div class="state-label">Disabled:</div>
@@ -312,8 +309,9 @@
         </div>
       </div>
 
-      <div class="code-block">
-/* Default state (automatically applied) */
+      <details class="usage">
+        <summary>Usage</summary>
+        <pre><code>/* Default state (automatically applied) */
 &lt;button class="btn"&gt;Default&lt;/button&gt;
 
 /* Disabled state */
@@ -325,13 +323,13 @@
 &lt;/button&gt;
 
 /* Active state */
-&lt;button class="btn" aria-pressed="true"&gt;Active&lt;/button&gt;
-      </div>
+&lt;button class="btn" aria-pressed="true"&gt;Active&lt;/button&gt;</code></pre>
+      </details>
     </section>
 
     <!-- Icon Buttons -->
     <section id="icons" class="example-group">
-      <h3>Buttons with Icons</h3>
+      <h2>Buttons with Icons</h2>
       <p>Buttons can include icons for better visual communication.</p>
 
       <div class="icon-demo">
@@ -342,19 +340,19 @@
           <code>Icon + Text</code>
         </div>
         <div class="icon-example">
-          <button class="btn btn-secondary">
+          <button class="btn secondary">
             <i class="fas fa-heart"></i> Favorite
           </button>
           <code>Heart Icon</code>
         </div>
         <div class="icon-example">
-          <button class="btn btn-ghost">
+          <button class="btn ghost">
             <i class="fas fa-share-alt"></i> Share
           </button>
           <code>Share Icon</code>
         </div>
         <div class="icon-example">
-          <button class="btn btn-sm">
+          <button class="btn sm" aria-label="Add item">
             <i class="fas fa-plus"></i>
           </button>
           <code>Icon Only (Small)</code>
@@ -366,138 +364,93 @@
           <code>Delete Action</code>
         </div>
         <div class="icon-example">
-          <button class="btn btn-lg">
+          <button class="btn lg">
             <i class="fas fa-check"></i> Confirm
           </button>
           <code>Confirm (Large)</code>
         </div>
       </div>
 
-      <div class="code-block">
-&lt;!-- Icon with text --&gt;
+      <details class="usage">
+        <summary>Usage</summary>
+        <pre><code>&lt;!-- Icon with text --&gt;
 &lt;button class="btn"&gt;
   &lt;i class="fas fa-download"&gt;&lt;/i&gt; Download
 &lt;/button&gt;
 
 &lt;!-- Icon only (needs aria-label) --&gt;
-&lt;button class="btn btn-sm" aria-label="Add item"&gt;
+&lt;button class="btn sm" aria-label="Add item"&gt;
   &lt;i class="fas fa-plus"&gt;&lt;/i&gt;
 &lt;/button&gt;
 
 &lt;!-- Icon after text --&gt;
 &lt;button class="btn"&gt;
   Delete &lt;i class="fas fa-trash"&gt;&lt;/i&gt;
-&lt;/button&gt;
-      </div>
+&lt;/button&gt;</code></pre>
+      </details>
     </section>
 
     <!-- Button Groups -->
     <section id="groups" class="example-group">
-      <h3>Button Groups</h3>
-      <p>Multiple buttons arranged together for related actions.</p>
-
-      <div style="display: flex; flex-wrap: wrap; gap: var(--spacing-lg); margin-bottom: var(--spacing-lg);">
-        <div style="display: flex; gap: var(--spacing-sm);">
-          <button class="btn btn-sm">Left</button>
-          <button class="btn btn-sm">Middle</button>
-          <button class="btn btn-sm">Right</button>
-        </div>
-
-        <div style="display: flex; gap: var(--spacing-md); flex-wrap: wrap;">
-          <button class="btn">Save</button>
-          <button class="btn btn-secondary">Cancel</button>
-          <button class="btn btn-ghost">Delete</button>
-        </div>
-      </div>
-
-      <div class="code-block">
-&lt;!-- Compact button group --&gt;
-&lt;div style="display: flex; gap: var(--spacing-sm);"&gt;
-  &lt;button class="btn btn-sm"&gt;Left&lt;/button&gt;
-  &lt;button class="btn btn-sm"&gt;Middle&lt;/button&gt;
-  &lt;button class="btn btn-sm"&gt;Right&lt;/button&gt;
-&lt;/div&gt;
-
-&lt;!-- Form button group --&gt;
-&lt;div style="display: flex; gap: var(--spacing-md);"&gt;
-  &lt;button class="btn"&gt;Save&lt;/button&gt;
-  &lt;button class="btn btn-secondary"&gt;Cancel&lt;/button&gt;
-&lt;/div&gt;
-      </div>
+      <h2>Segmented controls</h2>
+      <p>The reporting period above uses <code>.btn-group</code>. Set <code>aria-pressed</code> on each button when the selection changes.</p>
+      <details class="usage">
+        <summary>Usage</summary>
+        <pre><code>&lt;div class="btn-group" role="group" aria-label="Reporting period"&gt;
+  &lt;button type="button" class="btn" aria-pressed="false"&gt;7 days&lt;/button&gt;
+  &lt;button type="button" class="btn" aria-pressed="true"&gt;14 days&lt;/button&gt;
+  &lt;button type="button" class="btn" aria-pressed="false"&gt;28 days&lt;/button&gt;
+&lt;/div&gt;</code></pre>
+      </details>
+      <a class="link" href="#variants">Try the period selector ↑</a>
     </section>
 
     <!-- Accessibility -->
     <section id="accessibility" class="example-group">
-      <h3><i class="fas fa-universal-access"></i> Accessibility</h3>
+      <h2><i class="fas fa-universal-access"></i> Accessibility</h2>
       <p>Best practices for accessible button implementations.</p>
 
-      <div class="code-block">
-&lt;!-- Good: Semantic button element --&gt;
-&lt;button class="btn"&gt;Click me&lt;/button&gt;
-
-&lt;!-- Good: Clear, descriptive text --&gt;
-&lt;button class="btn"&gt;Delete Account&lt;/button&gt;
-
-&lt;!-- Good: Icon button with label --&gt;
-&lt;button class="btn" aria-label="Close menu"&gt;
-  &lt;i class="fas fa-times"&gt;&lt;/i&gt;
+      <details class="usage">
+        <summary>Usage</summary>
+        <p>Use a native button with an action label. Give icon-only buttons an accessible name and hide decorative icons from assistive technology.</p>
+        <pre><code>&lt;button type="button" class="btn"&gt;Save report&lt;/button&gt;
+&lt;button type="button" class="btn secondary" aria-label="Close menu"&gt;
+  &lt;i class="fas fa-times" aria-hidden="true"&gt;&lt;/i&gt;
 &lt;/button&gt;
-
-&lt;!-- Good: Disabled button clearly marked --&gt;
-&lt;button class="btn" disabled aria-disabled="true"&gt;
-  Disabled Action
-&lt;/button&gt;
-
-&lt;!-- Bad: Div acting as button --&gt;
-&lt;div onclick="..." role="button"&gt;Click me&lt;/div&gt;
-
-&lt;!-- Bad: No visible text --&gt;
-&lt;button class="btn"&gt;
-  &lt;i class="fas fa-arrow-right"&gt;&lt;/i&gt;
-&lt;/button&gt;
-      </div>
+&lt;button type="button" class="btn" disabled&gt;Export report&lt;/button&gt;</code></pre>
+      </details>
     </section>
 
     <!-- CSS Variables -->
     <section id="variables" class="example-group">
-      <h3><i class="fas fa-code"></i> Customization via Variables</h3>
-      <p>Override button styles using CSS variables.</p>
-
-      <div class="code-block">
-/* Default button colors */
-:root {
-  --accent: #d94f90;
-  --accent-light: #e86ca8;
-  --accent-dark: #b61b70;
-  --text: #f5f1f8;
-}
-
-/* Override for your brand */
-:root {
-  --accent: #3b82f6;           /* Blue instead of pink */
-  --accent-light: #60a5fa;
-  --accent-dark: #1e40af;
-}
-
-/* Override button padding */
-:root {
-  --spacing-md: 1.25rem;
-  --spacing-lg: 2rem;
-}
-
-/* Change border radius */
-:root {
-  --radius-lg: 12px;
-}
+      <h2><i class="fas fa-code"></i> Customization via Variables</h2>
+      <p>These links use a taller button with a 4px corner radius. The overrides apply only inside this toolbar.</p>
+      <div class="toolbar">
+        <a class="btn" href="#variants">Open report</a>
+        <a class="btn secondary" href="#sizes">Compare sizes</a>
       </div>
+
+      <details class="usage">
+        <summary>Usage</summary>
+        <pre><code>/* Set the fill, minimum height and corner radius for this toolbar. */
+.toolbar {
+  --accent-light: #e86ca8;
+  --control-height: 3rem;
+  --control-radius: 4px;
+}
+
+.toolbar .btn {
+  padding-inline: 1.5rem;
+}</code></pre>
+      </details>
     </section>
 
     <footer style="text-align: center; padding: var(--spacing-2xl) var(--spacing-lg); margin-top: var(--spacing-2xl); border-top: 1px solid var(--border); color: var(--text-secondary);">
-      <p>Button Component Documentation • Corrupted Theme v0.3.6</p>
+      <p>Button Component Documentation • Corrupted Theme v0.4.0</p>
       <p style="font-size: 0.875rem; margin-top: var(--spacing-md);">
         <a href="index.html" style="color: var(--accent); text-decoration: none;">← Back to Showcase</a>
       </p>
     </footer>
-  </div>
+  </main>
 </body>
 </html>

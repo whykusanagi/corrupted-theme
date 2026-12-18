@@ -1,7 +1,7 @@
 // tests/core/time-utils.test.js
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
-import { formatTime24h, formatTime12h, formatDate, formatDateTime, timeAgo, formatDuration, parseTimestamp, seekAnimations } from '../../src/core/time-utils.js';
+import { formatTime24h, formatTime12h, formatDate, formatDateTime, timeAgo, formatDuration, parseTimestamp, seekAnimations, resumeAnimations } from '@whykusanagi/corrupted-theme/time-utils';
 
 test('formatTime24h produces HH:MM', () => {
   const d = new Date(2026, 4, 16, 14, 30);
@@ -103,4 +103,21 @@ test('seekAnimations repeat seeks do not compound', () => {
   seekAnimations(root, 1);
   seekAnimations(root, 3);
   assert.equal(el.style.animationDelay, '-3s');
+});
+
+test('resumeAnimations restores authored delay and play state only for previously sought nodes', () => {
+  const original = { animationDelay: '.3s', animationPlayState: 'paused' };
+  const first = { style: { ...original } };
+  const elements = [first];
+  const root = { querySelectorAll: () => elements };
+  seekAnimations(root, 2);
+  seekAnimations(root, 5);
+  const later = { style: { animationDelay: '1s' } };
+  elements.push(later);
+  resumeAnimations(root);
+  assert.deepEqual(first.style, original);
+  assert.deepEqual(later.style, { animationDelay: '1s' });
+  first.style.animationPlayState = 'running';
+  resumeAnimations(root);
+  assert.equal(first.style.animationPlayState, 'running');
 });

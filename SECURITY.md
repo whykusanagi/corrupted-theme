@@ -14,76 +14,58 @@ Acknowledgement within 72 hours; fixes usually within 7 days for high/critical i
 
 ---
 
-## Scope of this package
+## Scope and runtime safety
 
-`corrupted-theme` is a **client-side CSS + vanilla-JS design system**. It has:
+The package contains browser CSS, JavaScript and examples. It ships no Node.js
+runtime, HTTP server or authentication service. The host application chooses
+the runtime, config sources and WebSocket peers.
 
-- **No server runtime** — everything runs in the browser.
-- **No authentication, no user accounts, no user-generated content storage.**
-- **No database, no cookies, no localStorage** (the one exception is NSFW toggle state on the typing-animation example, which is intentionally *not* persisted — resets every page load per the explicit-opt-in content-rating policy).
-- **No secrets shipped** in the tarball or deployed site. Verified by secret scan on every release.
+**Node.js 26 users should upgrade to 26.15.1 or later** before processing
+external JSON. [CVE-2026-143945](https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability)
+affects the engine before that fix. Node 22 and 24 are unaffected by this
+specific advisory. Installing the theme does not update a host's engine.
 
-Attack surface is therefore limited to: (1) DOM-based XSS if callers pass untrusted input through component APIs, (2) supply-chain attacks on build-time dependencies, (3) the live site's infrastructure layer.
+- `WebSocketManager` parses text frames as JSON. Only connect to trusted
+  endpoints over secure WebSockets. Validate received objects against your
+  application's schema. Peer messages can have the same shape as connection
+  notifications. Use `getStatus()` for the local connection state.
+- The countdown widget loads JSON for named events. Keep the configuration
+  path and its contents under your control, or use inline configuration.
+- A JavaScript exception handler cannot contain memory corruption in the
+  engine. In a browser, keep the browser engine up to date separately.
 
----
+## Trust boundaries
 
-## Threat model
+- Treat `TerminalBoot.lines` and `SystemDiagnostic.lines` as trusted HTML.
+  Never pass external text to these options. Use text nodes to show raw data.
+- Keep resource URLs, CSS settings and renderer callbacks under application
+  control. Escaping visible text does not validate a destination or a style.
+- The package has no required runtime dependencies. PNG export optionally
+  uses html2canvas. The standalone demo uses a versioned script with an
+  integrity check. Only supply a renderer you trust.
+- Demo controls do not authenticate users or restrict access to content.
+  Applications that need access restrictions must enforce them server-side.
+- The public echo demo sends data to a third party after you connect.
+  Only send synthetic data. Do not include credentials in URLs or payloads.
 
-### What we defend against
+## Example site policy
 
-| Threat | Mitigation | Status |
-|---|---|---|
-| **DOM-based XSS** in library components | Caller-supplied strings are rendered via `textContent`/`createElement` or pass through `escapeHtml` before any `innerHTML` write; remaining `innerHTML` uses are static markup or element clearing (audited per-occurrence for 0.3.0). Two documented exceptions accept raw HTML by contract: `TerminalBoot.lines` and `SystemDiagnostic.lines` carry `⚠️ SECURITY` JSDoc warnings — never route untrusted text into them. | Audited through 0.3.0 |
-| **Clickjacking** of the live site | `X-Frame-Options: DENY` + CSP `frame-ancestors 'none'` | Enforced in Worker |
-| **MIME sniffing** attacks on static assets | `X-Content-Type-Options: nosniff` | Enforced in Worker |
-| **Protocol downgrade** on live site | `Strict-Transport-Security: max-age=31536000; includeSubDomains` + CF "Always use HTTPS" | Enforced in Worker + CF |
-| **Third-party origin abuse** via CSP bypass | CSP `default-src 'self'`, explicit allowlist for `https://cdnjs.cloudflare.com` (Font Awesome only) and `https:` for images (placeholders + R2 assets) | Enforced in Worker |
-| **Sensor API abuse** (geolocation, camera, etc.) by injected scripts | `Permissions-Policy` blocks all sensor APIs | Enforced in Worker |
-| **Referrer leakage** to third-party resources | `Referrer-Policy: strict-origin-when-cross-origin` | Enforced in Worker |
-| **Supply-chain attacks** on npm dependencies | `npm audit` gated on every PR via `.github/workflows/checks.yml`; zero runtime dependencies (only 3 dev deps) | Enforced via CI |
-| **Accidentally-shipped secrets** | `.npmignore` excludes `CLAUDE.md` + specs; `.assetsignore` excludes same from the live site; regular grep audit for API-key patterns | Enforced via config + review |
+The example site uses Cloudflare Workers Static Assets. Matching files use
+`_headers`, and responses produced by the Worker use `worker/headers.js`.
+The policy in this version applies after deployment. Verify the actual
+response when assessing a particular deployment.
 
-### What we do NOT defend against (out of scope)
+The policy limits framing to the same origin so the animation gallery can
+embed local demos. It disables object embeds, restricts form submissions and
+base URLs to this origin, and includes MIME, referrer, transport and sensor
+protections. Scripts can load from this origin and the pinned PNG renderer
+path. The icon stylesheet and renderer have integrity checks. Fonts and
+images may still make requests to third parties.
 
-| Scenario | Why out of scope |
-|---|---|
-| **Browser supply-chain attacks** (e.g. a compromised CDN serves malicious Font Awesome) | The risk is accepted because the blast radius is limited to the live site only. Consumers using the npm package never load Font Awesome from our code. Future hardening: add SRI hashes to CDN `<link>` tags. |
-| **Stored-XSS in consumer applications** that pass untrusted input to `CorruptedText.start()`, `TypingAnimation.start()`, etc. | Consumers must sanitize input before passing to our components. We use `textContent` internally, but if the consumer builds an HTML string and passes it as a "text" argument, they're responsible. Documented in `docs/COMPONENTS_REFERENCE.md`. |
-| **Abuse of the free Cloudflare Workers tier** on the live site | CF has built-in abuse protection + rate limiting. The site is static and CDN-cached; abuse would mostly hit cache, not origin. |
-| **NSFW content accessed by minors** | The NSFW toggle is an ephemeral honor-system checkbox (client-side only, resets every page load). Content is tagged and visually distinct (red 18+ banner). Deliberately *not* gated server-side: this is a design-system demo, not a content-delivery platform. Projects embedding these components in production are responsible for their own age gate. |
-
----
-
-## Live site security controls
-
-The example site at <https://corrupted.whykusanagi.xyz> runs on Cloudflare Workers Static Assets. All asset responses are wrapped by `worker/index.js` which adds the headers listed above.
-
-### Verify headers
-
-```bash
-curl -sI https://corrupted.whykusanagi.xyz/ | grep -iE 'strict-transport|x-frame|x-content|referrer|permissions|content-security'
-```
-
-### CSP details
-
-```
-default-src 'self';
-script-src 'self' 'unsafe-inline';
-style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com;
-img-src 'self' data: https:;
-font-src 'self' https://cdnjs.cloudflare.com data:;
-connect-src 'self';
-frame-ancestors 'none';
-base-uri 'self';
-form-action 'self';
-object-src 'none';
-```
-
-**`'unsafe-inline'` is allowed for `script` and `style`** because every example page uses inline `<script>`, inline `onclick="..."` handlers, and inline `<style>` blocks to keep demos self-contained and copy-pasteable. The tradeoff is accepted because:
-
-1. Zero user input flows into the DOM (no auth, no forms, no URL-parameter reflection).
-2. Every DOM write in library code uses `textContent`/`createElement`, not `innerHTML`.
-3. The next XSS-hardening phase (if a specific attack is demonstrated) would switch to nonce-based CSP and move the inline scripts to external files.
+**Residual risk.** Inline scripts, event attributes and styles remain
+permitted on the example site for existing standalone demos. This reduces
+protection against injected markup. Applications using the library should
+set their own content security policy and avoid inline scripts when possible.
 
 ---
 

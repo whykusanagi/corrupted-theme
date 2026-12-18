@@ -21,6 +21,7 @@
 
 /* ========== REUSABLE COMPONENTS ========== */
 @import './components.css';
+@import './page-header.css';
 
 /* ========== UTILITY CLASSES ========== */
 @import './utilities.css';
@@ -31,6 +32,8 @@
 /* ========== EDITORIAL & DATA-PAGE PRIMITIVES ========== */
 /* Article masthead, prose blocks, stat tiles, sparklines, award rows (#76). */
 @import './editorial.css';
+/* Game guides include the shared data views. */
+@import './game-guide.css';
 
 /* ========== HTTP ERROR PAGES ========== */
 @import './error-pages.css';
@@ -60,12 +63,11 @@
 
 .content {
   padding: 2.5rem;
-  background: var(--glass);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-2xl);
+  background: var(--panel-glass);
+  border: 1px solid var(--panel-edge);
+  border-radius: var(--panel-radius);
   backdrop-filter: blur(15px);
-  box-shadow: 0 8px 32px rgba(217, 79, 144, 0.15), inset 0 0 20px rgba(217, 79, 144, 0.05);
-  animation: slideIn 1.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: var(--shadow-panel);
 }
 
 .character {
@@ -113,7 +115,7 @@
   background: rgba(217, 79, 144, 0.15);
   padding: 0.25rem 0.5rem;
   border-radius: var(--radius-sm);
-  font-family: 'Monaco', 'Courier New', monospace;
+  font-family: var(--font-mono);
   font-size: 0.9rem;
   color: var(--accent-light);
 }
@@ -128,33 +130,32 @@
 
 .social-icons a {
   color: var(--text-secondary);
-  transition: all var(--transition-normal) var(--transition-easing);
+  transition: all var(--transition-fast);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 44px;
   height: 44px;
-  border-radius: var(--radius-lg);
-  background: rgba(217, 79, 144, 0.08);
-  border: 1px solid rgba(217, 79, 144, 0.15);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  border: 1px solid var(--panel-edge);
 }
 
 .social-icons a:hover {
-  color: var(--accent);
-  transform: translateY(-4px);
-  background: rgba(217, 79, 144, 0.15);
-  border-color: rgba(217, 79, 144, 0.4);
-  box-shadow: 0 8px 16px rgba(217, 79, 144, 0.2);
+  color: var(--text);
+  background: var(--surface-elevated);
+  border-color: var(--accent-light);
+  text-decoration: none;
 }
 
 footer {
   text-align: center;
   font-size: 0.8rem;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   padding: 1.5rem;
   z-index: 1;
   position: relative;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--panel-edge);
   margin-top: 4rem;
 }
 
@@ -180,11 +181,12 @@ footer a:hover {
   font-size: 2rem;
   font-weight: 700;
   margin-bottom: 1rem;
-  background: var(--gradient-accent);
+  background: var(--gradient-title);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
-  letter-spacing: -0.5px;
+  letter-spacing: -.035em;
+  color: var(--accent-light);
 }
 
 .section-subtitle {
@@ -199,19 +201,18 @@ footer a:hover {
 .grid {
   display: grid;
   gap: 2rem;
-  grid-auto-fit: auto-fit;
 }
 
 .grid-2 {
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
 }
 
 .grid-3 {
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
 }
 
 .grid-4 {
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
 }
 
 /* ========== RESPONSIVE DESIGN ========== */
@@ -245,7 +246,7 @@ footer a:hover {
   }
 
   .grid-3 {
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
   }
 }
 
@@ -260,7 +261,7 @@ footer a:hover {
 
   .content {
     padding: 2rem;
-    border-radius: var(--radius-xl);
+    border-radius: var(--panel-radius);
   }
 
   .logo {
@@ -303,10 +304,6 @@ footer a:hover {
     padding: 2rem 1rem;
   }
 
-  .card {
-    padding: 1.5rem;
-  }
-
   .grid-2,
   .grid-3,
   .grid-4 {
@@ -325,4 +322,8 @@ footer a:hover {
 .gallery-item.nsfw-content.revealed::before,
 .gallery-item.nsfw-content.revealed::after {
   display: none !important;
+}
+
+@media (forced-colors: active) {
+  .section-title { background: none; -webkit-text-fill-color: currentColor; }
 }

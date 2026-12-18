@@ -32,6 +32,12 @@ const BROWSER_ONLY = new Set(['./corrupted-text']);
 
 /** Component → stylesheet export it needs (blind-validation gap fix). */
 const REQUIRES_CSS = {
+  './game-guide': './game-guide-css',
+  './data-explorer': './data-views-css',
+  './data-table': './data-views-css',
+  './trend-chart': './data-views-css',
+  './heatmap': './data-views-css',
+  './responsive-nav': './components',
   './chromatic-pulse': './stream-overlays-css',
   './binary-particles': './stream-overlays-css',
   './glitch-title-card': './stream-overlays-css',
@@ -229,7 +235,7 @@ export function parseModule(source) {
   // any param whose type contained braces — `{{warp:number,grain:number}}`,
   // `{'card'|{w:number,h:number}}` — failed to match and was dropped from the
   // published surface entirely. Found by blind validation, not by reading this.
-  const optionRe = /@param\s+\{((?:[^{}\n]|\{[^{}\n]*\})+)\}\s+\[options\.(\w+)(?:=((?:[^\[\]]|\[[^\]]*\])*))?\][ \t]*[-—–]?[ \t]*(.*(?:\n\s*\*(?![ \t]*@|\/)[ \t]*[^\n]*)*)/g;
+  const optionRe = /@param\s+\{((?:[^{}\n]|\{[^{}\n]*\})+)\}\s+(\[?)options\.(\w+)(?:=((?:[^\[\]]|\[[^\]]*\])*))?\]?[ \t]*[-—–]?[ \t]*(.*(?:\n\s*\*(?![ \t]*@|\/)[ \t]*[^\n]*)*)/g;
   const cleanDesc = (raw) => {
     const text = raw
       .split('\n').map((l) => l.replace(/^\s*\*\s?/, '')).join(' ')
@@ -238,13 +244,16 @@ export function parseModule(source) {
     if (!text || text.startsWith('@') || text.startsWith('*/') || text.includes('@param')) return undefined;
     return text;
   };
-  const options = [...source.matchAll(optionRe)].map((m) => ({
-    name: m[2],
-    type: m[1].trim(),
-    default: m[3] !== undefined ? m[3] : undefined,
-    description: cleanDesc(m[4]),
-    owner: regionFor(m.index),
-  }));
+  const options = [...source.matchAll(optionRe)]
+    .filter(m => m[2] || classMarks.length)
+    .map((m) => ({
+      name: m[3],
+      required: m[2] ? undefined : true,
+      type: m[1].trim(),
+      default: m[4],
+      description: cleanDesc(m[5]),
+      owner: regionFor(m.index),
+    }));
 
   // Namespace objects — `export const X = { method() {} }` — are a real public
   // shape here (MicroGfx), not just a constant. Without this they published as
@@ -506,7 +515,7 @@ export function buildManifest() {
     cdn: { base: CDN_BASE, hosts: ['cdn.whykusanagi.xyz', 'cdn.nikkers.cc'] },
     conventions: {
       api: 'new Component(element, options) with start()/stop()/destroy(); transitions use play(options, onComplete)/stop() where onComplete fires when the transition finishes; animation blocks use play() → Promise that resolves when the animation completes',
-      modules: 'Every JS export is an ES module — import from the cdnUrl with <script type="module">. Module imports are CORS-mode requests: keep them same-origin per docs/CDN_CONSUMPTION.md, or use the npm package. Browser-global IIFE builds exist for exactly four exports — dist/toast.global.js, dist/clipboard-helpers.global.js, dist/timer-registry.global.js, dist/corrupted-text.global.js. Every other export is ES-module only',
+      modules: 'Every JS export is an ES module — import from the cdnUrl with <script type="module">. Module imports are CORS-mode requests: keep them same-origin per docs/CDN_CONSUMPTION.md, or use the npm package. Browser-global IIFE builds exist for five entries — dist/game-guide.global.js (includes DataExplorer), dist/toast.global.js, dist/clipboard-helpers.global.js, dist/timer-registry.global.js, dist/corrupted-text.global.js. Every other export is ES-module only',
       scriptLoadingPitfall: 'NEVER load a src/ file with a classic <script src> tag — it throws "Cannot use import statement outside a module" and the class stays undefined. Use <script type="module"> or a dist/*.global.js build; there is no third way',
       oneShots: 'One-shot overlay components (GlitchTitleCard, TerminalTakeover) accept start(onComplete); ambient components (StreamTicker, BinaryParticles, ChromaticPulse) run until stop()',
       nsfw: 'All NSFW content is opt-in via nsfw: false default (lewdMode is a deprecated alias)',
@@ -600,16 +609,18 @@ export function renderLlmsTxt(manifest) {
 export function renderReferenceBlock(manifest) {
   const js = manifest.exports.filter((e) => e.type === 'js');
   const rows = js.map((e) => {
-    const api = [...(e.classes ?? []), ...(e.functions ?? [])].slice(0, 4).join(', ') || '—';
+    const api = [...(e.classes ?? []), ...(e.functions ?? []), ...(e.constants ?? [])].slice(0, 4).join(', ') || '—';
     return `| \`${e.npmImport}\` | ${api} | ${(e.description ?? '').split('. ')[0]} |`;
   });
 
   const optRows = (arr) => arr.map((o) =>
-    `| \`${o.name}\` | \`${cell(o.type)}\` | ${o.default !== undefined ? '\`' + cell(o.default) + '\`' : ''} | ${cell(o.description ?? '')} |`);
+    `| \`${o.name}\` | \`${cell(o.type)}\` | ${o.default !== undefined ? '\`' + cell(o.default) + '\`' : o.required ? 'Required' : ''} | ${cell(o.description ?? '')} |`);
   const details = js.map((e) => {
     const out = [`### \`${e.export.replace('./', '')}\``, ''];
     if (e.description) out.push(e.description, '');
-    out.push(`- npm: \`import { ${(e.classes ?? e.functions ?? ['…'])[0]} } from '${e.npmImport}'\``);
+    const symbol = e.classes?.[0] ?? e.functions?.[0] ?? e.constants?.[0];
+    const binding = symbol ? '{ ' + symbol + ' }' : '* as component';
+    out.push(`- npm: \`import ${binding} from '${e.npmImport}'\``);
     out.push(`- CDN (ES module): \`${e.cdnUrl}\``);
     if (e.requiresCss) {
       const cssEntry = manifest.exports.find((x) => x.export === e.requiresCss);
@@ -670,16 +681,9 @@ export function renderReferenceBlock(manifest) {
     }
     if (e.examples?.length) {
       for (const ex of e.examples) {
-        out.push('', ...(ex.caption ? [`_${ex.caption}_`] : []), '```js', ex.code, '```');
+        const sample = ex.code.startsWith('```') ? ex.code : ['```js', ex.code, '```'].join('\n');
+        out.push('', ...(ex.caption ? [`_${ex.caption}_`, ''] : []), sample);
       }
-    } else if (singleClass) {
-      const opts = (e.options ?? []).slice(0, 2)
-        .filter((o) => o.default !== undefined)
-        .map((o) => `${o.name}: ${o.default}`).join(', ');
-      const run = e.methods?.[singleClass]?.includes('play') ? 'play()' : 'start()';
-      const args = (e.constructors?.[singleClass] ?? '').startsWith('options')
-        ? `{ ${opts} }` : `containerEl${opts ? `, { ${opts} }` : ''}`;
-      out.push('', '```js', `new ${singleClass}(${args}).${run};`, '```');
     }
     if (e.options?.length) {
       out.push('', '| Option | Type | Default | Description |', '|---|---|---|---|', ...optRows(e.options));
@@ -694,10 +698,10 @@ export function renderReferenceBlock(manifest) {
   });
 
   return [
-    '## Machine-Readable Surface (auto-generated — do not edit by hand)',
+    '## JavaScript API',
     '',
     `Full manifest: \`${manifest.cdn.base}/dist/manifest.json\` · LLM surface: \`${manifest.cdn.base}/dist/llms.txt\``,
-    `Regenerate: \`npm run manifest:generate\` (v${manifest.version}, ${js.length} JS exports)`,
+    `Version ${manifest.version} · ${js.length} JavaScript exports`,
     '',
     'Container expectations: overlay-suite and block components position themselves',
     'absolutely inside their container, so give the container \`position: relative\`',
@@ -719,7 +723,7 @@ export function renderReferenceBlock(manifest) {
     '|---|---|---|',
     ...rows,
     '',
-    ...details,
+    details.join('\n\n'),
   ].join('\n');
 }
 

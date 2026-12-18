@@ -1,0 +1,27 @@
+.guide-page {
+  width: min(1200px, 100% - 2 * var(--gutter));
+  padding-block: clamp(1.5rem, 4vw, 3rem) 4rem;
+  margin: auto;
+  --ct-guide-top: var(--navbar-h);
+  --ct-game-min: 16rem;
+}
+.guide-intro {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.3rem;
+  padding-bottom: 1.5rem;
+}
+.guide-intro > div { flex: 1 1 32rem; }
+.guide-intro .ct-guide-field { flex: 0 1 15rem; }
+.guide-intro h1 { font-size: clamp(2.25rem, 5vw, 4rem); letter-spacing: -.055em; margin: .15em 0 .18em; }
+.guide-intro em { background: var(--gradient-title); color: transparent; background-clip: text; font-style: normal; }
+.guide-intro p { color: var(--text-secondary); max-width: 66ch; margin: 0; }
+.guide-intro .eyeline { color: var(--accent-light); font: 650 .78rem/1.5 var(--font-mono); text-transform: uppercase; letter-spacing: .12em; }
+.guide-intro .eyeline::before { content: ''; display: inline-block; width: 2.2rem; height: .78rem; margin-right: .75rem; background: repeating-linear-gradient(115deg, currentColor 0 3px, transparent 3px 6px); }
+.guide-reference { margin-top: 2.25rem; padding-top: 1rem; border-top: 1px solid var(--panel-edge); }
+.guide-reference summary { cursor: pointer; padding-block: .6rem; font-weight: 600; }
+.guide-reference pre { overflow: auto; padding: 1rem; }
+.guide-reference a { display: inline-block; margin-right: 1.5rem; padding-block: .6rem; }
+@media (forced-colors: active) { .guide-intro em { color: CanvasText; } }

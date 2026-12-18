@@ -30,16 +30,27 @@ Thumbs.db
 *.sublime-workspace
 
 # Environment
+.wrangler/
+.dev.vars
+.dev.vars.*
 # .env.* is deliberately broad (repo policy §10): .env.production and friends
 # would otherwise slip past a narrower `.env.local` rule. Template files are
 # re-admitted explicitly — they hold placeholders, never values.
 .env
 .env.*
+.secrets/
+*.key
+*.pem
 !.env.example
 !**/.env.example
 
 # Temporary
 *.tmp
+*.coverage
+.pytest_cache/
+docker-compose.override.yml
+CLAUDE.local.md
+notes/CLAUDE-scratch.md
 .cache/
 celeste_widget_pack/
 
@@ -60,6 +71,7 @@ CORRUPTION_BUFFER_IMPLEMENTATIONS.md
 docs/IMPLEMENTATION_NOTES.md
 docs/governance/
 docs/planning/
+docs/specs/RELEASE_*.md
 docs/CAPABILITIES.md
 docs/PERSONALITY.md
 docs/LLM_PROVIDERS.md

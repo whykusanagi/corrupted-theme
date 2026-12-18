@@ -14,6 +14,10 @@
 
 export default [
   {
+    input: 'src/lib/game-guide.js',
+    output: { file: 'dist/game-guide.global.js', format: 'iife', name: 'CorruptedGuide' },
+  },
+  {
     input: 'src/core/timer-registry.js',
     output: {
       file: 'dist/timer-registry.global.js',

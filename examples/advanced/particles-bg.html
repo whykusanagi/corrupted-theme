@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="../assets/mark.svg">
   <title>Corrupted Particles - Corrupted Theme</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" integrity="sha384-blOohCVdhjmtROpu8+CfTnUWham9nkX7P7OZQMst+RUnhtoY/9qemFAkIKOYxDI3" crossorigin="anonymous">
   <link rel="stylesheet" href="../../src/css/theme.css">
   <style>
     body { margin: 0; background: #000; overflow: hidden; }
@@ -32,7 +33,7 @@
 
     .controls-panel {
       pointer-events: auto;
-      background: var(--glass);
+      background: var(--panel-glass);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       padding: var(--spacing-lg);
@@ -41,8 +42,8 @@
       backdrop-filter: blur(12px);
     }
 
-    .controls-panel h2 {
-      color: var(--accent);
+    .controls-panel h1 {
+      color: var(--accent-light);
       margin: 0 0 var(--spacing-md);
       font-size: 0.9rem;
       text-transform: uppercase;
@@ -57,7 +58,7 @@
     }
 
     .control-row label {
-      color: var(--text-muted);
+      color: var(--text-secondary);
       font-size: 0.8rem;
       width: 110px;
       flex-shrink: 0;
@@ -85,7 +86,7 @@
     }
 
     .lewd-row label {
-      color: var(--corrupted-purple);
+      color: color-mix(in srgb, var(--corrupted-purple) 55%, var(--text));
       font-size: 0.8rem;
       flex: 1;
     }
@@ -97,41 +98,18 @@
       padding: 1px 4px;
       border-radius: 3px;
     }
-
-    .code-block {
-      pointer-events: auto;
-      background: var(--glass);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: var(--spacing-lg);
-      width: 100%;
-      max-width: 540px;
-    }
-
-    .code-block h3 {
-      color: var(--accent);
-      font-size: 0.8rem;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      margin: 0 0 var(--spacing-md);
-    }
-
-    .code-block pre {
-      margin: 0;
-      overflow-x: auto;
-      font-size: 0.75rem;
-      color: var(--corrupted-cyan);
-      line-height: 1.5;
-    }
   </style>
+  <link rel="stylesheet" href="../assets/studio.css">
+  <link rel="stylesheet" href="../assets/usage.css">
 </head>
 <body>
 
   <nav class="navbar">
-    <div class="navbar-content">
+    <div class="navbar-content" data-ct-nav data-ct-site>
       <a href="../../index.html" class="navbar-logo">
         <i class="fas fa-palette"></i> Corrupted Theme
       </a>
+      <button type="button" class="navbar-toggle">Menu</button>
       <ul class="navbar-links">
         <li><a href="../../index.html"><i class="fas fa-home"></i> Home</a></li>
         <li class="has-submenu">
@@ -141,15 +119,15 @@
           </a>
           <div class="submenu">
             <a href="../showcase-complete.html"><i class="fas fa-layer-group"></i> All Components</a>
-            <a href="../showcase-complete.html#glass"><i class="fas fa-square"></i> Glass</a>
+            <a href="../page-header.html"><i class="fas fa-heading"></i> Page header</a>
             <a href="../button.html"><i class="fas fa-hand-pointer"></i> Buttons</a>
             <a href="../card.html"><i class="fas fa-clone"></i> Cards</a>
-            <a href="../form.html"><i class="fas fa-edit"></i> Forms</a>
+            <a href="../form.html"><i class="fas fa-pen-to-square"></i> Forms</a>
             <a href="../layout.html"><i class="fas fa-columns"></i> Layouts</a>
-            <a href="../editorial.html"><i class="fas fa-newspaper"></i> Editorial & Data</a>
-            <a href="../http-errors.html"><i class="fas fa-triangle-exclamation"></i> HTTP Error Pages</a>
-            <a href="../components/showcase.html"><i class="fas fa-th-large"></i> Widgets</a>
-            <a href="../showcase-complete.html#api-docs"><i class="fas fa-code"></i> API Docs</a>
+            <a href="../responsive-nav.html"><i class="fas fa-bars"></i> Responsive navigation</a>
+            <a href="../interactive-components.html"><i class="fas fa-sliders"></i> Interactive controls</a>
+            <a href="../controls.html"><i class="fas fa-sliders"></i> Control groups</a>
+            <a href="../api-docs.html"><i class="fas fa-code"></i> API documentation</a>
           </div>
         </li>
         <li class="has-submenu">
@@ -158,53 +136,88 @@
             <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
           </a>
           <div class="submenu">
-            <a href="../extensions-showcase.html"><i class="fas fa-list"></i> All Extensions</a>
-            <a href="../extensions-showcase.html#gallery"><i class="fas fa-images"></i> Gallery</a>
-            <a href="../extensions-showcase.html#lightbox"><i class="fas fa-expand"></i> Lightbox</a>
-            <a href="../extensions-showcase.html#nsfw"><i class="fas fa-eye-slash"></i> NSFW Blur</a>
-            <a href="../extensions-showcase.html#social"><i class="fas fa-share-alt"></i> Social Links</a>
-            <a href="../extensions-showcase.html#countdown"><i class="fas fa-hourglass-half"></i> Countdown</a>
+            <a href="../extensions-showcase.html"><i class="fas fa-layer-group"></i> All Extensions</a>
+            <a href="../gallery.html"><i class="fas fa-images"></i> Gallery</a>
+            <a href="../lightbox.html"><i class="fas fa-expand"></i> Lightbox</a>
+            <a href="../nsfw-blur.html"><i class="fas fa-eye-slash"></i> NSFW Content Blur</a>
+            <a href="../social-links.html"><i class="fas fa-share-alt"></i> Social links</a>
+            <a href="../countdown.html"><i class="fas fa-hourglass-half"></i> Countdown</a>
+            <a href="../basic/multi-gallery.html"><i class="fas fa-images"></i> Multiple galleries</a>
+            <a href="../components/showcase.html"><i class="fas fa-th-large"></i> Widgets</a>
+            <a href="../http-errors.html"><i class="fas fa-triangle-exclamation"></i> HTTP Error Pages</a>
+            <a href="../components/utilities.html"><i class="fas fa-wrench"></i> Utilities</a>
           </div>
         </li>
         <li class="has-submenu">
-          <a href="../index.html">
+          <a href="../data.html">
+            <i class="fas fa-chart-line"></i> Data
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="../data.html"><i class="fas fa-layer-group"></i> All Data</a>
+            <a href="../component-gallery.html"><i class="fas fa-layer-group"></i> Component gallery</a>
+            <a href="../data-table.html"><i class="fas fa-table"></i> Data table</a>
+            <a href="../trend-chart.html"><i class="fas fa-chart-line"></i> Trend chart</a>
+            <a href="../heatmap.html"><i class="fas fa-border-all"></i> Heatmap</a>
+            <a href="../data-explorer.html"><i class="fas fa-table-list"></i> Data explorer</a>
+            <a href="../analytics-dashboard.html"><i class="fas fa-chart-pie"></i> Analytics dashboard</a>
+            <a href="../analytical-article.html"><i class="fas fa-newspaper"></i> Report article</a>
+            <a href="../editorial.html"><i class="fas fa-paragraph"></i> Editorial elements</a>
+            <a href="../corrupted-graph.html"><i class="fas fa-circle-nodes"></i> Network graph</a>
+          </div>
+        </li>
+        <li class="has-submenu">
+          <a href="../games.html">
+            <i class="fas fa-gamepad"></i> Games
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="../games.html"><i class="fas fa-layer-group"></i> All Games</a>
+            <a href="../game-guide.html"><i class="fas fa-gamepad"></i> Game guide presets</a>
+            <a href="../game-palettes.html"><i class="fas fa-gem"></i> Rarity & elements</a>
+            <a href="../nikke-team-builder.html"><i class="fas fa-users"></i> Team builder</a>
+          </div>
+        </li>
+        <li class="has-submenu">
+          <a href="../effects.html" class="active">
             <i class="fas fa-wand-magic-sparkles"></i> Effects
             <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
           </a>
           <div class="submenu">
-            <a href="../corrupted-flares.html"><i class="fas fa-wand-magic-sparkles"></i> Corrupted Flares</a>
-            <a href="../corrupted-flares-in-situ.html"><i class="fas fa-image"></i> Flares In Situ</a>
-            <a href="../micro-gfx.html"><i class="fas fa-vector-square"></i> MicroGfx Posters</a>
-            <a href="../corrupted-globe.html"><i class="fas fa-globe"></i> Corrupted Globe</a>
-            <a href="../corrupted-graph.html"><i class="fas fa-circle-nodes"></i> Corrupted Graph</a>
-            <a href="../corrupted-mandala.html"><i class="fas fa-dharmachakra"></i> Corrupted Mandala</a>
-            <a href="../abyssal-seal.html"><i class="fas fa-stamp"></i> Abyssal Seal</a>
-            <a href="../glitch-stagger-grid.html"><i class="fas fa-border-all"></i> Glitch Stagger Grid</a>
-            <a href="../basic/corrupted-text.html"><i class="fas fa-terminal"></i> Character Corruption</a>
-            <a href="../index.html"><i class="fas fa-ellipsis"></i> Browse all →</a>
+            <a href="../effects.html"><i class="fas fa-layer-group"></i> All Effects</a>
+            <a href="../abyssal-seal.html"><i class="fas fa-stamp"></i> Abyssal seal</a>
+            <a href="../corrupted-mandala.html"><i class="fas fa-dharmachakra"></i> Mandala</a>
+            <a href="../corrupted-flares.html"><i class="fas fa-sun"></i> Flares</a>
+            <a href="../text-effects.html"><i class="fas fa-language"></i> Text effects</a>
+            <a href="../basic/corrupted-text.html"><i class="fas fa-terminal"></i> Character corruption</a>
+            <a href="../basic/typing-animation.html"><i class="fas fa-keyboard"></i> Typing animation</a>
+            <a href="decrypt-reveal.html"><i class="fas fa-unlock"></i> Decrypt reveal</a>
+            <a href="glsl-vortex.html"><i class="fas fa-hurricane"></i> GLSL vortex</a>
+            <a href="particles-bg.html" class="active" aria-current="page"><i class="fas fa-atom"></i> Particle field</a>
           </div>
         </li>
         <li class="has-submenu">
-          <a href="../stream-overlays.html">
-            <i class="fas fa-broadcast-tower"></i> Stream & Video
+          <a href="../stream.html">
+            <i class="fas fa-broadcast-tower"></i> Stream
             <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
           </a>
           <div class="submenu">
-            <a href="../stream-overlays.html"><i class="fas fa-broadcast-tower"></i> Stream Overlays</a>
-            <a href="../canvas-seek.html"><i class="fas fa-clock-rotate-left"></i> Deterministic Frames</a>
-            <a href="../transitions.html"><i class="fas fa-random"></i> Canvas Transitions</a>
-            <a href="../animations.html"><i class="fas fa-th"></i> Animation Gallery</a>
-            <a href="../animation-blocks/index.html"><i class="fas fa-film"></i> Animation Blocks</a>
-            <a href="../corrupted-timeline.html"><i class="fas fa-stream"></i> Corrupted Timeline</a>
-            <a href="crt-effects.html"><i class="fas fa-tv"></i> CRT Effects</a>
-            <a href="../audio-spectrum.html"><i class="fas fa-wave-square"></i> Audio Spectrum</a>
-            <a href="../lipsync.html"><i class="fas fa-microphone-lines"></i> Lipsync</a>
-            <a href="../index.html"><i class="fas fa-ellipsis"></i> Browse all →</a>
+            <a href="../stream.html"><i class="fas fa-layer-group"></i> All Stream & Video</a>
+            <a href="../stream-overlays.html"><i class="fas fa-broadcast-tower"></i> Stream overlays</a>
+            <a href="../animations.html"><i class="fas fa-film"></i> Animation gallery</a>
+            <a href="../animation-blocks/index.html"><i class="fas fa-cubes"></i> Animation blocks</a>
+            <a href="../corrupted-timeline.html"><i class="fas fa-stream"></i> Timeline</a>
+            <a href="../canvas-seek.html"><i class="fas fa-clock-rotate-left"></i> Deterministic frames</a>
+            <a href="../transitions.html"><i class="fas fa-shuffle"></i> Canvas transitions</a>
+            <a href="crt-effects.html"><i class="fas fa-tv"></i> CRT effects</a>
+            <a href="../audio-spectrum.html"><i class="fas fa-wave-square"></i> Audio spectrum</a>
+            <a href="../lipsync.html"><i class="fas fa-microphone-lines"></i> Lip sync</a>
           </div>
         </li>
-        <li><a href="https://github.com/whykusanagi/corrupted-theme/blob/main/docs/COMPONENTS_REFERENCE.md"><i class="fas fa-book"></i> Docs</a></li>
+        <li><a href="../docs.html#corruptedparticles"><i class="fas fa-book"></i> Docs</a></li>
       </ul>
     </div>
+    <script type="module" src="../assets/site-nav.js"></script>
   </nav>
 
   <canvas id="particles-canvas"></canvas>
@@ -213,22 +226,22 @@
 
     <!-- Controls -->
     <div class="controls-panel">
-      <h2><i class="fas fa-sliders-h"></i> Particle Controls</h2>
+      <h1>Particle controls</h1>
 
       <div class="control-row">
-        <label>Count</label>
+        <label for="ctrl-count">Count</label>
         <input type="range" id="ctrl-count" min="10" max="120" step="5" value="60">
         <span class="val" id="val-count">60</span>
       </div>
 
       <div class="control-row">
-        <label>Speed</label>
+        <label for="ctrl-speed">Speed</label>
         <input type="range" id="ctrl-speed" min="0.1" max="3.0" step="0.05" value="1.0">
         <span class="val" id="val-speed">1.00</span>
       </div>
 
       <div class="control-row">
-        <label>Line Distance</label>
+        <label for="ctrl-linedist">Line Distance</label>
         <input type="range" id="ctrl-linedist" min="50" max="300" step="10" value="150">
         <span class="val" id="val-linedist">150</span>
       </div>
@@ -241,9 +254,9 @@
     </div>
 
     <!-- Code snippet -->
-    <div class="code-block">
-      <h3>Usage</h3>
-      <pre><code>&lt;canvas id="bg" style="position:fixed;inset:0;width:100%;height:100%;z-index:0;"&gt;&lt;/canvas&gt;
+    <details class="usage">
+        <summary>Usage</summary>
+        <pre tabindex="0"><code>&lt;canvas id="bg" style="position:fixed;inset:0;width:100%;height:100%;z-index:0;"&gt;&lt;/canvas&gt;
 &lt;script type="module"&gt;
 import { CorruptedParticles } from '@whykusanagi/corrupted-theme/corrupted-particles';
 
@@ -251,10 +264,10 @@ new CorruptedParticles(document.getElementById('bg'), {
   count:        60,    // desktop (mobile auto-halved)
   speed:        1.0,
   lineDistance: 150,
-  nsfw:         false, // 18+ contexts only (includeLewd is a deprecated alias)
+  nsfw:         false, // 18+ contexts only
 });
 &lt;/script&gt;</code></pre>
-    </div>
+      </details>
 
   </div>
 
@@ -270,7 +283,7 @@ new CorruptedParticles(document.getElementById('bg'), {
         count:        parseInt(document.getElementById('ctrl-count').value),
         speed:        parseFloat(document.getElementById('ctrl-speed').value),
         lineDistance: parseInt(document.getElementById('ctrl-linedist').value),
-        includeLewd:  document.getElementById('ctrl-lewd').checked,
+        nsfw:         document.getElementById('ctrl-lewd').checked,
       });
     }
 

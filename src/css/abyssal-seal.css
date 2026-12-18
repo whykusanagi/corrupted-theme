@@ -4,12 +4,45 @@
 .abyssal-seal { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; display: none; }
 .abyssal-seal.active { display: block; }
 
+/* Optional composition with the PageHeader visual slot. */
+.ct-header-seal {
+  position: relative;
+  width: clamp(15rem, 22cqi, 20.75rem);
+  max-width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--bg-secondary) 27%, transparent 76%);
+}
+.ct-header-seal.is-paper { background: var(--corrupted-white); }
+.ct-header-visual .ct-header-waves {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
+  width: 78%;
+  height: 100%;
+  max-height: none;
+  fill: none;
+  stroke: var(--corrupted-purple);
+  stroke-width: .8;
+  opacity: .55;
+  mask-image: linear-gradient(90deg, transparent 24%, var(--bg) 56%);
+  pointer-events: none;
+}
+@container ct-header (max-width: 780px) {
+  .ct-header-visual .ct-header-waves { top: auto; height: 55%; width: 100%; mask-image: none; }
+}
+@media print, (forced-colors: active) {
+  .ct-header-visual .ct-header-waves { display: none; }
+}
+
 @keyframes abyssal-seal-spin { to { transform: rotate(360deg); } }
 .abyssal-seal-cw      { animation: abyssal-seal-spin calc(90s  / var(--seal-speed, 1)) linear infinite; }
 .abyssal-seal-cw-slow { animation: abyssal-seal-spin calc(180s / var(--seal-speed, 1)) linear infinite; }
 .abyssal-seal-ccw     { animation: abyssal-seal-spin calc(60s  / var(--seal-speed, 1)) linear infinite reverse; }
 
-@keyframes abyssal-seal-tw { 50% { opacity: .35; } }
+/* Preserve the narrow star tips at small sizes. Other highlights still fade to .35. */
+@keyframes abyssal-seal-tw { 50% { opacity: var(--seal-twinkle-floor, .35); } }
+.abyssal-seal-star { --seal-twinkle-floor: .8; }
 .abyssal-seal-twinkle { animation: abyssal-seal-tw 2.4s ease-in-out infinite; }
 
 @keyframes abyssal-seal-flow { to { stroke-dashoffset: -40; } }

@@ -5,6 +5,106 @@ All notable changes to the Corrupted Theme project will be documented in this fi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - Unreleased
+
+### Added
+
+- Six [example categories](examples/index.html) with live overviews, section links
+  and copyable Usage panels. Dedicated examples cover gallery filters, warning
+  labels, portrait viewers, social profiles and countdown configuration.
+
+- [Custom header artwork](docs/COMPONENTS_REFERENCE.md#custom-header-artwork)
+  with a persistent visual slot, `mountHeaderSeal` and copyable HTML and JavaScript.
+- [Example compositions](docs/COMPONENTS_REFERENCE.md#example-compositions) covering
+  compact game profiles, chart panels, print styles and `resumeAnimations`.
+
+- [On-site documentation](examples/docs.html) with searchable topics, copyable
+  examples and links to the source guides. Open **Docs** in any demo to read
+  the relevant section alongside the current example.
+- [Rarity and element palettes](examples/game-palettes.html) keep grades
+  consistent across characters, gear, crafting and inventory. Select a
+  site palette or combine a grade scale with independent element colors.
+
+- [Game guide presets](examples/game-guide.html) for RPGs, tactics games and
+  collections. Use the roster, profiles, team builder, recipe planner or tabs
+  separately, or load them together through `GameGuide`. Static sites can use
+  `dist/game-guide.global.js`.
+- The [data explorer](examples/data-explorer.html) adds column selection,
+  record details, filters and optional shareable URLs. `gameInventory` converts
+  guide records into table options. `DataTable` also accepts `onInspect` and
+  supports `setColumns(keys)` for custom interfaces.
+
+- [PageHeader](examples/page-header.html) includes responsive orbit artwork,
+  a CSS-only layout and an optional JavaScript renderer with editable text.
+- `ResponsiveNav` gives existing links a mobile toggle, keyboard disclosures,
+  Escape handling and focus recovery when the viewport changes.
+- `DataTable` supports typed sorting, search, exact filters and pagination.
+  Its change callback provides all selected rows to linked views.
+- `TrendChart` shows gaps in time series and includes a printable values table.
+  `Heatmap` displays labelled matrices with explicit zeros and missing readings.
+- A [component gallery](examples/component-gallery.html) with interactive
+  regional rankings, trend previews and a downloadable SVG summary. The package
+  includes the landing page, standalone demos, dashboard and article.
+- `AbyssalSeal` print palettes `ink` and `gilt`, and palette-independent
+  `flat: true` for full-opacity still seals without a halo or plate fill and
+  with an immediate English motto, no typing cursor, and unchanged glow.
+
+### Changed
+
+- The [example directory](examples/index.html) groups demos by use case and
+  supports search, shared filter links and keyboard navigation.
+- PNG export accepts a trusted renderer for standalone browser use.
+- The data gallery now uses the library's primary and secondary buttons, button
+  groups and cards. Selected periods, pagination and filters share a tinted
+  selection state. Status labels use compact markers and readable text.
+- The [button example](examples/button.html) exports the selected period as CSV.
+- Cards, controls, navigation, dialogs and extensions share the data gallery's
+  typography, surface colors and focus indicators. Primary actions use a solid
+  pink background with dark text. The existing class names still work.
+- The [component library](examples/showcase-complete.html) includes a working
+  report preview, keyboard navigation and links to individual examples.
+- Dropdowns support arrow keys and Escape. Dialogs return focus to the opener
+  and support `data-ct-dismiss="modal"` on footer buttons.
+
+### Fixed
+
+- Gallery warnings now reveal with a click, Enter or Space. A second activation
+  opens the viewer. Filters stay scoped and navigation skips covered items.
+  Standalone warnings clear their overlay on reveal.
+- CSS bundlers can load the full theme without supplying a placeholder tile.
+- The countdown example now shows its actual configuration for six shapes.
+  Playback controls use `resetLoadingTimer()` and respect `checkInterval`.
+
+- The mobile menu stays open when a click inside it moves focus to the page.
+  Keyboard focus cycles through visible modal controls, including selection
+  fields and text areas.
+- Shared catalog links open the correct profile across pages. Restored record
+  dialogs return focus to the matching Details button even with custom cells.
+  Gear can add just the stats it affects. Explicitly unknown values stay unknown.
+- Alert examples and the older `.alert-success`, `.alert-info`,
+  `.alert-warning` and `.alert-error` modifiers now show the intended states.
+- Button and badge examples use the shipped modifier classes. Sliders, tables,
+  long labels and animation controls fit narrow screens.
+- The seal's six law stars and two rim stars retain their tips at minimum brightness.
+- The seal demo keeps the selected frame through resizes and palette changes.
+- Trend charts use rounded grid intervals and show exact values on hover.
+  Wide heatmaps keep row labels visible during horizontal scrolling.
+- The component catalog includes required options. Navigation now checks
+  the demo version against the package. CSS examples use supported package paths.
+- Countdown titles preserve literal percent signs. The standalone PNG
+  example uses its integrity-checked renderer.
+
+### Security
+
+- WebSocket logs omit connection URLs and error details. Optional event
+  tracking remembers the latest 1,024 numeric or short string IDs (up to 256
+  characters). Older IDs can be delivered again after eviction.
+- The socket example reads connection state from the transport. Floating
+  card placeholders use text nodes. The example site applies its security
+  policy to static assets and error pages.
+- Node.js 26 hosts should [update to 26.15.1 or later](https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability)
+  before parsing external JSON. The package cannot patch the host runtime.
+
 ## [0.3.6] - 2026-11-09
 
 ### Added

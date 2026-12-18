@@ -13,8 +13,12 @@
  * part of this visual's identity and intentionally not remapped to the
  * corruption-state palette; override via options.colors if needed.
  *
- * @example Fullscreen ambient background
+ * @example Responsive ambient background
  *   import { CorruptedMandala } from '@whykusanagi/corrupted-theme/corrupted-mandala';
+ *   import '@whykusanagi/corrupted-theme/corrupted-mandala-css';
+ *   // The SVG fills its positioned parent. Match the frame to the drawing's aspect ratio.
+ *   // <div style="position:relative;width:100%;aspect-ratio:16/9"><svg id="mandala"></svg></div>
+ *   const svgEl = document.querySelector('#mandala');
  *   const mandala = new CorruptedMandala(svgEl, { labelTop: 'MY.CHANNEL' });
  *   mandala.init().resize(1920, 1080).setActive(true);
  *

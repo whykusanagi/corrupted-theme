@@ -22,16 +22,18 @@
   background: var(--surface-elevated, #1a1a24);
   color: var(--text-primary, #fff);
   border: 1px solid var(--border, rgba(217, 79, 144, 0.3));
-  border-radius: var(--radius-md, 6px);
+  border-radius: var(--control-radius, 4px);
   padding: 0.75rem 1.25rem;
   font-size: 0.95rem;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--shadow-float, 0 8px 24px rgba(0, 0, 0, 0.5));
   opacity: 0;
   transform: translateX(120%);
   transition: opacity 200ms ease-out, transform 200ms ease-out;
   pointer-events: auto;
-  max-width: 320px;
+  max-width: min(22rem, 100vw - 3rem);
   word-break: break-word;
+  line-height: 1.5;
+  border-left-width: 2px;
 }
 
 .corrupted-toast--visible {
@@ -51,6 +53,9 @@
 
    There is no --warning variant because the Toast API has no warning() method;
    success/error/info are the whole surface. */
-.corrupted-toast--success { border-color: var(--corrupted-green,   #00ff00); }
-.corrupted-toast--error   { border-color: var(--corrupted-red,     #ff0000); }
-.corrupted-toast--info    { border-color: var(--corrupted-purple,  #8b5cf6); }
+.corrupted-toast--success { border-left-color: var(--corrupted-green,   #00ff00); }
+.corrupted-toast--error   { border-left-color: var(--corrupted-red,     #ff0000); }
+.corrupted-toast--info    { border-left-color: var(--corrupted-purple,  #8b5cf6); }
+@media (prefers-reduced-motion: reduce) {
+  .corrupted-toast { transition: none; }
+}

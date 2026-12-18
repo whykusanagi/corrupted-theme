@@ -1,0 +1,237 @@
+/* Tables and measured data views. Load with variables. */
+@import './editorial.css';
+
+.ct-data-table, .ct-heatmap, .ct-trend {
+  min-width: 0;
+  margin: 0;
+  color: var(--text);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.ct-trend figcaption, :is(.ct-data-table, .ct-heatmap, .ct-trend) caption {
+  text-align: start;
+  padding: 0 0 .9rem;
+  font-size: 1.05rem;
+  font-weight: 650;
+  line-height: 1.35;
+  color: var(--text);
+}
+:is(.ct-data-table, .ct-heatmap, .ct-trend) .ct-table-scroll { border-radius: 0; }
+:is(.ct-data-table, .ct-heatmap, .ct-trend) table { background: var(--surface); border-radius: 0; border-color: var(--border); }
+:is(.ct-data-table, .ct-heatmap, .ct-trend) :is(th, td) { border-color: var(--border); white-space: nowrap; }
+:is(.ct-data-table, .ct-heatmap, .ct-trend) td { color: var(--text); }
+:is(.ct-data-table, .ct-trend) button {
+  min-width: 44px;
+  min-height: var(--control-height);
+  background: transparent;
+  color: var(--accent-light);
+  border: 1px solid var(--border-light);
+  padding: .5rem 1rem;
+  font: 600 .85rem var(--font-mono);
+  cursor: pointer;
+  border-radius: var(--control-radius);
+}
+:is(.ct-data-table, .ct-trend) button:disabled { color: var(--text-secondary); cursor: default; opacity: .65; }
+:is(.ct-data-table, .ct-trend) button:enabled:hover {
+  color: var(--text);
+  background: var(--surface-elevated);
+  border-color: var(--accent-light);
+}
+:is(.ct-data-table, .ct-trend, .ct-heatmap) :focus-visible { outline: 2px solid var(--accent-light); outline-offset: -2px; }
+.ct-data-table th { padding: 0; }
+.ct-data-table th button {
+  width: 100%;
+  text-align: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  border: none;
+  padding-inline: .8rem;
+}
+.ct-data-table th[aria-sort] button { color: var(--text); }
+.ct-data-table tbody tr:hover, .ct-heatmap [data-level="0"] { background: var(--surface-elevated); }
+.ct-pager, .ct-trend figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: .5rem;
+}
+.ct-heatmap .ct-legend, .ct-pager, .ct-trend figcaption span { font: .8rem/1.5 var(--font-mono); color: var(--text-secondary); }
+.ct-heatmap .ct-legend, .ct-pager { margin-top: .85rem; }
+.ct-pager span { flex: 1 1 9rem; text-align: center; }
+.ct-heatmap td {
+  border: 2px solid var(--surface);
+  font: .85rem var(--font-mono);
+  text-align: center;
+  padding: .75rem .55rem;
+}
+/* Keep the row identity visible while a wide matrix scrolls horizontally. */
+.ct-table.ct-heatmap table { overflow: visible; }
+.ct-heatmap tr > th:first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  min-width: min(7rem, 34vw);
+  max-width: min(13rem, 35vw);
+  white-space: normal;
+  overflow-wrap: break-word;
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+}
+.ct-heatmap [data-level="1"] { background: color-mix(in srgb,var(--corrupted-purple) 40%,var(--surface)); }
+.ct-heatmap [data-level="2"] { background: color-mix(in srgb,var(--corrupted-purple) 69%,var(--surface)); }
+.ct-heatmap [data-level="3"] { background: var(--accent-light); color: var(--corrupted-black); }
+.ct-heatmap [data-level="4"] {
+  background: color-mix(in srgb,var(--accent-light) 48%,var(--corrupted-white));
+  color: var(--corrupted-black);
+}
+.ct-heatmap [data-level=missing] {
+  color: var(--text-secondary);
+  background: repeating-linear-gradient(-45deg,var(--surface) 0 4px,var(--border) 4px 5px);
+}
+.ct-heatmap .ct-legend { display: flex; align-items: center; gap: .6rem; }
+.ct-heat-scale { display: inline-flex; gap: 2px; }
+.ct-heat-scale span { width: 1.15rem; height: .7rem; }
+.ct-trend { border-radius: var(--panel-radius); background: var(--surface); }
+.ct-trend::after { display: none; }
+.ct-trend .ct-chart-cap { font-size: .94rem; text-align: start; line-height: 1.5; }
+.ct-trend button { margin-block: .8rem 0; }
+.ct-trend button::after { content: " +"; }
+.ct-trend button[aria-expanded=true]::after { content: " −"; }
+.ct-trend .ct-table { margin: 1rem 0 0; }
+.ct-plot-grid line { stroke: var(--border-light); stroke-dasharray: 3 5; }
+.ct-plot-grid .ct-zero { stroke: var(--text-secondary); stroke-dasharray: none; }
+.ct-plot-grid text { font: 12px var(--font-mono); fill: var(--text-secondary); }
+.ct-plot-line { stroke: var(--accent-light); stroke-width: 2.5; stroke-linejoin: round; }
+.ct-plot-points { fill: var(--surface); stroke: var(--accent-light); stroke-width: 2; }
+@media (forced-colors:active) {
+  .ct-plot-grid text { fill: CanvasText; }
+  .ct-plot-grid line, .ct-plot-line, .ct-plot-points { stroke: CanvasText; }
+  .ct-plot-points { fill: Canvas; }
+}
+@media print {
+  .ct-pager, .ct-trend button { display: none; }
+  .ct-trend .ct-table[hidden] { display: block; }
+  .ct-data-table, .ct-heatmap, .ct-trend, .ct-trend .ct-table-scroll { overflow: visible; }
+  :is(.ct-trend, .ct-data-table, .ct-heatmap), :is(.ct-trend, .ct-data-table, .ct-heatmap) * {
+    background: transparent !important;
+    color: var(--corrupted-black) !important;
+    border-color: currentColor !important;
+  }
+  .ct-plot-grid line, .ct-plot-line, .ct-plot-points { stroke: currentColor; }
+  .ct-plot-grid text { fill: currentColor; }
+  .ct-plot-points { fill: var(--corrupted-white); }
+  .ct-trend tr { break-inside: avoid; }
+  .ct-heatmap .ct-heat-scale { display: none; }
+}
+@media screen and (max-width: 480px) {
+  .ct-pager span { flex-basis: 100%; order: -1; }
+  .ct-data-table th button { padding-inline: .35rem; }
+  .ct-data-table th { letter-spacing: 0; }
+  .ct-data-table td { padding-inline: .4rem; }
+}
+
+/* Shared controls for filtering records and browsing guides. */
+.ct-guide-tools, .ct-record-bar, .ct-column-picker > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: .85rem;
+}
+.ct-guide-field {
+  display: grid;
+  gap: .45rem;
+  flex: 1 1 7rem;
+  min-width: 0;
+  margin: 0;
+  font-size: .84rem;
+  font-weight: 550;
+  color: var(--text-secondary);
+}
+.ct-guide-tools .ct-guide-field:has(input[type="search"]) { flex: 2 1 12rem; }
+.ct-guide-field :is(input, select) {
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  height: var(--control-height);
+  padding: .5rem .7rem;
+  color: var(--text);
+  background-color: var(--surface);
+  border-radius: var(--control-radius);
+  border: 1px solid var(--field-edge);
+  font: 400 1rem/1.25 system-ui, sans-serif;
+  color-scheme: dark;
+}
+.ct-guide-field input::placeholder { color: var(--text-secondary); opacity: 1; }
+.ct-guide-field :is(input, select):focus-visible, .ct-column-picker :focus-visible {
+  outline: 2px solid var(--accent-light);
+  outline-offset: 2px;
+}
+.ct-explorer { min-width: 0; }
+.ct-explorer [hidden] { display: none; }
+.ct-column-picker { margin: 1.15rem 0; border-bottom: 1px solid var(--panel-edge); }
+.ct-column-picker > summary { padding: .7rem 0; cursor: pointer; color: var(--accent-light); font-weight: 600; }
+.ct-column-picker > div { padding-bottom: 1rem; }
+.ct-column-picker label { display: inline-flex; align-items: center; gap: .55rem; margin: 0; min-height: 2.25rem; }
+.ct-column-picker input { width: 1.1rem; height: 1.1rem; accent-color: var(--accent-light); }
+.ct-explorer .ct-table-scroll { max-height: 70vh; overflow: auto; }
+.ct-explorer table th:last-child { padding-inline: 1rem; }
+.ct-explorer .ct-table-scroll button[aria-haspopup] { border-color: transparent; padding: .25rem .5rem; }
+.ct-record-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(100vw, 30rem);
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: var(--panel-padding);
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--panel-edge);
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.ct-record-drawer::backdrop { background: var(--overlay); }
+.ct-record-bar { justify-content: space-between; align-items: center; }
+.ct-record-bar :is(h2,h3) { font-size: 1.25rem; margin: 0; }
+.ct-record-drawer dl { margin: 1.5rem 0; }
+.ct-record-drawer dt { color: var(--text-secondary); font-size: .85rem; }
+.ct-record-drawer dd { margin: 0 0 1rem; padding: .2rem 0 .8rem; border-bottom: 1px solid var(--panel-edge); }
+@media (max-width: 32rem) {
+  .ct-guide-tools .ct-guide-field:has(input[type="search"]) { flex-basis: 100%; }
+  .ct-guide-tools > button { flex: 1 1 7rem; }
+}
+
+/* Opt in on the container passed to TrendChart, Heatmap or DataTable. */
+.ct-data-compact { container: ct-data / inline-size; min-width: 0; }
+.ct-data-compact .ct-trend {
+  padding: var(--panel-padding);
+  background: var(--surface);
+  border: 1px solid var(--panel-edge);
+  border-radius: var(--panel-radius);
+}
+.ct-data-compact .ct-trend { margin: 0; }
+.ct-data-compact .ct-trend .ct-chart-cap { margin-top: .6rem; color: var(--text-secondary); }
+.ct-data-compact .ct-trend figcaption { padding-bottom: .45rem; }
+.ct-data-compact .ct-trend figcaption strong { font-size: 1.15rem; letter-spacing: -.02em; font-weight: 650; }
+.ct-data-compact .ct-trend figcaption span { font-size: .81rem; }
+.ct-data-compact .ct-table .ct-table-scroll { scrollbar-color: var(--border-light) transparent; }
+.ct-data-compact .ct-heatmap .ct-legend { margin-bottom: 1rem; }
+.ct-data-compact .ct-heatmap :is(td,th) { padding: .85rem .5rem; }
+.ct-data-compact .ct-data-table caption { font-size: .86rem; color: var(--text-secondary); }
+.ct-data-compact .ct-data-table :is(td,th) { font-size: .83rem; }
+.ct-data-compact .ct-data-table td { padding: .6rem .7rem; }
+.ct-data-compact .ct-data-table .ct-pager { gap: .25rem; }
+.ct-data-compact .ct-data-table .ct-pager button { padding-inline: .7rem; }
+.ct-data-compact .ct-data-table .ct-pager span { font-size: .76rem; }
+@container ct-data (max-width: 30rem) {
+  .ct-data-compact .ct-heatmap :is(td,th) { font-size: .75rem; padding-inline: .19rem; }
+  .ct-data-compact .ct-heatmap tr > th:first-child { min-width: 5.8rem; }
+  .ct-data-compact .ct-data-table :is(th,td) { font-size: .77rem; }
+  .ct-data-compact .ct-data-table td { padding-inline: .4rem; }
+}
+@media print {
+  .ct-data-print .ct-table :is(th,td,table) { color: var(--corrupted-black); background: transparent; }
+  :is(.ct-data-print, .ct-data-compact) .ct-trend { break-inside: avoid; }
+}

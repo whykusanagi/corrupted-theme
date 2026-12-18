@@ -1,0 +1,98 @@
+/* Keep artwork independent of its control panel and the site navigation. */
+.studio-header, .studio.stage, .studio.wrap {
+  width: var(--measure);
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 0;
+}
+.studio-header { padding: clamp(1.75rem, 3.5vw, 3rem) 0 1.65rem; }
+.studio-header h1 {
+  margin: .2em 0 0;
+  font-size: clamp(2rem, 4.2vw, 3.35rem);
+  letter-spacing: -.045em;
+}
+.studio > *, .studio .row, .studio .pair { min-width: 0; }
+.studio .panel, .studio-tools, .mode-tag {
+  padding: 1.25rem;
+  background: var(--panel-glass);
+  border: 1px solid var(--panel-edge);
+  border-radius: var(--panel-radius);
+  box-shadow: var(--shadow-panel);
+  backdrop-filter: blur(14px);
+  overflow-wrap: anywhere;
+}
+.studio .panel { display: flex; flex-direction: column; gap: .9rem; }
+.studio .panel h3, .controls-panel h1, .mode-tag {
+  font: 600 .8rem/1.5 var(--font-mono);
+  color: var(--accent-light);
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: .09em;
+}
+.studio .panel p { margin: 0; line-height: 1.55; font-size: .92rem; color: var(--text-secondary); }
+.studio .panel .row { margin: 0; }
+.studio .panel .btn { font-size: .9rem; padding-inline: .85rem; }
+.studio .panel :is(.meter, .meta, .f, .seed, .recipes, .dossier), .studio .card h3 {
+  font: .82rem/1.5 var(--font-mono);
+}
+.studio .panel input[type="range"] { accent-color: var(--accent-light); }
+.studio .graph-card, .studio .globe-card { min-width: 0; min-height: min(380px, 82vw); }
+.studio :is(.legend, .hud, .stat, #wall) { font-family: var(--font-mono); }
+.studio .globe-card { width: 100%; }
+.studio .legend { font-size: .78rem; }
+.studio .card { padding: 0; }
+.studio .card canvas { max-width: 100%; }
+.studio #wall { width: min(100%, 42rem); }
+.studio #wall > div { overflow-wrap: anywhere; }
+.studio-tools.controls {
+  font-family: system-ui, sans-serif;
+  padding: .9rem;
+  gap: .55rem;
+  align-items: stretch;
+  max-width: min(100vw - 2rem, 18rem);
+  max-height: calc(100dvh - var(--navbar-h) - 2.5rem);
+  overflow-y: auto;
+}
+.studio-tools h1 { font-size: 1.2rem; margin: 0 0 .4rem; align-self: center; }
+.studio-tools .btn { font-size: .9rem; padding-inline: .8rem; }
+.studio-tools .btn:is([data-fx], [data-t], [data-palette], [id^="preset-"]):not(.active) {
+  background: var(--surface);
+  border-color: var(--border-light);
+  color: var(--text);
+}
+.studio-tools .btn:is([data-fx], [data-t], [data-palette], [id^="preset-"]):hover {
+  border-color: var(--accent-light);
+}
+.studio-tools label { color: var(--text-secondary); line-height: 1.5; }
+.studio-tools select { font-size: .9rem; }
+.controls-panel .control-row input[type="range"] { min-width: 0; }
+.controls-panel .hue-toggle button { min-height: var(--control-height); color: var(--text-secondary); }
+.controls-panel .hue-toggle button.active, .studio-tools .btn.active {
+  background: var(--selection-fill);
+  color: var(--accent-light);
+  border-color: var(--selection-edge);
+}
+.mode-tag { padding: .7rem 1rem; }
+.spacer { text-align: center; padding-inline: 1rem; }
+.card-x, .hero-copy, .decode-line { overflow-wrap: anywhere; }
+@media (max-width: 768px) {
+  .studio-tools.controls {
+    flex-flow: row wrap;
+    align-items: center;
+    padding: .65rem;
+    max-width: calc(100vw - 2rem);
+    max-height: 43dvh;
+  }
+  main .studio-tools.controls { max-height: none; }
+  .studio-tools h1 { width: 100%; margin: 0; }
+  .studio-tools .btn { flex: 1 1 8rem; font-size: .8rem; padding-inline: .55rem; }
+  .studio-tools.controls + .hint, #status { max-width: calc(100vw - 2rem); overflow-wrap: anywhere; }
+  .studio .pair { grid-template-columns: minmax(0, 1fr); }
+  .studio #wall { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .controls-panel .control-row { flex-wrap: wrap; gap: .5rem; }
+  .controls-panel .control-row label { width: 100%; }
+  .controls-panel { min-width: 0; max-width: 100%; }
+}
+@media (forced-colors: active) {
+  .studio-tools .btn.active { outline: 2px solid Highlight; }
+}

@@ -17,6 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { isInsideRoot } from '../../scripts/static-server.js';
 import { httpErrors } from '../../src/core/http-errors.js';
 import { renderErrorPage } from '../../scripts/generate-error-pages.js';
+import { navPages } from '../../scripts/sync-nav.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -32,6 +33,7 @@ test('the build produces every artifact the CDN serves', () => {
   // This list is the CDN's contract. Removing an entry is a breaking change for
   // no-build consumers and belongs in a major version with a migration note.
   const CDN_ARTIFACTS = [
+    'game-guide.global.js',
     'clipboard-helpers.global.js',
     'corrupted-text.global.js',
     'llms.txt',
@@ -75,24 +77,52 @@ test('isInsideRoot rejects a sibling that merely shares the root prefix', () => 
   assert.equal(isInsideRoot('/etc/passwd', '/srv/site'), false);
 });
 
+test('the npm guide uses real package exports and avoids unavailable dist paths', () => {
+  const guide = readFileSync(path.join(ROOT, 'docs/platforms/NPM_PACKAGE.md'), 'utf8');
+  const pkg = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+  assert.doesNotMatch(guide, /@whykusanagi\/corrupted-theme(?:@[^/\s]+)?\/dist\//);
+  const imports = [...guide.matchAll(/(?:import|from)\s+['"]@whykusanagi\/corrupted-theme([^'"]*)['"]/g)];
+  assert.ok(imports.length);
+  for (const [, suffix] of imports) assert.ok(pkg.exports['.' + suffix], 'Unknown export ' + suffix);
+});
+
 test('the tarball carries package files only — no container, shell or dev strays', () => {
   const out = execFileSync('npm', ['pack', '--dry-run', '--json'], {
     cwd: ROOT, encoding: 'utf8', maxBuffer: 1e8, stdio: ['ignore', 'pipe', 'ignore']
   });
   const files = JSON.parse(out)[0].files.map((f) => f.path);
   assert.ok(files.length > 50, `expected a populated tarball, got ${files.length} entries`);
+  for (const module of ['_view', 'page-header', 'responsive-nav', 'data-table', 'trend-chart', 'heatmap']) {
+    assert.ok(files.includes(`src/lib/${module}.js`), 'Missing module ' + module);
+  }
+  for (const file of [...navPages(), 'examples/assets/docs.js', 'examples/assets/docs.css', 'examples/assets/docs-panel.css',
+    'src/css/data-views.css', 'src/css/editorial.css',
+    'examples/assets/catalog.css', 'examples/assets/home.css', 'examples/assets/home.js', 'examples/assets/guide-data.js', 'examples/assets/guide.js',
+    'examples/assets/game-palettes.css', 'examples/assets/game-palettes.js',
+    'src/lib/_game-palette.js', 'src/data/game-palettes.json', 'src/data/game-palettes.data.js',
+    'examples/assets/explorer.js', 'examples/assets/guide.css', 'examples/assets/sentinels.svg', 'examples/assets/celeste-avatar.png',
+    'src/css/game-guide.css', 'src/lib/game-guide.js', 'src/lib/data-explorer.js', 'examples/assets/studio.css',
+    'examples/assets/library.js', 'src/css/page-header.css', 'examples/assets/page-header.js',
+    'examples/assets/mark.svg', 'examples/assets/buttons.js',
+    'examples/assets/gallery.js', 'examples/assets/gallery-data.js', 'examples/assets/gallery.css',
+    'examples/assets/report-data.js', 'examples/assets/report.css', 'examples/assets/site-nav.js']) {
+    assert.ok(files.includes(file), 'Missing consumer asset ' + file);
+  }
+
+  const theme = readFileSync(path.join(ROOT, 'dist/theme.min.css'), 'utf8');
+  assert.match(theme, /\.ct-page-header::?after\s*\{[^}]*data:image\/svg\+xml/);
+  assert.doesNotMatch(theme, /orbit\.svg/);
 
   const shell = files.filter((f) => f.endsWith('.sh'));
   assert.deepEqual(shell, [], `shell scripts must not ship: ${shell.join(', ')}`);
 
-  // The tarball root is documentation and manifests. Anything else there has
-  // twice turned out to belong to another repository.
+  // The Home link in every example points to this one landing page.
   const strays = files.filter(
-    (f) => !f.includes('/') && !/\.(md|json)$/i.test(f) && f !== 'LICENSE'
+    (f) => !f.includes('/') && !/\.(md|json)$/i.test(f) && !['LICENSE', 'index.html'].includes(f)
   );
   assert.deepEqual(strays, [], `unexpected root-level files: ${strays.join(', ')}`);
 
-  for (const dir of ['tests/', 'scripts/', 'docs/planning/']) {
+  for (const dir of ['tests/', 'scripts/', 'docs/planning/', 'docs/specs/', 'docs/governance/']) {
     const leaked = files.filter((f) => f.startsWith(dir));
     assert.deepEqual(leaked, [], `${dir} must not ship: ${leaked.join(', ')}`);
   }

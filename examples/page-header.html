@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="assets/mark.svg">
+  <title>Page header · Corrupted Theme</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" integrity="sha384-blOohCVdhjmtROpu8+CfTnUWham9nkX7P7OZQMst+RUnhtoY/9qemFAkIKOYxDI3" crossorigin="anonymous">
+<link rel="stylesheet" href="../src/css/theme.css">
+  <link rel="stylesheet" href="../src/css/abyssal-seal.css">
+  <link rel="stylesheet" href="assets/catalog.css">
+  <style>
+    .header-editor { padding-block: 2.5rem; }
+    .header-editor form {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+      gap: 1.25rem 2rem;
+    }
+    .header-editor form > * { min-width: 0; }
+    .header-editor form > :is(.sample-actions, .description) { grid-column: 1/-1; }
+    .header-editor label:not(.form-switch) { display: grid; gap: .35rem; font-size: .94rem; }
+    .header-editor [hidden] { display: none; }
+    .header-options { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+    .header-editor .header-options { grid-column: 1/-1; }
+    .header-options label, .header-options input { min-width: 0; }
+    .header-editor select { min-width: 0; width: 100%; }
+    .header-editor textarea { min-height: 6rem; }
+    .header-editor .sample-grid { grid-template-columns: minmax(0, 1fr); margin-top: 1.35rem; }
+    .header-editor .sample-head { margin-bottom: 1rem; }
+    .header-editor output { display: block; margin-block: .5rem; font-size: .875rem; color: var(--text-secondary); }
+    @media (max-width: 780px) { .header-editor form { grid-template-columns: minmax(0, 1fr); } }
+  </style>
+  <link rel="stylesheet" href="assets/usage.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-content" data-ct-nav data-ct-site>
+      <a href="../index.html" class="navbar-logo">
+        <i class="fas fa-palette"></i> Corrupted Theme
+      </a>
+      <button type="button" class="navbar-toggle">Menu</button>
+      <ul class="navbar-links">
+        <li><a href="../index.html"><i class="fas fa-home"></i> Home</a></li>
+        <li class="has-submenu">
+          <a href="showcase-complete.html" class="active">
+            <i class="fas fa-cube"></i> Components
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="showcase-complete.html"><i class="fas fa-layer-group"></i> All Components</a>
+            <a href="page-header.html" class="active" aria-current="page"><i class="fas fa-heading"></i> Page header</a>
+            <a href="button.html"><i class="fas fa-hand-pointer"></i> Buttons</a>
+            <a href="card.html"><i class="fas fa-clone"></i> Cards</a>
+            <a href="form.html"><i class="fas fa-pen-to-square"></i> Forms</a>
+            <a href="layout.html"><i class="fas fa-columns"></i> Layouts</a>
+            <a href="responsive-nav.html"><i class="fas fa-bars"></i> Responsive navigation</a>
+            <a href="interactive-components.html"><i class="fas fa-sliders"></i> Interactive controls</a>
+            <a href="controls.html"><i class="fas fa-sliders"></i> Control groups</a>
+            <a href="api-docs.html"><i class="fas fa-code"></i> API documentation</a>
+          </div>
+        </li>
+        <li class="has-submenu">
+          <a href="extensions-showcase.html">
+            <i class="fas fa-puzzle-piece"></i> Extensions
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="extensions-showcase.html"><i class="fas fa-layer-group"></i> All Extensions</a>
+            <a href="gallery.html"><i class="fas fa-images"></i> Gallery</a>
+            <a href="lightbox.html"><i class="fas fa-expand"></i> Lightbox</a>
+            <a href="nsfw-blur.html"><i class="fas fa-eye-slash"></i> NSFW Content Blur</a>
+            <a href="social-links.html"><i class="fas fa-share-alt"></i> Social links</a>
+            <a href="countdown.html"><i class="fas fa-hourglass-half"></i> Countdown</a>
+            <a href="basic/multi-gallery.html"><i class="fas fa-images"></i> Multiple galleries</a>
+            <a href="components/showcase.html"><i class="fas fa-th-large"></i> Widgets</a>
+            <a href="http-errors.html"><i class="fas fa-triangle-exclamation"></i> HTTP Error Pages</a>
+            <a href="components/utilities.html"><i class="fas fa-wrench"></i> Utilities</a>
+          </div>
+        </li>
+        <li class="has-submenu">
+          <a href="data.html">
+            <i class="fas fa-chart-line"></i> Data
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="data.html"><i class="fas fa-layer-group"></i> All Data</a>
+            <a href="component-gallery.html"><i class="fas fa-layer-group"></i> Component gallery</a>
+            <a href="data-table.html"><i class="fas fa-table"></i> Data table</a>
+            <a href="trend-chart.html"><i class="fas fa-chart-line"></i> Trend chart</a>
+            <a href="heatmap.html"><i class="fas fa-border-all"></i> Heatmap</a>
+            <a href="data-explorer.html"><i class="fas fa-table-list"></i> Data explorer</a>
+            <a href="analytics-dashboard.html"><i class="fas fa-chart-pie"></i> Analytics dashboard</a>
+            <a href="analytical-article.html"><i class="fas fa-newspaper"></i> Report article</a>
+            <a href="editorial.html"><i class="fas fa-paragraph"></i> Editorial elements</a>
+            <a href="corrupted-graph.html"><i class="fas fa-circle-nodes"></i> Network graph</a>
+          </div>
+        </li>
+        <li class="has-submenu">
+          <a href="games.html">
+            <i class="fas fa-gamepad"></i> Games
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="games.html"><i class="fas fa-layer-group"></i> All Games</a>
+            <a href="game-guide.html"><i class="fas fa-gamepad"></i> Game guide presets</a>
+            <a href="game-palettes.html"><i class="fas fa-gem"></i> Rarity & elements</a>
+            <a href="nikke-team-builder.html"><i class="fas fa-users"></i> Team builder</a>
+          </div>
+        </li>
+        <li class="has-submenu">
+          <a href="effects.html">
+            <i class="fas fa-wand-magic-sparkles"></i> Effects
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="effects.html"><i class="fas fa-layer-group"></i> All Effects</a>
+            <a href="abyssal-seal.html"><i class="fas fa-stamp"></i> Abyssal seal</a>
+            <a href="corrupted-mandala.html"><i class="fas fa-dharmachakra"></i> Mandala</a>
+            <a href="corrupted-flares.html"><i class="fas fa-sun"></i> Flares</a>
+            <a href="text-effects.html"><i class="fas fa-language"></i> Text effects</a>
+            <a href="basic/corrupted-text.html"><i class="fas fa-terminal"></i> Character corruption</a>
+            <a href="basic/typing-animation.html"><i class="fas fa-keyboard"></i> Typing animation</a>
+            <a href="advanced/decrypt-reveal.html"><i class="fas fa-unlock"></i> Decrypt reveal</a>
+            <a href="advanced/glsl-vortex.html"><i class="fas fa-hurricane"></i> GLSL vortex</a>
+            <a href="advanced/particles-bg.html"><i class="fas fa-atom"></i> Particle field</a>
+          </div>
+        </li>
+        <li class="has-submenu">
+          <a href="stream.html">
+            <i class="fas fa-broadcast-tower"></i> Stream
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="stream.html"><i class="fas fa-layer-group"></i> All Stream & Video</a>
+            <a href="stream-overlays.html"><i class="fas fa-broadcast-tower"></i> Stream overlays</a>
+            <a href="animations.html"><i class="fas fa-film"></i> Animation gallery</a>
+            <a href="animation-blocks/index.html"><i class="fas fa-cubes"></i> Animation blocks</a>
+            <a href="corrupted-timeline.html"><i class="fas fa-stream"></i> Timeline</a>
+            <a href="canvas-seek.html"><i class="fas fa-clock-rotate-left"></i> Deterministic frames</a>
+            <a href="transitions.html"><i class="fas fa-shuffle"></i> Canvas transitions</a>
+            <a href="advanced/crt-effects.html"><i class="fas fa-tv"></i> CRT effects</a>
+            <a href="audio-spectrum.html"><i class="fas fa-wave-square"></i> Audio spectrum</a>
+            <a href="lipsync.html"><i class="fas fa-microphone-lines"></i> Lip sync</a>
+          </div>
+        </li>
+        <li><a href="docs.html#page-header"><i class="fas fa-book"></i> Docs</a></li>
+      </ul>
+    </div>
+    <script type="module" src="assets/site-nav.js"></script>
+  </nav>
+
+  <header id="preview">
+    <div class="ct-page-header">
+      <div class="ct-header-content">
+        <div class="ct-header-kicker">Corrupted Theme / Components</div>
+        <h1 class="ct-header-title">Page <em>header</em></h1>
+        <p class="ct-header-description">Choose artwork, edit the text and copy the matching code into your project.</p>
+      </div>
+    </div>
+  </header>
+  <main class="showcase header-editor">
+    <h2>Customize the header</h2>
+    <p>Load the theme once. Use the HTML on a static page or the module to update a header in your app.</p>
+    <div class="sample-grid">
+      <form id="settings" autocomplete="off">
+        <label>Artwork
+          <select name="artwork">
+            <option value="orbit">Orbit · default</option>
+            <option value="seal">Abyssal Seal</option>
+            <option value="image">Custom image</option>
+            <option value="none">None</option>
+          </select>
+        </label>
+        <label>Label<input name="kicker" value="Corrupted Theme / Components"></label>
+        <div id="seal-options" class="header-options" hidden>
+          <label>Seal palette
+            <select name="palette">
+              <option value="abyss">Abyss</option>
+              <option value="gold">Gold</option>
+              <option value="crimson">Crimson</option>
+              <option value="ink">Ink</option>
+              <option value="gilt">Gilt</option>
+            </select>
+          </label>
+          <label>Motion
+            <select name="motion">
+              <option value="auto">Automatic</option>
+              <option value="still">Still</option>
+              <option value="animated">Animated</option>
+            </select>
+          </label>
+        </div>
+        <div id="image-options" class="header-options" hidden>
+          <label>Image path<input name="image" value="/examples/assets/celeste-avatar.png"></label>
+          <label>Alternative text<input name="alt" value="Celeste"></label>
+        </div>
+        <label>Heading<input name="title" value="Page" required></label>
+        <label>Highlighted words<input name="accent" value="header"></label>
+        <label class="description">Description<textarea name="description">Choose artwork, edit the text and copy the matching code into your project.</textarea></label>
+        <div class="sample-actions">
+          <button type="reset" class="btn secondary">Reset header</button>
+          <a class="link" href="component-gallery.html">See the seal in the gallery ↗</a>
+        </div>
+      </form>
+      <details class="usage">
+        <summary>Usage</summary>
+        <div class="sample-head">
+          <div class="btn-group" role="group" aria-label="Code format">
+            <button class="btn" type="button" aria-pressed="true">HTML</button>
+            <button class="btn" type="button" aria-pressed="false">JavaScript</button>
+          </div>
+          <button type="button" class="btn" id="copy">Copy code</button>
+        </div>
+        <pre class="glass-code" id="snippet" tabindex="0"></pre>
+        <output id="status"></output>
+        <p id="instructions"></p>
+        <p>Use <code>header.actions</code> for links and <code>header.visual</code> for custom artwork. Both slots keep their contents when you update the title.</p>
+        <a class="link" href="docs.html#custom-header-artwork">Seal and image recipes</a> ·
+        <a class="link" href="docs.html#page-header">Component reference</a>
+      </details>
+    </div>
+  </main>
+  <script type="module" src="assets/page-header.js"></script>
+</body>
+</html>

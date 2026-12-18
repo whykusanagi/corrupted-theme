@@ -5,6 +5,7 @@
  */
 
 import http from 'http';
+import { SECURITY_HEADERS } from '../worker/headers.js';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -60,35 +61,29 @@ function serveError(code, res) {
   });
 }
 
+export function isPreviewFile(relativePath, separator = path.sep) {
+  const relative = relativePath.split(separator).join('/');
+  // Match only public preview files, including on case-insensitive volumes.
+  return /^(?:index\.html$|README\.md$|(?:examples|errors|src|dist|docs)\/)/.test(relative) &&
+    !relative.split('/').some(part => part.startsWith('.')) &&
+    !/^docs\/(?:plans|planning|governance|specs|rfcs)(?:\/|$)/i.test(relative) &&
+    !/^docs\/(?:capabilities|llm_providers|personality|routing|implementation_notes|implementation_validation)\.md$/i.test(relative) &&
+    /\.(?:html|css|js|json|png|mp3|jpe?g|gif|svg|webm|mp4|webp|ico|txt|md)$/i.test(relative);
+}
+
 function serveFile(filePath, res) {
-  const fullPath = path.join(ROOT_DIR, filePath);
-
-  // Security: prevent directory traversal
-  if (!isInsideRoot(fullPath, ROOT_DIR)) {
-    res.writeHead(403);
-    res.end('Forbidden');
-    return;
+  const name = filePath.endsWith('/') || !filePath ? filePath + 'index.html' : filePath;
+  const fullPath = path.resolve(ROOT_DIR, name);
+  if (!isInsideRoot(fullPath, ROOT_DIR) || !isPreviewFile(path.relative(ROOT_DIR, fullPath))) {
+    return serveError(404, res);
   }
-
-  fs.stat(fullPath, (err, stats) => {
-    if (err || !stats.isFile()) {
-      // Try index.html for directories
-      if (filePath.endsWith('/') || filePath === '') {
-        const indexPath = path.join(fullPath, 'index.html');
-        fs.stat(indexPath, (err2, stats2) => {
-          if (err2 || !stats2.isFile()) {
-            serveError(404, res);
-          } else {
-            serveFileContent(indexPath, res);
-          }
-        });
-      } else {
-        serveError(404, res);
-      }
-      return;
-    }
-
-    serveFileContent(fullPath, res);
+  // A symlink under a public directory must not expose another file.
+  fs.realpath(fullPath, (err, real) => {
+    if (err || real !== fullPath) return serveError(404, res);
+    fs.stat(real, (error, stats) => {
+      if (error || !stats.isFile()) return serveError(404, res);
+      serveFileContent(real, res);
+    });
   });
 }
 
@@ -111,9 +106,16 @@ function serveFileContent(filePath, res) {
 }
 
 const server = http.createServer((req, res) => {
-  // Parse URL
-  const url = new URL(req.url, `http://${req.headers.host}`);
-  let filePath = url.pathname;
+  for (const [name, value] of Object.entries(SECURITY_HEADERS)) res.setHeader(name, value);
+  // Request targets and Host are untrusted, even in local previews.
+  let filePath;
+  try {
+    filePath = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+    if (filePath.includes('\0')) throw new URIError();
+  } catch {
+    res.writeHead(400);
+    return res.end('Bad request');
+  }
 
   // Serve the root landing page at / so relative navigation resolves from
   // the same location as its canonical navbar and live site.

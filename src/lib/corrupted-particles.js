@@ -25,13 +25,10 @@ export class CorruptedParticles {
     this.canvas = canvas;
     this.ctx    = canvas.getContext('2d');
 
-    // Deprecation shim: includeLewd → nsfw (removed in 0.3.0)
+    // Deprecation shim: includeLewd → nsfw
     if (options.includeLewd !== undefined) {
       if (!CorruptedParticles._warnedIncludeLewd) {
-        console.warn(
-          "CorruptedParticles: 'includeLewd' is deprecated. Use 'nsfw' instead. " +
-          "Aliased automatically; will be removed in 0.3.0."
-        );
+        console.warn("CorruptedParticles: 'includeLewd' is deprecated. Use 'nsfw' instead.");
         CorruptedParticles._warnedIncludeLewd = true;
       }
       options.nsfw = options.includeLewd;

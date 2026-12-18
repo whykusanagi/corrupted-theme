@@ -227,7 +227,7 @@ export class DecryptReveal {
   }
 
   /**
-   * @deprecated Use stop() instead. Slated for removal in 0.3.x.
+   * @deprecated Use stop() instead.
    */
   cleanupAll() {
     return this.stop();

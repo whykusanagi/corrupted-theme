@@ -106,17 +106,20 @@ breaks callers.
 2. They never replace a theme colour in a composition.
 3. A layout must still read as on-theme with every element badge removed.
 
-Rarity/tier/burst palettes beyond the five elements stay downstream and are
-deliberately absent from `colors.json` — but see the rank scale below: the
-*shape* of an ordered scale does ship, without any one game's values.
+### Game palettes (0.4.0 preview)
+
+Game grades have stable colors across characters, equipment, crafting and
+inventory. A site selects a subset of labels and an independent element
+palette. The NIKKE element values above remain unchanged. Only the game data
+module owns the additional swatches in `src/data/game-palettes.json`. Every
+grade and element has a visible text label. See [Game palettes](docs/COMPONENTS_REFERENCE.md#game-palettes).
 
 ### Rank Scale (ordered data)
 
 `editorial.css` ships one ordered six-step scale — `--ct-rank-0` … `--ct-rank-5`
 and a matching `-ink` for each — behind a single primitive,
-`.ct-rank[data-rank="0…5"]`. A tier list, a grade, a rarity and a ranked badge
-are the same shape, so they get one implementation and each site maps its own
-values onto steps in data.
+`.ct-rank[data-rank="0…5"]`. Editorial tier lists and ranked badges map their
+values onto the six existing steps. Game guides use the fixed grade colors above.
 
 Two maps ship, selected by a class on any ancestor:
 
@@ -140,8 +143,8 @@ Three rules follow:
    which keep their own separate exception.
 2. A step's meaning lives in its text and its position, never in its colour
    alone, and every ink meets AA against its own 15% background.
-3. Game-specific rarity, burst and tier *values* still stay downstream. A site
-   maps them onto steps; it does not add a step.
+3. Editorial rank remains a six-step scale. Extending a game's grades leaves
+   those steps and both rank palettes unchanged.
 
 ### Enforcement
 

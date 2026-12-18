@@ -1,6 +1,6 @@
 // src/lib/crt-effects.js
 // CRT post-processing effects — scanlines, chromatic aberration, flicker, vignette, pixel distortion
-// Part of @whykusanagi/corrupted-theme (0.2.0)
+// Part of @whykusanagi/corrupted-theme since 0.2.0
 //
 // API:
 //   new CRTEffects(containerEl, options)

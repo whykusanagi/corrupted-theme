@@ -32,6 +32,9 @@ function navTargets() {
 }
 
 test('nav surfaces the current release\'s demos', () => {
+  const { version } = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+  assert.equal(RELEASE_DEMOS.version, version);
+  assert.ok(RELEASE_DEMOS.pages.length > 0);
   const targets = navTargets();
   for (const page of RELEASE_DEMOS.pages) {
     assert.ok(targets.includes(page),
@@ -98,5 +101,55 @@ test('nav labels are identical across pages (structure never varies)', () => {
   const reference = labels(renderNav('index.html'));
   for (const page of navPages()) {
     assert.deepEqual(labels(renderNav(page)), reference, `${page}: label set differs`);
+  }
+});
+
+test('both directories list every demo once as static links and match the catalog', async () => {
+  const { renderCatalog } = await import('../../scripts/example-catalog.js');
+  const expected = navPages().filter(page => !['index.html', 'examples/index.html'].includes(page));
+  for (const [page, prefix] of [['index.html', 'examples/'], ['examples/index.html', '']]) {
+    const html = readFileSync(path.join(ROOT, page), 'utf8');
+    const catalog = renderCatalog(prefix, RELEASE_DEMOS);
+    assert.ok(html.includes(catalog), page + ' needs nav:sync');
+    const links = [...catalog.matchAll(/href="([^"]+)" class="quick-link"/g)]
+      .map(([, href]) => path.posix.join(path.posix.dirname(page), href));
+    assert.deepEqual(links.sort(), expected);
+    for (const category of new Set([...catalog.matchAll(/data-category="([^"]+)"/g)].map(m => m[1]))) {
+      assert.ok(catalog.includes('data-filter="' + category + '"'), category);
+    }
+  }
+});
+
+test('shared directory links and section anchors never mark multiple pages as current', () => {
+  for (const page of navPages()) {
+    const nav = renderNav(page);
+    const current = [...nav.matchAll(/href="([^"]+)" class="active" aria-current="page"/g)];
+    assert.ok(current.length <= 1, page);
+    if (current.length) {
+      assert.equal(path.posix.join(path.posix.dirname(page), current[0][1]), page);
+    }
+    if (page === 'examples/index.html') assert.doesNotMatch(nav, /class="active"/);
+  }
+});
+
+test('each category starts with All, jumps locally and links to every detail page', () => {
+  for (const { target, submenu, pages } of NAV.filter(item => item.submenu)) {
+    assert.equal(submenu[0].target, target);
+    assert.match(submenu[0].label, /^All /);
+    const main = readFileSync(path.join(ROOT, target), 'utf8').split('<main')[1];
+    // A widget mounted on the section ID can replace the section, including Usage.
+    const ids = [...main.matchAll(/<[a-z][^>]*?\sid="([^"]+)"/gi)].map(m => m[1]);
+    assert.equal(new Set(ids).size, ids.length, target + ' reuses an ID');
+    const jumpBar = main.match(/<nav class="catalog-jumps"[^>]*>([\s\S]+?)<\/nav>/)[1];
+    const jumps = [...jumpBar.matchAll(/href="([^"]+)"/g)].map(m => m[1]);
+    const sections = [...main.matchAll(/<section class="overview-(?:sample|more)[^"]*" id="([^"]+)"/g)];
+    assert.deepEqual(jumps, sections.map(m => '#' + m[1]), target);
+    const destinations = [...main.matchAll(/<a class="link" href="([^"]+)" aria-label="Explore /g)]
+      .map(m => 'examples/' + m[1]);
+    assert.equal(destinations.length, sections.filter(m => m[1] !== 'more').length, target);
+    for (const item of submenu.slice(1)) assert.ok(destinations.includes(item.target), item.target);
+    for (const page of pages.slice(1)) {
+      assert.ok(main.includes('href="' + path.posix.relative('examples', page) + '"'), page);
+    }
   }
 });

@@ -3,32 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="assets/mark.svg">
   <title>Layout Patterns - Corrupted Theme</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" integrity="sha384-blOohCVdhjmtROpu8+CfTnUWham9nkX7P7OZQMst+RUnhtoY/9qemFAkIKOYxDI3" crossorigin="anonymous">
   <link rel="stylesheet" href="../src/css/theme.css">
   <style>
-    .container {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: var(--spacing-lg);
-    }
-
-    .section {
-      margin-bottom: var(--spacing-2xl);
-    }
-
-    .section h2 {
-      color: var(--accent);
-      margin-bottom: var(--spacing-lg);
-      font-size: 1.5rem;
-      padding-bottom: var(--spacing-md);
-      border-bottom: 2px solid var(--border);
-    }
-
     .layout-demo {
       background: var(--glass);
       border: 2px dashed var(--border);
-      border-radius: var(--radius-lg);
+      border-radius: var(--panel-radius);
       padding: var(--spacing-lg);
       margin-bottom: var(--spacing-lg);
       min-height: 200px;
@@ -42,7 +25,7 @@
     .layout-box {
       background: var(--bg-secondary);
       border: 1px solid var(--border);
-      border-radius: var(--radius-md);
+      border-radius: var(--control-radius);
       padding: var(--spacing-lg);
       display: flex;
       align-items: center;
@@ -76,27 +59,13 @@
       gap: var(--spacing-lg);
     }
 
-    .hero-section {
-      background: var(--gradient-accent);
-      color: white;
-      padding: var(--spacing-2xl) var(--spacing-lg);
-      border-radius: var(--radius-lg);
-      text-align: center;
-      margin-bottom: var(--spacing-lg);
-    }
-
-    .hero-section h3 {
-      color: white;
-      margin-bottom: var(--spacing-md);
-    }
-
     .grid-info {
       font-size: 0.85rem;
       color: var(--text-secondary);
       margin-bottom: var(--spacing-lg);
       padding: var(--spacing-md);
       background: var(--bg-secondary);
-      border-radius: var(--radius-md);
+      border-radius: var(--control-radius);
       border-left: 3px solid var(--accent);
     }
 
@@ -106,20 +75,8 @@
       margin-top: var(--spacing-lg);
       padding: var(--spacing-md);
       background: var(--glass);
-      border-radius: var(--radius-md);
+      border-radius: var(--control-radius);
       border-left: 3px solid var(--color-info);
-    }
-
-    .code-block {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: var(--spacing-md);
-      margin-top: var(--spacing-md);
-      font-family: 'Courier New', monospace;
-      font-size: 0.875rem;
-      color: var(--text-secondary);
-      overflow-x: auto;
     }
 
     .flex-demo {
@@ -130,7 +87,7 @@
 
     .feature-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
       gap: var(--spacing-lg);
     }
 
@@ -166,14 +123,17 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="assets/catalog.css">
+  <link rel="stylesheet" href="assets/usage.css">
 </head>
 <body>
   <!-- Global Navigation -->
   <nav class="navbar">
-    <div class="navbar-content">
+    <div class="navbar-content" data-ct-nav data-ct-site>
       <a href="../index.html" class="navbar-logo">
         <i class="fas fa-palette"></i> Corrupted Theme
       </a>
+      <button type="button" class="navbar-toggle">Menu</button>
       <ul class="navbar-links">
         <li><a href="../index.html"><i class="fas fa-home"></i> Home</a></li>
         <li class="has-submenu">
@@ -183,15 +143,15 @@
           </a>
           <div class="submenu">
             <a href="showcase-complete.html"><i class="fas fa-layer-group"></i> All Components</a>
-            <a href="showcase-complete.html#glass"><i class="fas fa-square"></i> Glass</a>
+            <a href="page-header.html"><i class="fas fa-heading"></i> Page header</a>
             <a href="button.html"><i class="fas fa-hand-pointer"></i> Buttons</a>
             <a href="card.html"><i class="fas fa-clone"></i> Cards</a>
-            <a href="form.html"><i class="fas fa-edit"></i> Forms</a>
-            <a href="layout.html" class="active"><i class="fas fa-columns"></i> Layouts</a>
-            <a href="editorial.html"><i class="fas fa-newspaper"></i> Editorial & Data</a>
-            <a href="http-errors.html"><i class="fas fa-triangle-exclamation"></i> HTTP Error Pages</a>
-            <a href="components/showcase.html"><i class="fas fa-th-large"></i> Widgets</a>
-            <a href="showcase-complete.html#api-docs"><i class="fas fa-code"></i> API Docs</a>
+            <a href="form.html"><i class="fas fa-pen-to-square"></i> Forms</a>
+            <a href="layout.html" class="active" aria-current="page"><i class="fas fa-columns"></i> Layouts</a>
+            <a href="responsive-nav.html"><i class="fas fa-bars"></i> Responsive navigation</a>
+            <a href="interactive-components.html"><i class="fas fa-sliders"></i> Interactive controls</a>
+            <a href="controls.html"><i class="fas fa-sliders"></i> Control groups</a>
+            <a href="api-docs.html"><i class="fas fa-code"></i> API documentation</a>
           </div>
         </li>
         <li class="has-submenu">
@@ -200,60 +160,96 @@
             <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
           </a>
           <div class="submenu">
-            <a href="extensions-showcase.html"><i class="fas fa-list"></i> All Extensions</a>
-            <a href="extensions-showcase.html#gallery"><i class="fas fa-images"></i> Gallery</a>
-            <a href="extensions-showcase.html#lightbox"><i class="fas fa-expand"></i> Lightbox</a>
-            <a href="extensions-showcase.html#nsfw"><i class="fas fa-eye-slash"></i> NSFW Blur</a>
-            <a href="extensions-showcase.html#social"><i class="fas fa-share-alt"></i> Social Links</a>
-            <a href="extensions-showcase.html#countdown"><i class="fas fa-hourglass-half"></i> Countdown</a>
+            <a href="extensions-showcase.html"><i class="fas fa-layer-group"></i> All Extensions</a>
+            <a href="gallery.html"><i class="fas fa-images"></i> Gallery</a>
+            <a href="lightbox.html"><i class="fas fa-expand"></i> Lightbox</a>
+            <a href="nsfw-blur.html"><i class="fas fa-eye-slash"></i> NSFW Content Blur</a>
+            <a href="social-links.html"><i class="fas fa-share-alt"></i> Social links</a>
+            <a href="countdown.html"><i class="fas fa-hourglass-half"></i> Countdown</a>
+            <a href="basic/multi-gallery.html"><i class="fas fa-images"></i> Multiple galleries</a>
+            <a href="components/showcase.html"><i class="fas fa-th-large"></i> Widgets</a>
+            <a href="http-errors.html"><i class="fas fa-triangle-exclamation"></i> HTTP Error Pages</a>
+            <a href="components/utilities.html"><i class="fas fa-wrench"></i> Utilities</a>
           </div>
         </li>
         <li class="has-submenu">
-          <a href="index.html">
+          <a href="data.html">
+            <i class="fas fa-chart-line"></i> Data
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="data.html"><i class="fas fa-layer-group"></i> All Data</a>
+            <a href="component-gallery.html"><i class="fas fa-layer-group"></i> Component gallery</a>
+            <a href="data-table.html"><i class="fas fa-table"></i> Data table</a>
+            <a href="trend-chart.html"><i class="fas fa-chart-line"></i> Trend chart</a>
+            <a href="heatmap.html"><i class="fas fa-border-all"></i> Heatmap</a>
+            <a href="data-explorer.html"><i class="fas fa-table-list"></i> Data explorer</a>
+            <a href="analytics-dashboard.html"><i class="fas fa-chart-pie"></i> Analytics dashboard</a>
+            <a href="analytical-article.html"><i class="fas fa-newspaper"></i> Report article</a>
+            <a href="editorial.html"><i class="fas fa-paragraph"></i> Editorial elements</a>
+            <a href="corrupted-graph.html"><i class="fas fa-circle-nodes"></i> Network graph</a>
+          </div>
+        </li>
+        <li class="has-submenu">
+          <a href="games.html">
+            <i class="fas fa-gamepad"></i> Games
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="games.html"><i class="fas fa-layer-group"></i> All Games</a>
+            <a href="game-guide.html"><i class="fas fa-gamepad"></i> Game guide presets</a>
+            <a href="game-palettes.html"><i class="fas fa-gem"></i> Rarity & elements</a>
+            <a href="nikke-team-builder.html"><i class="fas fa-users"></i> Team builder</a>
+          </div>
+        </li>
+        <li class="has-submenu">
+          <a href="effects.html">
             <i class="fas fa-wand-magic-sparkles"></i> Effects
             <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
           </a>
           <div class="submenu">
-            <a href="corrupted-flares.html"><i class="fas fa-wand-magic-sparkles"></i> Corrupted Flares</a>
-            <a href="corrupted-flares-in-situ.html"><i class="fas fa-image"></i> Flares In Situ</a>
-            <a href="micro-gfx.html"><i class="fas fa-vector-square"></i> MicroGfx Posters</a>
-            <a href="corrupted-globe.html"><i class="fas fa-globe"></i> Corrupted Globe</a>
-            <a href="corrupted-graph.html"><i class="fas fa-circle-nodes"></i> Corrupted Graph</a>
-            <a href="corrupted-mandala.html"><i class="fas fa-dharmachakra"></i> Corrupted Mandala</a>
-            <a href="abyssal-seal.html"><i class="fas fa-stamp"></i> Abyssal Seal</a>
-            <a href="glitch-stagger-grid.html"><i class="fas fa-border-all"></i> Glitch Stagger Grid</a>
-            <a href="basic/corrupted-text.html"><i class="fas fa-terminal"></i> Character Corruption</a>
-            <a href="index.html"><i class="fas fa-ellipsis"></i> Browse all →</a>
+            <a href="effects.html"><i class="fas fa-layer-group"></i> All Effects</a>
+            <a href="abyssal-seal.html"><i class="fas fa-stamp"></i> Abyssal seal</a>
+            <a href="corrupted-mandala.html"><i class="fas fa-dharmachakra"></i> Mandala</a>
+            <a href="corrupted-flares.html"><i class="fas fa-sun"></i> Flares</a>
+            <a href="text-effects.html"><i class="fas fa-language"></i> Text effects</a>
+            <a href="basic/corrupted-text.html"><i class="fas fa-terminal"></i> Character corruption</a>
+            <a href="basic/typing-animation.html"><i class="fas fa-keyboard"></i> Typing animation</a>
+            <a href="advanced/decrypt-reveal.html"><i class="fas fa-unlock"></i> Decrypt reveal</a>
+            <a href="advanced/glsl-vortex.html"><i class="fas fa-hurricane"></i> GLSL vortex</a>
+            <a href="advanced/particles-bg.html"><i class="fas fa-atom"></i> Particle field</a>
           </div>
         </li>
         <li class="has-submenu">
-          <a href="stream-overlays.html">
-            <i class="fas fa-broadcast-tower"></i> Stream & Video
+          <a href="stream.html">
+            <i class="fas fa-broadcast-tower"></i> Stream
             <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
           </a>
           <div class="submenu">
-            <a href="stream-overlays.html"><i class="fas fa-broadcast-tower"></i> Stream Overlays</a>
-            <a href="canvas-seek.html"><i class="fas fa-clock-rotate-left"></i> Deterministic Frames</a>
-            <a href="transitions.html"><i class="fas fa-random"></i> Canvas Transitions</a>
-            <a href="animations.html"><i class="fas fa-th"></i> Animation Gallery</a>
-            <a href="animation-blocks/index.html"><i class="fas fa-film"></i> Animation Blocks</a>
-            <a href="corrupted-timeline.html"><i class="fas fa-stream"></i> Corrupted Timeline</a>
-            <a href="advanced/crt-effects.html"><i class="fas fa-tv"></i> CRT Effects</a>
-            <a href="audio-spectrum.html"><i class="fas fa-wave-square"></i> Audio Spectrum</a>
-            <a href="lipsync.html"><i class="fas fa-microphone-lines"></i> Lipsync</a>
-            <a href="index.html"><i class="fas fa-ellipsis"></i> Browse all →</a>
+            <a href="stream.html"><i class="fas fa-layer-group"></i> All Stream & Video</a>
+            <a href="stream-overlays.html"><i class="fas fa-broadcast-tower"></i> Stream overlays</a>
+            <a href="animations.html"><i class="fas fa-film"></i> Animation gallery</a>
+            <a href="animation-blocks/index.html"><i class="fas fa-cubes"></i> Animation blocks</a>
+            <a href="corrupted-timeline.html"><i class="fas fa-stream"></i> Timeline</a>
+            <a href="canvas-seek.html"><i class="fas fa-clock-rotate-left"></i> Deterministic frames</a>
+            <a href="transitions.html"><i class="fas fa-shuffle"></i> Canvas transitions</a>
+            <a href="advanced/crt-effects.html"><i class="fas fa-tv"></i> CRT effects</a>
+            <a href="audio-spectrum.html"><i class="fas fa-wave-square"></i> Audio spectrum</a>
+            <a href="lipsync.html"><i class="fas fa-microphone-lines"></i> Lip sync</a>
           </div>
         </li>
-        <li><a href="https://github.com/whykusanagi/corrupted-theme/blob/main/docs/COMPONENTS_REFERENCE.md"><i class="fas fa-book"></i> Docs</a></li>
+        <li><a href="docs.html#columns-and-grid"><i class="fas fa-book"></i> Docs</a></li>
       </ul>
     </div>
+    <script type="module" src="assets/site-nav.js"></script>
   </nav>
 
-  <div class="container">
-    <h1><i class="fas fa-th-large"></i> Layout Patterns</h1>
-    <p style="color: var(--text-secondary); margin-bottom: var(--spacing-2xl);">
-      Common layout patterns and grid systems for responsive page design.
-    </p>
+  <main class="container specimen">
+    <header class="specimen-head">
+      <div class="ct-header-kicker">Corrupted theme / Components</div>
+      <h1>Layout patterns</h1>
+      <p>Explore responsive grids, sidebars and flexible content layouts.</p>
+    </header>
 
     <!-- Grid Layouts -->
     <section id="grid" class="section">
@@ -304,7 +300,7 @@
         <div class="grid-info">
           Automatically fills columns - adapts to screen size
         </div>
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--spacing-lg);">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: var(--spacing-lg);">
           <div class="layout-box">Item</div>
           <div class="layout-box">Item</div>
           <div class="layout-box">Item</div>
@@ -314,8 +310,9 @@
         </div>
       </div>
 
-      <div class="code-block">
-/* Two column layout */
+      <details class="usage">
+        <summary>Usage</summary>
+        <pre><code>/* Two column layout */
 &lt;div style="display: grid; grid-template-columns: 2fr 1fr; gap: var(--spacing-lg);"&gt;
   &lt;div&gt;Main content&lt;/div&gt;
   &lt;div&gt;Sidebar&lt;/div&gt;
@@ -329,10 +326,10 @@
 &lt;/div&gt;
 
 /* Auto-responsive grid */
-&lt;div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--spacing-lg);"&gt;
+&lt;div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: var(--spacing-lg);"&gt;
   &lt;!-- Items automatically flow --&gt;
-&lt;/div&gt;
-      </div>
+&lt;/div&gt;</code></pre>
+      </details>
     </section>
 
     <!-- Flexbox Layouts -->
@@ -372,10 +369,9 @@
         <div class="grid-info">
           First item left, last item right, space between
         </div>
-        <div style="display: flex; justify-content: space-between; align-items: center; background: var(--glass); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: var(--spacing-lg); gap: var(--spacing-lg);">
-          <div class="layout-box" style="min-width: 150px;">Logo</div>
-          <div style="flex: 1;"></div>
-          <div class="layout-box" style="min-width: 150px;">User Menu</div>
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; background: var(--panel-glass); border: 1px solid var(--border); border-radius: var(--panel-radius); padding: var(--spacing-lg); gap: var(--spacing-lg);">
+          <div class="layout-box" style="flex: 1 1 9rem;">Logo</div>
+          <div class="layout-box" style="flex: 1 1 9rem;">User Menu</div>
         </div>
       </div>
 
@@ -385,13 +381,14 @@
         <div class="grid-info">
           Items centered both horizontally and vertically
         </div>
-        <div style="display: flex; justify-content: center; align-items: center; gap: var(--spacing-lg); background: var(--glass); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: var(--spacing-lg); min-height: 200px;">
+        <div style="display: flex; justify-content: center; align-items: center; gap: var(--spacing-lg); background: var(--glass); border: 1px solid var(--border); border-radius: var(--panel-radius); padding: var(--spacing-lg); min-height: 200px;">
           <div class="layout-box">Centered Content</div>
         </div>
       </div>
 
-      <div class="code-block">
-/* Horizontal row with wrapping */
+      <details class="usage">
+        <summary>Usage</summary>
+        <pre><code>/* Horizontal row with wrapping */
 &lt;div style="display: flex; gap: var(--spacing-lg); flex-wrap: wrap;"&gt;
   &lt;div style="flex: 1; min-width: 150px;"&gt;Item&lt;/div&gt;
   &lt;div style="flex: 1; min-width: 150px;"&gt;Item&lt;/div&gt;
@@ -412,8 +409,8 @@
 /* Centered */
 &lt;div style="display: flex; justify-content: center; align-items: center;"&gt;
   &lt;div&gt;Centered&lt;/div&gt;
-&lt;/div&gt;
-      </div>
+&lt;/div&gt;</code></pre>
+      </details>
     </section>
 
     <!-- Sidebar Layout -->
@@ -443,8 +440,9 @@
         </div>
       </div>
 
-      <div class="code-block">
-&lt;div style="display: grid; grid-template-columns: 1fr 300px; gap: var(--spacing-lg);"&gt;
+      <details class="usage">
+        <summary>Usage</summary>
+        <pre><code>&lt;div style="display: grid; grid-template-columns: 1fr 300px; gap: var(--spacing-lg);"&gt;
   &lt;div&gt;Main Content&lt;/div&gt;
   &lt;div&gt;Sidebar (300px fixed)&lt;/div&gt;
 &lt;/div&gt;
@@ -452,42 +450,37 @@
 @media (max-width: 1024px) {
   /* Stacks on smaller screens */
   grid-template-columns: 1fr;
-}
-      </div>
+}</code></pre>
+      </details>
     </section>
 
     <!-- Hero Section -->
     <section id="hero" class="section">
-      <h2>Hero Sections</h2>
-
-      <div class="hero-section">
-        <h2>Hero Section Example</h2>
-        <p style="font-size: 1.1rem; margin-bottom: var(--spacing-lg);">
-          Large, attention-grabbing section at the top of a page
-        </p>
-        <button class="btn" style="background: rgba(255,255,255,0.2); border: 2px solid white; color: white;">
-          Call to Action
-        </button>
-      </div>
-
-      <div class="hero-section" style="background: linear-gradient(135deg, #8b5cf6, #d94f90); min-height: 300px; display: flex; flex-direction: column; justify-content: center;">
-        <h2 style="font-size: 2.5rem; margin-bottom: var(--spacing-md);">Large Hero</h2>
-        <p style="font-size: 1.2rem; max-width: 600px; margin-bottom: var(--spacing-lg);">
-          With more height and breathing room for important messaging
-        </p>
-        <div style="display: flex; gap: var(--spacing-md); flex-wrap: wrap;">
-          <button class="btn" style="background: white; color: var(--accent);">Get Started</button>
-          <button class="btn btn-ghost" style="border-color: white; color: white;">Learn More</button>
+      <h2>Page header</h2>
+      <div class="ct-page-header">
+        <div class="ct-header-content">
+          <div class="ct-header-kicker">Traffic reports</div>
+          <h3 class="ct-header-title">Regional <em>activity</em></h3>
+          <p class="ct-header-description">Explore daily requests across five regions.</p>
+          <div class="ct-header-actions">
+            <a class="btn" href="component-gallery.html">Open report ↗</a>
+            <a class="btn secondary" href="page-header.html">Edit a header</a>
+          </div>
         </div>
       </div>
-
-      <div class="code-block">
-&lt;section style="background: var(--gradient-accent); color: white; padding: var(--spacing-2xl); text-align: center;"&gt;
-  &lt;h2&gt;Hero Section&lt;/h2&gt;
-  &lt;p&gt;Tagline or description&lt;/p&gt;
-  &lt;button class="btn"&gt;Call to Action&lt;/button&gt;
-&lt;/section&gt;
-      </div>
+      <details class="usage">
+        <summary>Usage</summary>
+        <pre><code>&lt;div class="ct-page-header"&gt;
+  &lt;div class="ct-header-content"&gt;
+    &lt;div class="ct-header-kicker"&gt;Traffic reports&lt;/div&gt;
+    &lt;h3 class="ct-header-title"&gt;Regional &lt;em&gt;activity&lt;/em&gt;&lt;/h3&gt;
+    &lt;p class="ct-header-description"&gt;Explore daily requests across five regions.&lt;/p&gt;
+    &lt;div class="ct-header-actions"&gt;
+      &lt;a class="btn" href="report.html"&gt;Open report ↗&lt;/a&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+      </details>
     </section>
 
     <!-- Feature Grid -->
@@ -498,7 +491,7 @@
         Auto-responsive grid for feature cards or service listings
       </div>
 
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--spacing-lg);">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: var(--spacing-lg);">
         <div class="card">
           <div style="font-size: 2.5rem; color: var(--accent); margin-bottom: var(--spacing-md);">
             <i class="fas fa-rocket"></i>
@@ -529,23 +522,24 @@
         </div>
       </div>
 
-      <div class="code-block">
-&lt;div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--spacing-lg);"&gt;
+      <details class="usage">
+        <summary>Usage</summary>
+        <pre><code>&lt;div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: var(--spacing-lg);"&gt;
   &lt;div class="card"&gt;
     &lt;i&gt;Icon&lt;/i&gt;
     &lt;h4&gt;Feature&lt;/h4&gt;
     &lt;p&gt;Description&lt;/p&gt;
   &lt;/div&gt;
   &lt;!-- More cards --&gt;
-&lt;/div&gt;
-      </div>
+&lt;/div&gt;</code></pre>
+      </details>
     </section>
 
     <!-- Responsive Tips -->
     <section class="section">
       <h2>Responsive Design Tips</h2>
 
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--spacing-lg);">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: var(--spacing-lg);">
         <div class="card">
           <h4>Mobile First</h4>
           <p>Design for mobile first, then add complexity for larger screens.</p>
@@ -566,11 +560,11 @@
     </section>
 
     <footer style="text-align: center; padding: var(--spacing-2xl) var(--spacing-lg); margin-top: var(--spacing-2xl); border-top: 1px solid var(--border); color: var(--text-secondary);">
-      <p>Layout Patterns Documentation • Corrupted Theme v0.3.6</p>
+      <p>Layout Patterns Documentation • Corrupted Theme v0.4.0</p>
       <p style="font-size: 0.875rem; margin-top: var(--spacing-md);">
         <a href="index.html" style="color: var(--accent); text-decoration: none;">← Back to Showcase</a>
       </p>
     </footer>
-  </div>
+  </main>
 </body>
 </html>

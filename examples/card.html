@@ -3,49 +3,23 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="assets/mark.svg">
   <title>Card Components - Corrupted Theme</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" integrity="sha384-blOohCVdhjmtROpu8+CfTnUWham9nkX7P7OZQMst+RUnhtoY/9qemFAkIKOYxDI3" crossorigin="anonymous">
   <link rel="stylesheet" href="../src/css/theme.css">
   <style>
-    .container {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: var(--spacing-lg);
-    }
-
-    .section {
-      margin-bottom: var(--spacing-2xl);
-    }
-
-    .section h2 {
-      color: var(--accent);
-      margin-bottom: var(--spacing-lg);
-      font-size: 1.5rem;
-      padding-bottom: var(--spacing-md);
-      border-bottom: 2px solid var(--border);
-    }
-
     .cards-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
       gap: var(--spacing-lg);
       margin-bottom: var(--spacing-lg);
     }
 
     .card-demo {
-      position: relative;
+      display: flex;
+      flex-direction: column;
     }
-
-    .card-label {
-      position: absolute;
-      top: -30px;
-      left: 0;
-      font-size: 0.85rem;
-      color: var(--text-secondary);
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      font-weight: 500;
-    }
+    .card-demo > .card { flex: 1; }
 
     .card-with-image {
       overflow: hidden;
@@ -61,7 +35,7 @@
       color: white;
       font-size: 3rem;
       margin-bottom: var(--spacing-md);
-      border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+      border-radius: var(--panel-radius) var(--panel-radius) 0 0;
     }
 
     .card-content {
@@ -87,21 +61,9 @@
       flex: 1;
     }
 
-    .code-block {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: var(--spacing-md);
-      margin-top: var(--spacing-md);
-      font-family: 'Courier New', monospace;
-      font-size: 0.875rem;
-      color: var(--text-secondary);
-      overflow-x: auto;
-    }
-
     .icon-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 80px), 1fr));
       gap: var(--spacing-md);
       margin-bottom: var(--spacing-lg);
     }
@@ -113,15 +75,15 @@
       height: 80px;
       background: var(--glass);
       border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      color: var(--accent);
+      border-radius: var(--panel-radius);
+      color: var(--accent-light);
       font-size: 2rem;
     }
 
     .testimonial-card {
       background: var(--glass);
       border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
+      border-radius: var(--panel-radius);
       padding: var(--spacing-lg);
       position: relative;
     }
@@ -131,7 +93,7 @@
       top: var(--spacing-md);
       left: var(--spacing-md);
       font-size: 3rem;
-      color: var(--accent);
+      color: var(--accent-light);
       opacity: 0.3;
     }
 
@@ -183,7 +145,7 @@
     .stat-number {
       font-size: 2.5rem;
       font-weight: bold;
-      color: var(--accent);
+      color: var(--accent-light);
       margin-bottom: var(--spacing-sm);
     }
 
@@ -194,43 +156,24 @@
       letter-spacing: 1px;
     }
 
-    .status-badge {
-      display: inline-block;
-      padding: var(--spacing-xs) var(--spacing-sm);
-      border-radius: var(--radius-sm);
-      font-size: 0.75rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .status-active {
-      background: rgba(0, 255, 0, 0.15);
-      color: #00ff00;
-      border: 1px solid #00ff00;
-    }
-
-    .status-pending {
-      background: rgba(217, 79, 144, 0.18);
-      color: #d94f90;
-      border: 1px solid #d94f90;
-    }
-
     .comparison-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
       gap: var(--spacing-lg);
       margin-bottom: var(--spacing-lg);
     }
   </style>
+  <link rel="stylesheet" href="assets/catalog.css">
+  <link rel="stylesheet" href="assets/usage.css">
 </head>
 <body>
   <!-- Global Navigation -->
   <nav class="navbar">
-    <div class="navbar-content">
+    <div class="navbar-content" data-ct-nav data-ct-site>
       <a href="../index.html" class="navbar-logo">
         <i class="fas fa-palette"></i> Corrupted Theme
       </a>
+      <button type="button" class="navbar-toggle">Menu</button>
       <ul class="navbar-links">
         <li><a href="../index.html"><i class="fas fa-home"></i> Home</a></li>
         <li class="has-submenu">
@@ -240,15 +183,15 @@
           </a>
           <div class="submenu">
             <a href="showcase-complete.html"><i class="fas fa-layer-group"></i> All Components</a>
-            <a href="showcase-complete.html#glass"><i class="fas fa-square"></i> Glass</a>
+            <a href="page-header.html"><i class="fas fa-heading"></i> Page header</a>
             <a href="button.html"><i class="fas fa-hand-pointer"></i> Buttons</a>
-            <a href="card.html" class="active"><i class="fas fa-clone"></i> Cards</a>
-            <a href="form.html"><i class="fas fa-edit"></i> Forms</a>
+            <a href="card.html" class="active" aria-current="page"><i class="fas fa-clone"></i> Cards</a>
+            <a href="form.html"><i class="fas fa-pen-to-square"></i> Forms</a>
             <a href="layout.html"><i class="fas fa-columns"></i> Layouts</a>
-            <a href="editorial.html"><i class="fas fa-newspaper"></i> Editorial & Data</a>
-            <a href="http-errors.html"><i class="fas fa-triangle-exclamation"></i> HTTP Error Pages</a>
-            <a href="components/showcase.html"><i class="fas fa-th-large"></i> Widgets</a>
-            <a href="showcase-complete.html#api-docs"><i class="fas fa-code"></i> API Docs</a>
+            <a href="responsive-nav.html"><i class="fas fa-bars"></i> Responsive navigation</a>
+            <a href="interactive-components.html"><i class="fas fa-sliders"></i> Interactive controls</a>
+            <a href="controls.html"><i class="fas fa-sliders"></i> Control groups</a>
+            <a href="api-docs.html"><i class="fas fa-code"></i> API documentation</a>
           </div>
         </li>
         <li class="has-submenu">
@@ -257,108 +200,141 @@
             <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
           </a>
           <div class="submenu">
-            <a href="extensions-showcase.html"><i class="fas fa-list"></i> All Extensions</a>
-            <a href="extensions-showcase.html#gallery"><i class="fas fa-images"></i> Gallery</a>
-            <a href="extensions-showcase.html#lightbox"><i class="fas fa-expand"></i> Lightbox</a>
-            <a href="extensions-showcase.html#nsfw"><i class="fas fa-eye-slash"></i> NSFW Blur</a>
-            <a href="extensions-showcase.html#social"><i class="fas fa-share-alt"></i> Social Links</a>
-            <a href="extensions-showcase.html#countdown"><i class="fas fa-hourglass-half"></i> Countdown</a>
+            <a href="extensions-showcase.html"><i class="fas fa-layer-group"></i> All Extensions</a>
+            <a href="gallery.html"><i class="fas fa-images"></i> Gallery</a>
+            <a href="lightbox.html"><i class="fas fa-expand"></i> Lightbox</a>
+            <a href="nsfw-blur.html"><i class="fas fa-eye-slash"></i> NSFW Content Blur</a>
+            <a href="social-links.html"><i class="fas fa-share-alt"></i> Social links</a>
+            <a href="countdown.html"><i class="fas fa-hourglass-half"></i> Countdown</a>
+            <a href="basic/multi-gallery.html"><i class="fas fa-images"></i> Multiple galleries</a>
+            <a href="components/showcase.html"><i class="fas fa-th-large"></i> Widgets</a>
+            <a href="http-errors.html"><i class="fas fa-triangle-exclamation"></i> HTTP Error Pages</a>
+            <a href="components/utilities.html"><i class="fas fa-wrench"></i> Utilities</a>
           </div>
         </li>
         <li class="has-submenu">
-          <a href="index.html">
+          <a href="data.html">
+            <i class="fas fa-chart-line"></i> Data
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="data.html"><i class="fas fa-layer-group"></i> All Data</a>
+            <a href="component-gallery.html"><i class="fas fa-layer-group"></i> Component gallery</a>
+            <a href="data-table.html"><i class="fas fa-table"></i> Data table</a>
+            <a href="trend-chart.html"><i class="fas fa-chart-line"></i> Trend chart</a>
+            <a href="heatmap.html"><i class="fas fa-border-all"></i> Heatmap</a>
+            <a href="data-explorer.html"><i class="fas fa-table-list"></i> Data explorer</a>
+            <a href="analytics-dashboard.html"><i class="fas fa-chart-pie"></i> Analytics dashboard</a>
+            <a href="analytical-article.html"><i class="fas fa-newspaper"></i> Report article</a>
+            <a href="editorial.html"><i class="fas fa-paragraph"></i> Editorial elements</a>
+            <a href="corrupted-graph.html"><i class="fas fa-circle-nodes"></i> Network graph</a>
+          </div>
+        </li>
+        <li class="has-submenu">
+          <a href="games.html">
+            <i class="fas fa-gamepad"></i> Games
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="games.html"><i class="fas fa-layer-group"></i> All Games</a>
+            <a href="game-guide.html"><i class="fas fa-gamepad"></i> Game guide presets</a>
+            <a href="game-palettes.html"><i class="fas fa-gem"></i> Rarity & elements</a>
+            <a href="nikke-team-builder.html"><i class="fas fa-users"></i> Team builder</a>
+          </div>
+        </li>
+        <li class="has-submenu">
+          <a href="effects.html">
             <i class="fas fa-wand-magic-sparkles"></i> Effects
             <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
           </a>
           <div class="submenu">
-            <a href="corrupted-flares.html"><i class="fas fa-wand-magic-sparkles"></i> Corrupted Flares</a>
-            <a href="corrupted-flares-in-situ.html"><i class="fas fa-image"></i> Flares In Situ</a>
-            <a href="micro-gfx.html"><i class="fas fa-vector-square"></i> MicroGfx Posters</a>
-            <a href="corrupted-globe.html"><i class="fas fa-globe"></i> Corrupted Globe</a>
-            <a href="corrupted-graph.html"><i class="fas fa-circle-nodes"></i> Corrupted Graph</a>
-            <a href="corrupted-mandala.html"><i class="fas fa-dharmachakra"></i> Corrupted Mandala</a>
-            <a href="abyssal-seal.html"><i class="fas fa-stamp"></i> Abyssal Seal</a>
-            <a href="glitch-stagger-grid.html"><i class="fas fa-border-all"></i> Glitch Stagger Grid</a>
-            <a href="basic/corrupted-text.html"><i class="fas fa-terminal"></i> Character Corruption</a>
-            <a href="index.html"><i class="fas fa-ellipsis"></i> Browse all →</a>
+            <a href="effects.html"><i class="fas fa-layer-group"></i> All Effects</a>
+            <a href="abyssal-seal.html"><i class="fas fa-stamp"></i> Abyssal seal</a>
+            <a href="corrupted-mandala.html"><i class="fas fa-dharmachakra"></i> Mandala</a>
+            <a href="corrupted-flares.html"><i class="fas fa-sun"></i> Flares</a>
+            <a href="text-effects.html"><i class="fas fa-language"></i> Text effects</a>
+            <a href="basic/corrupted-text.html"><i class="fas fa-terminal"></i> Character corruption</a>
+            <a href="basic/typing-animation.html"><i class="fas fa-keyboard"></i> Typing animation</a>
+            <a href="advanced/decrypt-reveal.html"><i class="fas fa-unlock"></i> Decrypt reveal</a>
+            <a href="advanced/glsl-vortex.html"><i class="fas fa-hurricane"></i> GLSL vortex</a>
+            <a href="advanced/particles-bg.html"><i class="fas fa-atom"></i> Particle field</a>
           </div>
         </li>
         <li class="has-submenu">
-          <a href="stream-overlays.html">
-            <i class="fas fa-broadcast-tower"></i> Stream & Video
+          <a href="stream.html">
+            <i class="fas fa-broadcast-tower"></i> Stream
             <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
           </a>
           <div class="submenu">
-            <a href="stream-overlays.html"><i class="fas fa-broadcast-tower"></i> Stream Overlays</a>
-            <a href="canvas-seek.html"><i class="fas fa-clock-rotate-left"></i> Deterministic Frames</a>
-            <a href="transitions.html"><i class="fas fa-random"></i> Canvas Transitions</a>
-            <a href="animations.html"><i class="fas fa-th"></i> Animation Gallery</a>
-            <a href="animation-blocks/index.html"><i class="fas fa-film"></i> Animation Blocks</a>
-            <a href="corrupted-timeline.html"><i class="fas fa-stream"></i> Corrupted Timeline</a>
-            <a href="advanced/crt-effects.html"><i class="fas fa-tv"></i> CRT Effects</a>
-            <a href="audio-spectrum.html"><i class="fas fa-wave-square"></i> Audio Spectrum</a>
-            <a href="lipsync.html"><i class="fas fa-microphone-lines"></i> Lipsync</a>
-            <a href="index.html"><i class="fas fa-ellipsis"></i> Browse all →</a>
+            <a href="stream.html"><i class="fas fa-layer-group"></i> All Stream & Video</a>
+            <a href="stream-overlays.html"><i class="fas fa-broadcast-tower"></i> Stream overlays</a>
+            <a href="animations.html"><i class="fas fa-film"></i> Animation gallery</a>
+            <a href="animation-blocks/index.html"><i class="fas fa-cubes"></i> Animation blocks</a>
+            <a href="corrupted-timeline.html"><i class="fas fa-stream"></i> Timeline</a>
+            <a href="canvas-seek.html"><i class="fas fa-clock-rotate-left"></i> Deterministic frames</a>
+            <a href="transitions.html"><i class="fas fa-shuffle"></i> Canvas transitions</a>
+            <a href="advanced/crt-effects.html"><i class="fas fa-tv"></i> CRT effects</a>
+            <a href="audio-spectrum.html"><i class="fas fa-wave-square"></i> Audio spectrum</a>
+            <a href="lipsync.html"><i class="fas fa-microphone-lines"></i> Lip sync</a>
           </div>
         </li>
-        <li><a href="https://github.com/whykusanagi/corrupted-theme/blob/main/docs/COMPONENTS_REFERENCE.md"><i class="fas fa-book"></i> Docs</a></li>
+        <li><a href="docs.html#cards"><i class="fas fa-book"></i> Docs</a></li>
       </ul>
     </div>
+    <script type="module" src="assets/site-nav.js"></script>
   </nav>
 
-  <div class="container">
-    <h1><i class="fas fa-rectangle"></i> Card Components</h1>
-    <p style="color: var(--text-secondary); margin-bottom: var(--spacing-2xl);">
-      Flexible card components for displaying content, products, testimonials, and more.
-    </p>
+  <main class="container specimen">
+    <header class="specimen-head">
+      <div class="ct-header-kicker">Corrupted theme / Components</div>
+      <h1>Cards</h1>
+      <p>Compare compact, standard and large cards, then explore image layouts, testimonials and statistics.</p>
+    </header>
 
     <!-- Basic Cards -->
     <section id="basic" class="section">
-      <h2>Basic Cards</h2>
-
+      <h2>Card sizes</h2>
       <div class="cards-grid">
         <div class="card-demo">
-          <div class="card-label">Standard</div>
+          <div class="card-label">Compact · .card.sm</div>
+          <div class="card sm">
+            <h3>Request log</h3>
+            <p>Review daily counts by region, including missing observations.</p>
+            <a href="data-table.html" class="link">Browse rows →</a>
+          </div>
+        </div>
+        <div class="card-demo">
+          <div class="card-label">Standard · .card</div>
           <div class="card">
-            <h3>Card Title</h3>
-            <p>This is a basic card component with standard glass morphism effects. Perfect for general content.</p>
-            <a href="#" style="color: var(--accent); text-decoration: none; display: inline-block; margin-top: var(--spacing-md);">
-              Learn more <i class="fas fa-arrow-right" style="margin-left: var(--spacing-xs);"></i>
-            </a>
+            <h3>Traffic by region</h3>
+            <p>Compare the busiest days of the week across five regions.</p>
+            <a href="heatmap.html" class="btn secondary">View heatmap</a>
           </div>
         </div>
-
         <div class="card-demo">
-          <div class="card-label">Small</div>
-          <div class="card" style="padding: var(--spacing-md);">
-            <h4>Compact Card</h4>
-            <p style="font-size: 0.95rem;">A smaller card variant with reduced padding, ideal for dense layouts.</p>
-          </div>
-        </div>
-
-        <div class="card-demo">
-          <div class="card-label">Large</div>
-          <div class="card" style="padding: var(--spacing-xl);">
-            <h2>Featured Card</h2>
-            <p style="line-height: 1.8;">A larger card with more breathing room, great for highlighting important content or promotions.</p>
-            <button class="btn btn-sm" style="margin-top: var(--spacing-lg);">Learn More</button>
+          <div class="card-label">Large · .card.lg</div>
+          <div class="card lg">
+            <h3>Network activity</h3>
+            <p>Inspect the trend and export a chart for your report.</p>
+            <a href="component-gallery.html" class="btn">Open report ↗</a>
           </div>
         </div>
       </div>
 
-      <div class="code-block">
-&lt;div class="card"&gt;
-  &lt;h3&gt;Card Title&lt;/h3&gt;
-  &lt;p&gt;Card content goes here...&lt;/p&gt;
-  &lt;a href="#"&gt;Learn more&lt;/a&gt;
+      <details class="usage">
+        <summary>Usage</summary>
+        <pre><code>&lt;div class="card"&gt;
+  &lt;h3&gt;Traffic by region&lt;/h3&gt;
+  &lt;p&gt;Compare the busiest days of the week across five regions.&lt;/p&gt;
+  &lt;a href="heatmap.html" class="btn secondary"&gt;View heatmap&lt;/a&gt;
 &lt;/div&gt;
 
 &lt;!-- Small variant --&gt;
-&lt;div class="card" style="padding: var(--spacing-md);"&gt;...&lt;/div&gt;
+&lt;div class="card sm"&gt;...&lt;/div&gt;
 
 &lt;!-- Large variant --&gt;
-&lt;div class="card" style="padding: var(--spacing-xl);"&gt;...&lt;/div&gt;
-      </div>
+&lt;div class="card lg"&gt;...&lt;/div&gt;</code></pre>
+      </details>
     </section>
 
     <!-- Cards with Images -->
@@ -392,7 +368,7 @@
                 height: 80px;
                 margin: 0 auto var(--spacing-md);
                 background: var(--gradient-accent);
-                border-radius: var(--radius-lg);
+                border-radius: var(--panel-radius);
                 display: flex;
                 align-items: center;
                 justify-content: center;
@@ -414,7 +390,7 @@
               position: relative;
               height: 200px;
               background: linear-gradient(135deg, #8b5cf6 0%, #d94f90 100%);
-              border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+              border-radius: var(--panel-radius) var(--panel-radius) 0 0;
               display: flex;
               align-items: center;
               justify-content: center;
@@ -426,7 +402,7 @@
             <div class="card-content">
               <h3>Video Content</h3>
               <p>Cards can display media with overlay effects.</p>
-              <button class="btn btn-sm">
+              <button class="btn sm">
                 <i class="fas fa-play"></i> Watch
               </button>
             </div>
@@ -434,8 +410,9 @@
         </div>
       </div>
 
-      <div class="code-block">
-&lt;div class="card card-with-image"&gt;
+      <details class="usage">
+        <summary>Usage</summary>
+        <pre><code>&lt;div class="card card-with-image"&gt;
   &lt;div class="card-image"&gt;
     &lt;i class="fas fa-image"&gt;&lt;/i&gt;
   &lt;/div&gt;
@@ -443,8 +420,8 @@
     &lt;h3&gt;Title&lt;/h3&gt;
     &lt;p&gt;Description...&lt;/p&gt;
   &lt;/div&gt;
-&lt;/div&gt;
-      </div>
+&lt;/div&gt;</code></pre>
+      </details>
     </section>
 
     <!-- Testimonial Cards -->
@@ -473,11 +450,11 @@
           <div class="card-label">With Rating</div>
           <div class="testimonial-card">
             <div style="margin-bottom: var(--spacing-md);">
-              <i class="fas fa-star" style="color: #d94f90;"></i>
-              <i class="fas fa-star" style="color: #d94f90;"></i>
-              <i class="fas fa-star" style="color: #d94f90;"></i>
-              <i class="fas fa-star" style="color: #d94f90;"></i>
-              <i class="fas fa-star" style="color: #d94f90;"></i>
+              <i class="fas fa-star" style="color: var(--accent-light);"></i>
+              <i class="fas fa-star" style="color: var(--accent-light);"></i>
+              <i class="fas fa-star" style="color: var(--accent-light);"></i>
+              <i class="fas fa-star" style="color: var(--accent-light);"></i>
+              <i class="fas fa-star" style="color: var(--accent-light);"></i>
             </div>
             <div class="quote-mark">"</div>
             <div class="testimonial-text">
@@ -498,11 +475,11 @@
           <div class="testimonial-card">
             <div style="display: flex; gap: var(--spacing-md); margin-bottom: var(--spacing-md); overflow-x: auto;">
               <div style="display: flex; gap: var(--spacing-xs);">
-                <i class="fas fa-star" style="color: #d94f90;"></i>
-                <i class="fas fa-star" style="color: #d94f90;"></i>
-                <i class="fas fa-star" style="color: #d94f90;"></i>
-                <i class="fas fa-star" style="color: #d94f90;"></i>
-                <i class="fas fa-star" style="color: #d94f90;"></i>
+                <i class="fas fa-star" style="color: var(--accent-light);"></i>
+                <i class="fas fa-star" style="color: var(--accent-light);"></i>
+                <i class="fas fa-star" style="color: var(--accent-light);"></i>
+                <i class="fas fa-star" style="color: var(--accent-light);"></i>
+                <i class="fas fa-star" style="color: var(--accent-light);"></i>
               </div>
               <span style="color: var(--text-secondary); white-space: nowrap;">245 reviews</span>
             </div>
@@ -513,8 +490,9 @@
         </div>
       </div>
 
-      <div class="code-block">
-&lt;div class="testimonial-card"&gt;
+      <details class="usage">
+        <summary>Usage</summary>
+        <pre><code>&lt;div class="testimonial-card"&gt;
   &lt;div class="quote-mark"&gt;"&lt;/div&gt;
   &lt;div class="testimonial-text"&gt;Great product!&lt;/div&gt;
   &lt;div class="testimonial-author"&gt;
@@ -524,8 +502,8 @@
       &lt;div class="author-title"&gt;Designer&lt;/div&gt;
     &lt;/div&gt;
   &lt;/div&gt;
-&lt;/div&gt;
-      </div>
+&lt;/div&gt;</code></pre>
+      </details>
     </section>
 
     <!-- Stat Cards -->
@@ -544,10 +522,10 @@
         <div class="card-demo">
           <div class="card-label">With Icon</div>
           <div class="card" style="text-align: center; padding: var(--spacing-lg);">
-            <div style="font-size: 3rem; color: var(--accent); margin-bottom: var(--spacing-md);">
+            <div style="font-size: 3rem; color: var(--accent-light); margin-bottom: var(--spacing-md);">
               <i class="fas fa-rocket"></i>
             </div>
-            <div style="font-size: 2rem; font-weight: bold; color: var(--accent); margin-bottom: var(--spacing-sm);">
+            <div style="font-size: 2rem; font-weight: bold; color: var(--accent-light); margin-bottom: var(--spacing-sm);">
               99.9%
             </div>
             <div style="font-size: 0.875rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px;">
@@ -582,20 +560,21 @@
         </div>
       </div>
 
-      <div class="code-block">
-&lt;div class="card stat-card"&gt;
+      <details class="usage">
+        <summary>Usage</summary>
+        <pre><code>&lt;div class="card stat-card"&gt;
   &lt;div class="stat-number"&gt;2.5M&lt;/div&gt;
   &lt;div class="stat-label"&gt;Users&lt;/div&gt;
 &lt;/div&gt;
 
 &lt;div class="card"&gt;
-  &lt;div style="font-size: 3rem; color: var(--accent);"&gt;
+  &lt;div style="font-size: 3rem; color: var(--accent-light);"&gt;
     &lt;i class="fas fa-rocket"&gt;&lt;/i&gt;
   &lt;/div&gt;
-  &lt;div style="font-size: 2rem; color: var(--accent);"&gt;99.9%&lt;/div&gt;
+  &lt;div style="font-size: 2rem; color: var(--accent-light);"&gt;99.9%&lt;/div&gt;
   &lt;div&gt;Uptime&lt;/div&gt;
-&lt;/div&gt;
-      </div>
+&lt;/div&gt;</code></pre>
+      </details>
     </section>
 
     <!-- Product Cards -->
@@ -615,7 +594,7 @@
                   <h3 style="margin: 0;">Product Name</h3>
                   <p style="margin: var(--spacing-xs) 0; color: var(--text-secondary); font-size: 0.85rem;">Category</p>
                 </div>
-                <span class="status-badge status-active">Active</span>
+                <span class="badge success">Active</span>
               </div>
               <p style="font-size: 0.95rem;">Great product with excellent features and quality.</p>
               <div class="card-meta">
@@ -623,8 +602,8 @@
                 <span>⭐ 4.8 (124)</span>
               </div>
               <div class="card-footer">
-                <button class="btn btn-sm">Add to Cart</button>
-                <button class="btn btn-sm btn-ghost">
+                <button class="btn sm">Add to Cart</button>
+                <button class="btn sm ghost" aria-label="Add to favorites">
                   <i class="fas fa-heart"></i>
                 </button>
               </div>
@@ -639,7 +618,7 @@
               position: relative;
               height: 200px;
               background: linear-gradient(135deg, #d94f90, #b61b70);
-              border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+              border-radius: var(--panel-radius) var(--panel-radius) 0 0;
               display: flex;
               align-items: center;
               justify-content: center;
@@ -651,8 +630,8 @@
                 position: absolute;
                 top: 10px;
                 right: 10px;
-                background: var(--color-error);
-                color: white;
+                background: color-mix(in srgb, var(--corrupted-red) 52%, var(--text));
+                color: var(--corrupted-black);
                 padding: var(--spacing-xs) var(--spacing-sm);
                 border-radius: var(--radius-sm);
                 font-size: 0.85rem;
@@ -662,8 +641,8 @@
             <div class="card-content">
               <h3>Sale Product</h3>
               <p style="margin: var(--spacing-xs) 0; text-decoration: line-through; color: var(--text-secondary);">$59.99</p>
-              <p style="font-size: 1.25rem; color: var(--accent); font-weight: bold; margin: var(--spacing-xs) 0;">$41.99</p>
-              <button class="btn btn-sm" style="width: 100%; margin-top: var(--spacing-md);">Buy Now</button>
+              <p style="font-size: 1.25rem; color: var(--accent-light); font-weight: bold; margin: var(--spacing-xs) 0;">$41.99</p>
+              <button class="btn sm" style="width: 100%; margin-top: var(--spacing-md);">Buy Now</button>
             </div>
           </div>
         </div>
@@ -677,8 +656,8 @@
             <div class="card-content">
               <h3>Upcoming Product</h3>
               <p>Available soon! Notify me when this product launches.</p>
-              <span class="status-badge status-pending">Coming Soon</span>
-              <button class="btn btn-sm btn-ghost" style="width: 100%; margin-top: var(--spacing-md);">
+              <span class="badge warning">Coming Soon</span>
+              <button class="btn sm ghost" style="width: 100%; margin-top: var(--spacing-md);">
                 Notify Me
               </button>
             </div>
@@ -686,8 +665,9 @@
         </div>
       </div>
 
-      <div class="code-block">
-&lt;div class="card card-with-image"&gt;
+      <details class="usage">
+        <summary>Usage</summary>
+        <pre><code>&lt;div class="card card-with-image"&gt;
   &lt;div class="card-image"&gt;...&lt;/div&gt;
   &lt;div class="card-content"&gt;
     &lt;h3&gt;Product Name&lt;/h3&gt;
@@ -697,11 +677,11 @@
       &lt;span&gt;Rating&lt;/span&gt;
     &lt;/div&gt;
     &lt;div class="card-footer"&gt;
-      &lt;button class="btn btn-sm"&gt;Add to Cart&lt;/button&gt;
+      &lt;button class="btn sm"&gt;Add to Cart&lt;/button&gt;
     &lt;/div&gt;
   &lt;/div&gt;
-&lt;/div&gt;
-      </div>
+&lt;/div&gt;</code></pre>
+      </details>
     </section>
 
     <!-- Frosted Cards -->
@@ -715,32 +695,33 @@
         </div>
 
         <div class="frosted-card">
-          <i class="fas fa-lock" style="font-size: 2rem; color: var(--accent); margin-bottom: var(--spacing-md);"></i>
+          <i class="fas fa-lock" style="font-size: 2rem; color: var(--accent-light); margin-bottom: var(--spacing-md);"></i>
           <h4>Secure & Safe</h4>
           <p style="font-size: 0.95rem;">All data encrypted and protected.</p>
         </div>
 
         <div class="frosted-card">
-          <i class="fas fa-bolt" style="font-size: 2rem; color: var(--accent); margin-bottom: var(--spacing-md);"></i>
+          <i class="fas fa-bolt" style="font-size: 2rem; color: var(--accent-light); margin-bottom: var(--spacing-md);"></i>
           <h4>Lightning Fast</h4>
           <p style="font-size: 0.95rem;">Optimized for speed and performance.</p>
         </div>
       </div>
 
-      <div class="code-block">
-&lt;div class="frosted-card"&gt;
+      <details class="usage">
+        <summary>Usage</summary>
+        <pre><code>&lt;div class="frosted-card"&gt;
   &lt;h3&gt;Title&lt;/h3&gt;
   &lt;p&gt;Content...&lt;/p&gt;
-&lt;/div&gt;
-      </div>
+&lt;/div&gt;</code></pre>
+      </details>
     </section>
 
     <footer style="text-align: center; padding: var(--spacing-2xl) var(--spacing-lg); margin-top: var(--spacing-2xl); border-top: 1px solid var(--border); color: var(--text-secondary);">
-      <p>Card Components Documentation • Corrupted Theme v0.3.6</p>
+      <p>Card Components Documentation • Corrupted Theme v0.4.0</p>
       <p style="font-size: 0.875rem; margin-top: var(--spacing-md);">
-        <a href="index.html" style="color: var(--accent); text-decoration: none;">← Back to Showcase</a>
+        <a href="index.html" style="color: var(--accent-light); text-decoration: none;">← Back to Showcase</a>
       </p>
     </footer>
-  </div>
+  </main>
 </body>
 </html>

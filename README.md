@@ -1,6 +1,8 @@
 # Corrupted Theme
 
-A production-ready glassmorphic design system for cinematic, cyberpunk-inspired applications. Built as a drop-in CSS framework with JS enhancements, Docker showcase, and npm distribution standards on par with Meta/Google/Netflix internal libraries.
+> **0.4.0 preview** — The new examples run from this checkout. Use the 0.4.0 npm and CDN pins below only after publication.
+
+A glassmorphic design system for cinematic websites, web applications and data visualizations. Use the CSS on its own or add JavaScript controllers for interaction.
 
 **🔗 Live Examples:** **[corrupted.whykusanagi.xyz](https://corrupted.whykusanagi.xyz/)** — every demo in `examples/` served on Cloudflare Workers. Start at the [Examples Index](https://corrupted.whykusanagi.xyz/examples/) or jump straight to [Buffer Corruption](https://corrupted.whykusanagi.xyz/examples/basic/typing-animation) (with 18+ toggle), [Character Corruption](https://corrupted.whykusanagi.xyz/examples/basic/corrupted-text), [GLSL Vortex](https://corrupted.whykusanagi.xyz/examples/advanced/glsl-vortex), or [Particle Background](https://corrupted.whykusanagi.xyz/examples/advanced/particles-bg).
 
@@ -8,7 +10,7 @@ A production-ready glassmorphic design system for cinematic, cyberpunk-inspired 
 1. [Overview](#overview)
 2. [Installation](#installation)
 3. [CDN Distribution](#cdn-distribution)
-4. [Project Architecture](#project-architecture)
+4. [Package contents](#package-contents)
 5. [Container Layout (0.2.0 Breaking Change)](#container-layout-020-breaking-change)
 6. [Canonical Data (JSON Source of Truth)](#canonical-data-json-source-of-truth)
 7. [NSFW Option Canonicalization](#nsfw-option-canonicalization)
@@ -22,11 +24,8 @@ A production-ready glassmorphic design system for cinematic, cyberpunk-inspired 
 15. [Editorial & Data Pages](#editorial--data-pages)
 16. [Extension Components](#extension-components)
 17. [Customization & Tokens](#customization--tokens)
-18. [Coding Standards](#coding-standards)
-19. [Development Workflow](#development-workflow)
-20. [Testing & QA Expectations](#testing--qa-expectations)
-21. [Support](#support)
-22. [License](#license)
+18. [Support](#support)
+19. [License](#license)
 
 <div align="center" style="margin: 2rem 0;">
 
@@ -39,8 +38,11 @@ A production-ready glassmorphic design system for cinematic, cyberpunk-inspired 
 - **Systemized tokens** (`src/css/variables.css`) for colors, typography, spacing, motion, and elevation.
 - **Bootstrap-scale coverage** of components (navigation, forms, data display, API docs, Nikke-specific UI).
 - **Buffer corruption effects** with SFW/NSFW phrase modes (Pattern 1 & 2 from spec).
-- **WCAG AA** compliance, motion safety, and keyboard support baked in.
-- **Dockerized showcase** at `examples/showcase-complete.html` for instant QA.
+- **Keyboard controls** for the responsive menu, sortable tables and chart disclosures.
+- [Example directory](examples/index.html) with [components](examples/showcase-complete.html),
+  [extensions](examples/extensions-showcase.html), [data](examples/data.html),
+  [games](examples/games.html), [effects](examples/effects.html) and [stream and video](examples/stream.html).
+  Use **Usage** to copy a sample and **Explore** to try the full example.
 
 ### Content Warnings
 
@@ -81,14 +83,14 @@ npm install @whykusanagi/corrupted-theme
 ```html
 <!-- Pinned version (recommended for production) -->
 <link rel="stylesheet"
-      href="https://cdn.nikkers.cc/corrupted-theme/@0.3.6/dist/theme.min.css">
+      href="https://cdn.nikkers.cc/corrupted-theme/@0.4.0/dist/theme.min.css">
 
 <!-- Floating @latest (use only for sites you control and update together) -->
 <link rel="stylesheet"
       href="https://cdn.whykusanagi.xyz/corrupted-theme/@latest/dist/theme.min.css">
 ```
 
-Use `cdn.nikkers.cc` for sites under `nikkers.cc`, and `cdn.whykusanagi.xyz` for sites under `whykusanagi.xyz` — same-origin loads skip CORS and need no extra CSP entries. See [CDN Distribution](#cdn-distribution) and [docs/CDN_CONSUMPTION.md](docs/CDN_CONSUMPTION.md) for full guidance.
+Use `cdn.nikkers.cc` for sites under `nikkers.cc`, and `cdn.whykusanagi.xyz` for sites under `whykusanagi.xyz`. See [CDN Distribution](#cdn-distribution) and [docs/CDN_CONSUMPTION.md](docs/CDN_CONSUMPTION.md) for full guidance.
 
 ### Manual Copy
 Copy `src/css` into your project (or use `dist/theme.min.css`) and import it locally.
@@ -100,14 +102,14 @@ corrupted-theme is served from a Cloudflare R2 bucket bound to two domains:
 - **`cdn.whykusanagi.xyz`** — for sites under `whykusanagi.xyz`
 - **`cdn.nikkers.cc`** — for sites under `nikkers.cc`
 
-Both domains serve the same content. Use the domain that matches your site's root to keep the load same-origin, which avoids CORS preflights and simplifies CSP policy.
+Both domains serve the same content. A CDN subdomain is a separate origin from the main site. Check that your application can load the chosen CDN before using it for modules.
 
 **Pinned version** (production-safe — breaking changes never auto-propagate):
 ```html
 <link rel="stylesheet"
-      href="https://cdn.nikkers.cc/corrupted-theme/@0.3.6/dist/theme.min.css">
+      href="https://cdn.nikkers.cc/corrupted-theme/@0.4.0/dist/theme.min.css">
 <script type="module"
-        src="https://cdn.nikkers.cc/corrupted-theme/@0.3.6/src/lib/corrupted-text.js"></script>
+        src="https://cdn.nikkers.cc/corrupted-theme/@0.4.0/src/lib/corrupted-text.js"></script>
 ```
 
 **Floating `@latest`** (first-party sites that publish together — updates within ~5 minutes):
@@ -116,14 +118,62 @@ Both domains serve the same content. Use the domain that matches your site's roo
       href="https://cdn.whykusanagi.xyz/corrupted-theme/@latest/dist/theme.min.css">
 ```
 
-For production hardening, add SRI hashes (published in `CHANGELOG.md` for each release; regenerate with `npm run generate-sri`). See [docs/CDN_CONSUMPTION.md](docs/CDN_CONSUMPTION.md) for the same-origin rule, CSP guidance, CORS allowlist, and JSON data fetching.
+For production hardening, add SRI hashes from the matching release in `CHANGELOG.md`. See [docs/CDN_CONSUMPTION.md](docs/CDN_CONSUMPTION.md) for CDN selection, CSP guidance, CORS allowlist, and JSON data fetching.
 
 Browse every animation on the demo site, which deploys from `main`: [corrupted.whykusanagi.xyz/examples/animations](https://corrupted.whykusanagi.xyz/examples/animations).
 
+## What's New in 0.4.0
+
+Open **Docs** in a demo to read its reference without losing your place.
+The [full reference](examples/docs.html) includes topic search, copyable
+examples and links to the [source on GitHub](docs/COMPONENTS_REFERENCE.md).
+
+Try the [game guide](examples/game-guide.html) with RPG, tactics and collection
+presets. [Compare rarity and element colors](examples/game-palettes.html) on
+a character and equipment. The [inventory explorer](examples/data-explorer.html) uses the same
+records for filtering, sorting and shareable details.
+
+Use the [page header editor](examples/page-header.html) to customize the
+heading, highlighted words, description and artwork. The orbit ships in the theme.
+Choose the [Abyssal Seal](examples/page-header.html?artwork=seal) for a copyable
+example with its extra CSS and module, or add your own image to the
+[PageHeader visual slot](docs/COMPONENTS_REFERENCE.md#custom-header-artwork).
+The [example composition guide](docs/COMPONENTS_REFERENCE.md#example-compositions)
+covers the controls, styling and data supplied by the demo pages.
+
+The [button example](examples/button.html) uses the same controls as the
+gallery. Switch the reporting period and download the matching rows as CSV.
+
+Start with the [component gallery](examples/component-gallery.html). Try all five
+components together, open a region’s daily readings or save the selected period
+as an SVG. Rankings, sparklines, the details panel and the export are examples
+of composing the library in an application.
+
+The [analytics dashboard](examples/analytics-dashboard.html) and
+[report article](examples/analytical-article.html) share a sample log.
+Try filtering by region, then compare the readings with the printed report.
+
+| Component | Import suffix | Example |
+|---|---|---|
+| GameGuide | `/game-guide` | [Rosters, profiles, equipment, parties and crafting](examples/game-guide.html) |
+| DataExplorer | `/data-explorer` | [Filter records, choose columns and open details](examples/data-explorer.html) |
+| PageHeader | `/page-header` | [Editable header and copyable markup](examples/page-header.html) |
+| ResponsiveNav | `/responsive-nav` | [Keyboard and mobile menus](examples/responsive-nav.html) |
+| DataTable | `/data-table` | [Search, filter, sort and page](examples/data-table.html) |
+| TrendChart | `/trend-chart` | [Elapsed time and gaps](examples/trend-chart.html) |
+| Heatmap | `/heatmap` | [Activity by hour and channel](examples/heatmap.html) |
+
+Load the full theme once. Each component mounts with `init()` and restores
+the original markup on `destroy()`. See [the API reference](docs/COMPONENTS_REFERENCE.md#interactive-reports)
+for data shapes and a linked view.
+
+### AbyssalSeal for print and screen
+
+Use `ink` or `gilt` on paper. Select `flat: true` for a still with any of the five palettes. The eight rim and law stars retain their points throughout the animated cycle.
+
 ## What's New in 0.3.6
 
-**0.3.6** adds `AbyssalSeal`, a procedural SVG "seal of office" in the
-CorruptedMandala visual language:
+Version 0.3.6 introduced the procedural SVG seal. The current API includes the 0.4.0 print options.
 
 - [`abyssal-seal`](src/lib/abyssal-seal.js) exports `AbyssalSeal`,
   `SEAL_PALETTES`, `mottoState` and `mottoCycle`. A rotating tick dial and
@@ -133,9 +183,12 @@ CorruptedMandala visual language:
   component is hidden without it.
 - Frame-locked: `seal.seek(t)` plus `seekAnimations(svg, t)` render any
   frame identically, for video export ([docs/RENDER_TO_VIDEO.md](docs/RENDER_TO_VIDEO.md)).
-- Three built-in palettes, `abyss` (default), `gold` and `crimson`, locked by
-  [RFC-0001](docs/rfcs/RFC-0001-abyssal-seal-palettes.md). An unknown palette
+- Five built-in palettes, `abyss` (default), `gold`, `crimson`, `ink` and `gilt`, exported as
+  `SEAL_PALETTES`. An unknown palette
   name throws instead of falling back.
+- `flat: true` works with any palette: no halo or plate fill, full opacity,
+  no animations, and an immediate English motto without a cursor. Glow filters
+  stay unchanged; `flat` defaults to `false`.
 
 Try it on the [Abyssal Seal demo](examples/abyssal-seal.html).
 
@@ -246,11 +299,11 @@ Every file under `src/` is an ES module. Load one of two ways:
 ```html
 <!-- Module import (npm or CDN) -->
 <script type="module">
-  import { ScrollDecode } from 'https://cdn.whykusanagi.xyz/corrupted-theme/@0.3.6/src/lib/scroll-decode.js';
+  import { ScrollDecode } from 'https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.0/src/lib/scroll-decode.js';
 </script>
 
 <!-- Browser global for no-build sites (IIFE builds only; SRI in CHANGELOG.md) -->
-<script src="https://cdn.whykusanagi.xyz/corrupted-theme/@0.3.6/dist/toast.global.js"></script>
+<script src="https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.0/dist/toast.global.js"></script>
 ```
 
 A classic `<script src>` pointing at a `src/` file throws
@@ -258,98 +311,12 @@ A classic `<script src>` pointing at a `src/` file throws
 undefined. If you see that pair of errors, switch the tag to
 `type="module"` or use the corresponding `dist/*.global.js` build.
 
-## Project Architecture
-```
-.
-├── src/
-│   ├── css/
-│   │   ├── variables.css              # design tokens
-│   │   ├── typography.css             # font stack + hierarchy
-│   │   ├── glassmorphism.css          # glass utilities (dark/subtle/gradient + modifiers)
-│   │   ├── animations.css             # motion + corruption keyframes (.glitch-word etc.)
-│   │   ├── components.css             # UI primitives + layouts (incl. carousel)
-│   │   ├── utilities.css              # spacing, flex, layout utilities
-│   │   ├── toast.css                  # Toast notification styles (0.2.0)
-│   │   ├── seamless-background.css    # multi-layer parallax tiled background (0.2.0)
-│   │   └── theme.css                  # entry point (imports all modules)
-│   ├── data/                          # canonical JSON source of truth (0.2.0)
-│   │   ├── phrases.json               # SFW+NSFW phrases, 6 context pools × 3 languages
-│   │   ├── charsets.json              # katakana / hiragana / kanji / symbols / blocks
-│   │   ├── colors.json                # 6-hex palette + semantic-use map
-│   │   └── schemas/                   # AJV schemas for each JSON file
-│   ├── core/
-│   │   ├── timer-registry.js          # lifecycle: tracked setTimeout/setInterval/rAF
-│   │   ├── event-tracker.js           # lifecycle: tracked addEventListener
-│   │   ├── corruption-charsets.js     # CorruptionCharsets registry (0.2.0)
-│   │   ├── decrypt-reveal.js          # DecryptReveal fixed-length decryption (0.2.0)
-│   │   ├── websocket-manager.js       # WebSocketManager auto-reconnect (0.2.0)
-│   │   ├── random-utils.js            # randomPick / randomInt / shuffle … (0.2.0)
-│   │   ├── time-utils.js              # formatTime / timeAgo / formatDuration … (0.2.0)
-│   │   ├── clipboard-helpers.js       # copyWithFeedback (0.2.0)
-│   │   └── url-state.js               # serializeFormToParams / buildShareUrl (0.2.0)
-│   └── lib/
-│       ├── animation-blocks.js        # 10 block classes: TitleDecoder, ProgressBar … (0.2.0)
-│       ├── carousel.js                # carousel/slideshow with autoplay + swipe
-│       ├── character-corruption.js    # auto-corruption for individual characters
-│       ├── clock-widget.js            # multi-timezone cycling clock (0.2.0)
-│       ├── components.js              # modal, dropdown, tabs, collapse, accordion, toast
-│       ├── corrupted-particles-background.js # auto-injector background particles (0.2.0)
-│       ├── corrupted-particles.js     # Canvas 2D floating phrase particle background
-│       ├── corrupted-text.js          # multi-language glitch animation
-│       ├── corrupted-vortex.js        # WebGL raymarched spiral vortex shader
-│       ├── corruption-loading.js      # cinematic loading curtain
-│       ├── countdown-widget.js        # event countdown with shapes
-│       ├── crt-effects.js             # CRT post-processing layer (0.2.0)
-│       ├── event-bar.js               # event status banner (0.2.0)
-│       ├── gallery.js                 # gallery grid with filtering + lightbox
-│       ├── lightbox.js                # standalone lightbox (extracted 0.2.0)
-│       ├── logo-banner.js             # animated logo/title banner (0.2.0)
-│       ├── nsfw-reveal.js             # age-gate click-to-reveal overlay (0.2.0)
-│       ├── png-export.js              # exportElementAsPng (html2canvas peer dep, 0.2.0)
-│       └── toast.js                   # Toast singleton (0.2.0)
-├── dist/
-│   ├── theme.min.css                  # postcss + cssnano build output
-│   └── timer-registry.global.js       # UMD build for IIFE contexts (0.2.0)
-├── cdn-worker/                        # Cloudflare Worker for @latest CDN routing (0.2.0)
-├── examples/
-│   ├── showcase-complete.html         # full design system demo
-│   ├── interactive-components.html    # modal, dropdown, tabs, carousel demo
-│   ├── basic/
-│   │   ├── corrupted-text.html        # CorruptedText demo
-│   │   ├── multi-gallery.html         # multi-instance gallery demo
-│   │   └── typing-animation.html      # TypingAnimation demo (with NSFW toggle)
-│   └── advanced/
-│       ├── glsl-vortex.html           # CorruptedVortex WebGL demo
-│       └── particles-bg.html          # CorruptedParticles demo
-├── scripts/static-server.js           # ESM static server (Docker)
-└── docs/
-    ├── COMPONENTS_REFERENCE.md        # exhaustive component snippets (28+ entries)
-    ├── CDN_CONSUMPTION.md             # CDN setup, same-origin rule, SRI, CSP
-    ├── CROSS_LANGUAGE_CONTRACT.md     # phrases/charsets JSON schema + Go embed guide
-    ├── MIGRATION_CONTAINER_0.2.0.md   # .container breaking change migration guide
-```
+## Package contents
 
-**npm scripts**
-
-Build and test:
-- `npm run build` – compiles `dist/theme.min.css` (runs `data:generate` first via `prebuild`)
-- `npm run build:umd` – compiles the UMD browser-global builds (`dist/*.global.js`)
-- `npm run watch` – rebuilds the CSS bundle on change (dev use)
-- `npm test` – runs the full node test suite (`tests/**/*.test.js`); regenerates data modules first
-
-Development servers:
-- `npm run dev:static` – serves the repo root incl. `/examples` (port 8000); `npm start` is an alias
-
-Generated artifacts (never hand-edit their outputs):
-- `npm run data:generate` – inlines `src/data/*.json` into importable `src/data/*.data.js` modules
-- `npm run manifest:generate` – emits `dist/manifest.json` + `dist/llms.txt` and refreshes the generated block in `docs/COMPONENTS_REFERENCE.md`
-- `npm run nav:sync` – stamps the canonical navbar (defined in `scripts/sync-nav.js`) into every site page; the nav drift test fails CI if a page is hand-edited instead
-- `npm run validate-data` – AJV schema validation for `src/data/*.json`
-
-Release:
-- `npm run generate-sri` – SRI hashes for CDN consumers (published in `CHANGELOG.md`)
-- `npm run publish-cdn` – uploads `dist/`, `src/{css,lib,core,data}`, `manifest.json` + `llms.txt` to R2 with correct MIME types and bumps the `@latest` pointer
-- `prepublishOnly` (automatic on `npm publish`) – regenerates data + CSS + manifest, then runs the test suite
+The [package guide](docs/platforms/NPM_PACKAGE.md#package-structure) lists
+the directories included with npm. Use the [component reference](docs/COMPONENTS_REFERENCE.md)
+for named imports, CSS dependencies and examples. The CDN also provides
+a minified stylesheet and five browser globals.
 
 ## Container Layout (0.2.0 Breaking Change)
 
@@ -380,6 +347,7 @@ See [docs/MIGRATION_CONTAINER_0.2.0.md](docs/MIGRATION_CONTAINER_0.2.0.md) for t
 | `src/data/phrases.json` | SFW + NSFW phrases across 6 context pools (`data`, `system`, `status`, `void`, `memory`, `glitch`) × 3 languages |
 | `src/data/charsets.json` | katakana, hiragana, kanji, symbols, blocks |
 | `src/data/colors.json` | 6-hex palette + semantic-use map |
+| `src/data/game-palettes.json` | Fixed rarity colors, grade labels and site element presets |
 
 The context-aware phrase API:
 
@@ -395,13 +363,13 @@ import phrases from '@whykusanagi/corrupted-theme/data/phrases.json' with { type
 const pool = phrases.sfw.japanese.status;
 ```
 
-Each file has a `schemaVersion` field. Additive changes (new pool, new charset) bump the minor version; breaking changes bump the major version. Run `npm run validate-data` to verify the JSON against AJV schemas before publishing.
+Each file has a `schemaVersion` field. Additive changes (new pool, new charset) bump the minor version; breaking changes bump the major version.
 
 See [docs/CROSS_LANGUAGE_CONTRACT.md](docs/CROSS_LANGUAGE_CONTRACT.md) for the Go `go:embed` integration guide and stability guarantees.
 
 ## NSFW Option Canonicalization
 
-**0.2.0 canonicalizes the NSFW option name to `nsfw` across all components.** The previous per-component names are deprecated aliases that emit a one-time `console.warn` and will be removed in 0.3.x.
+**Use `nsfw` for new integrations.** Since 0.2.0, the previous option names have been deprecated. The aliases below still work for compatibility and emit a warning.
 
 | Component | Old (deprecated) | New (canonical) |
 |-----------|-----------------|-----------------|
@@ -608,6 +576,24 @@ destroyComponents(); // tear down all managers and tracked listeners
 
 ## Component Quick Reference
 The snippets below mirror the canonical showcase. For the full catalog (tabs, modals, tables, API docs, Nikke cards, etc.) keep `docs/COMPONENTS_REFERENCE.md` open beside this README.
+
+### Game guides
+
+Pass your characters, items and recipes to `GameGuide`. Pick a preset and
+override labels, tier names, colors, equipment rules or team calculations
+for the game. [Share a palette](docs/COMPONENTS_REFERENCE.md#game-palettes)
+with `createGamePalette('nikke')` or `createGamePalette('promilia')`.
+Use `gameInventory` to display those same records in a
+`DataExplorer`. See the [game guide API](docs/COMPONENTS_REFERENCE.md#game-guides)
+or the [classic script for static sites](docs/CDN_CONSUMPTION.md#game-guides-on-static-sites).
+
+### Interactive reports and navigation
+
+Use [ResponsiveNav](examples/responsive-nav.html) for collapsible menus.
+Connect [DataTable](examples/data-table.html) to a [TrendChart](examples/trend-chart.html)
+or [Heatmap](examples/heatmap.html) through its `onChange` callback. The
+[dashboard](examples/analytics-dashboard.html) uses the full selection for
+its totals and charts, so paging leaves the figures unchanged.
 
 ### Glass Kit
 ```html
@@ -1376,8 +1362,8 @@ destroyGallery();
 ```js
 import { initGallery } from '@whykusanagi/corrupted-theme/gallery';
 
-const g1 = initGallery('#gallery-1', { enableLightbox: true });
-const g2 = initGallery('#gallery-2', { enableLightbox: true });
+const g1 = initGallery('#gallery-1', { filterBarSelector: '#filter-bar-1' });
+const g2 = initGallery('#gallery-2', { filterBarSelector: '#filter-bar-2' });
 
 // Each instance has independent filters, lightbox, and state
 g1.destroy();  // only tears down gallery-1
@@ -1464,7 +1450,7 @@ Responsive gallery grid with filtering, lightbox, and NSFW content support. Supp
   <button class="filter-btn" data-filter="photos">Photos</button>
 </div>
 
-<div class="gallery-container" id="my-gallery">
+<div class="gallery-container" id="my-gallery" data-ct-gallery-manual>
   <div class="gallery-item" data-tags="photos">
     <img src="image.jpg" alt="Description">
     <div class="gallery-caption">Caption text</div>
@@ -1512,7 +1498,7 @@ import { initCountdown } from '@whykusanagi/corrupted-theme/countdown';
 initCountdown({
   config: {
     title: 'Launch Countdown',
-    eventDate: '2025-04-01T00:00:00-07:00',
+    eventDate: new Date(new Date().getFullYear() + 1, 0, 1).toISOString(),
     completedMessage: 'Now Live!',
     character: {
       image: 'character.png',
@@ -1524,15 +1510,25 @@ initCountdown({
 
 ### NSFW Content Blur
 
-Click-to-reveal overlay for sensitive content.
+Load the gallery module alongside the theme. The first activation reveals the image.
+The second opens the viewer.
 
 ```html
-<div class="gallery-item nsfw-content" data-warning="18+ Click to View">
-  <img src="sensitive-image.jpg" alt="Description">
+<div class="gallery-container" id="warnings" data-ct-gallery-manual>
+  <div class="gallery-item nsfw-content" data-warning="18+ Click to View">
+    <img src="sensitive-image.jpg" alt="Description">
+  </div>
 </div>
 ```
 
-See `examples/extensions-showcase.html` for interactive demos and `docs/COMPONENTS_REFERENCE.md` for complete API documentation.
+```js
+import { initGallery } from '@whykusanagi/corrupted-theme/gallery';
+const warnings = initGallery('#warnings', { filterBarSelector: null });
+```
+
+Try the [interactive example](examples/nsfw-blur.html) or read
+the [reveal and reset API](docs/COMPONENTS_REFERENCE.md#nsfw-content-blur).
+The browser downloads the image even while it is blurred.
 
 ## Customization & Tokens
 Override only the tokens you need. **The values below are an example override,
@@ -1577,38 +1573,6 @@ is the source of truth for every default.
 `.badge`, `.alert`, `.progress-bar` and `.text-highlight` all take the same
 four status modifiers — `.success`, `.warning`, `.error`, `.info`.
 Utilities (`src/css/utilities.css`) provide spacing (`.p-xl`, `.gap-md`), layout (`.flex`, `.grid`), and elevation helpers so you rarely write bespoke CSS.
-
-## Coding Standards
-These guidelines keep contributions aligned with enterprise frameworks:
-- **CSS architecture**: component classes are flat (`.btn.secondary`), tokens live in `variables.css`, and utilities never override component styles.
-- **Naming**: prefer descriptive nouns (e.g., `.api-endpoint`, `.glass-card`) and suffix modifiers with dot notation (`.btn.secondary`). Avoid chained hyphen variants unless the base class does not apply (`.badge-method`).
-- **JavaScript**: all helper scripts are ES modules, side-effect-free, and expose initialization functions. Never mutate global scope outside a guarded `DOMContentLoaded` block.
-- **Accessibility**: every interactive component includes focus styles, ARIA labels where relevant, and respects `prefers-reduced-motion` fallbacks.
-- **Performance**: animations use `transform`/`opacity`, heavy filters are scoped to small elements, and layout thrashers are avoided.
-- **Documentation**: README + `docs/COMPONENTS_REFERENCE.md` are the single sources of truth. Additions must include runnable snippets and token usage notes.
-- **Versioning**: update `CHANGELOG.md` with semantic sections (`Added`, `Changed`, `Fixed`) before publishing.
-
-## Development Workflow
-```bash
-npm install              # install dependencies
-npm run build            # compile CSS bundle (regenerates data modules first)
-npm run build:umd        # compile dist/*.global.js browser-global builds
-npm run watch            # dev rebuild loop
-npm test                 # node test suite (tests/**/*.test.js)
-npm run dev:static       # serve repo root incl. /examples on :8000 (alias: npm start)
-npm run data:generate    # inline src/data/*.json into src/data/*.data.js modules
-npm run manifest:generate # emit dist/manifest.json + dist/llms.txt, refresh COMPONENTS_REFERENCE
-npm run nav:sync         # stamp the canonical navbar into every site page (never hand-edit navs)
-npm run validate-data    # AJV schema validation for src/data/*.json
-npm run generate-sri     # SRI hashes for CDN consumers (goes into CHANGELOG.md)
-npm run publish-cdn      # upload dist/ + src tree + agent surface to R2, bump @latest pointer
-```
-
-## Testing & QA Expectations
-- **Visual regression**: validate against `examples/showcase-complete.html` in latest Chrome, Firefox, Safari, and a mobile viewport.
-- **Accessibility**: run `tab` sweeps, screen reader spot checks, and `prefers-reduced-motion` toggles.
-- **Performance**: Lighthouse performance budget ≥ 90, no long-running animations on background threads.
-- **Animation review**: ensure the first-visit corrupted text + loader remain opt-in via JS flags for SPA integrations.
 
 ## Support
 - GitHub Issues: [corrupted-theme/issues](https://github.com/whykusanagi/corrupted-theme/issues)

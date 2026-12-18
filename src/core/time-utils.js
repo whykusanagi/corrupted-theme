@@ -2,7 +2,7 @@
  * Time utility functions.
  * Centralized date/time formatting helpers.
  *
- * All functions are pure (no side effects, no DOM dependency).
+ * Formatting functions are pure. Animation controls operate on DOM descendants.
  *
  * Note: formatDuration accepts seconds (not milliseconds).
  *
@@ -111,6 +111,8 @@ export function parseTimestamp(timestamp) {
   return new Date(timestamp);
 }
 
+const animationState = new WeakMap();
+
 /**
  * Freeze every CSS animation under a root at an absolute time.
  * Pauses each animated element and seeks it via negative animation-delay;
@@ -132,16 +134,33 @@ export function seekAnimations(root, timeSeconds) {
     // Preserve authored (stylesheet) delays so phase-staggered animations —
     // e.g. CorruptedMandala's star pulses — keep their stagger when seeked.
     // Base delay is captured once per element (repeat seeks stay correct).
-    if (el.__ctBaseDelay === undefined) {
-      el.__ctBaseDelay = (typeof getComputedStyle === 'function')
-        ? (parseFloat(getComputedStyle(el).animationDelay) || 0)
-        : 0;
+    if (!animationState.has(el)) {
+      const delay = typeof getComputedStyle === 'function' ? getComputedStyle(el).animationDelay : '';
+      animationState.set(el, {
+        base: parseFloat(delay) || 0,
+        delay: el.style.animationDelay,
+        play: el.style.animationPlayState
+      });
     }
     el.style.animationPlayState = 'paused';
-    el.style.animationDelay = `${el.__ctBaseDelay - timeSeconds}s`;
+    el.style.animationDelay = `${animationState.get(el).base - timeSeconds}s`;
+  }
+}
+
+/**
+ * Restore each descendant's inline delay and play state from before the first seek.
+ * @param {Element|Document} root - Previously passed to seekAnimations
+ */
+export function resumeAnimations(root) {
+  for (const el of root.querySelectorAll('*')) {
+    const initial = animationState.get(el);
+    if (!initial) continue;
+    el.style.animationDelay = initial.delay;
+    el.style.animationPlayState = initial.play;
+    animationState.delete(el);
   }
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { formatTime24h, formatTime12h, formatDate, formatDateTime, timeAgo, formatDuration, parseTimestamp, seekAnimations };
+  module.exports = { formatTime24h, formatTime12h, formatDate, formatDateTime, timeAgo, formatDuration, parseTimestamp, seekAnimations, resumeAnimations };
 }

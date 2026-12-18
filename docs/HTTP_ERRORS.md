@@ -3,8 +3,7 @@
 `@whykusanagi/corrupted-theme/http-errors` exports `httpErrors` (an object
 indexed by numeric status code) and `getHttpError(code)` (which returns the
 standard `Error` / `Something went wrong in this reality.` fallback for unlisted
-codes). `400` has provisional copy; the other listed codes use the issue #88
-recorded lines.
+codes).
 
 To import just the error-page module, load the base tokens first:
 

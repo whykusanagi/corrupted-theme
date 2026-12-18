@@ -1,7 +1,7 @@
 # Design Tokens
 
-**Package**: `@whykusanagi/corrupted-theme` 0.3.3
-**Last Updated**: 2026-08-26
+**Package**: `@whykusanagi/corrupted-theme` 0.4.0
+**Last Updated**: 2026-12-17
 **Token Format**: W3C Design Tokens Community Group (DTCG)
 **Status**: 🔴 **CRITICAL FOUNDATION DOCUMENT**
 

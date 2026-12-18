@@ -18,10 +18,10 @@
 
 .glass,
 .glass-container {
-  background: var(--glass);
-  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--glass) 60%, var(--surface));
+  border: 1px solid var(--panel-edge);
   backdrop-filter: blur(15px);
-  border-radius: var(--radius-xl);
+  border-radius: var(--panel-radius);
 }
 
 /* Light variant */
@@ -41,19 +41,19 @@
 /* ========== GLASS SHADOW SYSTEM ========== */
 
 .glass-shadow-sm {
-  box-shadow: 0 4px 16px rgba(217, 79, 144, 0.1);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
 }
 
 .glass-shadow {
-  box-shadow: 0 8px 32px rgba(217, 79, 144, 0.15), inset 0 0 20px rgba(217, 79, 144, 0.05);
+  box-shadow: var(--shadow-panel);
 }
 
 .glass-shadow-lg {
-  box-shadow: 0 12px 48px rgba(217, 79, 144, 0.25), inset 0 0 30px rgba(217, 79, 144, 0.08);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.3);
 }
 
 .glass-shadow-xl {
-  box-shadow: 0 20px 60px rgba(217, 79, 144, 0.35), inset 0 0 40px rgba(217, 79, 144, 0.1);
+  box-shadow: var(--shadow-float);
 }
 
 /* ========== FROSTED GLASS CARD ========== */
@@ -61,24 +61,24 @@
 
 .frosted-card {
   padding: 2rem;
-  background: var(--glass);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-xl);
+  background: color-mix(in srgb, var(--glass) 60%, var(--surface));
+  border: 1px solid var(--panel-edge);
+  border-radius: var(--panel-radius);
   backdrop-filter: blur(15px);
-  box-shadow: 0 8px 32px rgba(217, 79, 144, 0.15), inset 0 0 20px rgba(217, 79, 144, 0.05);
-  transition: all var(--transition-normal) var(--transition-easing);
+  box-shadow: var(--shadow-panel);
+  transition: all var(--transition-fast);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .frosted-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 12px 48px rgba(217, 79, 144, 0.25);
   border-color: var(--border-light);
 }
 
 /* Size variants */
 .frosted-card.sm {
   padding: 1.5rem;
-  border-radius: var(--radius-lg);
+  border-radius: var(--panel-radius);
 }
 
 .frosted-card.lg {
@@ -89,25 +89,29 @@
 /* Glass effect for interactive elements */
 
 .glass-btn {
-  padding: 0.875rem 1.75rem;
-  background: var(--glass);
+  padding: .65rem 1.1rem;
+  background: var(--panel-glass);
   color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--field-edge);
+  border-radius: var(--control-radius);
   cursor: pointer;
-  transition: all var(--transition-normal) var(--transition-easing);
+  transition: all var(--transition-fast);
   backdrop-filter: blur(10px);
   font-weight: 600;
+  font-family: inherit;
+  font-size: .94rem;
+  min-height: var(--control-height);
 }
 
 .glass-btn:hover {
-  background: var(--glass-light);
-  border-color: var(--border-light);
-  transform: translateY(-2px);
+  background: var(--surface-elevated);
+  border-color: var(--accent-light);
+  color: var(--text);
+  text-decoration: none;
 }
 
 .glass-btn:active {
-  transform: translateY(0);
+  border-color: var(--accent-light);
 }
 
 /* ========== GLASS NAVBAR ========== */
@@ -137,28 +141,28 @@
 .glass-modal {
   position: relative;
   z-index: var(--z-modal);
-  background: var(--glass);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-xl);
+  background: var(--panel-glass);
+  border: 1px solid var(--panel-edge);
+  border-radius: var(--panel-radius);
   backdrop-filter: blur(15px);
-  box-shadow: 0 20px 60px rgba(217, 79, 144, 0.35), inset 0 0 40px rgba(217, 79, 144, 0.1);
+  box-shadow: var(--shadow-float);
 }
 
 /* ========== GLASS BORDER VARIANTS ========== */
 
 .glass-border {
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--panel-radius);
 }
 
 .glass-border-light {
   border: 1px solid rgba(90, 69, 117, 0.3);
-  border-radius: var(--radius-lg);
+  border-radius: var(--panel-radius);
 }
 
 .glass-border-accent {
   border: 1px solid var(--accent);
-  border-radius: var(--radius-lg);
+  border-radius: var(--panel-radius);
 }
 
 /* ========== OPACITY UTILITIES ========== */
@@ -207,12 +211,12 @@
 @media screen and (max-width: 768px) {
   .frosted-card {
     padding: 1.5rem;
-    border-radius: var(--radius-lg);
+    border-radius: var(--panel-radius);
   }
 
   .glass-modal {
     margin: 1rem;
-    border-radius: var(--radius-lg);
+    border-radius: var(--panel-radius);
   }
 }
 
@@ -305,4 +309,13 @@
   box-shadow:
     0 0 20px rgba(217, 79, 144, 0.6),
     0 0 40px rgba(217, 79, 144, 0.3);
+}
+
+.glass-btn:focus-visible {
+  outline: 2px solid var(--accent-light);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-container-animated { animation: none; }
 }

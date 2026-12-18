@@ -12,6 +12,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const games = JSON.parse(readFileSync(path.join(ROOT, 'src/data/game-palettes.json'), 'utf8'));
 const colors = JSON.parse(readFileSync(path.join(ROOT, 'src/data/colors.json'), 'utf8'));
 
 /**
@@ -227,7 +228,14 @@ test('no colour outside the palette, surfaces or the exceptions list', () => {
   const elements = Object.values(colors.elementalColors).map(expand);
   const legalFor = (rel) => new Set([
     ...base,
+    ...(rel === 'examples/abyssal-seal.html' ? ['#fbf5e8'] : []), // Cream paper preview
+    ...(rel === 'src/lib/abyssal-seal.js' ? ['#7a0f26', '#c2921d', '#a87a16', '#d2aa3c', '#b8891c', '#b98a1c', '#8a610a'] : []),
     ...(ELEMENT_OWNERS.test(rel) ? elements : []),
+    // Only the generated game data owns these swatches. Never allow them as theme chrome.
+    ...(rel === 'src/data/game-palettes.data.js' ? [
+      ...Object.values(games.grades).map(grade => expand(grade.hex)),
+      ...Object.values(games.elements).flatMap(set => Object.values(set).map(expand)),
+    ] : []),
     ...(EDITORIAL_RANK_SCALE_OWNER.test(rel) ? STANDARD_RANK_SCALE.map(expand) : []),
   ]);
   const offenders = new Map();

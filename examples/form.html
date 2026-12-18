@@ -3,76 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="assets/mark.svg">
   <title>Form Components - Corrupted Theme</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" integrity="sha384-blOohCVdhjmtROpu8+CfTnUWham9nkX7P7OZQMst+RUnhtoY/9qemFAkIKOYxDI3" crossorigin="anonymous">
   <link rel="stylesheet" href="../src/css/theme.css">
   <style>
-    .container {
-      max-width: 900px;
-      margin: 0 auto;
-      padding: var(--spacing-lg);
-    }
-
-    .form-section {
-      margin-bottom: var(--spacing-2xl);
-      background: var(--glass);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: var(--spacing-lg);
-    }
-
-    .form-section h3 {
-      color: var(--accent);
-      margin-bottom: var(--spacing-lg);
-      font-size: 1.25rem;
-    }
-
-    .form-example {
-      margin-bottom: var(--spacing-lg);
-    }
-
-    .form-group {
-      margin-bottom: var(--spacing-lg);
-    }
-
-    .form-group label {
-      display: block;
-      margin-bottom: var(--spacing-sm);
-      color: var(--text);
-      font-weight: 500;
-      font-size: 0.95rem;
-    }
-
-    .form-group input,
-    .form-group textarea,
-    .form-group select {
-      width: 100%;
-      padding: var(--spacing-sm) var(--spacing-md);
-      background: var(--bg-secondary);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      color: var(--text);
-      font-family: inherit;
-      transition: all var(--transition-normal);
-    }
-
-    .form-group input:focus,
-    .form-group textarea:focus,
-    .form-group select:focus {
-      outline: none;
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(217, 79, 144, 0.1);
-      background: var(--bg);
-    }
-
-    .form-group textarea {
-      resize: vertical;
-      min-height: 120px;
-    }
+    .form-example { min-width: 0; }
+    .form-example .form-group { margin: 0; }
 
     .form-inline {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
       gap: var(--spacing-md);
     }
 
@@ -106,24 +47,6 @@
       user-select: none;
     }
 
-    .form-hint {
-      font-size: 0.875rem;
-      color: var(--text-secondary);
-      margin-top: var(--spacing-xs);
-    }
-
-    .form-error {
-      font-size: 0.875rem;
-      color: var(--color-error);
-      margin-top: var(--spacing-xs);
-    }
-
-    .form-success {
-      font-size: 0.875rem;
-      color: var(--color-success);
-      margin-top: var(--spacing-xs);
-    }
-
     .input-with-icon {
       position: relative;
     }
@@ -141,21 +64,9 @@
       pointer-events: none;
     }
 
-    .code-block {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: var(--spacing-md);
-      margin-top: var(--spacing-md);
-      font-family: 'Courier New', monospace;
-      font-size: 0.875rem;
-      color: var(--text-secondary);
-      overflow-x: auto;
-    }
-
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
       gap: var(--spacing-lg);
       margin-bottom: var(--spacing-lg);
     }
@@ -163,7 +74,7 @@
     .demo-form {
       background: var(--bg-secondary);
       border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
+      border-radius: var(--panel-radius);
       padding: var(--spacing-lg);
     }
 
@@ -180,14 +91,17 @@
       margin-bottom: var(--spacing-lg);
     }
   </style>
+  <link rel="stylesheet" href="assets/catalog.css">
+  <link rel="stylesheet" href="assets/usage.css">
 </head>
 <body>
   <!-- Global Navigation -->
   <nav class="navbar">
-    <div class="navbar-content">
+    <div class="navbar-content" data-ct-nav data-ct-site>
       <a href="../index.html" class="navbar-logo">
         <i class="fas fa-palette"></i> Corrupted Theme
       </a>
+      <button type="button" class="navbar-toggle">Menu</button>
       <ul class="navbar-links">
         <li><a href="../index.html"><i class="fas fa-home"></i> Home</a></li>
         <li class="has-submenu">
@@ -197,15 +111,15 @@
           </a>
           <div class="submenu">
             <a href="showcase-complete.html"><i class="fas fa-layer-group"></i> All Components</a>
-            <a href="showcase-complete.html#glass"><i class="fas fa-square"></i> Glass</a>
+            <a href="page-header.html"><i class="fas fa-heading"></i> Page header</a>
             <a href="button.html"><i class="fas fa-hand-pointer"></i> Buttons</a>
             <a href="card.html"><i class="fas fa-clone"></i> Cards</a>
-            <a href="form.html" class="active"><i class="fas fa-edit"></i> Forms</a>
+            <a href="form.html" class="active" aria-current="page"><i class="fas fa-pen-to-square"></i> Forms</a>
             <a href="layout.html"><i class="fas fa-columns"></i> Layouts</a>
-            <a href="editorial.html"><i class="fas fa-newspaper"></i> Editorial & Data</a>
-            <a href="http-errors.html"><i class="fas fa-triangle-exclamation"></i> HTTP Error Pages</a>
-            <a href="components/showcase.html"><i class="fas fa-th-large"></i> Widgets</a>
-            <a href="showcase-complete.html#api-docs"><i class="fas fa-code"></i> API Docs</a>
+            <a href="responsive-nav.html"><i class="fas fa-bars"></i> Responsive navigation</a>
+            <a href="interactive-components.html"><i class="fas fa-sliders"></i> Interactive controls</a>
+            <a href="controls.html"><i class="fas fa-sliders"></i> Control groups</a>
+            <a href="api-docs.html"><i class="fas fa-code"></i> API documentation</a>
           </div>
         </li>
         <li class="has-submenu">
@@ -214,116 +128,146 @@
             <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
           </a>
           <div class="submenu">
-            <a href="extensions-showcase.html"><i class="fas fa-list"></i> All Extensions</a>
-            <a href="extensions-showcase.html#gallery"><i class="fas fa-images"></i> Gallery</a>
-            <a href="extensions-showcase.html#lightbox"><i class="fas fa-expand"></i> Lightbox</a>
-            <a href="extensions-showcase.html#nsfw"><i class="fas fa-eye-slash"></i> NSFW Blur</a>
-            <a href="extensions-showcase.html#social"><i class="fas fa-share-alt"></i> Social Links</a>
-            <a href="extensions-showcase.html#countdown"><i class="fas fa-hourglass-half"></i> Countdown</a>
+            <a href="extensions-showcase.html"><i class="fas fa-layer-group"></i> All Extensions</a>
+            <a href="gallery.html"><i class="fas fa-images"></i> Gallery</a>
+            <a href="lightbox.html"><i class="fas fa-expand"></i> Lightbox</a>
+            <a href="nsfw-blur.html"><i class="fas fa-eye-slash"></i> NSFW Content Blur</a>
+            <a href="social-links.html"><i class="fas fa-share-alt"></i> Social links</a>
+            <a href="countdown.html"><i class="fas fa-hourglass-half"></i> Countdown</a>
+            <a href="basic/multi-gallery.html"><i class="fas fa-images"></i> Multiple galleries</a>
+            <a href="components/showcase.html"><i class="fas fa-th-large"></i> Widgets</a>
+            <a href="http-errors.html"><i class="fas fa-triangle-exclamation"></i> HTTP Error Pages</a>
+            <a href="components/utilities.html"><i class="fas fa-wrench"></i> Utilities</a>
           </div>
         </li>
         <li class="has-submenu">
-          <a href="index.html">
+          <a href="data.html">
+            <i class="fas fa-chart-line"></i> Data
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="data.html"><i class="fas fa-layer-group"></i> All Data</a>
+            <a href="component-gallery.html"><i class="fas fa-layer-group"></i> Component gallery</a>
+            <a href="data-table.html"><i class="fas fa-table"></i> Data table</a>
+            <a href="trend-chart.html"><i class="fas fa-chart-line"></i> Trend chart</a>
+            <a href="heatmap.html"><i class="fas fa-border-all"></i> Heatmap</a>
+            <a href="data-explorer.html"><i class="fas fa-table-list"></i> Data explorer</a>
+            <a href="analytics-dashboard.html"><i class="fas fa-chart-pie"></i> Analytics dashboard</a>
+            <a href="analytical-article.html"><i class="fas fa-newspaper"></i> Report article</a>
+            <a href="editorial.html"><i class="fas fa-paragraph"></i> Editorial elements</a>
+            <a href="corrupted-graph.html"><i class="fas fa-circle-nodes"></i> Network graph</a>
+          </div>
+        </li>
+        <li class="has-submenu">
+          <a href="games.html">
+            <i class="fas fa-gamepad"></i> Games
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="games.html"><i class="fas fa-layer-group"></i> All Games</a>
+            <a href="game-guide.html"><i class="fas fa-gamepad"></i> Game guide presets</a>
+            <a href="game-palettes.html"><i class="fas fa-gem"></i> Rarity & elements</a>
+            <a href="nikke-team-builder.html"><i class="fas fa-users"></i> Team builder</a>
+          </div>
+        </li>
+        <li class="has-submenu">
+          <a href="effects.html">
             <i class="fas fa-wand-magic-sparkles"></i> Effects
             <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
           </a>
           <div class="submenu">
-            <a href="corrupted-flares.html"><i class="fas fa-wand-magic-sparkles"></i> Corrupted Flares</a>
-            <a href="corrupted-flares-in-situ.html"><i class="fas fa-image"></i> Flares In Situ</a>
-            <a href="micro-gfx.html"><i class="fas fa-vector-square"></i> MicroGfx Posters</a>
-            <a href="corrupted-globe.html"><i class="fas fa-globe"></i> Corrupted Globe</a>
-            <a href="corrupted-graph.html"><i class="fas fa-circle-nodes"></i> Corrupted Graph</a>
-            <a href="corrupted-mandala.html"><i class="fas fa-dharmachakra"></i> Corrupted Mandala</a>
-            <a href="abyssal-seal.html"><i class="fas fa-stamp"></i> Abyssal Seal</a>
-            <a href="glitch-stagger-grid.html"><i class="fas fa-border-all"></i> Glitch Stagger Grid</a>
-            <a href="basic/corrupted-text.html"><i class="fas fa-terminal"></i> Character Corruption</a>
-            <a href="index.html"><i class="fas fa-ellipsis"></i> Browse all →</a>
+            <a href="effects.html"><i class="fas fa-layer-group"></i> All Effects</a>
+            <a href="abyssal-seal.html"><i class="fas fa-stamp"></i> Abyssal seal</a>
+            <a href="corrupted-mandala.html"><i class="fas fa-dharmachakra"></i> Mandala</a>
+            <a href="corrupted-flares.html"><i class="fas fa-sun"></i> Flares</a>
+            <a href="text-effects.html"><i class="fas fa-language"></i> Text effects</a>
+            <a href="basic/corrupted-text.html"><i class="fas fa-terminal"></i> Character corruption</a>
+            <a href="basic/typing-animation.html"><i class="fas fa-keyboard"></i> Typing animation</a>
+            <a href="advanced/decrypt-reveal.html"><i class="fas fa-unlock"></i> Decrypt reveal</a>
+            <a href="advanced/glsl-vortex.html"><i class="fas fa-hurricane"></i> GLSL vortex</a>
+            <a href="advanced/particles-bg.html"><i class="fas fa-atom"></i> Particle field</a>
           </div>
         </li>
         <li class="has-submenu">
-          <a href="stream-overlays.html">
-            <i class="fas fa-broadcast-tower"></i> Stream & Video
+          <a href="stream.html">
+            <i class="fas fa-broadcast-tower"></i> Stream
             <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
           </a>
           <div class="submenu">
-            <a href="stream-overlays.html"><i class="fas fa-broadcast-tower"></i> Stream Overlays</a>
-            <a href="canvas-seek.html"><i class="fas fa-clock-rotate-left"></i> Deterministic Frames</a>
-            <a href="transitions.html"><i class="fas fa-random"></i> Canvas Transitions</a>
-            <a href="animations.html"><i class="fas fa-th"></i> Animation Gallery</a>
-            <a href="animation-blocks/index.html"><i class="fas fa-film"></i> Animation Blocks</a>
-            <a href="corrupted-timeline.html"><i class="fas fa-stream"></i> Corrupted Timeline</a>
-            <a href="advanced/crt-effects.html"><i class="fas fa-tv"></i> CRT Effects</a>
-            <a href="audio-spectrum.html"><i class="fas fa-wave-square"></i> Audio Spectrum</a>
-            <a href="lipsync.html"><i class="fas fa-microphone-lines"></i> Lipsync</a>
-            <a href="index.html"><i class="fas fa-ellipsis"></i> Browse all →</a>
+            <a href="stream.html"><i class="fas fa-layer-group"></i> All Stream & Video</a>
+            <a href="stream-overlays.html"><i class="fas fa-broadcast-tower"></i> Stream overlays</a>
+            <a href="animations.html"><i class="fas fa-film"></i> Animation gallery</a>
+            <a href="animation-blocks/index.html"><i class="fas fa-cubes"></i> Animation blocks</a>
+            <a href="corrupted-timeline.html"><i class="fas fa-stream"></i> Timeline</a>
+            <a href="canvas-seek.html"><i class="fas fa-clock-rotate-left"></i> Deterministic frames</a>
+            <a href="transitions.html"><i class="fas fa-shuffle"></i> Canvas transitions</a>
+            <a href="advanced/crt-effects.html"><i class="fas fa-tv"></i> CRT effects</a>
+            <a href="audio-spectrum.html"><i class="fas fa-wave-square"></i> Audio spectrum</a>
+            <a href="lipsync.html"><i class="fas fa-microphone-lines"></i> Lip sync</a>
           </div>
         </li>
-        <li><a href="https://github.com/whykusanagi/corrupted-theme/blob/main/docs/COMPONENTS_REFERENCE.md"><i class="fas fa-book"></i> Docs</a></li>
+        <li><a href="docs.html#complete-form-example"><i class="fas fa-book"></i> Docs</a></li>
       </ul>
     </div>
+    <script type="module" src="assets/site-nav.js"></script>
   </nav>
 
-  <div class="container">
-    <h1><i class="fas fa-form"></i> Form Components</h1>
-    <p style="color: var(--text-secondary); margin-bottom: var(--spacing-2xl);">
-      Complete form element styling with proper accessibility and validation states.
-    </p>
+  <main class="container specimen">
+    <header class="specimen-head">
+      <div class="ct-header-kicker">Corrupted theme / Components</div>
+      <h1>Forms</h1>
+      <p>Try the input types and validation states, then fill out the example form.</p>
+    </header>
 
     <!-- Text Inputs -->
     <section id="text" class="form-section">
-      <h3>Text Inputs</h3>
+      <h2>Text Inputs</h2>
       <p style="color: var(--text-secondary); margin-bottom: var(--spacing-lg);">
-        Fully styled input elements with focus states and validation indicators.
+        Compare a default field, validation feedback and a search field with an icon.
       </p>
 
       <div class="form-grid">
         <div class="form-example">
-          <h4 style="margin-bottom: var(--spacing-md); color: var(--text);">Basic Input</h4>
           <div class="form-group">
             <label for="name">Name</label>
-            <input type="text" id="name" placeholder="Enter your name" value="John Doe">
+            <input type="text" id="name" placeholder="Enter your name" required value="Alex Morgan">
             <div class="form-hint">Required field</div>
           </div>
         </div>
 
         <div class="form-example">
-          <h4 style="margin-bottom: var(--spacing-md); color: var(--text);">Email Input</h4>
           <div class="form-group">
             <label for="email">Email Address</label>
-            <input type="email" id="email" placeholder="your@email.com">
+            <input type="email" id="email" placeholder="alex@example.com">
             <div class="form-hint">We'll never share your email</div>
           </div>
         </div>
 
         <div class="form-example">
-          <h4 style="margin-bottom: var(--spacing-md); color: var(--text);">Password Input</h4>
           <div class="form-group">
             <label for="password">Password</label>
-            <input type="password" id="password" placeholder="••••••••" value="12345678">
+            <input type="password" id="password" placeholder="••••••••" minlength="8">
             <div class="form-hint">Minimum 8 characters</div>
           </div>
         </div>
 
         <div class="form-example">
-          <h4 style="margin-bottom: var(--spacing-md); color: var(--text);">Input with Error</h4>
           <div class="form-group">
             <label for="invalid">Username</label>
-            <input type="text" id="invalid" placeholder="username" style="border-color: var(--color-error);" value="in valid">
-            <div class="form-error"><i class="fas fa-exclamation-circle"></i> Invalid username format</div>
+            <input type="text" id="invalid" placeholder="username" aria-invalid="true" aria-describedby="invalid-hint" value="alex m">
+            <div id="invalid-hint" class="form-error" aria-live="polite">Remove the space</div>
           </div>
         </div>
 
         <div class="form-example">
-          <h4 style="margin-bottom: var(--spacing-md); color: var(--text);">Input with Success</h4>
           <div class="form-group">
-            <label for="valid">Username</label>
-            <input type="text" id="valid" placeholder="username" style="border-color: var(--color-success);" value="myusername">
-            <div class="form-success"><i class="fas fa-check-circle"></i> Username available</div>
+            <label for="valid">Profile ID</label>
+            <input type="text" id="valid" aria-describedby="valid-hint" placeholder="username" class="is-valid" value="alex_m">
+            <div id="valid-hint" class="form-success" aria-live="polite">Valid format</div>
           </div>
         </div>
 
         <div class="form-example">
-          <h4 style="margin-bottom: var(--spacing-md); color: var(--text);">Input with Icon</h4>
           <div class="form-group">
             <label for="search">Search</label>
             <div class="input-with-icon">
@@ -334,26 +278,27 @@
         </div>
       </div>
 
-      <div class="code-block">
-&lt;div class="form-group"&gt;
+      <details class="usage">
+        <summary>Usage</summary>
+        <pre><code>&lt;div class="form-group"&gt;
   &lt;label for="email"&gt;Email Address&lt;/label&gt;
-  &lt;input type="email" id="email" placeholder="your@email.com" required&gt;
+  &lt;input type="email" id="email" placeholder="alex@example.com" required&gt;
   &lt;div class="form-hint"&gt;We'll never share your email&lt;/div&gt;
 &lt;/div&gt;
 
 &lt;!-- With error state --&gt;
-&lt;input style="border-color: var(--color-error);" /&gt;
+&lt;input aria-invalid="true" /&gt;
 &lt;div class="form-error"&gt;Error message&lt;/div&gt;
 
 &lt;!-- With success state --&gt;
-&lt;input style="border-color: var(--color-success);" /&gt;
-&lt;div class="form-success"&gt;Success message&lt;/div&gt;
-      </div>
+&lt;input class="is-valid" /&gt;
+&lt;div class="form-success"&gt;Success message&lt;/div&gt;</code></pre>
+      </details>
     </section>
 
     <!-- Textarea -->
     <section class="form-section">
-      <h3>Textarea</h3>
+      <h2>Textarea</h2>
 
       <div class="form-example">
         <div class="form-group">
@@ -363,18 +308,19 @@
         </div>
       </div>
 
-      <div class="code-block">
-&lt;div class="form-group"&gt;
+      <details class="usage">
+        <summary>Usage</summary>
+        <pre><code>&lt;div class="form-group"&gt;
   &lt;label for="message"&gt;Message&lt;/label&gt;
   &lt;textarea id="message" placeholder="..." rows="5"&gt;&lt;/textarea&gt;
   &lt;div class="form-hint"&gt;Maximum 500 characters&lt;/div&gt;
-&lt;/div&gt;
-      </div>
+&lt;/div&gt;</code></pre>
+      </details>
     </section>
 
     <!-- Select -->
     <section id="select" class="form-section">
-      <h3>Select Dropdown</h3>
+      <h2>Select Dropdown</h2>
 
       <div class="form-grid">
         <div class="form-example">
@@ -406,8 +352,9 @@
         </div>
       </div>
 
-      <div class="code-block">
-&lt;div class="form-group"&gt;
+      <details class="usage">
+        <summary>Usage</summary>
+        <pre><code>&lt;div class="form-group"&gt;
   &lt;label for="category"&gt;Category&lt;/label&gt;
   &lt;select id="category"&gt;
     &lt;option&gt;Select a category&lt;/option&gt;
@@ -415,13 +362,13 @@
     &lt;option&gt;Technical Support&lt;/option&gt;
     &lt;option&gt;Feedback&lt;/option&gt;
   &lt;/select&gt;
-&lt;/div&gt;
-      </div>
+&lt;/div&gt;</code></pre>
+      </details>
     </section>
 
     <!-- Checkboxes -->
     <section id="checkbox" class="form-section">
-      <h3>Checkboxes</h3>
+      <h2>Checkboxes</h2>
 
       <div class="form-example">
         <h4 style="margin-bottom: var(--spacing-md); color: var(--text);">Multiple Checkboxes</h4>
@@ -445,8 +392,9 @@
         </div>
       </div>
 
-      <div class="code-block">
-&lt;div class="checkbox-group"&gt;
+      <details class="usage">
+        <summary>Usage</summary>
+        <pre><code>&lt;div class="checkbox-group"&gt;
   &lt;div class="checkbox-item"&gt;
     &lt;input type="checkbox" id="agree" name="agree"&gt;
     &lt;label for="agree"&gt;I agree to the terms&lt;/label&gt;
@@ -455,13 +403,13 @@
     &lt;input type="checkbox" id="updates" name="updates" checked&gt;
     &lt;label for="updates"&gt;Send me updates&lt;/label&gt;
   &lt;/div&gt;
-&lt;/div&gt;
-      </div>
+&lt;/div&gt;</code></pre>
+      </details>
     </section>
 
     <!-- Radio Buttons -->
     <section id="radio" class="form-section">
-      <h3>Radio Buttons</h3>
+      <h2>Radio Buttons</h2>
 
       <div class="form-example">
         <h4 style="margin-bottom: var(--spacing-md); color: var(--text);">Select an Option</h4>
@@ -505,8 +453,9 @@
         </div>
       </div>
 
-      <div class="code-block">
-&lt;div class="radio-group"&gt;
+      <details class="usage">
+        <summary>Usage</summary>
+        <pre><code>&lt;div class="radio-group"&gt;
   &lt;div class="radio-item"&gt;
     &lt;input type="radio" id="opt1" name="options" value="1" checked&gt;
     &lt;label for="opt1"&gt;Option One&lt;/label&gt;
@@ -515,15 +464,15 @@
     &lt;input type="radio" id="opt2" name="options" value="2"&gt;
     &lt;label for="opt2"&gt;Option Two&lt;/label&gt;
   &lt;/div&gt;
-&lt;/div&gt;
-      </div>
+&lt;/div&gt;</code></pre>
+      </details>
     </section>
 
     <!-- Complete Form -->
     <section id="demo" class="form-section">
-      <h3><i class="fas fa-file-alt"></i> Complete Form Example</h3>
+      <h2><i class="fas fa-file-alt"></i> Complete Form Example</h2>
 
-      <form class="demo-form" onsubmit="return handleFormSubmit(event)">
+      <form class="demo-form">
         <div class="required-note">
           <span style="color: var(--accent);">*</span> Indicates required field
         </div>
@@ -547,7 +496,7 @@
         <div class="form-group">
           <label for="subject">Subject <span style="color: var(--accent);">*</span></label>
           <select id="subject" required>
-            <option>Select a subject</option>
+            <option value="">Select a subject</option>
             <option>General Inquiry</option>
             <option>Support Request</option>
             <option>Feedback</option>
@@ -557,7 +506,7 @@
 
         <div class="form-group">
           <label for="message-form">Message <span style="color: var(--accent);">*</span></label>
-          <textarea id="message-form" placeholder="Your message here..." rows="5" required></textarea>
+          <textarea id="message-form" placeholder="Your message here..." rows="5" minlength="10" required></textarea>
           <div class="form-hint">Minimum 10 characters</div>
         </div>
 
@@ -574,13 +523,15 @@
 
         <div class="button-group">
           <button type="submit" class="btn">Send Message</button>
-          <button type="reset" class="btn btn-secondary">Clear Form</button>
-          <button type="button" class="btn btn-ghost" onclick="this.closest('form').reset()">Cancel</button>
+          <button type="reset" class="btn secondary">Clear Form</button>
+          <button type="button" class="btn ghost" onclick="this.closest('form').reset()">Cancel</button>
         </div>
+        <p id="form-feedback" role="status"></p>
       </form>
 
-      <div class="code-block">
-&lt;form onsubmit="handleFormSubmit(event)"&gt;
+      <details class="usage">
+        <summary>Usage</summary>
+        <pre><code>&lt;form class="demo-form"&gt;
   &lt;div class="form-group"&gt;
     &lt;label for="name"&gt;Name &lt;span style="color: var(--accent);"&gt;*&lt;/span&gt;&lt;/label&gt;
     &lt;input type="text" id="name" required&gt;
@@ -598,26 +549,43 @@
 
   &lt;div class="button-group"&gt;
     &lt;button type="submit" class="btn"&gt;Submit&lt;/button&gt;
-    &lt;button type="reset" class="btn btn-secondary"&gt;Reset&lt;/button&gt;
+    &lt;button type="reset" class="btn secondary"&gt;Reset&lt;/button&gt;
   &lt;/div&gt;
-&lt;/form&gt;
-      </div>
+&lt;/form&gt;</code></pre>
+      </details>
     </section>
 
     <footer style="text-align: center; padding: var(--spacing-2xl) var(--spacing-lg); margin-top: var(--spacing-2xl); border-top: 1px solid var(--border); color: var(--text-secondary);">
-      <p>Form Components Documentation • Corrupted Theme v0.3.6</p>
+      <p>Form Components Documentation • Corrupted Theme v0.4.0</p>
       <p style="font-size: 0.875rem; margin-top: var(--spacing-md);">
         <a href="index.html" style="color: var(--accent); text-decoration: none;">← Back to Showcase</a>
       </p>
     </footer>
-  </div>
+  </main>
 
   <script>
-    function handleFormSubmit(event) {
-      event.preventDefault();
-      alert('Form submitted! (This is a demo - no data was actually sent)');
-      return false;
+    for (const id of ['valid', 'invalid']) {
+      const field = document.getElementById(id);
+      const hint = document.getElementById(id + '-hint');
+      field.addEventListener('input', () => {
+        const valid = /^[a-z0-9_]+$/i.test(field.value);
+        field.classList.toggle('is-valid', valid);
+        field.setAttribute('aria-invalid', String(!valid));
+        hint.className = valid ? 'form-success' : 'form-error';
+        hint.textContent = valid ? 'Valid format' : 'Use letters, digits and underscores.';
+      });
     }
+    const form = document.querySelector('.demo-form');
+    const feedback = document.getElementById('form-feedback');
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      feedback.className = 'alert success';
+      feedback.textContent = 'Form validated. This example keeps your data on this page.';
+    });
+    form.addEventListener('reset', () => {
+      feedback.className = '';
+      feedback.textContent = '';
+    });
   </script>
 </body>
 </html>

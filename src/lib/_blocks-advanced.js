@@ -21,7 +21,8 @@ import { getRandomPhrase } from '../core/corruption-phrases.js';
 function escapeHtml(text) {
   const div = document.createElement('div');
   div.textContent = text;
-  return div.innerHTML;
+  // Some labels also appear in quoted attributes.
+  return div.innerHTML.replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 }
 
 /**
@@ -866,7 +867,10 @@ export class FloatingCardStack {
         this.cardCount = options.cardCount || 5;
         this.cardWidth = options.cardWidth || 200;
         this.cardHeight = options.cardHeight || 280;
-        this.color = options.color || '#8b5cf6';
+        // Keep caller-provided colors inside a single CSS value.
+        const color = options.color;
+        this.color = typeof color === 'string' && color && !/[;{}'"<>\\]/.test(color)
+            && (typeof CSS === 'undefined' || CSS.supports('color', color)) ? color : '#8b5cf6';
         this.images = options.images || [];  // Array of image URLs or tarot card objects
         this.tarotMode = options.tarotMode || false;  // Enable tarot card styling
         this.corruptedText = options.corruptedText || true;  // Use corrupted text overlay
@@ -1051,17 +1055,12 @@ export class FloatingCardStack {
                         card.appendChild(overlay);
                     }
                 } else {
-                    // Placeholder content
-                    card.innerHTML = `<div style="
-                        width: 100%;
-                        height: 100%;
-                        display: flex;
-                        align-items: center;
-                        justify-content: center;
-                        color: ${escapeHtml(this.color)};
-                        font-family: 'Courier New', monospace;
-                        font-size: 48px;
-                    ">${escapeHtml(i + 1)}</div>`;
+                    // Keep the placeholder label and style out of the HTML parser.
+                    const label = document.createElement('div');
+                    label.style.cssText = 'width:100%;height:100%;display:flex;align-items:center;justify-content:center;font:48px "Courier New",monospace';
+                    label.style.color = this.color;
+                    label.textContent = String(i + 1);
+                    card.appendChild(label);
                 }
 
                 this.container.appendChild(card);

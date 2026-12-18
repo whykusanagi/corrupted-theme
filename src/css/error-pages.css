@@ -14,17 +14,19 @@
 }
 
 .error-code {
-  color: var(--accent);
+  color: var(--accent-light);
   font-size: 8rem;
   font-weight: 800;
   line-height: 1;
-  text-shadow: 0 0 20px rgba(217, 79, 144, .8), 0 0 40px rgba(139, 92, 246, .6);
+  letter-spacing: -.055em;
+  font-variant-numeric: tabular-nums;
 }
 
 .error-title {
   margin: 1rem 0;
   color: var(--text);
   font-size: clamp(1.5rem, 4vw, 2.5rem);
+  letter-spacing: -.035em;
 }
 
 .error-line {
@@ -48,8 +50,8 @@
   justify-content: center;
   min-height: 44px;
   padding: .75rem 1.5rem;
-  border-radius: 999px;
-  background: linear-gradient(135deg, var(--corrupted-purple, #8b5cf6), var(--accent));
+  border-radius: var(--radius-md);
+  background: var(--accent-light);
   color: var(--corrupted-black);
   font-weight: 700;
   text-decoration: none;

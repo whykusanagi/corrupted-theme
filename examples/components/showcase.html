@@ -3,31 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="../assets/mark.svg">
   <title>Components Showcase - Corrupted Theme</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" integrity="sha384-blOohCVdhjmtROpu8+CfTnUWham9nkX7P7OZQMst+RUnhtoY/9qemFAkIKOYxDI3" crossorigin="anonymous">
   <link rel="stylesheet" href="../../src/css/theme.css">
   <link rel="stylesheet" href="../../src/css/toast.css">
   <style>
-    .container {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: var(--spacing-lg);
-    }
-
-    .example-group {
-      margin-bottom: var(--spacing-2xl);
-      background: var(--glass);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: var(--spacing-lg);
-    }
-
-    .example-group h3 {
-      color: var(--accent);
-      margin-bottom: var(--spacing-lg);
-      font-size: 1.25rem;
-    }
-
     .demo-area {
       padding: var(--spacing-lg);
       background: var(--bg-secondary);
@@ -35,75 +16,7 @@
       margin-block: var(--spacing-md);
     }
 
-    .code-block {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: var(--spacing-md);
-      margin-top: var(--spacing-md);
-      font-family: 'Courier New', monospace;
-      font-size: 0.875rem;
-      color: var(--text-secondary);
-      overflow-x: auto;
-    }
-
-    .controls {
-      display: flex;
-      gap: var(--spacing-sm);
-      flex-wrap: wrap;
-      margin-block: var(--spacing-md);
-    }
-
-    /* ── ClockWidget display ─────────────────────────── */
-    #clock-display {
-      font-size: 2rem;
-      color: var(--corrupted-cyan, #00ffff);
-      text-shadow: 0 0 10px var(--corrupted-cyan, #00ffff);
-      font-weight: bold;
-      min-height: 5rem;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 0.15rem;
-      font-family: 'Courier New', monospace;
-    }
-
-    #clock-display .clock-widget__date {
-      font-size: 0.7rem;
-      color: var(--text-muted);
-    }
-
-    #clock-display .clock-widget__timezone {
-      font-size: 0.65rem;
-      color: var(--corrupted-magenta, #ff00ff);
-    }
-
-    /* ── EventBar display ────────────────────────────── */
-    .event-bar { display: flex; flex-direction: column; gap: 0.4rem; }
-
-    .event-bar__row {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0.4rem 0.6rem;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      background: rgba(0,0,0,0.3);
-    }
-
-    .event-bar__icon { font-size: 0.9rem; }
-
-    .event-bar__label {
-      color: var(--text-muted);
-      font-size: 0.75rem;
-      min-width: 100px;
-    }
-
-    .event-bar__content {
-      color: var(--corrupted-cyan, #00ffff);
-      font-size: 0.8rem;
-      font-weight: bold;
-    }
+    #clock-display { min-height: 5rem; }
 
     /* ── LogoBanner stage ────────────────────────────── */
     #logo-stage {
@@ -133,16 +46,9 @@
     }
 
     #nsfw-target {
-      display: flex;
-      width: 240px;
-      height: 120px;
-      background: linear-gradient(135deg, var(--corrupted-purple, #8b5cf6), var(--corrupted-magenta, #ff00ff));
-      border-radius: var(--radius-md);
-      align-items: center;
-      justify-content: center;
-      font-size: 0.8rem;
-      color: #fff;
-      user-select: none;
+      display: block;
+      width: min(100%, 18rem);
+      height: auto;
     }
 
     /* ── Clipboard demo ──────────────────────────────── */
@@ -162,141 +68,202 @@
       color: var(--corrupted-cyan, #00ffff);
     }
   </style>
+  <link rel="stylesheet" href="../assets/catalog.css">
+  <link rel="stylesheet" href="../assets/usage.css">
 </head>
 <body>
   <!-- Global Navigation -->
   <nav class="navbar">
-    <div class="navbar-content">
+    <div class="navbar-content" data-ct-nav data-ct-site>
       <a href="../../index.html" class="navbar-logo">
         <i class="fas fa-palette"></i> Corrupted Theme
       </a>
+      <button type="button" class="navbar-toggle">Menu</button>
       <ul class="navbar-links">
         <li><a href="../../index.html"><i class="fas fa-home"></i> Home</a></li>
         <li class="has-submenu">
-          <a href="../showcase-complete.html" class="active">
+          <a href="../showcase-complete.html">
             <i class="fas fa-cube"></i> Components
             <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
           </a>
           <div class="submenu">
             <a href="../showcase-complete.html"><i class="fas fa-layer-group"></i> All Components</a>
-            <a href="../showcase-complete.html#glass"><i class="fas fa-square"></i> Glass</a>
+            <a href="../page-header.html"><i class="fas fa-heading"></i> Page header</a>
             <a href="../button.html"><i class="fas fa-hand-pointer"></i> Buttons</a>
             <a href="../card.html"><i class="fas fa-clone"></i> Cards</a>
-            <a href="../form.html"><i class="fas fa-edit"></i> Forms</a>
+            <a href="../form.html"><i class="fas fa-pen-to-square"></i> Forms</a>
             <a href="../layout.html"><i class="fas fa-columns"></i> Layouts</a>
-            <a href="../editorial.html"><i class="fas fa-newspaper"></i> Editorial & Data</a>
-            <a href="../http-errors.html"><i class="fas fa-triangle-exclamation"></i> HTTP Error Pages</a>
-            <a href="showcase.html" class="active"><i class="fas fa-th-large"></i> Widgets</a>
-            <a href="../showcase-complete.html#api-docs"><i class="fas fa-code"></i> API Docs</a>
+            <a href="../responsive-nav.html"><i class="fas fa-bars"></i> Responsive navigation</a>
+            <a href="../interactive-components.html"><i class="fas fa-sliders"></i> Interactive controls</a>
+            <a href="../controls.html"><i class="fas fa-sliders"></i> Control groups</a>
+            <a href="../api-docs.html"><i class="fas fa-code"></i> API documentation</a>
           </div>
         </li>
         <li class="has-submenu">
-          <a href="../extensions-showcase.html">
+          <a href="../extensions-showcase.html" class="active">
             <i class="fas fa-puzzle-piece"></i> Extensions
             <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
           </a>
           <div class="submenu">
-            <a href="../extensions-showcase.html"><i class="fas fa-list"></i> All Extensions</a>
-            <a href="../extensions-showcase.html#gallery"><i class="fas fa-images"></i> Gallery</a>
-            <a href="../extensions-showcase.html#lightbox"><i class="fas fa-expand"></i> Lightbox</a>
-            <a href="../extensions-showcase.html#nsfw"><i class="fas fa-eye-slash"></i> NSFW Blur</a>
-            <a href="../extensions-showcase.html#social"><i class="fas fa-share-alt"></i> Social Links</a>
-            <a href="../extensions-showcase.html#countdown"><i class="fas fa-hourglass-half"></i> Countdown</a>
+            <a href="../extensions-showcase.html"><i class="fas fa-layer-group"></i> All Extensions</a>
+            <a href="../gallery.html"><i class="fas fa-images"></i> Gallery</a>
+            <a href="../lightbox.html"><i class="fas fa-expand"></i> Lightbox</a>
+            <a href="../nsfw-blur.html"><i class="fas fa-eye-slash"></i> NSFW Content Blur</a>
+            <a href="../social-links.html"><i class="fas fa-share-alt"></i> Social links</a>
+            <a href="../countdown.html"><i class="fas fa-hourglass-half"></i> Countdown</a>
+            <a href="../basic/multi-gallery.html"><i class="fas fa-images"></i> Multiple galleries</a>
+            <a href="showcase.html" class="active" aria-current="page"><i class="fas fa-th-large"></i> Widgets</a>
+            <a href="../http-errors.html"><i class="fas fa-triangle-exclamation"></i> HTTP Error Pages</a>
+            <a href="utilities.html"><i class="fas fa-wrench"></i> Utilities</a>
           </div>
         </li>
         <li class="has-submenu">
-          <a href="../index.html">
+          <a href="../data.html">
+            <i class="fas fa-chart-line"></i> Data
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="../data.html"><i class="fas fa-layer-group"></i> All Data</a>
+            <a href="../component-gallery.html"><i class="fas fa-layer-group"></i> Component gallery</a>
+            <a href="../data-table.html"><i class="fas fa-table"></i> Data table</a>
+            <a href="../trend-chart.html"><i class="fas fa-chart-line"></i> Trend chart</a>
+            <a href="../heatmap.html"><i class="fas fa-border-all"></i> Heatmap</a>
+            <a href="../data-explorer.html"><i class="fas fa-table-list"></i> Data explorer</a>
+            <a href="../analytics-dashboard.html"><i class="fas fa-chart-pie"></i> Analytics dashboard</a>
+            <a href="../analytical-article.html"><i class="fas fa-newspaper"></i> Report article</a>
+            <a href="../editorial.html"><i class="fas fa-paragraph"></i> Editorial elements</a>
+            <a href="../corrupted-graph.html"><i class="fas fa-circle-nodes"></i> Network graph</a>
+          </div>
+        </li>
+        <li class="has-submenu">
+          <a href="../games.html">
+            <i class="fas fa-gamepad"></i> Games
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="../games.html"><i class="fas fa-layer-group"></i> All Games</a>
+            <a href="../game-guide.html"><i class="fas fa-gamepad"></i> Game guide presets</a>
+            <a href="../game-palettes.html"><i class="fas fa-gem"></i> Rarity & elements</a>
+            <a href="../nikke-team-builder.html"><i class="fas fa-users"></i> Team builder</a>
+          </div>
+        </li>
+        <li class="has-submenu">
+          <a href="../effects.html">
             <i class="fas fa-wand-magic-sparkles"></i> Effects
             <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
           </a>
           <div class="submenu">
-            <a href="../corrupted-flares.html"><i class="fas fa-wand-magic-sparkles"></i> Corrupted Flares</a>
-            <a href="../corrupted-flares-in-situ.html"><i class="fas fa-image"></i> Flares In Situ</a>
-            <a href="../micro-gfx.html"><i class="fas fa-vector-square"></i> MicroGfx Posters</a>
-            <a href="../corrupted-globe.html"><i class="fas fa-globe"></i> Corrupted Globe</a>
-            <a href="../corrupted-graph.html"><i class="fas fa-circle-nodes"></i> Corrupted Graph</a>
-            <a href="../corrupted-mandala.html"><i class="fas fa-dharmachakra"></i> Corrupted Mandala</a>
-            <a href="../abyssal-seal.html"><i class="fas fa-stamp"></i> Abyssal Seal</a>
-            <a href="../glitch-stagger-grid.html"><i class="fas fa-border-all"></i> Glitch Stagger Grid</a>
-            <a href="../basic/corrupted-text.html"><i class="fas fa-terminal"></i> Character Corruption</a>
-            <a href="../index.html"><i class="fas fa-ellipsis"></i> Browse all →</a>
+            <a href="../effects.html"><i class="fas fa-layer-group"></i> All Effects</a>
+            <a href="../abyssal-seal.html"><i class="fas fa-stamp"></i> Abyssal seal</a>
+            <a href="../corrupted-mandala.html"><i class="fas fa-dharmachakra"></i> Mandala</a>
+            <a href="../corrupted-flares.html"><i class="fas fa-sun"></i> Flares</a>
+            <a href="../text-effects.html"><i class="fas fa-language"></i> Text effects</a>
+            <a href="../basic/corrupted-text.html"><i class="fas fa-terminal"></i> Character corruption</a>
+            <a href="../basic/typing-animation.html"><i class="fas fa-keyboard"></i> Typing animation</a>
+            <a href="../advanced/decrypt-reveal.html"><i class="fas fa-unlock"></i> Decrypt reveal</a>
+            <a href="../advanced/glsl-vortex.html"><i class="fas fa-hurricane"></i> GLSL vortex</a>
+            <a href="../advanced/particles-bg.html"><i class="fas fa-atom"></i> Particle field</a>
           </div>
         </li>
         <li class="has-submenu">
-          <a href="../stream-overlays.html">
-            <i class="fas fa-broadcast-tower"></i> Stream & Video
+          <a href="../stream.html">
+            <i class="fas fa-broadcast-tower"></i> Stream
             <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
           </a>
           <div class="submenu">
-            <a href="../stream-overlays.html"><i class="fas fa-broadcast-tower"></i> Stream Overlays</a>
-            <a href="../canvas-seek.html"><i class="fas fa-clock-rotate-left"></i> Deterministic Frames</a>
-            <a href="../transitions.html"><i class="fas fa-random"></i> Canvas Transitions</a>
-            <a href="../animations.html"><i class="fas fa-th"></i> Animation Gallery</a>
-            <a href="../animation-blocks/index.html"><i class="fas fa-film"></i> Animation Blocks</a>
-            <a href="../corrupted-timeline.html"><i class="fas fa-stream"></i> Corrupted Timeline</a>
-            <a href="../advanced/crt-effects.html"><i class="fas fa-tv"></i> CRT Effects</a>
-            <a href="../audio-spectrum.html"><i class="fas fa-wave-square"></i> Audio Spectrum</a>
-            <a href="../lipsync.html"><i class="fas fa-microphone-lines"></i> Lipsync</a>
-            <a href="../index.html"><i class="fas fa-ellipsis"></i> Browse all →</a>
+            <a href="../stream.html"><i class="fas fa-layer-group"></i> All Stream & Video</a>
+            <a href="../stream-overlays.html"><i class="fas fa-broadcast-tower"></i> Stream overlays</a>
+            <a href="../animations.html"><i class="fas fa-film"></i> Animation gallery</a>
+            <a href="../animation-blocks/index.html"><i class="fas fa-cubes"></i> Animation blocks</a>
+            <a href="../corrupted-timeline.html"><i class="fas fa-stream"></i> Timeline</a>
+            <a href="../canvas-seek.html"><i class="fas fa-clock-rotate-left"></i> Deterministic frames</a>
+            <a href="../transitions.html"><i class="fas fa-shuffle"></i> Canvas transitions</a>
+            <a href="../advanced/crt-effects.html"><i class="fas fa-tv"></i> CRT effects</a>
+            <a href="../audio-spectrum.html"><i class="fas fa-wave-square"></i> Audio spectrum</a>
+            <a href="../lipsync.html"><i class="fas fa-microphone-lines"></i> Lip sync</a>
           </div>
         </li>
-        <li><a href="https://github.com/whykusanagi/corrupted-theme/blob/main/docs/COMPONENTS_REFERENCE.md"><i class="fas fa-book"></i> Docs</a></li>
+        <li><a href="../docs.html#utilities-and-widgets"><i class="fas fa-book"></i> Docs</a></li>
       </ul>
     </div>
+    <script type="module" src="../assets/site-nav.js"></script>
   </nav>
 
-  <div class="container">
-    <h1><i class="fas fa-th-large"></i> Components Showcase</h1>
-    <p style="color: var(--text-secondary); margin-bottom: var(--spacing-2xl);">
-      0.2.0 widget components showcase. Toast · ClockWidget · EventBar · LogoBanner · NsfwReveal · Lightbox · clipboard.
-    </p>
+  <main class="container specimen">
+    <header class="specimen-head">
+      <div class="ct-header-kicker">Corrupted theme / Components</div>
+      <h1>Widgets</h1>
+      <p>Try notifications, clocks, event bars, banners, content warnings and clipboard controls.</p>
+    </header>
 
     <!-- ── Toast ───────────────────────────────────────────────────────────── -->
     <section class="example-group">
-      <h3><i class="fas fa-bell"></i> Toast — notification singleton</h3>
-      <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: var(--spacing-md);">
+      <h2><i class="fas fa-bell"></i> Toast — notification singleton</h2>
+      <p style="color: var(--text-secondary); font-size: 0.875rem; margin-bottom: var(--spacing-md);">
         Auto-mounts a container on first use. Pair with <code>src/css/toast.css</code>.
       </p>
       <div class="controls">
         <button class="btn" id="btn-toast-default">show()</button>
-        <button class="btn" id="btn-toast-success">success()</button>
-        <button class="btn" id="btn-toast-error">error()</button>
-        <button class="btn" id="btn-toast-info">info()</button>
-        <button class="btn" id="btn-toast-long">Long duration</button>
+        <button class="btn secondary" id="btn-toast-success">success()</button>
+        <button class="btn secondary" id="btn-toast-error">error()</button>
+        <button class="btn secondary" id="btn-toast-info">info()</button>
+        <button class="btn secondary" id="btn-toast-long">Long duration</button>
       </div>
+      <details class="usage">
+      <summary>Usage</summary>
+      <pre><code>import { Toast } from '@whykusanagi/corrupted-theme/toast';
+Toast.success('Operation succeeded');</code></pre>
+    </details>
     </section>
 
     <!-- ── ClockWidget ─────────────────────────────────────────────────────── -->
     <section class="example-group">
-      <h3><i class="fas fa-clock"></i> ClockWidget — cycling multi-timezone clock</h3>
-      <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: var(--spacing-md);">
+      <h2><i class="fas fa-clock"></i> ClockWidget — cycling multi-timezone clock</h2>
+      <p style="color: var(--text-secondary); font-size: 0.875rem; margin-bottom: var(--spacing-md);">
         Cycles through timezones every 5 s. Delegates ticking to <code>TimerRegistry</code>.
       </p>
       <div id="clock-display"></div>
       <div class="controls">
-        <button class="btn" id="btn-clock-stop">stop()</button>
+        <button class="btn secondary" id="btn-clock-stop">stop()</button>
         <button class="btn" id="btn-clock-start">start()</button>
-        <button class="btn" id="btn-clock-destroy">destroy()</button>
+        <button class="btn ghost" id="btn-clock-destroy">destroy()</button>
       </div>
+      <details class="usage">
+      <summary>Usage</summary>
+      <pre><code>&lt;strong id="tokyo"&gt;&lt;/strong&gt;
+
+&lt;script type="module"&gt;
+  import { ClockWidget } from '@whykusanagi/corrupted-theme/clock-widget';
+
+  new ClockWidget(document.querySelector('#tokyo'), { timezones: ['Asia/Tokyo'] }).start();
+&lt;/script&gt;</code></pre>
+    </details>
     </section>
 
     <!-- ── EventBar ────────────────────────────────────────────────────────── -->
     <section class="example-group">
-      <h3><i class="fas fa-list-alt"></i> EventBar — stream event display</h3>
-      <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: var(--spacing-md);">
+      <h2><i class="fas fa-list-alt"></i> EventBar — stream event display</h2>
+      <p style="color: var(--text-secondary); font-size: 0.875rem; margin-bottom: var(--spacing-md);">
         Live update with <code>update(items)</code>. Suited for stream overlays and dashboards.
       </p>
       <div id="event-bar-container"></div>
       <div class="controls">
         <button class="btn" id="btn-event-update">update()</button>
-        <button class="btn" id="btn-event-destroy">destroy()</button>
+        <button class="btn ghost" id="btn-event-destroy">destroy()</button>
       </div>
+      <details class="usage">
+      <summary>Usage</summary>
+      <pre><code>import { EventBar } from '@whykusanagi/corrupted-theme/event-bar';
+const events = new EventBar(document.querySelector('#event-bar-container'), {
+  items: [{ label: 'Latest Follow', content: '@celeste_fan', icon: '★' }]
+});</code></pre>
+    </details>
     </section>
 
     <!-- ── LogoBanner ──────────────────────────────────────────────────────── -->
     <section class="example-group">
-      <h3><i class="fas fa-image"></i> LogoBanner — positioned logo with animation</h3>
-      <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: var(--spacing-md);">
+      <h2><i class="fas fa-image"></i> LogoBanner — positioned logo with animation</h2>
+      <p style="color: var(--text-secondary); font-size: 0.875rem; margin-bottom: var(--spacing-md);">
         Five position presets, three sizes, fade/slide/none animations.
       </p>
       <div id="logo-stage">
@@ -304,54 +271,87 @@
       </div>
       <div class="controls">
         <button class="btn" id="btn-logo-show">show()</button>
-        <button class="btn" id="btn-logo-hide">hide()</button>
-        <button class="btn" id="btn-logo-topright">top-right</button>
-        <button class="btn" id="btn-logo-center">center</button>
+        <button class="btn secondary" id="btn-logo-hide">hide()</button>
+        <button class="btn secondary" id="btn-logo-topright">top-right</button>
+        <button class="btn secondary" id="btn-logo-center">center</button>
         <button class="btn" id="btn-logo-bottomleft">bottom-left</button>
       </div>
+      <details class="usage">
+      <summary>Usage</summary>
+      <pre><code>import { LogoBanner } from '@whykusanagi/corrupted-theme/logo-banner';
+const banner = new LogoBanner(document.querySelector('#logo-banner-el'), {
+  subtitle: 'CORRUPTED STREAM', size: 'small', animation: 'fade', position: 'top-right'
+});
+banner.show();</code></pre>
+    </details>
     </section>
 
     <!-- ── NsfwReveal ──────────────────────────────────────────────────────── -->
     <section class="example-group">
-      <h3><i class="fas fa-eye-slash"></i> NsfwReveal — blur-until-clicked overlay</h3>
-      <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: var(--spacing-md);">
+      <h2><i class="fas fa-eye-slash"></i> NsfwReveal — blur-until-clicked overlay</h2>
+      <p style="color: var(--text-secondary); font-size: 0.875rem; margin-bottom: var(--spacing-md);">
         Wraps any element. First click removes the blur. Re-apply via <code>destroy()</code> + new instance.
       </p>
       <div id="nsfw-stage">
-        <div id="nsfw-target">HIDDEN CONTENT</div>
+        <img id="nsfw-target" src="../assets/celeste-avatar.png" alt="Celeste">
       </div>
       <div class="controls">
-        <button class="btn" id="btn-nsfw-reset">Reset (re-blur)</button>
+        <button class="btn secondary" id="btn-nsfw-reset">Reset (re-blur)</button>
         <button class="btn" id="btn-nsfw-reveal">reveal()</button>
       </div>
+      <details class="usage">
+      <summary>Usage</summary>
+      <pre><code>import { NsfwReveal } from '@whykusanagi/corrupted-theme/nsfw-reveal';
+const reveal = new NsfwReveal(document.querySelector('#nsfw-target'), {
+  blurPx: 20, warning: 'Sensitive · Reveal'
+});</code></pre>
+    </details>
     </section>
 
     <!-- ── Lightbox ────────────────────────────────────────────────────────── -->
     <section class="example-group">
-      <h3><i class="fas fa-expand"></i> Lightbox — fullscreen image viewer</h3>
-      <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: var(--spacing-md);">
-        Keyboard (Esc / ←→) and touch-swipe navigation. Extracted from <code>gallery.js</code>.
+      <h2><i class="fas fa-expand"></i> Lightbox — fullscreen image viewer</h2>
+      <p style="color: var(--text-secondary); font-size: 0.875rem; margin-bottom: var(--spacing-md);">
+        Open a single portrait with <code>Lightbox</code>. Press Escape to close it.
       </p>
       <div class="controls">
-        <button class="btn" id="btn-lb-open0">Open image 1</button>
-        <button class="btn" id="btn-lb-open1">Open image 2</button>
-        <button class="btn" id="btn-lb-open2">Open image 3</button>
+        <button class="btn" id="btn-lb-open0">Open Celeste portrait</button>
+        <a href="../basic/multi-gallery.html">Try multiple images ↗</a>
       </div>
+      <details class="usage">
+      <summary>Usage</summary>
+      <pre><code>&lt;button class="btn" id="open-portrait"&gt;View Celeste&lt;/button&gt;
+
+&lt;script type="module"&gt;
+  import { Lightbox } from '@whykusanagi/corrupted-theme/lightbox';
+
+  const open = document.querySelector('#open-portrait');
+  const viewer = new Lightbox(null, { onClose: () =&gt; open.focus() });
+  viewer.setImages([{ src: 'assets/celeste-avatar.png', alt: 'Celeste', caption: 'Celeste' }]);
+  open.onclick = () =&gt; viewer.open(0);
+&lt;/script&gt;</code></pre>
+    </details>
     </section>
 
     <!-- ── Clipboard ───────────────────────────────────────────────────────── -->
     <section class="example-group">
-      <h3><i class="fas fa-clipboard"></i> copyWithFeedback — clipboard helper</h3>
-      <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: var(--spacing-md);">
+      <h2><i class="fas fa-clipboard"></i> copyWithFeedback — clipboard helper</h2>
+      <p style="color: var(--text-secondary); font-size: 0.875rem; margin-bottom: var(--spacing-md);">
         Copies text to the clipboard and briefly swaps the button label to confirm.
       </p>
       <div class="clipboard-row">
         <code id="copy-target-text">npm install @whykusanagi/corrupted-theme</code>
         <button class="btn" id="btn-copy">COPY</button>
       </div>
+      <details class="usage">
+      <summary>Usage</summary>
+      <pre><code>import { copyWithFeedback } from '@whykusanagi/corrupted-theme/clipboard-helpers';
+const button = document.querySelector('#btn-copy');
+button.onclick = () =&gt; copyWithFeedback(button, 'npm install @whykusanagi/corrupted-theme');</code></pre>
+    </details>
     </section>
 
-  </div>
+  </main>
 
   <script type="module">
     import { Toast }           from '../../src/lib/toast.js';
@@ -463,36 +463,19 @@
     });
 
     // ── Lightbox ──────────────────────────────────────────────────────────────
-    // Use placeholder images (picsum.photos) so this works offline-ish from cache
+    // Local assets work in the installed examples as well.
     const lb = new Lightbox(null, {
       onOpen:  (img, i) => console.log('[lightbox] opened index', i, img.src),
       onClose: () => console.log('[lightbox] closed'),
     });
 
-    lb.setImages([
-      {
-        src:     'https://picsum.photos/seed/corrupt1/800/500',
-        alt:     'Corruption demo 1',
-        caption: 'Signal degradation detected — sector 7',
-        isNsfw:  false,
-      },
-      {
-        src:     'https://picsum.photos/seed/corrupt2/800/500',
-        alt:     'Corruption demo 2',
-        caption: 'Memory fragment recovered — partial read',
-        isNsfw:  false,
-      },
-      {
-        src:     'https://picsum.photos/seed/corrupt3/800/500',
-        alt:     'Corruption demo 3',
-        caption: 'Neural core diagnostic — scan complete',
-        isNsfw:  false,
-      },
-    ]);
+    lb.setImages([{
+      src: '../assets/celeste-avatar.png',
+      alt: 'Celeste',
+      caption: 'Celeste · Corrupted Theme'
+    }]);
 
     document.getElementById('btn-lb-open0').addEventListener('click', () => lb.open(0));
-    document.getElementById('btn-lb-open1').addEventListener('click', () => lb.open(1));
-    document.getElementById('btn-lb-open2').addEventListener('click', () => lb.open(2));
 
     // ── Clipboard ─────────────────────────────────────────────────────────────
     const copyBtn  = document.getElementById('btn-copy');

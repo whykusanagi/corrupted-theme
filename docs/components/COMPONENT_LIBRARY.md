@@ -2,7 +2,9 @@
 
 **Version**: 0.3.1
 **Last Updated**: 2026-07-09
-**Status**: 🟠 **HIGH PRIORITY DOCUMENT**
+This inventory describes the 0.3.1 cross-platform designs. For current web
+APIs, use the [component reference](../COMPONENTS_REFERENCE.md) and its
+[example compositions](../COMPONENTS_REFERENCE.md#example-compositions).
 
 ---
 
@@ -678,8 +680,8 @@ This document provides a complete inventory of all Celeste design system compone
 </div>
 
 <script type="module">
-import { initGallery } from './lib/gallery.js';
-initGallery({ filtering: true, lightbox: true });
+import { initGallery } from '@whykusanagi/corrupted-theme/gallery';
+initGallery('#my-gallery', { filterBarSelector: '#my-filters', enableLightbox: true });
 </script>
 ```
 
@@ -751,35 +753,11 @@ initCountdown();
 
 **Purpose**: Blur NSFW images with click-to-reveal
 
-**Anatomy**:
-```css
-.nsfw-content {
-  position: relative;
-  cursor: pointer;
-}
-
-.nsfw-content::before {
-  content: "NSFW - Click to view";
-  position: absolute;
-  inset: 0;
-  backdrop-filter: blur(20px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(0, 0, 0, 0.7);
-}
-
-.nsfw-content.revealed::before {
-  display: none;
-}
-```
-
-**Usage**:
-```html
-<div class="nsfw-content">
-  <img src="nsfw-image.jpg" alt="NSFW content">
-</div>
-```
+Use a `.gallery-item.nsfw-content` inside an initialized gallery. The first
+activation reveals the image. The second opens the viewer. See the
+[complete gallery example](../COMPONENTS_REFERENCE.md#nsfw-content-blur)
+for the markup, options and reset API. For an individual target use
+[NsfwReveal](../COMPONENTS_REFERENCE.md#nsfwreveal).
 
 ---
 

@@ -51,9 +51,9 @@ and `DataExplorer` through `window.CorruptedGuide`. Share
 `window.CorruptedGuide.createGamePalette('nikke')` or a custom configuration.
 
 ```html
-<link rel="stylesheet" href="https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.0/dist/theme.min.css">
+<link rel="stylesheet" href="https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.1/dist/theme.min.css">
 <div id="guide"></div>
-<script defer src="https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.0/dist/game-guide.global.js"></script>
+<script defer src="https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.1/dist/game-guide.global.js"></script>
 <script defer src="/guide.js"></script>
 ```
 
@@ -73,9 +73,9 @@ including the underscore-prefixed helpers.
 
 ```html
 <link rel="stylesheet"
-      href="https://cdn.nikkers.cc/corrupted-theme/@0.4.0/dist/theme.min.css">
+      href="https://cdn.nikkers.cc/corrupted-theme/@0.4.1/dist/theme.min.css">
 <script type="module"
-        src="https://cdn.nikkers.cc/corrupted-theme/@0.4.0/src/lib/corrupted-text.js"></script>
+        src="https://cdn.nikkers.cc/corrupted-theme/@0.4.1/src/lib/corrupted-text.js"></script>
 ```
 
 **Pro:** Breaking changes never auto-propagate. **Con:** Manual version
@@ -101,7 +101,7 @@ For production hardening, add SRI hashes:
 
 ```html
 <script type="module"
-        src="https://cdn.nikkers.cc/corrupted-theme/@0.4.0/dist/corrupted-text.global.js"
+        src="https://cdn.nikkers.cc/corrupted-theme/@0.4.1/dist/corrupted-text.global.js"
         integrity="sha384-bXckiUuAkcNxO6ME8+HGze7OfgazJk5p7AoYOUqp0a3ycZZmvxPGCy6vgcx1EA94"
         crossorigin="anonymous"></script>
 ```
@@ -191,7 +191,7 @@ exports, so npm and CDN import paths stay symmetrical):
 ```html
 <script type="module">
   import { ScrollDecode } from
-    'https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.0/src/lib/scroll-decode.js';
+    'https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.1/src/lib/scroll-decode.js';
   new ScrollDecode(document.querySelector('h1')).start();
 </script>
 ```

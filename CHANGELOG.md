@@ -5,12 +5,15 @@ All notable changes to the Corrupted Theme project will be documented in this fi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.4.1] - Unreleased
 
 ### Changed
 
 - The PNG example draws its card with Canvas. The export helper uses PNG
   blobs, reports encoding failures and supports independent concurrent downloads.
+- Automatic capture checks the element size before drawing. Every output
+  is limited to 67,108,864 pixels and 32,767 pixels per side. Renderer
+  loading times out after 15 seconds and drawing after 60 seconds.
 
 ### Deprecated
 

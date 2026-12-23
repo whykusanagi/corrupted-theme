@@ -3473,7 +3473,7 @@ Multi-layer parallax tiled background with depth opacity, blur, and brightness f
 ## JavaScript API
 
 Full manifest: `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/dist/manifest.json` · LLM surface: `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/dist/llms.txt`
-Version 0.4.0 · 60 JavaScript exports
+Version 0.4.1 · 60 JavaScript exports
 
 Container expectations: overlay-suite and block components position themselves
 absolutely inside their container, so give the container `position: relative`

@@ -53,7 +53,7 @@
             <a href="basic/multi-gallery.html"><i class="fas fa-images"></i> Multiple galleries</a>
             <a href="components/showcase.html"><i class="fas fa-th-large"></i> Widgets</a>
             <a href="http-errors.html"><i class="fas fa-triangle-exclamation"></i> HTTP Error Pages</a>
-            <a href="components/utilities.html"><i class="fas fa-wrench"></i> Utilities</a>
+            <a href="components/png-export.html"><i class="fas fa-download"></i> PNG export</a>
           </div>
         </li>
         <li class="has-submenu">
@@ -131,7 +131,7 @@
   <main>
     <header class="ref-header">
       <div>
-        <span class="ref-version">Corrupted Theme / v0.4.0</span>
+        <span class="ref-version">Corrupted Theme / v0.4.1</span>
         <h1>Component <em>reference</em></h1>
       </div>
     </header>
@@ -5233,7 +5233,7 @@ applyParamsToForm(form, params);</code></pre></div>
 <hr>
 <h2 id="javascript-api" tabindex="-1">JavaScript API</h2>
 <p>Full manifest: <code>https://cdn.whykusanagi.xyz/corrupted-theme/@latest/dist/manifest.json</code> · LLM surface: <code>https://cdn.whykusanagi.xyz/corrupted-theme/@latest/dist/llms.txt</code>
-Version 0.4.0 · 60 JavaScript exports</p>
+Version 0.4.1 · 60 JavaScript exports</p>
 <p>Container expectations: overlay-suite and block components position themselves
 absolutely inside their container, so give the container <code>position: relative</code>
 and a size. The full-viewport canvas transitions render <code>position: fixed</code> and
@@ -10343,9 +10343,9 @@ The script exposes the <a href="#game-guides">guide components</a>
 and <code>DataExplorer</code> through <code>window.CorruptedGuide</code>. Share
 <a href="#game-palettes">a palette</a> across the site with
 <code>window.CorruptedGuide.createGamePalette('nikke')</code> or a custom configuration.</p>
-<div class="ref-example"><div class="ref-language">html</div><pre tabindex="0"><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.0/dist/theme.min.css&quot;&gt;
+<div class="ref-example"><div class="ref-language">html</div><pre tabindex="0"><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.1/dist/theme.min.css&quot;&gt;
 &lt;div id=&quot;guide&quot;&gt;&lt;/div&gt;
-&lt;script defer src=&quot;https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.0/dist/game-guide.global.js&quot;&gt;&lt;/script&gt;
+&lt;script defer src=&quot;https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.1/dist/game-guide.global.js&quot;&gt;&lt;/script&gt;
 &lt;script defer src=&quot;/guide.js&quot;&gt;&lt;/script&gt;</code></pre></div>
 <p>In your site's <code>/guide.js</code>, pass the records and preset.</p>
 <div class="ref-example"><div class="ref-language">js</div><pre tabindex="0"><code>new window.CorruptedGuide.GameGuide(document.querySelector('#guide'), {
@@ -10356,9 +10356,9 @@ and <code>DataExplorer</code> through <code>window.CorruptedGuide</code>. Share
 including the underscore-prefixed helpers.</p>
 <h3 id="pinned-version-mode-recommended-for-production" tabindex="-1">Pinned Version Mode (Recommended for Production)</h3>
 <div class="ref-example"><div class="ref-language">html</div><pre tabindex="0"><code>&lt;link rel=&quot;stylesheet&quot;
-      href=&quot;https://cdn.nikkers.cc/corrupted-theme/@0.4.0/dist/theme.min.css&quot;&gt;
+      href=&quot;https://cdn.nikkers.cc/corrupted-theme/@0.4.1/dist/theme.min.css&quot;&gt;
 &lt;script type=&quot;module&quot;
-        src=&quot;https://cdn.nikkers.cc/corrupted-theme/@0.4.0/src/lib/corrupted-text.js&quot;&gt;&lt;/script&gt;</code></pre></div>
+        src=&quot;https://cdn.nikkers.cc/corrupted-theme/@0.4.1/src/lib/corrupted-text.js&quot;&gt;&lt;/script&gt;</code></pre></div>
 <p><strong>Pro:</strong> Breaking changes never auto-propagate. <strong>Con:</strong> Manual version
 bump in each site.</p>
 <h3 id="floating-latest-mode-recommended-for-first-party-sites-updated-together" tabindex="-1">Floating <code>@latest</code> Mode (Recommended for First-Party Sites Updated Together)</h3>
@@ -10373,7 +10373,7 @@ propagate within that window.</p>
 <h3 id="subresource-integrity-sri" tabindex="-1">Subresource Integrity (SRI)</h3>
 <p>For production hardening, add SRI hashes:</p>
 <div class="ref-example"><div class="ref-language">html</div><pre tabindex="0"><code>&lt;script type=&quot;module&quot;
-        src=&quot;https://cdn.nikkers.cc/corrupted-theme/@0.4.0/dist/corrupted-text.global.js&quot;
+        src=&quot;https://cdn.nikkers.cc/corrupted-theme/@0.4.1/dist/corrupted-text.global.js&quot;
         integrity=&quot;sha384-bXckiUuAkcNxO6ME8+HGze7OfgazJk5p7AoYOUqp0a3ycZZmvxPGCy6vgcx1EA94&quot;
         crossorigin=&quot;anonymous&quot;&gt;&lt;/script&gt;</code></pre></div>
 <p>Use the <a href="https://github.com/whykusanagi/corrupted-theme/blob/main/CHANGELOG.md#subresource-integrity" target="_blank" rel="noopener noreferrer">integrity hashes for your pinned version</a>.</p>
@@ -10456,7 +10456,7 @@ KV pointer updates propagate within ~5 minutes globally.</p>
 exports, so npm and CDN import paths stay symmetrical):</p>
 <div class="ref-example"><div class="ref-language">html</div><pre tabindex="0"><code>&lt;script type=&quot;module&quot;&gt;
   import { ScrollDecode } from
-    'https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.0/src/lib/scroll-decode.js';
+    'https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.1/src/lib/scroll-decode.js';
   new ScrollDecode(document.querySelector('h1')).start();
 &lt;/script&gt;</code></pre></div>
 <p><code>&lt;script type=&quot;module&quot;&gt;</code> imports are CORS-mode requests, unlike classic

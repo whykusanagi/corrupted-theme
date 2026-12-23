@@ -119,12 +119,42 @@ test('overlapping exports snapshot options and can finish in either order', asyn
   assert.deepEqual(files(), ['second.png', 'first.png']);
 });
 
-test('a never-settling custom renderer cannot lock out another attempt', async t => {
+test('a stalled draw permits retry, times out independently and cannot download late', async t => {
   const { events } = browser(t);
   const card = {};
-  void exportElementAsPng(card, { renderer: () => new Promise(() => {}) });
+  let finish;
+  const pending = exportElementAsPng(card, { renderer: () => new Promise(resolve => { finish = resolve; }) });
+  t.mock.timers.tick(59_999);
   await exportElementAsPng(card, { renderer: canvas });
-  assert.equal(events.filter(e => e[0] === 'click').length, 1);
+  t.mock.timers.tick(1);
+  await assert.rejects(pending, /rendering timed out/);
+  finish(canvas());
+  await exportElementAsPng(card, { renderer: canvas });
+  assert.equal(events.filter(e => e[0] === 'click').length, 2);
+});
+
+test('automatic capture rejects oversized elements and documents before loading the peer', async t => {
+  const { events } = browser(t);
+  const card = { getBoundingClientRect: () => ({ width: 4096.1, height: 4096 }) };
+  await assert.rejects(exportElementAsPng(card), /export limit/);
+  const body = { getBoundingClientRect: () => ({ width: 100, height: 100 }),
+    scrollWidth: 100, offsetWidth: 100, clientWidth: 100,
+    scrollHeight: 16384, offsetHeight: 100, clientHeight: 100 };
+  body.ownerDocument = { body };
+  await assert.rejects(exportElementAsPng(body), /export limit/);
+  assert.deepEqual(events, []);
+  // Callback output dimensions are independent of the source element.
+  await exportElementAsPng(card, { renderer: canvas });
+});
+
+test('checks actual output dimensions before calling the encoder', async t => {
+  const { events } = browser(t);
+  for (const [width, height] of [[32768, 1], [1, 32768], [8192, 8193]]) {
+    const renderer = () => ({ width, height, toBlob() { assert.fail('encoded oversized output'); } });
+    await assert.rejects(exportElementAsPng({}, { renderer }), /export limit/);
+  }
+  assert.deepEqual(events, []);
+  await exportElementAsPng({}, { renderer: () => ({ ...canvas(), width: 8192, height: 8192 }) });
 });
 
 test('compatibility scales use numeric form input or the element window DPR', async t => {

@@ -1,6 +1,6 @@
 # Corrupted Theme
 
-> **[Release 0.4.0](https://github.com/whykusanagi/corrupted-theme/releases/tag/v0.4.0)** · [npm package](https://www.npmjs.com/package/@whykusanagi/corrupted-theme/v/0.4.0) · [CDN integrity hashes](https://github.com/whykusanagi/corrupted-theme/blob/main/CHANGELOG.md#subresource-integrity)
+> **[Release 0.4.1](https://github.com/whykusanagi/corrupted-theme/releases/tag/v0.4.1)** · [npm package](https://www.npmjs.com/package/@whykusanagi/corrupted-theme/v/0.4.1) · [CDN integrity hashes](https://github.com/whykusanagi/corrupted-theme/blob/main/CHANGELOG.md#subresource-integrity)
 
 A glassmorphic design system for cinematic websites, web applications and data visualizations. Use the CSS on its own or add JavaScript controllers for interaction.
 
@@ -83,7 +83,7 @@ npm install @whykusanagi/corrupted-theme
 ```html
 <!-- Pinned version (recommended for production) -->
 <link rel="stylesheet"
-      href="https://cdn.nikkers.cc/corrupted-theme/@0.4.0/dist/theme.min.css">
+      href="https://cdn.nikkers.cc/corrupted-theme/@0.4.1/dist/theme.min.css">
 
 <!-- Floating @latest (use only for sites you control and update together) -->
 <link rel="stylesheet"
@@ -107,9 +107,9 @@ Both domains serve the same content. A CDN subdomain is a separate origin from t
 **Pinned version** (production-safe — breaking changes never auto-propagate):
 ```html
 <link rel="stylesheet"
-      href="https://cdn.nikkers.cc/corrupted-theme/@0.4.0/dist/theme.min.css">
+      href="https://cdn.nikkers.cc/corrupted-theme/@0.4.1/dist/theme.min.css">
 <script type="module"
-        src="https://cdn.nikkers.cc/corrupted-theme/@0.4.0/src/lib/corrupted-text.js"></script>
+        src="https://cdn.nikkers.cc/corrupted-theme/@0.4.1/src/lib/corrupted-text.js"></script>
 ```
 
 **Floating `@latest`** (first-party sites that publish together — updates within ~5 minutes):
@@ -121,6 +121,13 @@ Both domains serve the same content. A CDN subdomain is a separate origin from t
 For production hardening, add SRI hashes from the matching release in `CHANGELOG.md`. See [docs/CDN_CONSUMPTION.md](docs/CDN_CONSUMPTION.md) for CDN selection, CSP guidance, CORS allowlist, and JSON data fetching.
 
 Browse every animation on the demo site, which deploys from `main`: [corrupted.whykusanagi.xyz/examples/animations](https://corrupted.whykusanagi.xyz/examples/animations).
+
+## What's New in 0.4.1
+
+The [PNG example](examples/components/png-export.html) now uses Canvas.
+[PNG export](#pngexport) checks output size and reports loading, drawing
+and encoding failures. Existing automatic HTML capture remains available
+with the optional peer.
 
 ## What's New in 0.4.0
 
@@ -299,11 +306,11 @@ Every file under `src/` is an ES module. Load one of two ways:
 ```html
 <!-- Module import (npm or CDN) -->
 <script type="module">
-  import { ScrollDecode } from 'https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.0/src/lib/scroll-decode.js';
+  import { ScrollDecode } from 'https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.1/src/lib/scroll-decode.js';
 </script>
 
 <!-- Browser global for no-build sites (IIFE builds only; SRI in CHANGELOG.md) -->
-<script src="https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.0/dist/toast.global.js"></script>
+<script src="https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.1/dist/toast.global.js"></script>
 ```
 
 A classic `<script src>` pointing at a `src/` file throws
@@ -1014,6 +1021,16 @@ a final-size canvas or a promise for one. Apply the scale and background
 when drawing. The helper waits for fonts, encodes the canvas once and
 requests a download. Resolution indicates dispatch. The browser controls
 whether the file is saved. A failed callback rejects the promise.
+
+The helper accepts up to 67,108,864 pixels and 32,767 pixels per side.
+Browsers may impose smaller limits. Automatic capture checks the layout
+before drawing. A custom renderer controls its own allocations and must
+check its size before drawing. The helper checks every result before encoding.
+
+Loading the optional peer, waiting for fonts and encoding each have a
+15-second deadline. Drawing has a 60-second deadline. A timeout rejects
+the request and discards late results. The renderer remains responsible
+for stopping its own work. Independent requests can still complete.
 
 **Automatic HTML capture is deprecated.** Existing calls that omit
 `renderer` still work with the optional peer installed (`npm install html2canvas`).

@@ -37,7 +37,7 @@ Browse published examples at [corrupted.whykusanagi.xyz](https://corrupted.whyku
 
 ### Package Information
 
-`@whykusanagi/corrupted-theme` 0.4.0 provides modular CSS and optional
+`@whykusanagi/corrupted-theme` 0.4.1 provides modular CSS and optional
 JavaScript controllers. See the [component reference](../COMPONENTS_REFERENCE.md)
 for the individual imports and supported data shapes.
 
@@ -64,7 +64,7 @@ pnpm add @whykusanagi/corrupted-theme
 ### Pinned CDN stylesheet
 
 ```html
-<link rel="stylesheet" href="https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.0/dist/theme.min.css">
+<link rel="stylesheet" href="https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.1/dist/theme.min.css">
 ```
 
 > See the [CDN guide](../CDN_CONSUMPTION.md) for version and integrity guidance.
@@ -519,6 +519,7 @@ Example: 0.3.2
 
 | Version | Date | Changes | Migration |
 |---------|------|---------|-----------|
+| **0.4.1** | Unreleased | Native PNG example, size checks and timed export steps | Automatic HTML capture remains available with the optional peer |
 | **0.4.0** | 2026-12-17 | Game guide presets, inventory explorer, page headers, responsive navigation, data tables, UTC trends, heatmaps and still seals | Additive. Use the full theme or import the companion CSS. |
 | **0.3.6** | 2026-11-09 | `AbyssalSeal` (`./abyssal-seal`, `./abyssal-seal-css`): procedural SVG seal of office with a typed Latin→English motto and frame-locked `seek(t)`. Three locked palettes (`abyss`, `gold`, `crimson`, RFC-0001). | Additive; import the CSS export alongside the component. |
 | **0.3.5** | 2026-10-14 | HTTP error copy and fallback (`./http-errors`), shared page CSS (`./error-pages-css`), 20 standalone `errors/<code>.html` pages, and an all-codes demo. | Additive; configure HTTP status and site-specific links in your handler. See [HTTP errors](../HTTP_ERRORS.md). |
@@ -546,10 +547,10 @@ npm list @whykusanagi/corrupted-theme
 npm update @whykusanagi/corrupted-theme
 
 # Accept patch updates within the 0.4 series
-npm install @whykusanagi/corrupted-theme@^0.4.0
+npm install @whykusanagi/corrupted-theme@^0.4.1
 
 # Update to specific version
-npm install @whykusanagi/corrupted-theme@0.4.0
+npm install @whykusanagi/corrupted-theme@0.4.1
 
 # Update to latest (including major - may have breaking changes)
 npm install @whykusanagi/corrupted-theme@latest
@@ -600,7 +601,7 @@ npm install @whykusanagi/corrupted-theme
 <div class="my-card">Content</div>
 
 <!-- After -->
-<link rel="stylesheet" href="https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.0/dist/theme.min.css">
+<link rel="stylesheet" href="https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.1/dist/theme.min.css">
 <div class="glass-card">Content</div>  <!-- Use built-in component -->
 ```
 
@@ -688,6 +689,6 @@ import '@whykusanagi/corrupted-theme/components';
 
 **Last Updated**: 2026-12-17
 **Version**: 1.0.0
-**Package Version**: 0.4.0
+**Package Version**: 0.4.1
 **Maintainer**: Celeste Brand System
 **Status**: Published

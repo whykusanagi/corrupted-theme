@@ -23,8 +23,8 @@ export const groups = {
     ['basic/multi-gallery', 'images', 'Multiple galleries', 'Run separate image collections on one page.'],
     ['components/showcase', 'th-large', 'Widgets', 'Explore standalone interactive widgets.'],
     ['http-errors', 'triangle-exclamation', 'HTTP Error Pages', 'Preview twenty standalone error screens.'],
+    ['components/png-export', 'download', 'PNG export', 'Draw a card with Canvas and save it at different scales.'],
     ['components/utilities', 'wrench', 'Utilities', 'Explore helpers for everyday application code.'],
-    ['components/png-export', 'download', 'PNG export', 'Save a rendered element at different scales.'],
     ['components/websocket-manager', 'plug', 'WebSocket manager', 'Try connection controls and JSON messages.'],
   ],
   'Data': [

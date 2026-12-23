@@ -171,6 +171,32 @@ async function verifyCard(browser, width) {
   }
 }
 
+async function verifyLoadTimeout(browser) {
+  const { page } = await openPage(browser, 390, true);
+  try {
+    await page.clock.install();
+    await page.route('**/peer.js', route => route.fulfill({
+      contentType: 'text/javascript',
+      body: 'await new Promise(() => {}); export default function draw() {}',
+    }));
+    const requested = page.waitForRequest('**/peer.js');
+    await page.evaluate(async () => {
+      const { exportElementAsPng } = await import('/src/lib/png-export.js');
+      window.result = exportElementAsPng(document.getElementById('card')).catch(e => e.message);
+    });
+    await requested;
+    await page.clock.fastForward(15_001);
+    assert.match(await page.evaluate(() => window.result), /renderer loading timed out/);
+    await download(page, () => page.evaluate(async () => {
+      const { exportElementAsPng } = await import('/src/lib/png-export.js');
+      const canvas = document.createElement('canvas');
+      await exportElementAsPng(canvas, { renderer: el => el });
+    }), 'export.png');
+  } finally {
+    await page.close();
+  }
+}
+
 async function verifyConsumer(browser, width) {
   const { page, errors } = await openPage(browser, width, true);
   try {
@@ -225,6 +251,7 @@ for (const engine of engines) {
   test(engine + ' PNG export', async t => {
     const browser = await playwright[engine].launch();
     t.after(() => browser.close());
+    await t.test('stalled peer import and independent retry', { timeout: 20000 }, () => verifyLoadTimeout(browser));
     for (const width of [1440, 390]) {
       await t.test('native card at ' + width, () => verifyCard(browser, width));
       await t.test('automatic HTML capture at ' + width, () => verifyConsumer(browser, width));

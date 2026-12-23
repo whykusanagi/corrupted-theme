@@ -40,10 +40,16 @@ export async function exportElementAsPng(el, options = {}) {
     throw new TypeError('exportElementAsPng: renderer must be a function');
   }
 
-  const draw = renderer ?? await loadRenderer();
-  const fonts = document.fonts?.ready;
+  // Reject oversized automatic captures before loading the peer. Recheck
+  // once fonts settle, since line wrapping can change the rendered height.
+  if (!renderer) checkCaptureSize(el, scale);
+  const draw = renderer ?? await bounded(loadRenderer(), 'renderer loading');
+  const fonts = (el.ownerDocument ?? document).fonts?.ready;
   if (fonts) await bounded(fonts, 'font loading');
-  const canvas = await draw(el, { scale, backgroundColor });
+  if (!renderer) checkCaptureSize(el, scale);
+  // A timeout discards the result of this call only. The renderer retains
+  // ownership of its own work and cannot trigger a late download here.
+  const canvas = await bounded(draw(el, { scale, backgroundColor }), 'rendering', 60_000);
   if (typeof canvas?.toBlob !== 'function') {
     throw new TypeError('exportElementAsPng: renderer must return a canvas');
   }
@@ -64,17 +70,34 @@ async function loadRenderer() {
   }
 }
 
+function checkCaptureSize(el, scale) {
+  const doc = el.ownerDocument;
+  let { width, height } = el.getBoundingClientRect();
+  // html2canvas uses the full document for the body and root element.
+  if (doc && (el === doc.body || el === doc.documentElement)) {
+    for (const node of [doc.body, doc.documentElement]) {
+      if (!node) continue;
+      width = Math.max(width, node.scrollWidth, node.offsetWidth, node.clientWidth);
+      height = Math.max(height, node.scrollHeight, node.offsetHeight, node.clientHeight);
+    }
+  }
+  checkSize(Math.floor(Math.ceil(width) * scale), Math.floor(Math.ceil(height) * scale));
+}
+
 function checkSize(width, height) {
   if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) ||
       width <= 0 || height <= 0) {
     throw new RangeError('exportElementAsPng: canvas dimensions must be positive integers');
   }
+  if (width > 32_767 || height > 32_767 || width * height > 67_108_864) {
+    throw new RangeError('exportElementAsPng: canvas dimensions exceed the export limit');
+  }
 }
 
-async function bounded(promise, step) {
+async function bounded(promise, step, ms = 15_000) {
   let timer;
   const timeout = new Promise((_, reject) => {
-    timer = setTimeout(() => reject(new Error(`exportElementAsPng: ${step} timed out`)), 15000);
+    timer = setTimeout(() => reject(new Error(`exportElementAsPng: ${step} timed out`)), ms);
   });
   try {
     return await Promise.race([promise, timeout]);

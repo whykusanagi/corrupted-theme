@@ -53,7 +53,7 @@
             <a href="basic/multi-gallery.html"><i class="fas fa-images"></i> Multiple galleries</a>
             <a href="components/showcase.html"><i class="fas fa-th-large"></i> Widgets</a>
             <a href="http-errors.html"><i class="fas fa-triangle-exclamation"></i> HTTP Error Pages</a>
-            <a href="components/utilities.html"><i class="fas fa-wrench"></i> Utilities</a>
+            <a href="components/png-export.html"><i class="fas fa-download"></i> PNG export</a>
           </div>
         </li>
         <li class="has-submenu">
@@ -141,6 +141,7 @@
       <a href="#multiple">Multiple galleries</a>
       <a href="#nsfw">NSFW Content Blur</a>
       <a href="#social">Social links</a>
+      <a href="#png">PNG export</a>
       <a href="#utilities">Utilities</a>
       <a href="#countdown">Countdown</a>
       <a href="#widgets">Widgets</a>
@@ -418,6 +419,83 @@
 &lt;/div&gt;</code></pre>
         </details>
       </section>
+      <section class="overview-sample" id="png">
+        <div class="overview-title">
+          <h2>PNG export</h2>
+          <a class="link" href="components/png-export.html" aria-label="Explore PNG export">Explore <span aria-hidden="true">↗</span></a>
+        </div>
+        <p>Save the waveform at its original size with a transparent background.</p>
+        <div class="overview-demo">
+          <canvas id="signal" width="240" height="84" aria-label="Signal waveform"></canvas>
+          <button class="btn" id="save-signal">Save PNG</button>
+          <output id="save-result" role="status"></output>
+        </div>
+        <details class="usage">
+          <summary>Usage</summary>
+          <pre><code>&lt;canvas id="signal" width="240" height="84" aria-label="Signal waveform"&gt;&lt;/canvas&gt;
+&lt;button class="btn" id="save-signal"&gt;Save PNG&lt;/button&gt;
+&lt;output id="save-result" role="status"&gt;&lt;/output&gt;
+
+&lt;script type="module"&gt;
+  import { exportElementAsPng } from '@whykusanagi/corrupted-theme/png-export';
+
+  const canvas = document.querySelector('#signal');
+  const save = document.querySelector('#save-signal');
+  const result = document.querySelector('#save-result');
+  const ctx = canvas.getContext('2d');
+  ctx.strokeStyle = getComputedStyle(save).color;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  for (let x = 0; x &lt; canvas.width; x++) {
+    ctx.lineTo(x, 42 + 34 * Math.sin(x / 5) * Math.sin(x / 76));
+  }
+  ctx.stroke();
+  save.addEventListener('click', async () =&gt; {
+    if (save.disabled) return;
+    save.disabled = true;
+    try {
+      await exportElementAsPng(canvas, {
+        renderer: el =&gt; el, scale: 1, filename: 'signal.png'
+      });
+      result.textContent = 'PNG download requested.';
+    } catch {
+      result.textContent = 'Could not save the waveform. Try again.';
+    } finally {
+      save.disabled = false;
+    }
+  });
+&lt;/script&gt;</code></pre>
+        </details>
+      </section>
+      <script type="module">
+        import { exportElementAsPng } from '../src/lib/png-export.js';
+
+        const canvas = document.querySelector('#signal');
+        const save = document.querySelector('#save-signal');
+        const result = document.querySelector('#save-result');
+        const ctx = canvas.getContext('2d');
+        ctx.strokeStyle = getComputedStyle(save).color;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (let x = 0; x < canvas.width; x++) {
+          ctx.lineTo(x, 42 + 34 * Math.sin(x / 5) * Math.sin(x / 76));
+        }
+        ctx.stroke();
+        save.addEventListener('click', async () => {
+          if (save.disabled) return;
+          save.disabled = true;
+          try {
+            await exportElementAsPng(canvas, {
+              renderer: el => el, scale: 1, filename: 'signal.png'
+            });
+            result.textContent = 'PNG download requested.';
+          } catch {
+            result.textContent = 'Could not save the waveform. Try again.';
+          } finally {
+            save.disabled = false;
+          }
+        });
+      </script>
       <section class="overview-sample" id="utilities">
         <div class="overview-title">
           <h2>Utilities</h2>
@@ -542,7 +620,6 @@
     </div>
     <section class="overview-more" id="more">
       <h2>More examples</h2>
-      <a class="link" href="components/png-export.html">PNG export ↗</a>
       <a class="link" href="components/websocket-manager.html">WebSocket manager ↗</a>
     </section>
   </main>

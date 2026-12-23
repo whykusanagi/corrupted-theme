@@ -78,37 +78,73 @@ test('uses the final canvas unchanged, requests one download and revokes after h
   });
   assert.deepEqual([output.width, output.height], [4200, 4096]);
   assert.deepEqual(events, ['create', 'append', ['click', 'export.png', 'blob:png'], 'remove']);
-  t.mock.timers.tick(1000);
+  t.mock.timers.tick(39_999);
+  assert.equal(events.length, 4);
+  t.mock.timers.tick(1);
   assert.deepEqual(events.slice(4), [['revoke', 'blob:png']]);
 });
 
-test('snapshots options before fonts load and prevents overlapping exports of the same card', async t => {
+test('overlapping exports snapshot options and can finish in either order', async t => {
   const { events } = browser(t);
   const card = {};
-  let ready;
-  document.fonts = { ready: new Promise(resolve => { ready = resolve; }) };
+  let fontsReady;
+  document.fonts = { ready: new Promise(resolve => { fontsReady = resolve; }) };
+  let complete;
+  const slow = new Promise(resolve => { complete = resolve; });
+  const draws = [];
   const options = {
-    filename: 'signal.png', backgroundColor: '#000', scale: 3,
-    async renderer(el, opts) {
-      events.push('draw');
-      assert.deepEqual(opts, { scale: 3, backgroundColor: '#000' });
-      return canvas();
+    filename: 'first.png', scale: 2,
+    renderer(el, opts) {
+      assert.equal(el, card);
+      draws.push(opts);
+      return opts.scale === 2 ? slow : canvas();
     },
   };
   const first = exportElementAsPng(card, options);
-  options.filename = 'changed.png';
-  options.scale = 1;
-  await assert.rejects(exportElementAsPng(card, options), /in progress/);
-  assert.deepEqual(events, []);
-  ready();
+  options.filename = 'second.png';
+  options.scale = 3;
+  options.backgroundColor = '#000';
+  const second = exportElementAsPng(card, options);
+  assert.deepEqual(draws, []);
+  fontsReady();
+  await second;
+  assert.deepEqual(draws, [
+    { scale: 2, backgroundColor: null },
+    { scale: 3, backgroundColor: '#000' },
+  ]);
+  const files = () => events.filter(e => e[0] === 'click').map(e => e[1]);
+  assert.deepEqual(files(), ['second.png']);
+  complete(canvas());
   await first;
-  assert.deepEqual(events, ['draw', 'create', 'append', ['click', 'signal.png', 'blob:png'], 'remove']);
+  assert.deepEqual(files(), ['second.png', 'first.png']);
+});
+
+test('a never-settling custom renderer cannot lock out another attempt', async t => {
+  const { events } = browser(t);
+  const card = {};
+  void exportElementAsPng(card, { renderer: () => new Promise(() => {}) });
+  await exportElementAsPng(card, { renderer: canvas });
+  assert.equal(events.filter(e => e[0] === 'click').length, 1);
+});
+
+test('compatibility scales use numeric form input or the element window DPR', async t => {
+  browser(t);
+  const card = { ownerDocument: { defaultView: { devicePixelRatio: 1.5 } } };
+  for (const [scale, expected] of [['2', 2], ['1.25', 1.25], [null, 1.5], [undefined, 2]]) {
+    await exportElementAsPng(card, {
+      scale,
+      renderer(el, opts) {
+        assert.equal(opts.scale, expected);
+        return canvas();
+      },
+    });
+  }
 });
 
 test('rejects invalid scale, invalid callbacks and unusable canvases before encoding', async t => {
   const { events } = browser(t);
   const card = {};
-  for (const scale of [NaN, Infinity, -1, 0, '2']) {
+  for (const scale of [NaN, Infinity, -1, 0, '', '0', '2x', 'Infinity', true, [2]]) {
     await assert.rejects(exportElementAsPng(card, { scale, renderer: canvas }), /scale/);
   }
   await assert.rejects(exportElementAsPng(card, { renderer: 'invalid' }), /renderer/);
@@ -145,7 +181,7 @@ test('surfaces a rejected renderer or failed encoding without fallback and allow
   assert.ok(events.includes('append'));
 });
 
-test('font and encoding timeouts release the lock and ignore a late PNG', async t => {
+test('font and encoding timeouts permit retry and ignore a late PNG', async t => {
   const { events } = browser(t);
   const card = {};
   document.fonts = { ready: new Promise(() => {}) };
@@ -154,9 +190,11 @@ test('font and encoding timeouts release the lock and ignore a late PNG', async 
   await assert.rejects(waiting, /font loading timed out/);
   delete document.fonts;
   let finish;
-  const renderer = () => ({ ...canvas(), toBlob(done) { finish = done; } });
+  let entered;
+  const started = new Promise(resolve => { entered = resolve; });
+  const renderer = () => ({ ...canvas(), toBlob(done) { finish = done; entered(); } });
   const encoding = exportElementAsPng(card, { renderer });
-  await Promise.resolve();
+  await started;
   t.mock.timers.tick(15000);
   await assert.rejects(encoding, /encoding timed out/);
   finish(new Blob(['late'], { type: 'image/png' }));

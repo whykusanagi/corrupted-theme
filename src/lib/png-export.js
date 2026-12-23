@@ -28,33 +28,29 @@ export async function exportElementAsPng(el, options = {}) {
     throw new Error('exportElementAsPng: requires a browser environment');
   }
 
-  const { filename = 'export.png', scale = 2, backgroundColor = null, renderer } = options;
+  const { filename = 'export.png', scale: input = 2, backgroundColor = null, renderer } = options;
+  // Older consumers pass form values or null to request the element's native DPR.
+  const scale = input === null
+    ? (el.ownerDocument?.defaultView?.devicePixelRatio ?? 1)
+    : typeof input === 'string' ? Number(input) : input;
   if (!Number.isFinite(scale) || scale <= 0) {
     throw new RangeError('exportElementAsPng: scale must be a finite positive number');
   }
-  if (renderer !== undefined && typeof renderer !== 'function') {
+  if (renderer != null && typeof renderer !== 'function') {
     throw new TypeError('exportElementAsPng: renderer must be a function');
   }
-  if (pending.has(el)) throw new Error('exportElementAsPng: export already in progress');
 
-  pending.add(el);
-  try {
-    const draw = renderer ?? await loadRenderer();
-    const fonts = document.fonts?.ready;
-    if (fonts) await bounded(fonts, 'font loading');
-    const canvas = await draw(el, { scale, backgroundColor });
-    if (typeof canvas?.toBlob !== 'function') {
-      throw new TypeError('exportElementAsPng: renderer must return a canvas');
-    }
-    checkSize(canvas.width, canvas.height);
-    const blob = await bounded(encode(canvas), 'PNG encoding');
-    download(blob, filename);
-  } finally {
-    pending.delete(el);
+  const draw = renderer ?? await loadRenderer();
+  const fonts = document.fonts?.ready;
+  if (fonts) await bounded(fonts, 'font loading');
+  const canvas = await draw(el, { scale, backgroundColor });
+  if (typeof canvas?.toBlob !== 'function') {
+    throw new TypeError('exportElementAsPng: renderer must return a canvas');
   }
+  checkSize(canvas.width, canvas.height);
+  const blob = await bounded(encode(canvas), 'PNG encoding');
+  download(blob, filename);
 }
-
-const pending = new WeakSet();
 
 async function loadRenderer() {
   try {
@@ -107,8 +103,8 @@ function download(blob, filename) {
     link.click();
     dispatched = true;
   } finally {
-    // Give the browser time to start reading the URL after the click.
-    if (dispatched) setTimeout(() => URL.revokeObjectURL(url), 1000);
+    // A click dispatches a request. The browser may read the blob later.
+    if (dispatched) setTimeout(() => URL.revokeObjectURL(url), 40_000);
     else URL.revokeObjectURL(url);
     link.remove();
   }

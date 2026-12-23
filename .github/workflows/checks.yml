@@ -103,6 +103,29 @@ jobs:
             console.log('All', Object.keys(exports).length, 'exports resolve.');
           "
 
+  png-export:
+    name: PNG browser checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Test the native card and the optional DOM renderer
+        run: |
+          # Keep the browser tooling and optional peer out of the package install.
+          tools="$RUNNER_TEMP/png-checks"
+          npm install --prefix "$tools" --no-save --no-audit --no-fund --ignore-scripts playwright@1.66.0 html2canvas@1.4.1
+          export NODE_PATH="$tools/node_modules"
+          node "$NODE_PATH/playwright/cli.js" install --with-deps chromium firefox webkit
+          node tests/browser/png-export.cjs
+
   examples:
     name: Examples (${{ matrix.target }})
     runs-on: ubuntu-latest

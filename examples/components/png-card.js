@@ -1,6 +1,6 @@
 // Renderer for the signal card's fixed design. The browser lays out the
 // heading, Japanese message and wrapping badge row before we draw them.
-export function drawSignalCard(card, { scale, backgroundColor }) {
+export function drawSignalCard(card, { scale = 2, backgroundColor = null } = {}) {
   const box = card.getBoundingClientRect();
   const width = Math.ceil(box.width * scale);
   const height = Math.ceil(box.height * scale);
@@ -32,14 +32,16 @@ export function drawSignalCard(card, { scale, backgroundColor }) {
     }
     ctx.save();
     ctx.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-    ctx.letterSpacing = style.letterSpacing === 'normal' ? '0px' : style.letterSpacing;
+    const spacing = style.letterSpacing === 'normal' ? '0px' : style.letterSpacing;
+    const nativeSpacing = 'letterSpacing' in ctx;
+    if (nativeSpacing) ctx.letterSpacing = spacing;
     ctx.fillStyle = style.color;
     ctx.textBaseline = 'middle';
     if (label.matches('h4')) {
       ctx.shadowColor = style.color;
       ctx.shadowBlur = 12 * scale;
     }
-    paintText(ctx, box, label.firstChild);
+    paintText(ctx, box, label.firstChild, !nativeSpacing && parseFloat(spacing) !== 0);
     ctx.restore();
   }
   return canvas;
@@ -62,7 +64,10 @@ function paintBox(ctx, origin, rect, style, fill) {
 
 // Each label contains a single text node. Keep the browser's line breaks
 // and draw whole lines so glyph shaping and spacing survive wrapping.
-function paintText(ctx, origin, node) {
+function paintText(ctx, origin, node, positionLetters) {
+  // Only the fixed ASCII title and badges use tracking. Preserve shaped runs
+  // for the multilingual message even on engines without canvas spacing.
+  const individual = positionLetters && /^[ -~]+$/.test(node.data);
   const range = document.createRange();
   let line;
   for (const match of node.data.matchAll(/\S/gu)) {
@@ -71,6 +76,10 @@ function paintText(ctx, origin, node) {
     range.setEnd(node, end);
     const rect = range.getBoundingClientRect();
     const center = rect.top + rect.height / 2;
+    if (individual) {
+      ctx.fillText(match[0], rect.left - origin.left, center - origin.top);
+      continue;
+    }
     if (!line || Math.abs(center - line.center) > rect.height / 2) {
       if (line) drawLine();
       line = { start: match.index, left: rect.left, center };

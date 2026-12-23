@@ -3186,7 +3186,10 @@ nr.destroy();  // restore original state
 
 Waits for document fonts, then renders the element and requests a PNG download.
 The promise resolves when the browser receives the download request.
-Await it before exporting the same element again. Use a positive finite scale.
+Multiple requests for the same element run independently. To prevent repeated
+clicks, disable the initiating control until its request settles.
+Use a positive finite scale. Numeric strings are accepted. Passing null for
+scale uses the element’s device pixel ratio. Omitting scale uses 2×.
 Font loading and PNG encoding each have a 15-second timeout. A custom renderer
 manages its own drawing time and checks its dimensions before allocating a canvas.
 The demo card allows up to 8192 pixels per side and 16,777,216 pixels in total.
@@ -3195,7 +3198,7 @@ Pass a trusted `renderer(element, { scale, backgroundColor })` to draw the eleme
 yourself. Return a canvas at its final pixel dimensions or a promise for one.
 The helper encodes it without resizing. The standalone demo uses this path.
 
-For an ordinary DOM element without a renderer, install the optional peer with
+For DOM capture with a null or omitted renderer, install the optional peer with
 `npm install html2canvas`. The helper loads it when you call the function.
 
 ```js

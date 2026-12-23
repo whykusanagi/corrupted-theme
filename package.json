@@ -96,6 +96,8 @@
   "files": [
     "src",
     "docs/brand",
+    "docs/guides",
+    "docs/releases",
     "docs/components",
     "docs/standards",
     "docs/platforms/NPM_PACKAGE.md",

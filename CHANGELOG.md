@@ -7,19 +7,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.4.1] - Unreleased
 
+[Release notes and migration steps](docs/releases/0.4.1.md)
+
+### Added
+
+- [Five walkthroughs](README.md#choose-your-next-step) cover a static page, time series, roster filters, reduced motion and PNG export. The searchable reference and npm package include the guides.
+- The [extensions showcase](examples/extensions-showcase.html#png) saves a transparent waveform directly from a canvas. The [signal card](examples/components/png-export.html) draws text, a gradient and wrapping badges at the requested scale.
+
 ### Changed
 
-- The PNG example draws its card with Canvas. The export helper uses PNG
-  blobs, reports encoding failures and supports independent concurrent downloads.
-- Automatic capture checks the element size before drawing. Every output
-  is limited to 67,108,864 pixels and 32,767 pixels per side. Renderer
-  loading times out after 15 seconds and drawing after 60 seconds.
+- `exportElementAsPng` uses PNG blobs for downloads. It checks automatic capture dimensions before loading the renderer and again after fonts settle. All output canvases are limited to 32,767 pixels per side and 67,108,864 pixels total.
+- Renderer loading, font readiness and PNG encoding each have a 15-second timeout. Asynchronous drawing has a 60-second timeout.
+- The example site requests unmodified responses and allows scripts only from its own origin or inline. The PNG demo no longer loads a third-party script.
+
+### Fixed
+
+- Empty or invalid PNG results reject the export promise. A result that arrives after a timeout cannot trigger a late download.
+- Documentation links resolve relative to their source guide, including when switching between nested guides and the component reference.
 
 ### Deprecated
 
-- Automatic DOM capture without a `renderer` still uses the optional
-  `html2canvas` peer. New integrations can supply a drawing function or
-  return an existing canvas.
+- Automatic DOM capture with a missing or null `renderer` still uses the optional `html2canvas` peer. For new exports, [return or draw a canvas](docs/guides/png-export.md).
+
+### Subresource Integrity
+
+SHA-384 values for the local 0.4.1 candidate build. Verify the published files before pinning these values in production. The manifest includes a build timestamp, so its hash must come from the published file.
+
+| File | Integrity |
+| --- | --- |
+| `dist/clipboard-helpers.global.js` | `sha384-UuSlpAWcN5KD5lAax35jyrpHK8Napkyph12QjqPdUgtDoUOiw9fnluFSSTih2f3M` |
+| `dist/corrupted-text.global.js` | `sha384-bXckiUuAkcNxO6ME8+HGze7OfgazJk5p7AoYOUqp0a3ycZZmvxPGCy6vgcx1EA94` |
+| `dist/game-guide.global.js` | `sha384-sv4HvcWuMbgjY/xfxtvTxk4nZXSydwusCObEd36xYYsgRUJrxHgF//E06PCEC7eu` |
+| `dist/nikke-utilities.css` | `sha384-aYAIidAmD+/sH0dPsgxuNlUcNOMOk/oUDpYQbua9hOYYXBi8pUh9WSQQZ7kC32oi` |
+| `dist/theme.min.css` | `sha384-QGXe3A+InCX/x1cMDJ6w0KqqQ/iDVk9ZQUG1TqoNCAwoqtErX3s7bqXYnlzzI3IO` |
+| `dist/timer-registry.global.js` | `sha384-IiU5Z1bTQXBlf9+GN1QAGf9iYAZAJk/LPo2wDktaxKEqZ6H507QZ+EKe9TUzGh+G` |
+| `dist/toast.global.js` | `sha384-E6pgdAS3p1sh+1jLBw3pUw07jUbpNPFFHo0o+D/CWY7yqSDB7T51x/Zr2dTJmpI4` |
 
 ## [0.4.0] - 2026-12-17
 

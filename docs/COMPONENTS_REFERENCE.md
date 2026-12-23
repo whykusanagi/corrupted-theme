@@ -2,7 +2,13 @@
 
 ## Getting started
 
-Install the package in an application that can import CSS.
+Choose a walkthrough to see the markup, imports and expected result together.
+
+- [Build a static page with an accordion](guides/first-page.md) or [set up a bundler](platforms/NPM_PACKAGE.md).
+- [Plot an hourly report](guides/reports.md) or [build a filterable roster](guides/game-guide.md).
+- [Animate a title once](guides/motion.md) or [export a PNG](guides/png-export.md).
+
+For an app that imports CSS, install the package once.
 
 ```sh
 npm install @whykusanagi/corrupted-theme
@@ -22,7 +28,7 @@ For a secondary button, put both CSS classes on the same element.
 <button type="button" class="btn secondary">Compare builds</button>
 ```
 
-For a static website, follow the [CDN guide](CDN_CONSUMPTION.md#choosing-a-host).
+For hosted assets, follow the [CDN guide](CDN_CONSUMPTION.md#choosing-a-host).
 Match the stylesheet and module versions. The npm and CDN defaults track
 the published release, which may differ from a local preview.
 
@@ -465,7 +471,7 @@ carousel.destroy();
 
 ## Lifecycle Management
 
-All JS-driven components support proper initialization and teardown.
+Keep an instance for each gallery and carousel you mount. Destroy it before removing its host. Use `destroyComponents()` only when the whole page is finished with the shared controls.
 
 ### Init / Destroy Pattern
 
@@ -483,7 +489,7 @@ const carousel = initCarousel('.my-carousel', { autoplay: true });
 gallery.destroy();
 carousel.destroy();
 
-// Or tear down all component managers at once
+// Separately release page-wide controls such as modals and tabs
 destroyComponents();
 ```
 
@@ -2311,7 +2317,7 @@ import { CorruptionCharsets } from '@whykusanagi/corrupted-theme/corruption-char
 CorruptionCharsets.katakana;  // Full-width Katakana glyphs (primary corruption)
 CorruptionCharsets.hiragana;  // Hiragana glyphs (softer corruption)
 CorruptionCharsets.kanji;     // Kanji set (deep/heavy corruption, 0.2.0+)
-CorruptionCharsets.symbols;   // Decorative symbols (★☆♥ etc.)
+CorruptionCharsets.symbols;   // Decorative symbols
 CorruptionCharsets.blocks;    // Block-drawing characters (█▓▒░ etc.)
 
 // Computed convenience sets
@@ -3059,8 +3065,8 @@ import { EventBar } from '@whykusanagi/corrupted-theme/event-bar';
 
 const eb = new EventBar(document.getElementById('events'), {
   items: [
-    { label: 'Latest Follow', content: '@user1', icon: '★' },
-    { label: 'Latest Sub',    content: '@user2', icon: '♥' },
+    { label: 'Latest Follow', content: '@user1' },
+    { label: 'Latest Sub',    content: '@user2' },
   ],
 });
 
@@ -3184,39 +3190,32 @@ nr.destroy();  // restore original state
 **Type:** Pure function (`exportElementAsPng`)
 **Since:** 0.2.0
 
-Waits for document fonts, then renders the element and requests a PNG download.
-The promise resolves when the browser receives the download request.
-Multiple requests for the same element run independently. To prevent repeated
-clicks, disable the initiating control until its request settles.
-Use a positive finite scale. Numeric strings are accepted. Passing null for
-scale uses the element’s device pixel ratio. Omitting scale uses 2×.
-Font loading and PNG encoding each have a 15-second timeout. A custom renderer
-manages its own drawing time and checks its dimensions before allocating a canvas.
-The demo card allows up to 8192 pixels per side and 16,777,216 pixels in total.
-
-Pass a trusted `renderer(element, { scale, backgroundColor })` to draw the element
-yourself. Return a canvas at its final pixel dimensions or a promise for one.
-The helper encodes it without resizing. The standalone demo uses this path.
-
-For DOM capture with a null or omitted renderer, install the optional peer with
-`npm install html2canvas`. The helper loads it when you call the function.
+Use `exportElementAsPng(element, options)` in a browser. The helper waits for fonts, calls your renderer, encodes the resulting canvas as a PNG blob and requests a download.
 
 ```js
 import { exportElementAsPng } from '@whykusanagi/corrupted-theme/png-export';
 
-await exportElementAsPng(document.getElementById('card'), {
-  filename:        'my-card.png',
-  scale:           2,          // 1 = 1:1, 2 = retina (default)
-  backgroundColor: '#000000',  // null = transparent (default)
+await exportElementAsPng(document.querySelector('canvas#chart'), {
+  filename: 'chart.png',
+  scale: 1,
+  renderer: canvas => canvas
 });
 ```
 
-| Option | Type | Default | Description |
-|--------|------|---------|-------------|
-| `filename` | string | `'export.png'` | Download filename |
-| `scale` | number | `2` | Render scale |
-| `backgroundColor` | string \| null | `null` | Background fill or transparent when null |
-| `renderer` | Function | optional | Trusted callback that draws the element on a canvas |
+| Option | Default | Behavior |
+| --- | --- | --- |
+| `filename` | `'export.png'` | Suggested file name |
+| `scale` | `2` | Positive finite number. Numeric strings are accepted. Use `null` for the element's device pixel ratio. |
+| `backgroundColor` | `null` | Passed to the renderer. The renderer decides how to fill the background. |
+| `renderer` | Automatic capture (deprecated) | Trusted `(element, { scale, backgroundColor })` function returning a final-size canvas or a promise for one |
+
+**Output.** The helper encodes the pixels you return without resizing. Check dimensions before allocating a canvas. Each side must be a positive integer up to 32,767 pixels, with at most 67,108,864 pixels total. The [signal card demo](../examples/components/png-export.html) uses a smaller budget of 8,192 per side and 16,777,216 total.
+
+**Timing.** Renderer loading, font readiness and encoding each have a 15-second timeout. An asynchronous render has 60 seconds. Timing out rejects the request and discards a late result. It cannot interrupt synchronous drawing or cancel work inside your callback.
+
+**Downloads.** The promise resolves when the browser receives the request. Encoding errors, empty blobs and unexpected MIME types reject it. Calls on the same element run independently. See [PNG export](guides/png-export.md) for click handling and higher-resolution drawing.
+
+**Compatibility.** A null or omitted renderer loads the [optional html2canvas peer](platforms/NPM_PACKAGE.md#optional-dom-capture). Automatic capture checks the scaled element dimensions before loading the peer and again after fonts settle. All renderers have their output dimensions checked before encoding.
 
 ---
 
@@ -3656,7 +3655,7 @@ typing.start('Neural corruption detected...');
 _NSFW Mode (Explicit Opt-in)_
 
 ```javascript
-// ⚠️ 18+ Content Warning
+// Adults only (18+)
 const typing = new TypingAnimation(element, {
   nsfw: true  // Explicit opt-in for NSFW phrases
 });
@@ -4398,7 +4397,7 @@ Animation Building Blocks ========================= Ten modular animation compon
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `duration` | `number` | `3000` |  |
-| `lines` | `string[]` |  | array of boot log lines. ⚠️ SECURITY: rendered as raw HTML via innerHTML. Pass static/author- controlled content only. If lines could contain user input, escape HTML entities (`&`, `<`, `>`, `"`) before passing. |
+| `lines` | `string[]` |  | array of boot log lines. Security warning. Rendered as raw HTML via innerHTML. Pass static/author- controlled content only. If lines could contain user input, escape HTML entities (`&`, `<`, `>`, `"`) before passing. |
 | `color` | `string` | `'#ffffff'` |  |
 | `fontSize` | `string` | `'16px'` |  |
 
@@ -4426,7 +4425,7 @@ Animation Building Blocks ========================= Ten modular animation compon
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `duration` | `number` | `3000` |  |
-| `lines` | `string[]` |  | array of diagnostic log lines. ⚠️ SECURITY: rendered as raw HTML via innerHTML. Pass static/author- controlled content only. If lines could contain user input, escape HTML entities (`&`, `<`, `>`, `"`) before passing. |
+| `lines` | `string[]` |  | array of diagnostic log lines. Security warning. Rendered as raw HTML via innerHTML. Pass static/author- controlled content only. If lines could contain user input, escape HTML entities (`&`, `<`, `>`, `"`) before passing. |
 | `color` | `string` | `'#00ff00'` |  |
 | `position` | `string` | `'left'` | 'left'\|'right'\|'center' |
 | `fontSize` | `string` | `'16px'` |  |
@@ -5001,9 +5000,9 @@ EventBar — horizontal status row with label + content + optional icon.
 ```js
 new EventBar(document.getElementById('events'), {
   items: [
-    { label: 'Latest Follow', content: '@user1', icon: '★' },
-    { label: 'Latest Sub',    content: '@user2', icon: '♥' },
-    { label: 'Latest Tip',    content: '$5.00'             },
+    { label: 'Latest Follow', content: '@user1' },
+    { label: 'Latest Sub',    content: '@user2' },
+    { label: 'Latest Tip',    content: '$5.00' },
   ]
 });
 ```

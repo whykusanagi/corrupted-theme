@@ -30,7 +30,7 @@
  *
  * @example NSFW Mode (Explicit Opt-in)
  * ```javascript
- * // ⚠️ 18+ Content Warning
+ * // Adults only (18+)
  * const typing = new TypingAnimation(element, {
  *   nsfw: true  // Explicit opt-in for NSFW phrases
  * });

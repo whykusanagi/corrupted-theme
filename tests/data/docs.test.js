@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { renderDocs } from '../../scripts/generate-docs.js';
 import { navPages, docsSection } from '../../scripts/sync-nav.js';
@@ -43,8 +43,25 @@ test('each demo points at a real section of the local reference', () => {
   }
 });
 
+const guides = readdirSync(new URL('docs/guides/', root)).filter(name => name.endsWith('.md'))
+  .map(name => 'guides/' + name).concat('platforms/NPM_PACKAGE.md');
+
+test('each walkthrough is searchable, linked and available in the static reference', () => {
+  for (const file of guides) {
+    const start = [...html.matchAll(/<a href="#([^"]+)" class="ref-h2" data-guide="([^"]+)">/g)]
+      .find(match => match[2] === file);
+    assert.ok(start, file);
+    assert.ok(html.includes('<a href="#' + start[1] + '">'), 'No link to ' + file);
+    assert.ok(read('README.md').includes('](docs/' + file + ')'), file);
+  }
+  assert.ok(html.includes('href="components/png-export.html"'));
+  assert.ok(html.includes('href="#optional-dom-capture"'));
+  assert.doesNotMatch(html, /href="[^"]*guides\/guides\//);
+});
+
 test('named JavaScript imports in the public reference resolve to package exports', async () => {
-  const markdown = read('docs/COMPONENTS_REFERENCE.md');
+  const markdown = ['COMPONENTS_REFERENCE.md', ...guides, 'releases/0.4.1.md']
+    .map(file => read('docs/' + file)).join('\n');
   const imports = markdown.matchAll(/import\s+\{([^{}]+)\}\s+from ['"](@whykusanagi\/corrupted-theme\/[^'"]+)['"]/g);
   for (const [, names, specifier] of imports) {
     const api = await import(specifier);

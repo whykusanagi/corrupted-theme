@@ -6,7 +6,7 @@ corrupted-theme is served from a Cloudflare R2 bucket bound to BOTH:
 - `https://cdn.nikkers.cc/`
 
 Files live under the `/corrupted-theme/` prefix. Both domains serve the
-same content.
+same content. The pinned examples below target the version in this checkout. If you are previewing an unreleased version, use the [local files](guides/first-page.md) until its CDN assets are available.
 
 ## Choosing a host
 
@@ -18,7 +18,7 @@ especially for JavaScript modules and JSON.
 |---|---|
 | `nikkers.cc` (any subdomain) | `https://cdn.nikkers.cc/...` |
 | `whykusanagi.xyz` (any subdomain) | `https://cdn.whykusanagi.xyz/...` |
-| Third-party / external | Either (cross-origin, see CORS section below) |
+| Third-party / external | [Self-host the source files](guides/first-page.md) or check CORS access below |
 
 ## HTTP Error Pages (0.3.5)
 
@@ -34,8 +34,7 @@ for no-build sites, use the CDN copy of `src/core/http-errors.js` and
 
 ## Navigation and interactive reports
 
-Load the full theme
-stylesheet and import each controller as an ES module from the same version.
+Load the full theme stylesheet and import each controller as an ES module from the same version.
 Use `src/lib/responsive-nav.js`, `src/lib/data-table.js`,
 `src/lib/trend-chart.js` or `src/lib/heatmap.js`. When self-hosting, preserve
 the adjacent `src/lib/_view.js` helper so relative imports resolve.
@@ -100,7 +99,7 @@ propagate within that window.
 For production hardening, add SRI hashes:
 
 ```html
-<script type="module"
+<script defer
         src="https://cdn.nikkers.cc/corrupted-theme/@0.4.1/dist/corrupted-text.global.js"
         integrity="sha384-bXckiUuAkcNxO6ME8+HGze7OfgazJk5p7AoYOUqp0a3ycZZmvxPGCy6vgcx1EA94"
         crossorigin="anonymous"></script>
@@ -156,10 +155,9 @@ Currently allowed origins:
   `raw.githubusercontent.com`
 - `https://myoshi.co`, `https://oshi.to`
 
-Third-party sites NOT in this allowlist can still embed corrupted-theme
-assets via `<script>`/`<link>` (those don't trigger CORS), but
-`fetch()`/`XMLHttpRequest` from outside the allowlist will fail. Either
-fetch + rehost on your own origin, or request to be added.
+For other origins, [serve the files alongside your page](guides/first-page.md).
+Cross-origin module scripts, JSON requests and assets with integrity checks require CORS permission.
+A working classic script tag alone does not establish access for these requests.
 
 ## JSON Data Consumption
 
@@ -171,7 +169,7 @@ fetch('https://cdn.whykusanagi.xyz/corrupted-theme/@latest/data/phrases.json')
   .then(phrases => { /* use */ });
 ```
 
-See `docs/CROSS_LANGUAGE_CONTRACT.md` for the JSON schema.
+See the [data contract](CROSS_LANGUAGE_CONTRACT.md) for the JSON schema.
 
 ## Cache Behavior
 
@@ -196,13 +194,9 @@ exports, so npm and CDN import paths stay symmetrical):
 </script>
 ```
 
-`<script type="module">` imports are CORS-mode requests, unlike classic
-`<script>`/`<link>` tags. Keep module imports same-origin (the same rule as
-JSON fetching above), or install the npm package. Pages opened from
-`file://` cannot import CDN modules at all; run a local server or use the
-npm package during development.
+Serve the page over HTTP and check the [cross-origin requirements](#cross-origin-embedding-third-parties) before using module imports.
 
-**Agent surface**, for LLM sessions building against the design system:
+**Machine-readable documentation.** For tools that generate pages, resolve these paths relative to the CDN's `/corrupted-theme/` prefix. Replace `@latest` with the version your app uses to get the corresponding API.
 
 | URL | What it is |
 |---|---|

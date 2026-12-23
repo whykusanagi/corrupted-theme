@@ -520,7 +520,7 @@ export class TerminalBoot {
    * @param {Object}   [options]
    * @param {number}   [options.duration=3000]
    * @param {string[]} [options.lines]    — array of boot log lines.
-   *   ⚠️ SECURITY: rendered as raw HTML via innerHTML. Pass static/author-
+   *   Security warning. Rendered as raw HTML via innerHTML. Pass static/author-
    *   controlled content only. If lines could contain user input, escape
    *   HTML entities (`&`, `<`, `>`, `"`) before passing.
    * @param {string}   [options.color='#ffffff']
@@ -966,7 +966,7 @@ export class SystemDiagnostic {
    * @param {Object}   [options]
    * @param {number}   [options.duration=3000]
    * @param {string[]} [options.lines]    — array of diagnostic log lines.
-   *   ⚠️ SECURITY: rendered as raw HTML via innerHTML. Pass static/author-
+   *   Security warning. Rendered as raw HTML via innerHTML. Pass static/author-
    *   controlled content only. If lines could contain user input, escape
    *   HTML entities (`&`, `<`, `>`, `"`) before passing.
    * @param {string}   [options.color='#00ff00']

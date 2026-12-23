@@ -1,694 +1,92 @@
-# NPM Package Guide
+# Install Corrupted Theme with npm
 
-> **Celeste Brand System** | Platform Documentation
-> **Document**: @whykusanagi/corrupted-theme NPM Package
-> **Version**: 1.0.0
-> **Last Updated**: 2026-12-17
+Use this setup for an app that imports CSS from JavaScript. For plain HTML, follow the [static page walkthrough](../guides/first-page.md). For hosted files, see the [CDN guide](../CDN_CONSUMPTION.md).
 
----
+## Load the theme once
 
-## Table of Contents
-
-1. [Overview](#overview)
-2. [Installation](#installation)
-3. [Import Methods](#import-methods)
-4. [Package Structure](#package-structure)
-5. [Design Tokens](#design-tokens)
-6. [Theming & Customization](#theming--customization)
-7. [Framework Integration](#framework-integration)
-8. [Consumer bundlers](#consumer-bundlers)
-9. [Version Management](#version-management)
-10. [Migration Guide](#migration-guide)
-
----
-
-## Overview
-
-**@whykusanagi/corrupted-theme** is the official CSS framework for the Celeste brand system, providing a complete implementation of the translation-failure corruption aesthetic with glassmorphism design.
-
-### Live Demo
-
-Browse published examples at [corrupted.whykusanagi.xyz](https://corrupted.whykusanagi.xyz/).
-
-- [Examples Index](https://corrupted.whykusanagi.xyz/examples/) — full catalog
-- [Buffer Corruption](https://corrupted.whykusanagi.xyz/examples/basic/typing-animation) — `TypingAnimation` with SFW/NSFW toggle
-- [Character Corruption](https://corrupted.whykusanagi.xyz/examples/basic/corrupted-text) — `CorruptedText` multi-language cycling
-- [Component Showcase](https://corrupted.whykusanagi.xyz/examples/showcase-complete) — full design-system demo
-
-### Package Information
-
-`@whykusanagi/corrupted-theme` 0.4.1 provides modular CSS and optional
-JavaScript controllers. See the [component reference](../COMPONENTS_REFERENCE.md)
-for the individual imports and supported data shapes.
-
-## Installation
-
-### NPM
-
-```bash
+```sh
 npm install @whykusanagi/corrupted-theme
 ```
 
-### Yarn
-
-```bash
-yarn add @whykusanagi/corrupted-theme
-```
-
-### PNPM
-
-```bash
-pnpm add @whykusanagi/corrupted-theme
-```
-
-### Pinned CDN stylesheet
-
-```html
-<link rel="stylesheet" href="https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.1/dist/theme.min.css">
-```
-
-> See the [CDN guide](../CDN_CONSUMPTION.md) for version and integrity guidance.
-
-## Import Methods
-
-Use the package root for the full stylesheet and a named import for each controller.
+In the entry module, import the stylesheet before your own overrides.
 
 ```js
 import '@whykusanagi/corrupted-theme';
-import { DataTable } from '@whykusanagi/corrupted-theme/data-table';
 ```
 
-For a [game site](../COMPONENTS_REFERENCE.md#game-guides), use the full theme
-and import `GameGuide`, `gameInventory` and `DataExplorer` from
-`@whykusanagi/corrupted-theme/game-guide`. The same records drive the guide
-and inventory. For other datasets, import `DataExplorer` directly from
-`@whykusanagi/corrupted-theme/data-explorer`.
+The package root supplies CSS. A card, badge or link works without a script. Add the controls module for accordions, dropdowns, tabs and modals.
 
-For a smaller selection, load the variables first. The data stylesheet
-includes the editorial table and chart styles.
+```js
+import '@whykusanagi/corrupted-theme/components-js';
+```
+
+Try the [starter card](../../README.md#make-your-first-card) before adding more modules. In React JSX, use `className` in place of `class`.
+
+## Choose imports by task
+
+All paths in this table follow `@whykusanagi/corrupted-theme`. The full stylesheet already includes the component styles listed here except for NIKKE utilities.
+
+| Task | Styles | JavaScript |
+| --- | --- | --- |
+| Use standard buttons and cards | `/components` | None |
+| Toggle an accordion | `/components` | `/components-js` |
+| Display notifications | `/toast-css` | `/toast` |
+| Plot a report | `/data-views-css` | `/trend-chart`, `/heatmap` or `/data-table` |
+| Build a roster | `/game-guide-css` | `/game-guide` |
+| Add NIKKE-specific classes | `/nikke-utilities` | None |
+
+If you already have a base theme, you can choose individual stylesheets. For example, load these layers in order instead of importing the package root.
 
 ```js
 import '@whykusanagi/corrupted-theme/variables';
-import '@whykusanagi/corrupted-theme/components';
-import '@whykusanagi/corrupted-theme/data-views-css';
-```
-
-## Package Structure
-
-| Directory | Contents |
-|---|---|
-| `index.html` | Landing page and Home destination for the included examples |
-| `src/css/` | Theme entry, variables and component stylesheets |
-| `src/lib/` | Browser components and their private helpers |
-| `src/core/` | Shared utilities |
-| `src/data/` | Palettes, phrases and character sets |
-| `examples/` | Standalone pages and example assets |
-| `errors/` | Static HTTP error pages |
-| `docs/` | Consumer reference and platform guides |
-
-## Design Tokens
-
-### CSS Custom Properties
-
-All design tokens are exposed as CSS custom properties in `variables.css`:
-
-```css
-:root {
-  /* Colors */
-  --color-accent: #d94f90;
-  --accent-light: #e86ca8;
-  --accent-dark: #b61b70;
-  --corrupted-purple: #8b5cf6;
-  --corrupted-cyan: #00ffff;
-
-  /* Backgrounds — one ramp, four steps */
-  --bg: #0a0a0a;
-  --bg-secondary: #0f0f1a;
-  --surface: #12121a;
-  --surface-elevated: #1a1a24;
-
-  /* Glass effects */
-  --glass-bg: rgba(20, 12, 40, 0.7);
-  --glass-bg-light: rgba(28, 18, 48, 0.5);
-  --glass-bg-darker: rgba(10, 6, 18, 0.8);
-  --glass-blur: 15px;
-  --glass-blur-light: 10px;
-  --glass-blur-heavy: 20px;
-
-  /* Spacing (8pt scale) */
-  --spacing-xs: 0.25rem;   /* 4px */
-  --spacing-sm: 0.5rem;    /* 8px */
-  --spacing-md: 1rem;      /* 16px */
-  --spacing-lg: 1.5rem;    /* 24px */
-  --spacing-xl: 2rem;      /* 32px */
-  --spacing-2xl: 3rem;     /* 48px */
-
-  /* Typography */
-  --font-family-base: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
-                      'Hiragino Sans', 'Yu Gothic', sans-serif;
-  --font-size-xs: 0.75rem;     /* 12px */
-  --font-size-sm: 0.875rem;    /* 14px */
-  --font-size-base: 1rem;      /* 16px */
-  --font-size-lg: 1.125rem;    /* 18px */
-  --font-size-xl: 1.25rem;     /* 20px */
-  --font-size-2xl: 1.5rem;     /* 24px */
-  --font-size-3xl: 2rem;       /* 32px */
-  --font-size-4xl: 2.5rem;     /* 40px */
-  --font-size-5xl: 3.75rem;    /* 60px */
-
-  /* Border radius */
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
-  --radius-full: 9999px;
-
-  /* Shadows */
-  --shadow-sm: 0 1px 2px rgba(217, 79, 144, 0.1);
-  --shadow-md: 0 4px 8px rgba(217, 79, 144, 0.15);
-  --shadow-lg: 0 8px 16px rgba(217, 79, 144, 0.2);
-  --shadow-xl: 0 12px 24px rgba(217, 79, 144, 0.25);
-
-  /* Transitions */
-  --transition-fast: 0.15s ease;
-  --transition-normal: 0.3s ease;
-  --transition-slow: 0.5s ease;
-
-  /* Z-index scale */
-  --z-dropdown: 1000;
-  --z-modal: 1050;
-  --z-popover: 1100;
-  --z-tooltip: 1200;
-}
-```
-
-### Using Design Tokens
-
-```css
-/* Reference tokens in your custom CSS */
-.custom-card {
-  background: var(--glass-bg);
-  backdrop-filter: blur(var(--glass-blur));
-  border: 1px solid var(--color-accent);
-  border-radius: var(--radius-lg);
-  padding: var(--spacing-xl);
-  box-shadow: var(--shadow-lg);
-  transition: transform var(--transition-fast);
-}
-
-.custom-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-xl);
-}
-```
-
-### Programmatic Access (JavaScript)
-
-```javascript
-// Read design tokens in JavaScript
-const styles = getComputedStyle(document.documentElement);
-
-const accentColor = styles.getPropertyValue('--color-accent');  // "#d94f90"
-const spacingMd = styles.getPropertyValue('--spacing-md');      // "1rem"
-const transitionFast = styles.getPropertyValue('--transition-fast'); // "0.15s ease"
-
-console.log(`Accent color: ${accentColor}`);
-
-// Modify tokens at runtime (theming)
-document.documentElement.style.setProperty('--color-accent', '#8b5cf6');  // Change to purple
-```
-
----
-
-## Theming & Customization
-
-### Override Default Tokens
-
-Create a custom theme by overriding CSS variables:
-
-```css
-/* custom-theme.css */
-:root {
-  /* Change the primary accent from magenta2 to violet */
-  --accent: #8b5cf6;
-  --accent-light: #a78bfa;   /* your own lighter shade */
-  --accent-dark: #7c3aed;    /* your own darker shade */
-
-  /* Adjust glass opacity */
-  --glass-bg: rgba(20, 12, 40, 0.85);  /* More opaque */
-
-  /* Larger border radius */
-  --radius-md: 12px;
-  --radius-lg: 16px;
-
-  /* Faster animations */
-  --transition-normal: 0.2s ease;
-}
-```
-
-```javascript
-// Import order: theme THEN custom overrides
-import '@whykusanagi/corrupted-theme';
-import './custom-theme.css';  // Overrides
-```
-
-### Theming
-
-The package ships a single dark theme. There is no `[data-theme="light"]`
-selector in any stylesheet — an earlier revision of this page documented one,
-along with light-mode colour overrides, and none of it existed.
-
-To retheme, override the tokens in `variables.css` (see the custom-theme
-example above). To build a light variant, redefine the surface ramp and the
-text tokens; nothing in the package will do it for you.
-
-### Component-Level Customization
-
-```css
-/* Override specific components */
-.glass-card {
-  /* Default theme provides base styles */
-
-  /* Add custom properties */
-  --card-padding: var(--spacing-2xl);  /* Larger padding */
-  --card-radius: var(--radius-xl);     /* More rounded */
-
-  padding: var(--card-padding);
-  border-radius: var(--card-radius);
-}
-
-/* Custom card variant */
-.glass-card-compact {
-  --card-padding: var(--spacing-sm);  /* Compact version */
-}
-```
-
----
-
-## Framework Integration
-
-### React + TypeScript
-
-```typescript
-// App.tsx
-import '@whykusanagi/corrupted-theme';
-import { useState } from 'react';
-
-// Optional: Type-safe design tokens
-type DesignToken =
-  | '--color-accent'
-  | '--spacing-md'
-  | '--transition-fast';
-
-function getToken(token: DesignToken): string {
-  return getComputedStyle(document.documentElement).getPropertyValue(token);
-}
-
-function App() {
-  const [count, setCount] = useState(0);
-
-  return (
-    <div className="container">
-      <div className="glass-card">
-        <h1 className="corrupted-text">US使R 統NTERFACE</h1>
-        <p>Count: {count}</p>
-        <button className="btn btn-primary" onClick={() => setCount(count + 1)}>
-          Increment
-        </button>
-      </div>
-    </div>
-  );
-}
-
-export default App;
-```
-
-### Vue 3 + Vite
-
-```vue
-<!-- App.vue -->
-<script setup lang="ts">
-import { ref } from 'vue';
-import '@whykusanagi/corrupted-theme';
-
-const count = ref(0);
-</script>
-
-<template>
-  <div class="container">
-    <div class="glass-card">
-      <h1 class="corrupted-text">US使R 統NTERFACE</h1>
-      <p>Count: {{ count }}</p>
-      <button class="btn btn-primary" @click="count++">
-        Increment
-      </button>
-    </div>
-  </div>
-</template>
-```
-
-### Next.js (App Router)
-
-```typescript
-// app/layout.tsx
-import '@whykusanagi/corrupted-theme';
-import type { Metadata } from 'next';
-
-export const metadata: Metadata = {
-  title: 'Celeste App',
-  description: 'Premium corrupted AI aesthetic',
-};
-
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  return (
-    <html lang="en">
-      <body>{children}</body>
-    </html>
-  );
-}
-```
-
-### Svelte
-
-```svelte
-<!-- App.svelte -->
-<script lang="ts">
-  import '@whykusanagi/corrupted-theme';
-  let count = 0;
-</script>
-
-<div class="container">
-  <div class="glass-card">
-    <h1 class="corrupted-text">US使R 統NTERFACE</h1>
-    <p>Count: {count}</p>
-    <button class="btn btn-primary" on:click={() => count++}>
-      Increment
-    </button>
-  </div>
-</div>
-```
-
----
-
-## Consumer bundlers
-
-### Vite
-
-```javascript
-// vite.config.js
-import { defineConfig } from 'vite';
-
-export default defineConfig({
-  css: {
-    devSourcemap: true,  // Enable CSS source maps
-  },
-  build: {
-    cssCodeSplit: true,  // Split CSS by route
-    rollupOptions: {
-      output: {
-        assetFileNames: (assetInfo) => {
-          // Hash CSS files for caching
-          if (assetInfo.name.endsWith('.css')) {
-            return 'assets/[name].[hash].css';
-          }
-          return 'assets/[name].[hash][extname]';
-        },
-      },
-    },
-  },
-});
-```
-
-### Webpack
-
-```javascript
-// webpack.config.js
-module.exports = {
-  module: {
-    rules: [
-      {
-        test: /\.css$/,
-        use: [
-          'style-loader',
-          'css-loader',
-          {
-            loader: 'postcss-loader',
-            options: {
-              postcssOptions: {
-                plugins: [
-                  'autoprefixer',
-                  'cssnano',  // Minification
-                ],
-              },
-            },
-          },
-        ],
-      },
-    ],
-  },
-};
-```
-
-### PostCSS
-
-```javascript
-// postcss.config.js
-module.exports = {
-  plugins: {
-    'postcss-import': {},              // Resolve @import
-    'postcss-nesting': {},             // CSS nesting support
-    'autoprefixer': {},                // Vendor prefixes
-    'cssnano': {                       // Minification
-      preset: ['default', {
-        discardComments: {
-          removeAll: true,
-        },
-      }],
-    },
-  },
-};
-```
-
-### Tailwind CSS Integration (Optional)
-
-```javascript
-// tailwind.config.js
-module.exports = {
-  content: ['./src/**/*.{html,js,ts,jsx,tsx}'],
-  theme: {
-    extend: {
-      colors: {
-        // Import Celeste colors
-        accent: {
-          DEFAULT: '#d94f90',
-          light: '#e86ca8',
-          dark: '#b61b70',
-        },
-      },
-      fontFamily: {
-        sans: ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Hiragino Sans', 'Yu Gothic'],
-      },
-    },
-  },
-  plugins: [],
-};
-```
-
----
-
-## Version Management
-
-### Semantic Versioning
-
-The package follows [Semantic Versioning 2.0.0](https://semver.org/):
-
-```
-MAJOR.MINOR.PATCH
-
-Example: 0.3.2
-         │ │ └─ Patch: Bug fixes (backward compatible)
-         │ └─── Minor: New features (backward compatible)
-         └───── Major: Breaking changes
-```
-
-### Version History
-
-| Version | Date | Changes | Migration |
-|---------|------|---------|-----------|
-| **0.4.1** | Unreleased | Native PNG example, size checks and timed export steps | Automatic HTML capture remains available with the optional peer |
-| **0.4.0** | 2026-12-17 | Game guide presets, inventory explorer, page headers, responsive navigation, data tables, UTC trends, heatmaps and still seals | Additive. Use the full theme or import the companion CSS. |
-| **0.3.6** | 2026-11-09 | `AbyssalSeal` (`./abyssal-seal`, `./abyssal-seal-css`): procedural SVG seal of office with a typed Latin→English motto and frame-locked `seek(t)`. Three locked palettes (`abyss`, `gold`, `crimson`, RFC-0001). | Additive; import the CSS export alongside the component. |
-| **0.3.5** | 2026-10-14 | HTTP error copy and fallback (`./http-errors`), shared page CSS (`./error-pages-css`), 20 standalone `errors/<code>.html` pages, and an all-codes demo. | Additive; configure HTTP status and site-specific links in your handler. See [HTTP errors](../HTTP_ERRORS.md). |
-| **0.3.4** | 2026-10-02 | Editorial & data-page primitives (`editorial.css`, exported as `./editorial`) — one vocabulary for a blog or data page: masthead, prose blocks, card grids, entity cards, rank badges, bar sparklines, meters, ruled rows, chart frames, award rows, post index; all `ct-`-prefixed, tokens only but for the sanctioned rank scale. Declares the `--font-mono` token. | N/A — additive |
-| 0.3.3 | 2026-08-25 | CorruptedFlares — 25 geometric micro-VFX flare loops for compositing over video, artwork or an overlay layer (spec Pattern 6: Ambient Mark Decay); colour driven by each mark's own corruption age with a mandatory settled end state; `plate: false`, `toPNG()`, `drawAt()` for offline capture. Palette gains a four-step surface ramp and first-class element colours, and `npm run audit:colors` enforces both repo-wide | N/A — additive; CorruptedFlares was not in published 0.3.2, so its option changes break no caller |
-| 0.3.2 | 2026-07-27 | Data + generative components — CorruptedGlobe, CorruptedGraph (own force layout, bipartite mode), MicroGfx (spec Pattern 5, seeded instrument posters), AudioSpectrum (real AnalyserNode), canvas-seek (frame-deterministic canvas + dissolve envelope), lipsync; palette split into theme colours (magenta/violet/white) and accents (cyan/red); `corruptTextSemantic` honours `context` | N/A — additive; component *defaults* moved to white, pass `color` to keep the old look |
-| 0.3.1 | 2026-07-10 | Nine advanced animation-block classes (CorruptedTextOverlay, CharacterFlowParticles, DataVisualizationDashboard, OminousTemple, TacticalTerrainMap, FloatingCardStack, ModuleLoadingList, SegmentedProgressBar, ImageGallerySlideshow); escapeHtml hardening across HTML-building classes; CountdownWidget `eventName` allowlist | N/A — additive; `eventName` now rejects `.` and `/` |
-| 0.3.0 | 2026-07-05 | Large component expansion — stream overlay suite (5), CorruptedMandala, 4 canvas transitions + 12 composites, 17 animation-blocks classes, terminal-vocab (SFW/NSFW split); anime.js-derived ScrollDecode / CorruptedTimeline / GlitchStaggerGrid (spec Pattern 4) + corruption-easings tokens; deterministic render-to-video (seededRandom + seekAnimations); agent surface (manifest.json + llms.txt); dependabot CI | N/A — additive; `lewdMode` deprecated → `nsfw` |
-| 0.2.1 | 2026-05-23 | Bundle-fix patch: `dist/theme.min.css` now inlines all `@import`s (restores `.card` etc. on CDN); `toast.css` + `seamless-background.css` reachable from main bundle; JSON imports converted to codegen ES modules for Safari/Firefox compat | N/A — drop-in replacement |
-| 0.2.0 | 2026-05-18 | Canonical JSON data layer, CDN distribution, DecryptReveal, CRTEffects, animation-blocks (10 classes), 7 new widgets, 5 utility modules, glassmorphism CSS merge, UMD build, .container redesign | [Migration guide](../MIGRATION_CONTAINER_0.2.0.md) |
-| 0.1.9 | 2026-04-19 | CorruptedText dedup, TypingAnimation buffer redesign, NSFW page consolidation, layout fix, orphan docs removed, CI workflow | N/A |
-| 0.1.8 | 2026-03-01 | GLSL vortex, Canvas particles, new JS components | N/A |
-| 0.1.7 | 2026-02-07 | Security, lifecycle, new components | N/A |
-| 0.1.6 | 2026-01-15 | Package cleanup | N/A |
-| 0.1.4 | 2025-12-10 | Character corruption, components | N/A |
-| 0.1.0 | 2025-10-01 | Initial public release | N/A |
-
-### Upgrade Strategy
-
-```bash
-# Check current version
-npm list @whykusanagi/corrupted-theme
-
-# Update to latest patch (safest)
-npm update @whykusanagi/corrupted-theme
-
-# Accept patch updates within the 0.4 series
-npm install @whykusanagi/corrupted-theme@^0.4.1
-
-# Update to specific version
-npm install @whykusanagi/corrupted-theme@0.4.1
-
-# Update to latest (including major - may have breaking changes)
-npm install @whykusanagi/corrupted-theme@latest
-```
-
-### Breaking Change Policy
-
-**Major version changes** may include:
-- Renamed CSS classes (e.g., `.card` → `.glass-card`)
-- Removed components (deprecated >1 version ago)
-- Changed design token names
-- Modified default values (colors, spacing, etc.)
-- Dropped browser support
-
-**Migration guides** are provided in `docs/MIGRATION.md` for each major version.
-
----
-
-## Migration Guide
-
-### From v0.1.x to v0.2.0
-
-See [`docs/MIGRATION_CONTAINER_0.2.0.md`](../MIGRATION_CONTAINER_0.2.0.md) for the full guide. Key changes:
-
-- **`.container` class redesigned** — now controls max-width layout; replace old `.container` usage with new `.glass-container` variants where glass effect was intended
-- **New canonical JSON data** — phrase lists and charsets live in `src/data/` instead of inline in JS
-- **New JS exports** — 19 new modules available under `./decrypt-reveal`, `./animation-blocks`, `./crt-effects`, etc. in `package.json` exports map
-- **No removed exports** — all 0.1.x CSS classes and JS classes remain; 0.2.0 is additive
-
-### From Custom CSS to Corrupted Theme
-
-**Step 1**: Install package
-```bash
-npm install @whykusanagi/corrupted-theme
-```
-
-**Step 2**: Replace custom styles incrementally
-```html
-<!-- Before -->
-<style>
-  .my-card {
-    background: rgba(20, 12, 40, 0.7);
-    backdrop-filter: blur(15px);
-    border-radius: 8px;
-    padding: 2rem;
-  }
-</style>
-<div class="my-card">Content</div>
-
-<!-- After -->
-<link rel="stylesheet" href="https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.1/dist/theme.min.css">
-<div class="glass-card">Content</div>  <!-- Use built-in component -->
-```
-
-**Step 3**: Migrate colors to design tokens
-```css
-/* Before */
-.custom-element {
-  color: #d94f90;
-  background: #0a0a0a;
-}
-
-/* After */
-.custom-element {
-  color: var(--color-accent);
-  background: var(--color-bg-dark);
-}
-```
-
----
-
-## Troubleshooting
-
-### Issue: Styles Not Applying
-
-**Problem**: Components don't render correctly
-
-**Solutions**:
-1. Check import order (variables.css must be first)
-2. Ensure CSS is actually imported (check browser DevTools)
-3. Verify no CSS conflicts with other frameworks
-
-```javascript
-// ✅ Correct order
-import '@whykusanagi/corrupted-theme/variables';
-import '@whykusanagi/corrupted-theme/components';
-
-// ❌ Wrong order
-import '@whykusanagi/corrupted-theme/components';
-import '@whykusanagi/corrupted-theme/variables';  // Too late!
-```
-
-### Issue: Large Bundle Size
-
-**Problem**: CSS bundle is too large
-
-**Solutions**:
-1. Use modular imports instead of full theme
-2. Enable CSS tree-shaking in build config
-3. Remove unused utility classes
-
-```javascript
-// Full theme
-import '@whykusanagi/corrupted-theme';
-
-// Selected stylesheets
-import '@whykusanagi/corrupted-theme/variables';
+import '@whykusanagi/corrupted-theme/typography';
 import '@whykusanagi/corrupted-theme/glassmorphism';
 import '@whykusanagi/corrupted-theme/components';
 ```
 
-### Issue: Backdrop-Filter Not Working
+Override [design tokens](../brand/DESIGN_TOKENS.md) after these imports. For example, set `--panel-padding` on a wrapper to adjust spacing in just one report.
 
-**Problem**: Glass effect appears solid
+## Framework integration
 
-**Solution**: Add vendor prefix for Safari
+| App | Where to import CSS | When to create a chart or guide | When to call `destroy()` |
+| --- | --- | --- | --- |
+| React | App entry | In `useEffect` with a host ref | Effect cleanup |
+| Next.js App Router | Root layout | In a client component's effect | Effect cleanup |
+| Vue | Main entry | `onMounted` with a template ref | `onBeforeUnmount` |
+| Svelte | Root layout or entry | `onMount` | Return a cleanup function from `onMount` |
 
-```css
-/* Package already includes this, but if using custom CSS: */
-.glass-card {
-  backdrop-filter: blur(15px);           /* Standard */
-  -webkit-backdrop-filter: blur(15px);   /* Safari */
+For example, this React component takes the `points` and `summary` from the [hourly report](../guides/reports.md). Pass a stable points array so unrelated renders skip the effect.
+
+```jsx
+import { useEffect, useRef } from 'react';
+import { TrendChart } from '@whykusanagi/corrupted-theme/trend-chart';
+
+export function CheckIns({ points, summary }) {
+  const host = useRef(null);
+  useEffect(() => {
+    const chart = new TrendChart(host.current, {
+      title: 'Hourly check-ins', unit: 'Stations', points, summary
+    }).init();
+    return () => chart.destroy();
+  }, [points, summary]);
+  return <div ref={host} />;
 }
 ```
 
----
+For frequent updates, keep the instance in a ref and call `setData(points, summary)`. If a module uses browser globals at import time, load it inside the client lifecycle hook.
 
-## Related Documentation
+## Optional DOM capture
 
-- [WEB_IMPLEMENTATION.md](./WEB_IMPLEMENTATION.md) - Complete web platform guide
-- [COMPONENT_MAPPING.md](./COMPONENT_MAPPING.md) - Component reference
-- [DESIGN_TOKENS.md](../brand/DESIGN_TOKENS.md) - Token specifications
-- [COMPONENT_LIBRARY.md](../components/COMPONENT_LIBRARY.md) - All available components
+The [PNG helper](../guides/png-export.md) accepts a callback that returns a canvas. The helper only imports `html2canvas` at runtime if the callback is missing or null. Automatic capture is deprecated in 0.4.1. To keep using it, install the optional peer in the consuming app.
 
----
+```sh
+npm install html2canvas
+```
 
-**Last Updated**: 2026-12-17
-**Version**: 1.0.0
-**Package Version**: 0.4.1
-**Maintainer**: Celeste Brand System
-**Status**: Published
+Some bundlers try to resolve optional imports during the build. If all calls supply a renderer and your bundler still reports a missing peer, mark `html2canvas` as external in that build. For example, esbuild accepts `--external:html2canvas`. An external import still requires a runtime resolver if an automatic capture runs.
+
+## Troubleshoot installation
+
+- **The build cannot find a stylesheet.** Use the published package exports above. The npm package ships source files. The prebuilt distribution files live on the CDN.
+- **The accordion appears but does nothing.** Check that `components-js` loaded. For content added after initialization, call `initAccordions()` from that module after inserting the markup.
+- **A class looks different after an upgrade.** Check `npm ls @whykusanagi/corrupted-theme`, your lockfile and any separate CDN links. Keep versions aligned and review the [changelog](../../CHANGELOG.md).

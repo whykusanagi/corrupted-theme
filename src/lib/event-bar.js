@@ -15,9 +15,9 @@
  * @example
  *   new EventBar(document.getElementById('events'), {
  *     items: [
- *       { label: 'Latest Follow', content: '@user1', icon: '★' },
- *       { label: 'Latest Sub',    content: '@user2', icon: '♥' },
- *       { label: 'Latest Tip',    content: '$5.00'             },
+ *       { label: 'Latest Follow', content: '@user1' },
+ *       { label: 'Latest Sub',    content: '@user2' },
+ *       { label: 'Latest Tip',    content: '$5.00' },
  *     ]
  *   });
  */

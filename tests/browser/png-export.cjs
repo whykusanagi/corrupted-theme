@@ -57,7 +57,7 @@ async function download(page, trigger, filename) {
 
 // Compare bright glyphs inside the live text boxes, excluding the badge outlines.
 // Same-engine references avoid font-specific snapshots and tolerate antialiasing.
-async function measure({ source, scale }) {
+async function measure({ source, scale, shift = 0 }) {
   const image = new Image();
   image.src = 'data:image/png;base64,' + source;
   await image.decode();
@@ -65,33 +65,49 @@ async function measure({ source, scale }) {
   canvas.width = image.width;
   canvas.height = image.height;
   const ctx = canvas.getContext('2d');
-  ctx.drawImage(image, 0, 0);
+  ctx.drawImage(image, shift * scale, 0);
   const card = document.querySelector('#export-target');
   const box = card.getBoundingClientRect();
   const text = [...card.querySelectorAll('h4, p, .badge')].map(el => {
     const range = document.createRange();
     range.selectNodeContents(el);
     const rect = range.getBoundingClientRect();
-    const x = Math.round((rect.left - box.left) * scale);
+    // Allow the message to move past its expected bounds so clipping in
+    // the measurement window cannot conceal an offset in the output.
+    const pad = el.matches('p') ? 12 : 0;
+    const x = Math.round((rect.left - box.left - pad) * scale);
     const y = Math.round((rect.top - box.top) * scale);
-    const width = Math.round(rect.width * scale);
+    const width = Math.round((rect.width + 2 * pad) * scale);
     const height = Math.round(rect.height * scale);
     const data = ctx.getImageData(x, y, width, height).data;
-    let count = 0, sumX = 0, sumY = 0;
+    let count = 0, sumX = 0, sumY = 0, left = width, right = -1;
     for (let i = 0; i < width * height; i++) {
       if (data[i * 4 + 1] > 135 && data[i * 4 + 2] > 135) {
         count++;
+        left = Math.min(left, i % width);
+        right = Math.max(right, i % width);
         sumX += i % width;
         sumY += Math.floor(i / width);
       }
     }
-    return { top: rect.top, count, x: sumX / count / scale, y: sumY / count / scale };
+    // The mixed-script line has different ink density across fallback
+    // fonts and scales. Check both ends of that line independently.
+    const positions = el.matches('p')
+      ? [left / scale - pad, (right + 1) / scale - pad]
+      : [sumX / count / scale];
+    return { top: rect.top, count, positions, y: sumY / count / scale };
   });
   return {
     size: [image.width, image.height],
     corner: [...ctx.getImageData(0, 0, 1, 1).data],
     text,
   };
+}
+
+function aligned(actual, expected) {
+  return actual.count > 0 && expected.count > 0 &&
+    actual.positions.every((x, i) => Math.abs(x - expected.positions[i]) < 5) &&
+    Math.abs(actual.y - expected.y) < 3;
 }
 
 async function verifyCard(browser, width) {
@@ -102,6 +118,11 @@ async function verifyCard(browser, width) {
     const shot = await card.screenshot({ scale: 'device', animations: 'disabled' });
     const ref = await page.evaluate(measure, { source: shot.toString('base64'), scale: width === 390 ? 2 : 1 });
     assert.equal(ref.text.length, 5);
+    const shifted = await page.evaluate(measure, {
+      source: shot.toString('base64'), scale: width === 390 ? 2 : 1, shift: 6
+    });
+    assert.ok(shifted.text[1].count > 0 && !aligned(shifted.text[1], ref.text[1]),
+      'the comparison must reject a six-pixel shift of the message');
     const rows = new Set(ref.text.slice(2).map(t => Math.round(t.top)));
     assert.equal(rows.size > 1, width === 390, 'badges wrap on the narrow card');
     const files = [];
@@ -142,11 +163,9 @@ async function verifyCard(browser, width) {
       assert.deepEqual(actual.size, [Math.ceil(box.width * scale), Math.ceil(box.height * scale)]);
       assert.deepEqual(actual.corner, [0, 0, 0, suffix === '-bg' ? 255 : 0]);
       assert.match(await page.evaluate(() => window.labels.join(' ')), /アイウエオ/);
-      actual.text.forEach(({ count, x, y }, i) => {
+      actual.text.forEach((label, i) => {
         const expected = ref.text[i];
-        assert.ok(count > 0 && expected.count > 0, 'missing text ' + i);
-        assert.ok(Math.abs(x - expected.x) < 5 && Math.abs(y - expected.y) < 3,
-          file + ' text ' + i + ': ' + JSON.stringify({ x, y, expected }));
+        assert.ok(aligned(label, expected), file + ' text ' + i + ': ' + JSON.stringify({ label, expected }));
       });
     }
     assert.equal(files.length, 3);

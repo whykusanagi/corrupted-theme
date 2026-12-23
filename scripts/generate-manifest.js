@@ -535,7 +535,7 @@ export function renderLlmsTxt(manifest) {
     '',
     manifest.description,
     '',
-    `Install: npm i ${manifest.name} | CDN: ${manifest.cdn.base}/src/... (SRI hashes in CHANGELOG.md)`,
+    `Install: npm i ${manifest.name} | CDN base for relative paths: ${manifest.cdn.base}/ (SRI hashes in CHANGELOG.md)`,
     `Machine-readable surface: ${manifest.cdn.base}/dist/manifest.json`,
     '',
     '## Conventions (read before generating code)',
@@ -552,7 +552,7 @@ export function renderLlmsTxt(manifest) {
       const shape = e.classes?.length
         ? ` ${e.classes.length} classes${e.modifiers?.length ? `, ${e.modifiers.length} modifiers` : ''}.`
         : ' tokens only.';
-      lines.push(`- ${e.export} [css] → ${e.cdnUrl}.${shape}`
+      lines.push(`- ${e.export} [css] → ${e.path.replace(/^\.\//, '')}.${shape}`
         + `${knobs.length ? ` knobs: ${knobs.join(' ')}.` : ''}`);
       continue;
     }
@@ -560,7 +560,9 @@ export function renderLlmsTxt(manifest) {
       lines.push(`- ${e.export} [${e.type}] ${e.npmImport}`);
       continue;
     }
-    const api = [...(e.classes ?? []), ...(e.functions ?? []), ...(e.constants ?? [])].join(', ');
+    // Named functions with signatures already appear in the same entry.
+    const names = [...(e.classes ?? []), ...(e.functions ?? []).filter(name => !e.fnDetail?.[name]), ...(e.constants ?? [])];
+    const api = names.length ? ' { ' + names.join(', ') + ' }.' : '';
     const fmtOpts = (arr) => arr.map((o) => o.default !== undefined ? `${o.name}=${o.default}` : o.name);
     let opts = '';
     if (e.options?.length) {
@@ -590,8 +592,7 @@ export function renderLlmsTxt(manifest) {
       ? ' ' + Object.entries(e.namespaces).map(([ns, list]) =>
           `${ns}: ${list.map((f) => f.signature + (f.returns ? `→${f.returns.type}` : '')).join(' ')}.`).join(' ')
       : '';
-    const cssEntry = e.requiresCss ? manifest.exports.find((x) => x.export === e.requiresCss) : null;
-    const css = e.requiresCss ? ` needs css: ${e.requiresCss} (${cssEntry?.cdnUrl ?? ''}).` : '';
+    const css = e.requiresCss ? ` needs css: ${e.requiresCss}.` : '';
     const singleCtor = e.classes?.length === 1 && e.constructors?.[e.classes[0]] !== undefined
       ? ` new ${e.classes[0]}(${e.constructors[e.classes[0]]}).`
       : '';
@@ -599,7 +600,7 @@ export function renderLlmsTxt(manifest) {
       ? ` composes: ${e.composes.map((c) => c.target).join(', ')}.`
       : '';
     const flag = e.browserOnly ? ' [browser-only]' : '';
-    lines.push(`- ${e.export}${flag} → { ${api} }.${singleCtor} ${e.description ?? ''}${opts}${meth}${props}${fns}${nsFns}${css}${comp}`);
+    lines.push(`- ${e.export}${flag} →${api}${singleCtor} ${e.description ?? ''}${opts}${meth}${props}${fns}${nsFns}${css}${comp}`);
   }
   lines.push('', 'Every component settles to a stable readable final state (spec tenet).');
   return lines.join('\n') + '\n';

@@ -10,7 +10,7 @@ const github = 'https://github.com/whykusanagi/corrupted-theme/blob/main/';
 const files = [
   'COMPONENTS_REFERENCE.md',
   'guides/first-page.md', 'guides/reports.md', 'guides/game-guide.md',
-  'guides/motion.md', 'guides/png-export.md', 'platforms/NPM_PACKAGE.md',
+  'guides/motion.md', 'guides/png-export.md', 'guides/studio.md', 'platforms/NPM_PACKAGE.md',
   'CDN_CONSUMPTION.md', 'HTTP_ERRORS.md'
 ];
 const md = new MarkdownIt({ html: false });

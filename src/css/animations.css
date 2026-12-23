@@ -640,6 +640,7 @@
 /* ========== RESPONSIVENESS ========== */
 
 @media (prefers-reduced-motion: reduce) {
+  .corrupted-multilang, .corrupted-multilang::before { animation: none !important; }
   *,
   *::before,
   *::after {

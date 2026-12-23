@@ -47,6 +47,7 @@ You should see a glass panel with a status badge and a link to the breakdown. Th
 | Plot a time series with missing values | [Reports](docs/guides/reports.md) | [Dashboard](examples/analytics-dashboard.html) |
 | Filter a roster and inspect characters | [Game guide](docs/guides/game-guide.md) | [Orbit Guard](examples/game-guide.html) |
 | Animate a title and respect reduced motion | [Text effects](docs/guides/motion.md) | [Effects](examples/text-effects.html) |
+| Frame portraits, edit rows and check a crop | [Share cards](docs/guides/studio.md) | [Still studio](examples/components/studio.html) |
 | Download a canvas or draw a share card | [PNG export](docs/guides/png-export.md) | [Signal card](examples/components/png-export.html) |
 
 ## Look up a detail

@@ -101,7 +101,7 @@ For production hardening, add SRI hashes:
 ```html
 <script defer
         src="https://cdn.nikkers.cc/corrupted-theme/@0.4.1/dist/corrupted-text.global.js"
-        integrity="sha384-bXckiUuAkcNxO6ME8+HGze7OfgazJk5p7AoYOUqp0a3ycZZmvxPGCy6vgcx1EA94"
+        integrity="sha384-ZmIUrUDZwYbVZZyR+fpULdesDuttEbnz8/3G/pHzsiEB6nv/CxS5iEvww6n7RICd"
         crossorigin="anonymous"></script>
 ```
 

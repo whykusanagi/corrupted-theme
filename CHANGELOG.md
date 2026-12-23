@@ -11,7 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- [Five walkthroughs](README.md#choose-your-next-step) cover a static page, time series, roster filters, reduced motion and PNG export. The searchable reference and npm package include the guides.
+- [Application controls](docs/guides/studio.md#assemble-an-editor) cover files, filters, drawers, result states, searchable choices and UTC date ranges.
+- The [still studio](examples/components/studio.html) combines paged portraits, framing and editable rows. Optional modules add voice playback, seeded Canvas drawing, theme palettes and crop checks.
+- [ScrollTicks](examples/components/scroll-ticks.html) tracks overflowing panels. [Reversible previews](examples/components/reversible-preview.html) add a persistent keyboard control while keeping one-way reveal as the default.
+- PNG export can wait for images, pass decoded assets to a renderer and prepare a clone for automatic capture.
+- [Six walkthroughs](README.md#choose-your-next-step) cover a static page, time series, roster filters, reduced motion, share cards and PNG export. The searchable reference and npm package include the guides.
 - The [extensions showcase](examples/extensions-showcase.html#png) saves a transparent waveform directly from a canvas. The [signal card](examples/components/png-export.html) draws text, a gradient and wrapping badges at the requested scale.
 
 ### Changed
@@ -22,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Text effects stop when the reader enables reduced motion and show the final text.
 - Empty or invalid PNG results reject the export promise. A result that arrives after a timeout cannot trigger a late download.
 - Documentation links resolve relative to their source guide, including when switching between nested guides and the component reference.
 
@@ -36,10 +41,10 @@ SHA-384 values for the local 0.4.1 candidate build. Verify the published files b
 | File | Integrity |
 | --- | --- |
 | `dist/clipboard-helpers.global.js` | `sha384-UuSlpAWcN5KD5lAax35jyrpHK8Napkyph12QjqPdUgtDoUOiw9fnluFSSTih2f3M` |
-| `dist/corrupted-text.global.js` | `sha384-bXckiUuAkcNxO6ME8+HGze7OfgazJk5p7AoYOUqp0a3ycZZmvxPGCy6vgcx1EA94` |
+| `dist/corrupted-text.global.js` | `sha384-ZmIUrUDZwYbVZZyR+fpULdesDuttEbnz8/3G/pHzsiEB6nv/CxS5iEvww6n7RICd` |
 | `dist/game-guide.global.js` | `sha384-sv4HvcWuMbgjY/xfxtvTxk4nZXSydwusCObEd36xYYsgRUJrxHgF//E06PCEC7eu` |
 | `dist/nikke-utilities.css` | `sha384-aYAIidAmD+/sH0dPsgxuNlUcNOMOk/oUDpYQbua9hOYYXBi8pUh9WSQQZ7kC32oi` |
-| `dist/theme.min.css` | `sha384-QGXe3A+InCX/x1cMDJ6w0KqqQ/iDVk9ZQUG1TqoNCAwoqtErX3s7bqXYnlzzI3IO` |
+| `dist/theme.min.css` | `sha384-pTUFZK/RIdaJHy9jhf4gAvAJS7anOlXBDDKhCn/mTt2s5oeK7vDHOKCOAMPtEdUw` |
 | `dist/timer-registry.global.js` | `sha384-IiU5Z1bTQXBlf9+GN1QAGf9iYAZAJk/LPo2wDktaxKEqZ6H507QZ+EKe9TUzGh+G` |
 | `dist/toast.global.js` | `sha384-E6pgdAS3p1sh+1jLBw3pUw07jUbpNPFFHo0o+D/CWY7yqSDB7T51x/Zr2dTJmpI4` |
 

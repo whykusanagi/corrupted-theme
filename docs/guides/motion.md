@@ -14,6 +14,8 @@ Use a separate span for the changing letters. Keep the heading label and the vis
 
 ## Respect reduced motion
 
+In 0.4.1, `CorruptedText` and `ScrollDecode` show readable text when reduced motion is enabled, including during playback. This explicit wrapper also works on older releases.
+
 Run this module after the heading exists. The constructor starts the effect. Waiting for the page to finish parsing avoids starting a second instance during automatic initialization.
 
 ```js

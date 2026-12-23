@@ -103,10 +103,12 @@ class CorruptedText {
     }
 
     // Store original text
-    this.originalText = this.element.textContent.trim();
+    this.originalText = this.element.textContent;
+    this._motion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
 
     // Start animation after configured delay
     if (this.options.startDelay > 0) {
+      if (this._watchMotion(this._readable)) return;
       this._startDelayId = setTimeout(() => this.start(), this.options.startDelay);
     } else {
       this.start();
@@ -118,7 +120,9 @@ class CorruptedText {
    * @public
    */
   start() {
-    if (this.isAnimating) return;
+    if (this.isAnimating || !this.element) return;
+    this.stop();
+    if (this._watchMotion(this._readable)) return;
     this.isAnimating = true;
     this.animate();
   }
@@ -129,7 +133,11 @@ class CorruptedText {
    */
   stop() {
     this.isAnimating = false;
-    if (this.animationFrame) cancelAnimationFrame(this.animationFrame);
+    if (this._onReduce) {
+      this._motion.removeEventListener('change', this._onReduce);
+      this._onReduce = null;
+    }
+    if (this.animationFrame !== null) cancelAnimationFrame(this.animationFrame);
     if (this._startDelayId) clearTimeout(this._startDelayId);
     if (this._animateTimeoutId) clearTimeout(this._animateTimeoutId);
     if (this._corruptTimeoutId) clearTimeout(this._corruptTimeoutId);
@@ -137,6 +145,29 @@ class CorruptedText {
     this._startDelayId = null;
     this._animateTimeoutId = null;
     this._corruptTimeoutId = null;
+  }
+
+  get _readable() {
+    if (!this.options.loop) return this.options.finalText ?? this.variants.english;
+    // Auto-init demos can supply the whole label via data-english.
+    return this.originalText.trim() ? this.originalText : this.variants.english;
+  }
+
+  // A change to reduced motion finishes this run. Resuming requires start().
+  _watchMotion(endpoint, done) {
+    if (!this._motion) return false;
+    const finish = () => {
+      this.stop();
+      if (this.element.textContent !== endpoint) this.element.textContent = endpoint;
+      done?.();
+    };
+    if (this._motion.matches) {
+      finish();
+      return true;
+    }
+    this._onReduce = event => { if (event.matches) finish(); };
+    this._motion.addEventListener('change', this._onReduce);
+    return false;
   }
 
   /**
@@ -159,17 +190,14 @@ class CorruptedText {
     if (!this.isAnimating) return;
 
     const variant = this.availableVariants[this.currentVariantIndex];
-    this.corruptToText(variant.text, () => {
+    this._transition(variant.text, () => {
       // Move to next variant in cycle
       this.currentVariantIndex = (this.currentVariantIndex + 1) % this.availableVariants.length;
 
       // Check if animation should stop
       if (!this.options.loop && this.currentVariantIndex === 0) {
         // One full cycle complete - settle on final text
-        const finalText = this.options.finalText || this.variants.english;
-        this.corruptToText(finalText, () => {
-          this.isAnimating = false;
-        });
+        this._transition(this._readable, () => this.stop());
         return;
       }
 
@@ -187,9 +215,19 @@ class CorruptedText {
    *
    * @param {string} targetText - The text to reveal through corruption
    * @param {Function} callback - Called when corruption is complete
-   * @private
+   * @public
    */
   corruptToText(targetText, callback) {
+    if (!this.element) return;
+    this.stop();
+    if (this._watchMotion(targetText, callback)) return;
+    this._transition(targetText, () => {
+      this.stop();
+      callback?.();
+    });
+  }
+
+  _transition(targetText, callback) {
     const currentText = this.element.textContent.trim();
     const maxLength = Math.max(currentText.length, targetText.length);
     const steps = 20; // Number of corruption animation steps
@@ -258,10 +296,7 @@ class CorruptedText {
    * @public
    */
   settle(finalText) {
-    this.stop();
-    this.corruptToText(finalText || this.variants.english, () => {
-      this.isAnimating = false;
-    });
+    this.corruptToText(finalText ?? this.variants.english);
   }
 }
 
@@ -294,7 +329,7 @@ if (typeof document !== 'undefined') {
 
 export { CorruptedText, initCorruptedText };
 
-// Also published as globals for pages still loading this as a classic script.
+// Classic scripts use the generated dist/corrupted-text.global.js bundle.
 if (typeof window !== 'undefined') {
   window.CorruptedText = CorruptedText;
   window.initCorruptedText = initCorruptedText;

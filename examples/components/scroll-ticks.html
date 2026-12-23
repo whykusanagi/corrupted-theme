@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="../assets/mark.svg">
+  <title>Scroll position ticks - Corrupted Theme</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" integrity="sha384-blOohCVdhjmtROpu8+CfTnUWham9nkX7P7OZQMst+RUnhtoY/9qemFAkIKOYxDI3" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../src/css/theme.css">
+  <link rel="stylesheet" href="../assets/catalog.css">
+  <link rel="stylesheet" href="../assets/usage.css">
+  <style>
+    .reader { max-inline-size: 46rem; }
+    #chapter {
+      block-size: 16rem;
+      padding-inline: 1rem;
+      background: var(--surface);
+      border-radius: var(--panel-radius);
+      border: 1px solid var(--panel-edge);
+    }
+    #chapter h2 {
+      position: sticky;
+      inset-block-start: 0;
+      background: var(--surface);
+      padding-block: 1rem;
+      margin: 0;
+      font-size: 1.25rem;
+    }
+    #chapter p { margin-block: 0 1rem; }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-content" data-ct-nav data-ct-site>
+      <a href="../../index.html" class="navbar-logo">
+        <i class="fas fa-palette"></i> Corrupted Theme
+      </a>
+      <button type="button" class="navbar-toggle">Menu</button>
+      <ul class="navbar-links">
+        <li><a href="../../index.html"><i class="fas fa-home"></i> Home</a></li>
+        <li class="has-submenu">
+          <a href="../showcase-complete.html" class="active">
+            <i class="fas fa-cube"></i> Components
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="../showcase-complete.html"><i class="fas fa-layer-group"></i> All Components</a>
+            <a href="../page-header.html"><i class="fas fa-heading"></i> Page header</a>
+            <a href="../button.html"><i class="fas fa-hand-pointer"></i> Buttons</a>
+            <a href="../card.html"><i class="fas fa-clone"></i> Cards</a>
+            <a href="../form.html"><i class="fas fa-pen-to-square"></i> Forms</a>
+            <a href="../layout.html"><i class="fas fa-columns"></i> Layouts</a>
+            <a href="../responsive-nav.html"><i class="fas fa-bars"></i> Responsive navigation</a>
+            <a href="../interactive-components.html"><i class="fas fa-sliders"></i> Interactive controls</a>
+            <a href="../controls.html"><i class="fas fa-sliders"></i> Control groups</a>
+            <a href="studio.html"><i class="fas fa-pen-ruler"></i> Still image studio</a>
+          </div>
+        </li>
+        <li class="has-submenu">
+          <a href="../extensions-showcase.html">
+            <i class="fas fa-puzzle-piece"></i> Extensions
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="../extensions-showcase.html"><i class="fas fa-layer-group"></i> All Extensions</a>
+            <a href="../gallery.html"><i class="fas fa-images"></i> Gallery</a>
+            <a href="../lightbox.html"><i class="fas fa-expand"></i> Lightbox</a>
+            <a href="../nsfw-blur.html"><i class="fas fa-eye-slash"></i> NSFW Content Blur</a>
+            <a href="../social-links.html"><i class="fas fa-share-alt"></i> Social links</a>
+            <a href="../countdown.html"><i class="fas fa-hourglass-half"></i> Countdown</a>
+            <a href="../basic/multi-gallery.html"><i class="fas fa-images"></i> Multiple galleries</a>
+            <a href="showcase.html"><i class="fas fa-th-large"></i> Widgets</a>
+            <a href="../http-errors.html"><i class="fas fa-triangle-exclamation"></i> HTTP Error Pages</a>
+            <a href="png-export.html"><i class="fas fa-download"></i> PNG export</a>
+          </div>
+        </li>
+        <li class="has-submenu">
+          <a href="../data.html">
+            <i class="fas fa-chart-line"></i> Data
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="../data.html"><i class="fas fa-layer-group"></i> All Data</a>
+            <a href="../component-gallery.html"><i class="fas fa-layer-group"></i> Component gallery</a>
+            <a href="../data-table.html"><i class="fas fa-table"></i> Data table</a>
+            <a href="../trend-chart.html"><i class="fas fa-chart-line"></i> Trend chart</a>
+            <a href="../heatmap.html"><i class="fas fa-border-all"></i> Heatmap</a>
+            <a href="../data-explorer.html"><i class="fas fa-table-list"></i> Data explorer</a>
+            <a href="../analytics-dashboard.html"><i class="fas fa-chart-pie"></i> Analytics dashboard</a>
+            <a href="../analytical-article.html"><i class="fas fa-newspaper"></i> Report article</a>
+            <a href="../editorial.html"><i class="fas fa-paragraph"></i> Editorial elements</a>
+            <a href="../corrupted-graph.html"><i class="fas fa-circle-nodes"></i> Network graph</a>
+          </div>
+        </li>
+        <li class="has-submenu">
+          <a href="../games.html">
+            <i class="fas fa-gamepad"></i> Games
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="../games.html"><i class="fas fa-layer-group"></i> All Games</a>
+            <a href="../game-guide.html"><i class="fas fa-gamepad"></i> Game guide presets</a>
+            <a href="../game-palettes.html"><i class="fas fa-gem"></i> Rarity & elements</a>
+            <a href="../nikke-team-builder.html"><i class="fas fa-users"></i> Team builder</a>
+          </div>
+        </li>
+        <li class="has-submenu">
+          <a href="../effects.html">
+            <i class="fas fa-wand-magic-sparkles"></i> Effects
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="../effects.html"><i class="fas fa-layer-group"></i> All Effects</a>
+            <a href="../abyssal-seal.html"><i class="fas fa-stamp"></i> Abyssal seal</a>
+            <a href="../corrupted-mandala.html"><i class="fas fa-dharmachakra"></i> Mandala</a>
+            <a href="../corrupted-flares.html"><i class="fas fa-sun"></i> Flares</a>
+            <a href="../text-effects.html"><i class="fas fa-language"></i> Text effects</a>
+            <a href="../basic/corrupted-text.html"><i class="fas fa-terminal"></i> Character corruption</a>
+            <a href="../basic/typing-animation.html"><i class="fas fa-keyboard"></i> Typing animation</a>
+            <a href="../advanced/decrypt-reveal.html"><i class="fas fa-unlock"></i> Decrypt reveal</a>
+            <a href="../advanced/glsl-vortex.html"><i class="fas fa-hurricane"></i> GLSL vortex</a>
+            <a href="../advanced/particles-bg.html"><i class="fas fa-atom"></i> Particle field</a>
+          </div>
+        </li>
+        <li class="has-submenu">
+          <a href="../stream.html">
+            <i class="fas fa-broadcast-tower"></i> Stream
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="../stream.html"><i class="fas fa-layer-group"></i> All Stream & Video</a>
+            <a href="../stream-overlays.html"><i class="fas fa-broadcast-tower"></i> Stream overlays</a>
+            <a href="../animations.html"><i class="fas fa-film"></i> Animation gallery</a>
+            <a href="../animation-blocks/index.html"><i class="fas fa-cubes"></i> Animation blocks</a>
+            <a href="../corrupted-timeline.html"><i class="fas fa-stream"></i> Timeline</a>
+            <a href="../canvas-seek.html"><i class="fas fa-clock-rotate-left"></i> Deterministic frames</a>
+            <a href="../transitions.html"><i class="fas fa-shuffle"></i> Canvas transitions</a>
+            <a href="../advanced/crt-effects.html"><i class="fas fa-tv"></i> CRT effects</a>
+            <a href="../audio-spectrum.html"><i class="fas fa-wave-square"></i> Audio spectrum</a>
+            <a href="../lipsync.html"><i class="fas fa-microphone-lines"></i> Lip sync</a>
+          </div>
+        </li>
+        <li><a href="../docs.html#scroll-ticks"><i class="fas fa-book"></i> Docs</a></li>
+      </ul>
+    </div>
+    <script type="module" src="../assets/site-nav.js"></script>
+  </nav>
+
+  <main class="container specimen">
+    <header class="specimen-head">
+      <div class="ct-header-kicker">Corrupted theme / Components</div>
+      <h1>Scroll position ticks</h1>
+      <p>The longest mark follows your reading position. Switch to the short note to see the rail disappear.</p>
+    </header>
+    <div class="reader">
+      <div class="controls">
+        <button class="btn secondary" type="button" aria-pressed="true" aria-controls="chapter">Chapter</button>
+        <button class="btn secondary" type="button" aria-pressed="false" aria-controls="chapter">Short note</button>
+      </div>
+      <div class="ct-scroll-frame">
+        <section id="chapter" class="ct-scroll-panel" tabindex="0" aria-labelledby="chapter-title">
+          <h2 id="chapter-title">The last train</h2>
+          <div>
+            <p>The last train leaves at eleven forty. By eleven thirty the whole platform smells of hot sugar from the little pancake stand under the stairs.</p>
+            <p>I buy two. The woman wraps them in yesterday’s timetable and folds the paper into a pocket the exact width of my hand.</p>
+            <p>She taps a blue line on the paper. “Do you still take that one?”</p>
+            <p>I follow the line from the city out to the water. It passes my old school and the bridge where we used to measure the river with a piece of string.</p>
+            <p>The line ends at a station I haven’t seen in years. A drop of syrup has landed on the name.</p>
+            <p>“Sometimes,” I say. “When I have time.”</p>
+            <p>Across the tracks a door slides open. I have ten minutes, two warm pancakes and enough change for a ticket to the sea.</p>
+          </div>
+        </section>
+      </div>
+    </div>
+    <details class="usage">
+      <summary>Usage</summary>
+      <p>Load the theme stylesheet. Place one focusable scroll panel in each frame and give it an accessible name.
+      The frame reserves a gutter beyond the native scrollbar. Set <code>count</code> to an integer from 2 to 100.
+      The default is 13.</p>
+      <pre><code>&lt;div class="ct-scroll-frame"&gt;
+  &lt;section class="ct-scroll-panel" tabindex="0" aria-label="Chapter"
+           style="max-height: 16rem"&gt;
+    &lt;p&gt;Your chapter text goes here.&lt;/p&gt;
+  &lt;/section&gt;
+&lt;/div&gt;</code></pre>
+      <pre><code>import { ScrollTicks } from '@whykusanagi/corrupted-theme/scroll-ticks';
+
+const panel = document.querySelector('.ct-scroll-panel');
+const ticks = new ScrollTicks(panel, { count: 13 }).init();</code></pre>
+      <p>Set <code>--ct-tick-color</code>, <code>--ct-tick-active</code> and
+      <code>--ct-tick-gap</code> on the frame to change the colors and center spacing.
+      The marks compress to fit short panels. Changes to the panel and its contents update automatically.
+      Call <code>ticks.refresh()</code> after other layout changes and <code>ticks.destroy()</code> to remove the rail.</p>
+      <a href="https://github.com/whykusanagi/corrupted-theme/blob/main/src/lib/scroll-ticks.js">ScrollTicks source on GitHub</a>
+    </details>
+  </main>
+  <script type="module">
+    import { ScrollTicks } from '../../src/lib/scroll-ticks.js';
+    const panel = document.getElementById('chapter');
+    const title = document.getElementById('chapter-title');
+    const story = panel.lastElementChild;
+    const chapter = Array.from(story.children);
+    const note = document.createElement('p');
+    note.textContent = 'Back by morning.';
+    const buttons = document.querySelectorAll('.reader button');
+    new ScrollTicks(panel).init();
+    buttons.forEach((button, index) => button.addEventListener('click', () => {
+      buttons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      title.textContent = index ? 'Postcard' : 'The last train';
+      story.replaceChildren(...(index ? [note] : chapter));
+      panel.scrollTop = 0;
+    }));
+  </script>
+</body>
+</html>

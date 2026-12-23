@@ -5,9 +5,10 @@ const path = require('node:path');
 const { test } = require('node:test');
 const playwright = require('playwright');
 
-const root = path.resolve(__dirname, '../..');
+const project = path.resolve(__dirname, '../..');
+const root = process.env.THEME_PACKAGE_ROOT || project;
 const origin = 'https://theme.test';
-const csp = readFileSync(path.join(root, '_headers'), 'utf8').match(/Content-Security-Policy: (.+)/)[1];
+const csp = readFileSync(path.join(project, '_headers'), 'utf8').match(/Content-Security-Policy: (.+)/)[1];
 
 async function openPage(browser, width, consumer = false) {
   const page = await browser.newPage({
@@ -98,8 +99,8 @@ async function verifyCard(browser, width) {
   try {
     const card = page.locator('#export-target');
     const box = await card.boundingBox();
-    const shot = await card.screenshot({ scale: 'css', animations: 'disabled' });
-    const ref = await page.evaluate(measure, { source: shot.toString('base64'), scale: 1 });
+    const shot = await card.screenshot({ scale: 'device', animations: 'disabled' });
+    const ref = await page.evaluate(measure, { source: shot.toString('base64'), scale: width === 390 ? 2 : 1 });
     assert.equal(ref.text.length, 5);
     const rows = new Set(ref.text.slice(2).map(t => Math.round(t.top)));
     assert.equal(rows.size > 1, width === 390, 'badges wrap on the narrow card');
@@ -200,6 +201,19 @@ async function verifyLoadTimeout(browser) {
 async function verifyConsumer(browser, width) {
   const { page, errors } = await openPage(browser, width, true);
   try {
+    const abandoned = await page.evaluate(async () => {
+      const { exportElementAsPng } = await import('/src/lib/png-export.js');
+      for (let i = 0; i < 2; i++) {
+        try {
+          await exportElementAsPng(document.querySelector('#card'), {
+            prepareClone() { throw new Error('test hook'); }
+          });
+          throw new Error('Expected rejection');
+        } catch (error) { if (error.message !== 'test hook') throw error; }
+      }
+      return document.querySelectorAll('iframe.html2canvas-container').length;
+    });
+    assert.equal(abandoned, 0);
     const dpr = await page.evaluate(() => devicePixelRatio);
     assert.equal(dpr, width === 390 ? 2 : 1);
     // Hold the first anchor past the previous 1 s revocation deadline. Dispatch

@@ -1,0 +1,47 @@
+/* Reserve the rail outside the native scrollport, including its scrollbar.
+   Keeping the gutter stable avoids a wrap/overflow feedback loop. */
+.ct-scroll-frame {
+  position: relative;
+  min-inline-size: 0;
+  padding-inline-end: 1.75rem;
+}
+
+.ct-scroll-panel {
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+
+.ct-scroll-panel:focus-visible {
+  outline: 2px solid var(--accent-light);
+  outline-offset: 2px;
+}
+
+.ct-scroll-ticks:not([hidden]) {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block: 0;
+  margin-block: auto;
+  inline-size: 1.25rem;
+  block-size: min(100%, calc(var(--ct-tick-count) * var(--ct-tick-gap, .875rem)));
+  display: grid;
+  grid-template-rows: repeat(var(--ct-tick-count), minmax(0, 1fr));
+  place-items: center end;
+  pointer-events: none;
+}
+
+.ct-scroll-ticks > span {
+  inline-size: .5rem;
+  transition-property: none;
+  border-block-start: 2px solid var(--ct-tick-color, var(--text-muted));
+}
+
+.ct-scroll-ticks > .is-active {
+  inline-size: 1.125rem;
+  border-color: var(--ct-tick-active, var(--accent-light));
+}
+
+@media (forced-colors: active) {
+  .ct-scroll-ticks > span { border-color: CanvasText; }
+  .ct-scroll-ticks > .is-active { border-color: Highlight; }
+  .ct-scroll-panel:focus-visible { outline-color: Highlight; }
+}

@@ -36,7 +36,13 @@ export function drawSignalCard(card, { scale = 2, backgroundColor = null } = {})
     const nativeSpacing = 'letterSpacing' in ctx;
     if (nativeSpacing) ctx.letterSpacing = spacing;
     ctx.fillStyle = style.color;
-    ctx.textBaseline = 'middle';
+    // DOM ranges include the font's full line box. Align the alphabetic
+    // baseline to that box rather than the center of the em square.
+    const metrics = ctx.measureText(label.textContent);
+    if (Number.isFinite(metrics.fontBoundingBoxAscent - metrics.fontBoundingBoxDescent)) {
+      ctx.textBaseline = 'alphabetic';
+      ctx.translate(0, (metrics.fontBoundingBoxAscent - metrics.fontBoundingBoxDescent) / 2);
+    } else ctx.textBaseline = 'middle';
     if (label.matches('h4')) {
       ctx.shadowColor = style.color;
       ctx.shadowBlur = 12 * scale;
@@ -85,10 +91,15 @@ function paintText(ctx, origin, node, positionLetters) {
       line = { start: match.index, left: rect.left, center };
     }
     line.end = end;
+    line.right = rect.right;
   }
   if (line) drawLine();
 
   function drawLine() {
-    ctx.fillText(node.data.slice(line.start, line.end), line.left - origin.left, line.center - origin.top);
+    const text = node.data.slice(line.start, line.end);
+    // Center each shaped run on the measured DOM line even when the
+    // browser rounds fallback glyphs differently at the export scale.
+    const x = (line.left + line.right - ctx.measureText(text).width) / 2;
+    ctx.fillText(text, x - origin.left, line.center - origin.top);
   }
 }

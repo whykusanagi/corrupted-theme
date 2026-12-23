@@ -62,7 +62,7 @@ export class ScrollDecode {
       charset:   options.charset ?? CorruptionCharsets.standard,
     };
     this._text = element ? element.textContent : '';
-    this._reveal = new DecryptReveal({ charset: this.options.charset });
+    this._reveal = null;
     this._observer = null;
     this._onScroll = null;
     this._decoded = false;
@@ -77,30 +77,58 @@ export class ScrollDecode {
    * @returns {this}
    */
   start() {
-    if (this._destroyed || this._running || !this.element) return this;
+    if (this._destroyed || this._running || !this.element || !this._text) return this;
     this._running = true;
 
-    if (this._prefersReducedMotion()) {
-      this.element.textContent = this._text; // static fallback: readable endpoint
-      return this;
-    }
+    this._motion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
+    this._onMotion = event => {
+      if (!this._running) return;
+      this._pause();
+      if (event.matches) this._restore();
+      else this._arm();
+    };
+    this._motion?.addEventListener('change', this._onMotion);
+    if (this._motion?.matches) this._restore();
+    else this._arm();
+    return this;
+  }
 
+  _arm() {
     if (this.options.progress) {
-      this._onScroll = () => this._renderProgress();
-      window.addEventListener('scroll', this._onScroll, { passive: true });
+      this._onScroll = () => {
+        if (this._frame != null) return;
+        this._frame = requestAnimationFrame(() => {
+          this._frame = null;
+          this._renderProgress();
+        });
+      };
+      this._viewport = this.element.parentElement;
+      while (this._viewport && this._viewport !== document.documentElement &&
+        !/^(auto|scroll|overlay)$/.test(getComputedStyle(this._viewport).overflowY)) {
+        this._viewport = this._viewport.parentElement;
+      }
+      if (this._viewport === document.documentElement) this._viewport = null;
+      (this._viewport || window).addEventListener('scroll', this._onScroll, { passive: true });
       window.addEventListener('resize', this._onScroll, { passive: true });
       this._renderProgress();
       return this;
     }
 
     // Trigger modes: scramble now, decode on entry
+    this._reveal = new DecryptReveal({ charset: this.options.charset });
     this.element.textContent = ScrollDecode.scramble(this._text, 0, this.options.charset);
-    this._observer = new IntersectionObserver((entries) => {
+    const observer = new IntersectionObserver((entries) => {
+      if (this._observer !== observer) return;
       for (const entry of entries) {
-        if (entry.isIntersecting && !this._decoded) {
+        if (entry.isIntersecting && entry.intersectionRatio >= this.options.threshold && !this._decoded) {
           this._decoded = true;
-          this._reveal.decode(this.element, this._text, { duration: this.options.duration });
-          if (!this.options.rearm) this._observer.disconnect();
+          if (!this.options.rearm) {
+            this._observer.disconnect();
+            this._onVisibility = () => { if (document.hidden) this.stop(); };
+            globalThis.document?.addEventListener('visibilitychange', this._onVisibility);
+          }
+          this._reveal._decode(this.element, this._text, { duration: this.options.duration },
+            () => { if (!this.options.rearm) this.stop(); });
         } else if (!entry.isIntersecting && this._decoded && this.options.rearm) {
           this._decoded = false;
           this._reveal.stop();
@@ -108,20 +136,34 @@ export class ScrollDecode {
         }
       }
     }, { threshold: this.options.threshold });
-    this._observer.observe(this.element);
+    this._observer = observer;
+    observer.observe(this.element);
     return this;
   }
 
   /** Detach observers/listeners and cancel any running decode. Reusable. */
   stop() {
     this._running = false;
+    if (this._onMotion) this._motion?.removeEventListener('change', this._onMotion);
+    this._onMotion = null;
+    this._pause();
+    this._restore();
+  }
+
+  _pause() {
+    if (this._onVisibility) globalThis.document?.removeEventListener('visibilitychange', this._onVisibility);
+    this._onVisibility = null;
+    if (this._frame != null) cancelAnimationFrame(this._frame);
+    this._frame = this._lastProgress = null;
     if (this._observer) { this._observer.disconnect(); this._observer = null; }
     if (this._onScroll) {
-      window.removeEventListener('scroll', this._onScroll);
+      (this._viewport || window).removeEventListener('scroll', this._onScroll);
+      this._viewport = null;
       window.removeEventListener('resize', this._onScroll);
       this._onScroll = null;
     }
-    this._reveal.stop();
+    this._reveal?.destroy();
+    this._reveal = null;
     this._decoded = false;
   }
 
@@ -129,7 +171,7 @@ export class ScrollDecode {
   destroy() {
     if (this._destroyed) return;
     this.stop();
-    if (this.element) this.element.textContent = this._text;
+    this._restore();
     this._destroyed = true;
     this.element = null;
   }
@@ -170,15 +212,18 @@ export class ScrollDecode {
 
   _renderProgress() {
     if (this._destroyed || !this.element) return;
+    const rect = this.element.getBoundingClientRect();
+    const origin = this._viewport ? this._viewport.getBoundingClientRect().top + this._viewport.clientTop : 0;
     const p = ScrollDecode.viewportProgress(
-      this.element.getBoundingClientRect(), window.innerHeight
+      { top: rect.top - origin, height: rect.height }, this._viewport?.clientHeight ?? window.innerHeight
     );
+    if (p === this._lastProgress && (p === 0 || p === 1)) return;
+    this._lastProgress = p;
     this.element.textContent = ScrollDecode.scramble(this._text, p, this.options.charset);
   }
 
-  _prefersReducedMotion() {
-    return typeof matchMedia === 'function' &&
-      matchMedia('(prefers-reduced-motion: reduce)').matches;
+  _restore() {
+    if (this.element && this.element.textContent !== this._text) this.element.textContent = this._text;
   }
 }
 

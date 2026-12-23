@@ -21,6 +21,8 @@
 
 /* ========== REUSABLE COMPONENTS ========== */
 @import './components.css';
+@import './scroll-ticks.css';
+@import './application-controls.css';
 @import './page-header.css';
 
 /* ========== UTILITY CLASSES ========== */

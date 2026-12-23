@@ -49,3 +49,14 @@ test('NsfwReveal custom options are respected', () => {
   assert.equal(n.options.blurPx, 10);
   n.destroy();
 });
+
+test('a reversible preview is opt-in and inert when no target is mounted', () => {
+  const legacy = new NsfwReveal(null);
+  assert.equal(legacy.options.reversible, false);
+  assert.equal(legacy.revealed, false);
+  const preview = new NsfwReveal(null, { reversible: true, onChange: () => assert.fail('no target') });
+  preview.reveal();
+  preview.hide();
+  preview.destroy();
+  assert.equal(preview.revealed, false);
+});

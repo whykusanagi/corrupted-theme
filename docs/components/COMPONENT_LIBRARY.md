@@ -1063,7 +1063,7 @@ The 0.2.0 release adds a canonical JS layer on top of the CSS framework. Full AP
 | `nsfw-reveal.js` | `NsfwReveal` | Blur overlay with click-to-reveal |
 | `event-bar.js` | `EventBar` | Stream event overlay bar |
 | `logo-banner.js` | `LogoBanner` | Animated logo/brand banner |
-| `png-export.js` | `PNGExport` | html2canvas-based DOM export |
+| `png-export.js` | `PNGExport` | PNG download with a custom renderer or optional html2canvas peer |
 | `websocket-manager.js` | `WebSocketManager` | Reconnecting WebSocket with corruption states |
 
 ### Utilities (`src/core/`)

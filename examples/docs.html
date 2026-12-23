@@ -4736,12 +4736,17 @@ nr.destroy();  // restore original state</code></pre></div>
 <strong>Source:</strong> <code>src/lib/png-export.js</code>
 <strong>Type:</strong> Pure function (<code>exportElementAsPng</code>)
 <strong>Since:</strong> 0.2.0</p>
-<blockquote>
-<p><strong>IMPORTANT — OPTIONAL PEER DEPENDENCY</strong>
-<code>png-export</code> dynamically imports <code>html2canvas</code> at call time. If <code>html2canvas</code> is not installed the function throws with a clear message. Install before using:</p>
-<div class="ref-example"><div class="ref-language">Example</div><pre tabindex="0"><code>npm install html2canvas</code></pre></div>
-</blockquote>
-<p>Captures a DOM element as a PNG and triggers a file download. Waits for <code>document.fonts.ready</code> before rendering so screenshots match what the user sees.</p>
+<p>Waits for document fonts, then renders the element and requests a PNG download.
+The promise resolves when the browser receives the download request.
+Await it before exporting the same element again. Use a positive finite scale.
+Font loading and PNG encoding each have a 15-second timeout. A custom renderer
+manages its own drawing time and checks its dimensions before allocating a canvas.
+The demo card allows up to 8192 pixels per side and 16,777,216 pixels in total.</p>
+<p>Pass a trusted <code>renderer(element, { scale, backgroundColor })</code> to draw the element
+yourself. Return a canvas at its final pixel dimensions or a promise for one.
+The helper encodes it without resizing. The standalone demo uses this path.</p>
+<p>For an ordinary DOM element without a renderer, install the optional peer with
+<code>npm install html2canvas</code>. The helper loads it when you call the function.</p>
 <div class="ref-example"><div class="ref-language">js</div><pre tabindex="0"><code>import { exportElementAsPng } from '@whykusanagi/corrupted-theme/png-export';
 
 await exportElementAsPng(document.getElementById('card'), {
@@ -4775,7 +4780,13 @@ await exportElementAsPng(document.getElementById('card'), {
 <td><code>backgroundColor</code></td>
 <td>string | null</td>
 <td><code>null</code></td>
-<td>Background fill; null = transparent</td>
+<td>Background fill or transparent when null</td>
+</tr>
+<tr>
+<td><code>renderer</code></td>
+<td>Function</td>
+<td>optional</td>
+<td>Trusted callback that draws the element on a canvas</td>
 </tr>
 </tbody>
 </table></div>
@@ -9150,7 +9161,7 @@ banner.show();</code></pre></div>
 <li><code>options.filename</code> (default <code>'export.png'</code>): <code>string</code> — Download filename</li>
 <li><code>options.scale</code> (default <code>2</code>): <code>number</code> — Render scale (1 = 1:1, 2 = retina)</li>
 <li><code>options.backgroundColor</code> (default <code>null</code>): <code>string|null</code> — Optional background fill (transparent if null)</li>
-<li><code>options.renderer</code>: <code>Function</code> — Trusted html2canvas implementation for unbundled pages</li>
+<li><code>options.renderer</code>: <code>Function</code> — Trusted callback returning a final-size canvas or a promise for one</li>
 </ul>
 </li>
 </ul>
@@ -9194,7 +9205,7 @@ await exportElementAsPng(document.getElementById('card'), {
 <td><code>renderer</code></td>
 <td><code>Function</code></td>
 <td></td>
-<td>Trusted html2canvas implementation for unbundled pages</td>
+<td>Trusted callback returning a final-size canvas or a promise for one</td>
 </tr>
 </tbody>
 </table></div>

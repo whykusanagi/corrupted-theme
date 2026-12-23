@@ -994,7 +994,9 @@ See [COMPONENTS_REFERENCE.md](docs/COMPONENTS_REFERENCE.md#nsfwreveal).
 
 #### PngExport
 
-Capture a DOM element as PNG and trigger a download. Requires optional peer dep `html2canvas`.
+Download a DOM element as a PNG. For general HTML capture, install the optional
+peer with `npm install html2canvas`. If you already draw the image yourself,
+pass a trusted `renderer` callback to skip the peer entirely.
 
 ```js
 import { exportElementAsPng } from '@whykusanagi/corrupted-theme/png-export';
@@ -1005,7 +1007,9 @@ await exportElementAsPng(document.getElementById('card'), {
 });
 ```
 
-Install the peer dep only when using: `npm install html2canvas`. See [COMPONENTS_REFERENCE.md](docs/COMPONENTS_REFERENCE.md#pngexport).
+A custom `renderer(element, { scale, backgroundColor })` returns a canvas at
+the final resolution, directly or through a promise. See the
+[Canvas demo](examples/components/png-export.html) and [PNG export reference](docs/COMPONENTS_REFERENCE.md#pngexport).
 
 #### WebSocketManager
 

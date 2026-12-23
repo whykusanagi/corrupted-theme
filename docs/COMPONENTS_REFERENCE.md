@@ -3184,13 +3184,19 @@ nr.destroy();  // restore original state
 **Type:** Pure function (`exportElementAsPng`)
 **Since:** 0.2.0
 
-> **IMPORTANT — OPTIONAL PEER DEPENDENCY**
-> `png-export` dynamically imports `html2canvas` at call time. If `html2canvas` is not installed the function throws with a clear message. Install before using:
-> ```
-> npm install html2canvas
-> ```
+Waits for document fonts, then renders the element and requests a PNG download.
+The promise resolves when the browser receives the download request.
+Await it before exporting the same element again. Use a positive finite scale.
+Font loading and PNG encoding each have a 15-second timeout. A custom renderer
+manages its own drawing time and checks its dimensions before allocating a canvas.
+The demo card allows up to 8192 pixels per side and 16,777,216 pixels in total.
 
-Captures a DOM element as a PNG and triggers a file download. Waits for `document.fonts.ready` before rendering so screenshots match what the user sees.
+Pass a trusted `renderer(element, { scale, backgroundColor })` to draw the element
+yourself. Return a canvas at its final pixel dimensions or a promise for one.
+The helper encodes it without resizing. The standalone demo uses this path.
+
+For an ordinary DOM element without a renderer, install the optional peer with
+`npm install html2canvas`. The helper loads it when you call the function.
 
 ```js
 import { exportElementAsPng } from '@whykusanagi/corrupted-theme/png-export';
@@ -3206,7 +3212,8 @@ await exportElementAsPng(document.getElementById('card'), {
 |--------|------|---------|-------------|
 | `filename` | string | `'export.png'` | Download filename |
 | `scale` | number | `2` | Render scale |
-| `backgroundColor` | string \| null | `null` | Background fill; null = transparent |
+| `backgroundColor` | string \| null | `null` | Background fill or transparent when null |
+| `renderer` | Function | optional | Trusted callback that draws the element on a canvas |
 
 ---
 
@@ -5051,7 +5058,7 @@ Export a DOM element to a PNG file.
     - `options.filename` (default `'export.png'`): `string` — Download filename
     - `options.scale` (default `2`): `number` — Render scale (1 = 1:1, 2 = retina)
     - `options.backgroundColor` (default `null`): `string|null` — Optional background fill (transparent if null)
-    - `options.renderer`: `Function` — Trusted html2canvas implementation for unbundled pages
+    - `options.renderer`: `Function` — Trusted callback returning a final-size canvas or a promise for one
 
 ```js
 const { exportElementAsPng } = await import('@whykusanagi/corrupted-theme/png-export');
@@ -5067,7 +5074,7 @@ await exportElementAsPng(document.getElementById('card'), {
 | `filename` | `string` | `'export.png'` | Download filename |
 | `scale` | `number` | `2` | Render scale (1 = 1:1, 2 = retina) |
 | `backgroundColor` | `string\|null` | `null` | Optional background fill (transparent if null) |
-| `renderer` | `Function` |  | Trusted html2canvas implementation for unbundled pages |
+| `renderer` | `Function` |  | Trusted callback returning a final-size canvas or a promise for one |
 
 ### `nsfw-reveal`
 

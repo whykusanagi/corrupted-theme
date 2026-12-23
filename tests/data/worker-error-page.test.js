@@ -43,6 +43,7 @@ test('static assets and Worker fallbacks share the same security policy', async 
   assert.equal(SECURITY_HEADERS['X-Content-Type-Options'], 'nosniff');
   assert.equal(SECURITY_HEADERS['X-Frame-Options'], 'SAMEORIGIN');
   const csp = SECURITY_HEADERS['Content-Security-Policy'];
+  assert.match(csp, /(?:^|; )script-src 'self' 'unsafe-inline';/);
   assert.match(csp, /frame-ancestors 'self';/);
   assert.match(csp, /object-src 'none'/);
   assert.doesNotMatch(csp, /unsafe-eval|cloudflareinsights/);

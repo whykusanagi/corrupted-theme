@@ -40,9 +40,9 @@ specific advisory. Installing the theme does not update a host's engine.
   Never pass external text to these options. Use text nodes to show raw data.
 - Keep resource URLs, CSS settings and renderer callbacks under application
   control. Escaping visible text does not validate a destination or a style.
-- The package has no required runtime dependencies. PNG export optionally
-  uses html2canvas. The standalone demo uses a versioned script with an
-  integrity check. Only supply a renderer you trust.
+- The package has no required runtime dependencies. The PNG demo draws
+  its own card with Canvas. Without a renderer callback, PNG export
+  imports the optional html2canvas peer. Only supply a renderer you trust.
 - Demo controls do not authenticate users or restrict access to content.
   Applications that need access restrictions must enforce them server-side.
 - The public echo demo sends data to a third party after you connect.
@@ -58,9 +58,9 @@ response when assessing a particular deployment.
 The policy limits framing to the same origin so the animation gallery can
 embed local demos. It disables object embeds, restricts form submissions and
 base URLs to this origin, and includes MIME, referrer, transport and sensor
-protections. Scripts can load from this origin and the pinned PNG renderer
-path. The icon stylesheet and renderer have integrity checks. Fonts and
-images may still make requests to third parties.
+protections. Script files must come from this origin. The external icon
+stylesheet has an integrity check. Fonts and images may still make requests
+to third parties.
 
 **Residual risk.** Inline scripts, event attributes and styles remain
 permitted on the example site for existing standalone demos. This reduces

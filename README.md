@@ -994,22 +994,31 @@ See [COMPONENTS_REFERENCE.md](docs/COMPONENTS_REFERENCE.md#nsfwreveal).
 
 #### PngExport
 
-Download a DOM element as a PNG. For general HTML capture, install the optional
-peer with `npm install html2canvas`. If you already draw the image yourself,
-pass a trusted `renderer` callback to skip the peer entirely.
+For a chart or card you draw yourself, pass a trusted `renderer`. This path
+needs no additional package. For example, to download an existing canvas
+at its current pixel dimensions, use the canvas itself as the result.
 
 ```js
 import { exportElementAsPng } from '@whykusanagi/corrupted-theme/png-export';
 
-await exportElementAsPng(document.getElementById('card'), {
-  filename: 'my-card.png',
-  scale: 2,
+const chart = document.querySelector('canvas#chart');
+await exportElementAsPng(chart, {
+  filename: 'chart.png',
+  scale: 1,
+  renderer: element => element,
 });
 ```
 
-A custom `renderer(element, { scale, backgroundColor })` returns a canvas at
-the final resolution, directly or through a promise. See the
-[Canvas demo](examples/components/png-export.html) and [PNG export reference](docs/COMPONENTS_REFERENCE.md#pngexport).
+The callback receives `(element, { scale, backgroundColor })` and returns
+a final-size canvas or a promise for one. Apply the scale and background
+when drawing. The helper waits for fonts, encodes the canvas once and
+requests a download. Resolution indicates dispatch. The browser controls
+whether the file is saved. A failed callback rejects the promise.
+
+**Automatic HTML capture is deprecated.** Existing calls that omit
+`renderer` still work with the optional peer installed (`npm install html2canvas`).
+For new templates, use the [Canvas demo](examples/components/png-export.html)
+and [PNG export reference](docs/COMPONENTS_REFERENCE.md#png-export).
 
 #### WebSocketManager
 

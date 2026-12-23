@@ -27,7 +27,8 @@ async function openPage(browser, width, consumer = false) {
       return route.fulfill({ contentType: 'text/html', body: [
         '<!doctype html>',
         '<script type="importmap">{"imports":{"html2canvas":"/peer.js"}}</script>',
-        '<div id="card" style="width:100px;height:50px;background:#00ffff"><b>Hello</b></div>',
+        '<div id="card" style="width:100px;height:50px;background:#00ffff"><b>Hello</b>',
+        '<div style="height:30px;background:linear-gradient(90deg,red,blue)"></div></div>',
       ].join('') });
     }
     if (consumer && url.pathname === '/peer.js') {
@@ -196,6 +197,22 @@ async function verifyConsumer(browser, width) {
         await exportElementAsPng(document.getElementById('card'), { filename: 'my-card.png', ...opts });
       }, options), 'my-card.png');
       assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [100 * scale, 50 * scale]);
+      // A correctly sized file could still be missing part of the card.
+      const [base, left, right] = await page.evaluate(async ({ source, scale }) => {
+        const image = new Image();
+        image.src = 'data:image/png;base64,' + source;
+        await image.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = image.width;
+        canvas.height = image.height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(image, 0, 0);
+        const pixel = (x, y) => [...ctx.getImageData(x * scale, y * scale, 1, 1).data];
+        return [pixel(90, 4), pixel(10, 35), pixel(90, 35)];
+      }, { source: png.toString('base64'), scale });
+      assert.deepEqual(base, [0, 255, 255, 255]);
+      assert.ok(left[0] > 200 && right[2] > 200 && left[2] < 60 && right[0] < 60,
+        'automatic capture must preserve the nested gradient');
     }
     assert.deepEqual(errors, []);
   } finally {

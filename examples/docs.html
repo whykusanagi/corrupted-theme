@@ -9164,17 +9164,17 @@ banner.show();</code></pre></div>
 <li><code>options.filename</code> (default <code>'export.png'</code>): <code>string</code> — Download filename</li>
 <li><code>options.scale</code> (default <code>2</code>): <code>number</code> — Render scale (1 = 1:1, 2 = retina)</li>
 <li><code>options.backgroundColor</code> (default <code>null</code>): <code>string|null</code> — Optional background fill (transparent if null)</li>
-<li><code>options.renderer</code>: <code>Function</code> — Trusted callback returning a final-size canvas or a promise for one</li>
+<li><code>options.renderer</code>: <code>Function</code> — Trusted (element, { scale, backgroundColor }) callback returning a final-size canvas or a promise for one. Omission uses the deprecated optional html2canvas peer.</li>
 </ul>
 </li>
 </ul>
 </li>
 </ul>
 <div class="ref-example"><div class="ref-language">js</div><pre tabindex="0"><code>const { exportElementAsPng } = await import('@whykusanagi/corrupted-theme/png-export');
-await exportElementAsPng(document.getElementById('card'), {
-  filename: 'my-card.png',
-  scale: 2,
-  backgroundColor: '#000000'
+await exportElementAsPng(document.querySelector('canvas#chart'), {
+  filename: 'chart.png',
+  scale: 1,
+  renderer: element =&gt; element
 });</code></pre></div>
 <div class="ref-table" tabindex="0"><table>
 <thead>
@@ -9208,7 +9208,7 @@ await exportElementAsPng(document.getElementById('card'), {
 <td><code>renderer</code></td>
 <td><code>Function</code></td>
 <td></td>
-<td>Trusted callback returning a final-size canvas or a promise for one</td>
+<td>Trusted (element, { scale, backgroundColor }) callback returning a final-size canvas or a promise for one. Omission uses the deprecated optional html2canvas peer.</td>
 </tr>
 </tbody>
 </table></div>

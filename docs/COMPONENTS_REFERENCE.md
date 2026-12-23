@@ -5061,14 +5061,14 @@ Export a DOM element to a PNG file.
     - `options.filename` (default `'export.png'`): `string` — Download filename
     - `options.scale` (default `2`): `number` — Render scale (1 = 1:1, 2 = retina)
     - `options.backgroundColor` (default `null`): `string|null` — Optional background fill (transparent if null)
-    - `options.renderer`: `Function` — Trusted callback returning a final-size canvas or a promise for one
+    - `options.renderer`: `Function` — Trusted (element, { scale, backgroundColor }) callback returning a final-size canvas or a promise for one. Omission uses the deprecated optional html2canvas peer.
 
 ```js
 const { exportElementAsPng } = await import('@whykusanagi/corrupted-theme/png-export');
-await exportElementAsPng(document.getElementById('card'), {
-  filename: 'my-card.png',
-  scale: 2,
-  backgroundColor: '#000000'
+await exportElementAsPng(document.querySelector('canvas#chart'), {
+  filename: 'chart.png',
+  scale: 1,
+  renderer: element => element
 });
 ```
 
@@ -5077,7 +5077,7 @@ await exportElementAsPng(document.getElementById('card'), {
 | `filename` | `string` | `'export.png'` | Download filename |
 | `scale` | `number` | `2` | Render scale (1 = 1:1, 2 = retina) |
 | `backgroundColor` | `string\|null` | `null` | Optional background fill (transparent if null) |
-| `renderer` | `Function` |  | Trusted callback returning a final-size canvas or a promise for one |
+| `renderer` | `Function` |  | Trusted (element, { scale, backgroundColor }) callback returning a final-size canvas or a promise for one. Omission uses the deprecated optional html2canvas peer. |
 
 ### `nsfw-reveal`
 

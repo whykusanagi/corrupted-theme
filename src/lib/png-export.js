@@ -1,15 +1,15 @@
 /**
  * Export a DOM element to a PNG file.
  *
- * Supply a trusted renderer or install the optional peer for automatic DOM capture:
- *   npm install html2canvas
+ * Pass a trusted renderer for native export. Deprecated automatic DOM capture requires the optional peer.
+ * Install it with npm install html2canvas.
  *
  * @example
  *   const { exportElementAsPng } = await import('@whykusanagi/corrupted-theme/png-export');
- *   await exportElementAsPng(document.getElementById('card'), {
- *     filename: 'my-card.png',
- *     scale: 2,
- *     backgroundColor: '#000000'
+ *   await exportElementAsPng(document.querySelector('canvas#chart'), {
+ *     filename: 'chart.png',
+ *     scale: 1,
+ *     renderer: element => element
  *   });
  *
  * @param {HTMLElement} el - The element to export
@@ -17,7 +17,7 @@
  * @param {string} [options.filename='export.png'] - Download filename
  * @param {number} [options.scale=2] - Render scale (1 = 1:1, 2 = retina)
  * @param {string|null} [options.backgroundColor=null] - Optional background fill (transparent if null)
- * @param {Function} [options.renderer] - Trusted callback returning a final-size canvas or a promise for one
+ * @param {Function} [options.renderer] - Trusted (element, { scale, backgroundColor }) callback returning a final-size canvas or a promise for one. Omission uses the deprecated optional html2canvas peer.
  * @returns {Promise<void>}
  */
 export async function exportElementAsPng(el, options = {}) {

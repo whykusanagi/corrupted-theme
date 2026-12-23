@@ -11135,7 +11135,7 @@ button.addEventListener('click', async () =&gt; {
 <p>Passing a trusted renderer avoids loading a DOM capture library at runtime. If you previously exported arbitrary HTML without a renderer, follow the <a href="https://github.com/whykusanagi/corrupted-theme/blob/main/docs/releases/0.4.1.md" target="_blank" rel="noopener noreferrer">0.4.1 migration steps</a>.</p>
 
 <h2 id="build-a-share-card" tabindex="-1">Build a share card</h2>
-<p>Start with a chart and a fixed-size canvas. The <a href="components/studio.html">working studio</a> adds three formats, a portrait editor and a download button. It uses synthetic artwork and keeps the selected file in the browser.</p>
+<p>Start with a chart and a fixed-size canvas. The <a href="components/studio.html">working studio</a> adds three formats, a portrait editor and a download button. All three previews use the bundled Celeste portrait and sample stats. If the image fails to load, retry before exporting.</p>
 <h3 id="filter-a-report-by-utc-day" tabindex="-1">Filter a report by UTC day</h3>
 <p>Give each control its own host. Put this markup before the module. A bundler can import the theme stylesheet once in the entry file.</p>
 <div class="ref-example"><div class="ref-language">html</div><pre tabindex="0"><code>&lt;div id=&quot;range&quot;&gt;&lt;/div&gt;
@@ -11197,14 +11197,14 @@ export function download() {
 <div class="ref-example"><div class="ref-language">js</div><pre tabindex="0"><code>import { frameGeometry, drawPortrait, analyzeRegions } from '@whykusanagi/corrupted-theme/studio-canvas';
 import { loadExportImage } from '@whykusanagi/corrupted-theme/png-export';
 
-const portrait = await loadExportImage('/images/crew.png');
+const portrait = await loadExportImage('/examples/assets/celeste-avatar.png');
 const frame = frameGeometry(portrait, { x: 160, y: 0, width: 160, height: 160 },
   { fit: 'cover', zoom: 1.2, panX: 0.1, flip: true });
 drawPortrait(ctx, portrait, frame);
 
 // After painting the labels, check each source-pixel rectangle.
 const checks = analyzeRegions(frame, [
-  { id: 'face', x: 40, y: 20, width: 60, height: 60 }
+  { id: 'face', x: 310, y: 300, width: 290, height: 245 }
 ], paint.overlays);
 const warnings = checks.filter(r =&gt; r.clipped || r.collisions.length);</code></pre></div>
 <p><code>trim</code> uses source pixels. <code>fit</code> defaults to <code>contain</code>. Pan uses fractions of the viewport, offsets (<code>offsetX</code> and <code>offsetY</code>) use output pixels. Each result includes <code>id</code>, <code>mapped</code>, <code>visible</code>, <code>clipped</code> and colliding overlay IDs in <code>collisions</code>. The app decides whether to warn or stop export.</p>

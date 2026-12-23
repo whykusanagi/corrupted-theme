@@ -13,12 +13,17 @@ async function setup(browser, width) {
   const page = await browser.newPage({ viewport: { width, height: 870 }, hasTouch: width === 390 });
   page.setDefaultTimeout(8000);
   const errors = [];
+  let failPortrait = width === 390;
   page.on('pageerror', error => errors.push(error.message));
   await page.route('**/*', route => {
     const url = new URL(route.request().url());
     if (url.origin !== base) return route.abort();
     if (url.pathname === '/peer.js') return route.fulfill({ path: require.resolve('html2canvas/dist/html2canvas.esm.js') });
     if (!/^\/(src|examples)\//.test(url.pathname)) return route.abort();
+    if (failPortrait && url.pathname === '/examples/assets/celeste-avatar.png') {
+      failPortrait = false;
+      return route.abort();
+    }
     const local = path.join(root, url.pathname);
     if (url.pathname.endsWith('studio.html')) {
       const html = readFileSync(local, 'utf8').replace('<head>',
@@ -28,7 +33,14 @@ async function setup(browser, width) {
     return route.fulfill({ path: local });
   });
   await page.goto(base + '/examples/components/studio.html');
+  if (width === 390) {
+    await page.waitForSelector('#retry:visible');
+    assert.equal(await page.isDisabled('#export'), true);
+    assert.equal(await page.isDisabled('#edit'), true);
+    await page.click('#retry');
+  }
   await page.waitForFunction(() => !document.querySelector('#export').disabled);
+  assert.equal(await page.isVisible('#retry'), false);
   return { page, errors };
 }
 
@@ -73,18 +85,37 @@ async function capture(page, mode, dimensions) {
     ctx.drawImage(image, 0, 0);
     const pixels = node => node.getContext('2d').getImageData(0, 0, board.width, board.height).data;
     const a = pixels(board), b = pixels(copy);
-    let changed = 0, transparent = 0, letters = 0, portrait = 0;
+    let changed = 0, transparent = 0, letters = 0;
     for (let i = 0; i < a.length; i += 4) {
       const x = (i / 4) % board.width, y = i / 4 / board.width;
       if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 9) changed++;
       if (b[i + 3] !== 255) transparent++;
       if (x < board.width / 2 && y > 140 && y < 345 && b[i] > 215 && b[i + 1] > 215) letters++;
-      if (x > board.width / 2 && y < 500 && b[i + 1] > 210 && b[i + 2] > 210) portrait++;
     }
-    return { changed, transparent, letters, portrait };
+    // Compare opaque points across the bundled artwork, ignoring the card underneath.
+    const celeste = new Image();
+    celeste.src = '/examples/assets/celeste-avatar.png';
+    await celeste.decode();
+    const stream = board.width === 1280;
+    const side = stream ? 480 : board.width / 2;
+    const x = board.width - side - 60;
+    const y = (stream ? 510 : Math.round(board.height * .48)) - side;
+    ctx.clearRect(x, y, side, side);
+    ctx.drawImage(celeste, x, y, side, side);
+    const expected = pixels(copy);
+    let samples = 0, matches = 0;
+    for (let row = y + 5; row < y + side - 2; row += 9) {
+      for (let col = x + 5; col < x + side - 2; col += 9) {
+        const i = (row * board.width + col) * 4;
+        if (expected[i + 3] !== 255) continue;
+        samples++;
+        if ([0, 1, 2].every(c => Math.abs(expected[i + c] - b[i + c]) <= 3)) matches++;
+      }
+    }
+    return { changed, transparent, letters, matches, samples };
   }, bytes.toString('base64'));
   assert.equal(stats.transparent, 0);
-  assert.ok(stats.letters > 300 && stats.portrait > 1000, JSON.stringify(stats));
+  assert.ok(stats.letters > 300 && stats.samples > 1000 && stats.matches > stats.samples * .98, JSON.stringify(stats));
   assert.ok(stats.changed < dimensions[0] * dimensions[1] * .001, JSON.stringify(stats));
 }
 
@@ -109,12 +140,14 @@ async function interaction(page) {
     const board = document.querySelector('#board'), mirror = document.querySelector('#mirror');
     return Math.abs(mirror.height - board.height * mirror.width / board.width) <= 0.5;
   }));
-  await page.locator('#headline').fill('深夜放送 · Midnight signal · 交代勤務 · COURiER');
+  await page.locator('#headline').fill('深夜放送 · Midnight signal · 交代勤務 · CELESTE');
   await page.keyboard.press('Escape');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'edit');
   assert.match(await page.textContent('#alternate'), /深夜/);
   await page.click('#reset');
   assert.doesNotMatch(await page.textContent('#alternate'), /深夜/);
+  assert.match(await page.textContent('#alternate'), /Portrait of Celeste/);
+  assert.match(await page.textContent('#safety'), /face and hands are in frame/);
   const output = await page.evaluate(async () => {
     const { studioPalette, studioPainter, analyzeRegions, frameGeometry } = await import('/src/lib/studio-canvas.js');
     const { exportElementAsPng } = await import('/src/lib/png-export.js');

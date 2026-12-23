@@ -1,6 +1,6 @@
 # Build a share card
 
-Start with a chart and a fixed-size canvas. The [working studio](../../examples/components/studio.html) adds three formats, a portrait editor and a download button. It uses synthetic artwork and keeps the selected file in the browser.
+Start with a chart and a fixed-size canvas. The [working studio](../../examples/components/studio.html) adds three formats, a portrait editor and a download button. All three previews use the bundled Celeste portrait and sample stats. If the image fails to load, retry before exporting.
 
 ## Filter a report by UTC day
 
@@ -83,14 +83,14 @@ With the card and painter above, insert this step after drawing the background a
 import { frameGeometry, drawPortrait, analyzeRegions } from '@whykusanagi/corrupted-theme/studio-canvas';
 import { loadExportImage } from '@whykusanagi/corrupted-theme/png-export';
 
-const portrait = await loadExportImage('/images/crew.png');
+const portrait = await loadExportImage('/examples/assets/celeste-avatar.png');
 const frame = frameGeometry(portrait, { x: 160, y: 0, width: 160, height: 160 },
   { fit: 'cover', zoom: 1.2, panX: 0.1, flip: true });
 drawPortrait(ctx, portrait, frame);
 
 // After painting the labels, check each source-pixel rectangle.
 const checks = analyzeRegions(frame, [
-  { id: 'face', x: 40, y: 20, width: 60, height: 60 }
+  { id: 'face', x: 310, y: 300, width: 290, height: 245 }
 ], paint.overlays);
 const warnings = checks.filter(r => r.clipped || r.collisions.length);
 ```

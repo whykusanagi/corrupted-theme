@@ -12,7 +12,7 @@ export const groups = {
     ['controls', 'sliders', 'Control groups', 'Combine buttons, progress bars, menus, sliders and switches.'],
     ['api-docs', 'code', 'API documentation', 'Present endpoints, parameters and responses.'],
     ['showcase', 'palette', 'Interface essentials', 'Compare typography, colors and common controls.'],
-    ["components/studio", "pen-ruler", "Still image studio", "Frame a courier, edit rows and export a stream thumbnail, recap or build guide."],
+    ["components/studio", "pen-ruler", "Still image studio", "Frame Celeste, edit rows and export a stream thumbnail, recap or build guide."],
     ["components/scroll-ticks", "bars", "Scroll position ticks", "Track reading position inside a scrollable panel."],
     ["components/reversible-preview", "eye", "Reversible preview", "Show and hide a preview with a persistent keyboard control."],
     ["components/file-picker", "file", "File picker", "Choose, drop or paste one PNG while the picker has focus."],

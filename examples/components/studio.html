@@ -130,23 +130,24 @@
   <main class="ct-lab">
     <p class="lab-kicker">Orbit Guard / Broadcast desk</p>
     <h1>Still image studio</h1>
-    <p>Pick a format, open the editor and frame the courier. Each file uses the same pixels as the preview. All records are synthetic.</p>
+    <p>Pick a format, open the editor and frame Celeste. Each PNG matches the preview. The stats are sample data.</p>
     <section class="card">
       <div class="lab-actions">
         <label class="ct-control-field">Format
-          <select id="format">
+          <select id="format" disabled>
             <option value="stream">Stream thumbnail · 1280 × 720</option>
             <option value="recap">Thank-you post · 1080 × 1350</option>
             <option value="guide">Build guide · 1200 × 1500</option>
           </select>
         </label>
-        <button type="button" class="btn" id="edit">Edit</button>
-        <button type="button" class="btn secondary" id="share">Copy link</button>
-        <button type="button" class="btn secondary" id="reset">Reset</button>
+        <button type="button" class="btn" id="edit" disabled>Edit</button>
+        <button type="button" class="btn secondary" id="share" disabled>Copy link</button>
+        <button type="button" class="btn secondary" id="reset" disabled>Reset</button>
         <button type="button" class="btn" id="export" disabled>Export PNG</button>
+        <button type="button" class="btn secondary" id="retry" hidden>Retry loading Celeste</button>
       </div>
       <div id="notice" role="status"></div>
-      <canvas class="lab-board" id="board" aria-label="Waiting for artwork" role="img">Courier status card</canvas>
+      <canvas class="lab-board" id="board" aria-label="Waiting for artwork" role="img">Celeste status card</canvas>
       <p class="lab-hint" id="safety"></p>
       <details>
         <summary>Text alternative</summary>
@@ -167,12 +168,15 @@
       <pre><code>import { exportElementAsPng } from '@whykusanagi/corrupted-theme/png-export';
 
 await exportElementAsPng(document.querySelector('#board'), {
-  filename: 'courier.png', scale: 1, renderer: canvas =&gt; canvas
+  filename: 'celeste.png', scale: 1, renderer: canvas =&gt; canvas
 });</code></pre>
     </details>
     <div class="lab-actions">
       <a href="https://github.com/whykusanagi/corrupted-theme/blob/main/examples/assets/still-studio.js">Editor source</a>
       <a href="https://github.com/whykusanagi/corrupted-theme/blob/main/src/lib/studio-canvas.js">Drawing API</a>
+      <a href="portrait-selector.html">Portrait selector</a>
+      <a href="filter-chips.html">Filter chips</a>
+      <a href="file-picker.html">Local file picker</a>
       <a href="date-range.html">Shared reports</a>
     </div>
   </main>

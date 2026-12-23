@@ -77,7 +77,7 @@ Use an unscaled 2D context and positive rectangles in output pixels. `panel(id, 
 
 ## Check the crop
 
-With the card and painter above, insert this step after drawing the background and before the headline. Run the final check after all overlays have been drawn.
+With the card and painter above, insert this step after drawing the background and before the headline. Run the final check after all overlays have been drawn. The demo serves §examples/assets/celeste-avatar.png§ from the package root. In your app, copy the bundled file to that public path or adjust the URL to match where you serve it.
 
 ```js
 import { frameGeometry, drawPortrait, analyzeRegions } from '@whykusanagi/corrupted-theme/studio-canvas';

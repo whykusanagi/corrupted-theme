@@ -37,10 +37,11 @@ async function setup(browser, width) {
     await page.waitForSelector('#retry:visible');
     assert.equal(await page.isDisabled('#export'), true);
     assert.equal(await page.isDisabled('#edit'), true);
-    await page.click('#retry');
+    await page.locator('#retry').press('Enter');
   }
   await page.waitForFunction(() => !document.querySelector('#export').disabled);
   assert.equal(await page.isVisible('#retry'), false);
+  if (width === 390) assert.equal(await page.evaluate(() => document.activeElement.id), 'format');
   return { page, errors };
 }
 

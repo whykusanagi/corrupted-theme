@@ -49,7 +49,7 @@ function paint() {
     notice.textContent = state.compare ? 'Turn off Compare original before exporting.' : '';
   } catch {
     valid = false;
-    notice.textContent = 'Unable to draw this card. Check the text and the selected image.';
+    notice.textContent = 'Unable to draw this card. Check the text and framing.';
     save.disabled = true;
   }
 }
@@ -185,18 +185,21 @@ function setup(fromLink = false) {
 
 const retry = get('retry');
 async function start() {
-  retry.disabled = true;
+  if (retry.getAttribute('aria-disabled') === 'true') return;
+  retry.setAttribute('aria-disabled', 'true');
   notice.textContent = 'Loading Celeste…';
   try {
     [celeste] = await Promise.all([loadExportImage(portraitURL), document.fonts.ready]);
   } catch {
     notice.textContent = 'Celeste could not load. Check your connection and try again.';
-    retry.hidden = retry.disabled = false;
+    retry.removeAttribute('aria-disabled');
+    retry.hidden = false;
     return;
   }
-  retry.hidden = true;
   setup(true);
   for (const input of [format, get('edit'), get('share'), get('reset')]) input.disabled = false;
+  if (document.activeElement === retry) format.focus();
+  retry.hidden = true;
 }
 retry.onclick = start;
 

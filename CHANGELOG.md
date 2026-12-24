@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - [Application controls](docs/guides/studio.md#assemble-an-editor) cover files, filters, drawers, result states, searchable choices and UTC date ranges.
-- The [still studio](examples/components/studio.html) combines paged portraits, framing and editable rows. Optional modules add voice playback, seeded Canvas drawing, theme palettes and crop checks.
+- The [still studio](examples/components/studio.html) lets you frame Celeste and edit rows in three card formats. A separate [portrait selector](examples/components/portrait-selector.html) demonstrates paging through a collection. Optional modules add voice playback, seeded Canvas drawing, theme palettes and crop checks.
 - [ScrollTicks](examples/components/scroll-ticks.html) tracks overflowing panels. [Reversible previews](examples/components/reversible-preview.html) add a persistent keyboard control while keeping one-way reveal as the default.
 - PNG export can wait for images, pass decoded assets to a renderer and prepare a clone for automatic capture.
 - [Six walkthroughs](README.md#choose-your-next-step) cover a static page, time series, roster filters, reduced motion, share cards and PNG export. The searchable reference and npm package include the guides.

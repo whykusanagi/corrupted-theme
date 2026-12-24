@@ -36,21 +36,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
  * Enforced by `tests/data/nav-sync.test.js`.
  */
 export const RELEASE_DEMOS = {
-  version: '0.4.0',
-  pages: [
-    'examples/game-guide.html',
-    'examples/game-palettes.html',
-    'examples/data-explorer.html',
-    'examples/component-gallery.html',
-    'examples/page-header.html',
-    'examples/analytics-dashboard.html',
-    'examples/analytical-article.html',
-    'examples/responsive-nav.html',
-    'examples/data-table.html',
-    'examples/trend-chart.html',
-    'examples/heatmap.html',
-    'examples/abyssal-seal.html',
-  ],
+  version: '0.4.1',
+  pages: ['examples/components/studio.html', 'examples/components/png-export.html', 'examples/component-gallery.html'],
 };
 
 /** Canonical menu. Targets are site-root-relative; anchors allowed. */
@@ -68,7 +55,9 @@ export const NAV = [
     return {
       label: label === 'Stream & Video' ? 'Stream' : label,
       icon: 'fa-' + icons[label], target: items[0].target,
-      submenu: items.slice(0, 10), pages: items.map(item => item.target)
+      submenu: label === 'Components'
+        ? [...items.slice(0, 9), items.find(item => item.target === 'examples/components/studio.html')]
+        : items.slice(0, 10), pages: items.map(item => item.target)
     };
   }),
   { label: 'Docs', icon: 'fa-book', target: 'examples/docs.html' },
@@ -97,6 +86,18 @@ export function docsSection(page) {
     'advanced/glsl-vortex': 'corruptedvortex', 'advanced/particles-bg': 'corruptedparticles',
     'advanced/particles-background': 'corruptedparticlesbackground', 'basic/multi-gallery': 'gallery-system',
     'corrupted-flares-in-situ': 'corrupted-flares', 'stream-overlays': 'stream-ticker',
+    'components/studio': 'studio-canvas',
+    'components/file-picker': 'application-controls',
+    'components/filter-chips': 'application-controls',
+    'components/detail-drawer': 'application-controls',
+    'components/result-region': 'application-controls',
+    'components/choice-field': 'application-controls',
+    'components/portrait-selector': 'studio-controls',
+    'components/voice-player': 'studio-controls',
+    'components/frame-controls': 'studio-controls',
+    'components/slot-rows': 'studio-controls',
+    'components/date-range': 'application-controls',
+    'components/scroll-ticks': 'scroll-ticks', 'components/reversible-preview': 'nsfw-reveal',
     'components/png-export': 'pngexport', 'components/websocket-manager': 'websocketmanager',
     'components/utilities': 'utilities-and-widgets',
   };

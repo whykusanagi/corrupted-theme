@@ -10,6 +10,7 @@ const topics = [...links.querySelectorAll('a')];
 const search = document.querySelector('#ref-query');
 const count = search.nextElementSibling;
 const source = document.querySelector('#ref-source');
+const sourceBase = new URL('.', source.href);
 const toggle = document.querySelector('.ref-bar button');
 toggle.hidden = false;
 const setOpen = open => {
@@ -25,6 +26,12 @@ links.addEventListener('click', event => {
 const normalize = text => text.toLowerCase().replace(/[\W_]+/g, '');
 // Some demos cover several components under one guide heading.
 const aliases = {
+  '#build-your-first-page': 'quickstart getting started static HTML accordion no build',
+  '#plot-an-hourly-report': 'TrendChart line chart time series missing data',
+  '#build-a-filterable-roster': 'GameGuide character filters',
+  '#animate-a-title-once': 'CorruptedText reduced motion',
+  '#export-a-png': 'exportElementAsPng canvas download renderer html2canvas',
+  '#optional-dom-capture': 'html2canvas optional peer dependency',
   '#game-guides': 'GameGuide presets roster characters equipment gear',
   '#game-palettes': 'createGamePalette rarity grades tiers elements elemental NIKKE Promilia',
   '#using-a-single-component': 'GameCatalog GameProfile TeamBuilder RecipeBook crafting GuideTabs gameInventory',
@@ -59,7 +66,7 @@ function showTopic() {
   const current = topics.find(a => a.hash === location.hash) || topics[0];
   links.querySelector('[aria-current]')?.removeAttribute('aria-current');
   current.setAttribute('aria-current', 'location');
-  source.href = new URL(current.dataset.guide + current.hash, source.href).href;
+  source.href = new URL(current.dataset.guide + current.hash, sourceBase).href;
   if (!current.hidden) links.scrollTop = current.offsetTop - links.clientHeight / 3;
   if (location.hash === current.hash) {
     const heading = document.getElementById(current.hash.slice(1));

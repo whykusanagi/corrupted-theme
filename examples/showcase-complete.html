@@ -35,7 +35,7 @@
             <a href="responsive-nav.html"><i class="fas fa-bars"></i> Responsive navigation</a>
             <a href="interactive-components.html"><i class="fas fa-sliders"></i> Interactive controls</a>
             <a href="controls.html"><i class="fas fa-sliders"></i> Control groups</a>
-            <a href="api-docs.html"><i class="fas fa-code"></i> API documentation</a>
+            <a href="components/studio.html"><i class="fas fa-pen-ruler"></i> Still image studio</a>
           </div>
         </li>
         <li class="has-submenu">
@@ -53,7 +53,7 @@
             <a href="basic/multi-gallery.html"><i class="fas fa-images"></i> Multiple galleries</a>
             <a href="components/showcase.html"><i class="fas fa-th-large"></i> Widgets</a>
             <a href="http-errors.html"><i class="fas fa-triangle-exclamation"></i> HTTP Error Pages</a>
-            <a href="components/utilities.html"><i class="fas fa-wrench"></i> Utilities</a>
+            <a href="components/png-export.html"><i class="fas fa-download"></i> PNG export</a>
           </div>
         </li>
         <li class="has-submenu">
@@ -146,6 +146,8 @@
       <a href="#button-groups">Control groups</a>
       <a href="#api-docs">API documentation</a>
       <a href="#glass">Glass components</a>
+      <a href="#desk">Studio</a>
+      <a href="#more">More controls</a>
     </nav>
     <div class="overview-grid">
       <section class="overview-sample" id="header">
@@ -433,6 +435,49 @@
         </details>
       </section>
     </div>
+    <section class="overview-sample" id="desk">
+      <div class="overview-title">
+        <h2>Still image studio</h2>
+        <a class="link" href="components/studio.html" aria-label="Explore Still image studio">Explore</a>
+      </div>
+      <p>Adjust a portrait crop, edit a build and export a finished card.</p>
+      <div class="overview-demo"><div id="desk-controls"></div></div>
+      <details class="usage">
+        <summary>Usage</summary>
+        <pre><code>&lt;div id="desk-controls"&gt;&lt;/div&gt;
+
+&lt;script type="module"&gt;
+      import { frameControls } from '@whykusanagi/corrupted-theme/studio-controls';
+      frameControls(document.querySelector('#desk-controls'), {
+        colors: ['pink', 'cyan', 'purple'],
+        onChange(frame) { document.querySelector('#desk-controls').dataset.ctTone = frame.color; }
+      });
+    &lt;/script&gt;</code></pre>
+      </details>
+      <script type="module">
+      import { frameControls } from '../src/lib/studio-controls.js';
+      frameControls(document.querySelector('#desk-controls'), {
+        colors: ['pink', 'cyan', 'purple'],
+        onChange(frame) { document.querySelector('#desk-controls').dataset.ctTone = frame.color; }
+      });
+    </script>
+    </section>
+    <section class="overview-more" id="more">
+      <h2>More controls</h2>
+      <a class="link" href="components/scroll-ticks.html">Scroll position ticks</a>
+      <a class="link" href="components/reversible-preview.html">Reversible preview</a>
+      <a class="link" href="components/file-picker.html">File picker</a>
+      <a class="link" href="components/filter-chips.html">Filter chips</a>
+      <a class="link" href="components/detail-drawer.html">Detail drawer</a>
+      <a class="link" href="components/result-region.html">Result states</a>
+      <a class="link" href="components/choice-field.html">Searchable choices</a>
+      <a class="link" href="components/portrait-selector.html">Portrait selector</a>
+      <a class="link" href="components/voice-player.html">Voice player</a>
+      <a class="link" href="components/frame-controls.html">Framing and swatches</a>
+      <a class="link" href="components/slot-rows.html">Editable slots</a>
+      <a class="link" href="components/date-range.html">Shared date range</a>
+    </section>
+
   </main>
 
 </body>

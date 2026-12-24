@@ -1,0 +1,26 @@
+.ct-lab { max-width: 66rem; margin-inline: auto; padding: 2rem 1rem 5rem; overflow-wrap: anywhere; }
+.ct-lab > h1 { line-height: 1.1; font-size: clamp(2.25rem, 6vw, 4rem); letter-spacing: -.045em; margin: .75rem 0; }
+.ct-lab > p { max-inline-size: 68ch; color: var(--text-secondary); }
+.ct-lab .lab-kicker { color: var(--accent-light); text-transform: uppercase; font: bold .85rem var(--font-mono); letter-spacing: .1em; }
+.ct-lab .card { margin-block: 1.5rem; }
+.ct-lab .lab-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap: 1rem; }
+.ct-lab .lab-grid > * { min-width: 0; }
+.ct-lab .lab-actions { display: flex; gap: .75rem; flex-wrap: wrap; margin-block: 1rem; align-items: center; }
+.ct-lab .lab-board { display: block; max-inline-size: 100%; max-height: 68dvh; width: auto; height: auto; margin-inline: auto; }
+.ct-lab .lab-list { display: grid; gap: .8rem; }
+.ct-lab .lab-list summary { cursor: pointer; font-weight: 600; }
+.ct-lab .lab-list details[open] > summary { margin-bottom: 1rem; }
+.ct-lab .lab-hint { font: .9rem/1.5 var(--font-mono); color: var(--corrupted-cyan); }
+.ct-lab .usage pre { max-height: 22rem; overflow: auto; }
+.ct-lab .lab-proof {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  padding-block: .5rem;
+  background: var(--surface);
+  font-size: .83rem;
+  text-align: center;
+}
+.ct-lab .lab-proof canvas { display: block; margin: auto; max-block-size: 22dvh; max-inline-size: 100%; }
+.ct-lab .ct-scroll-panel { scroll-padding-block-start: calc(22dvh + 5rem); }
+@media (max-height: 32rem) { .ct-lab .lab-proof { position: static; } }

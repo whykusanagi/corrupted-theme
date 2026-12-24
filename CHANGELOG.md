@@ -5,6 +5,49 @@ All notable changes to the Corrupted Theme project will be documented in this fi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.1] - Unreleased
+
+[Release notes and migration steps](docs/releases/0.4.1.md)
+
+### Added
+
+- [Application controls](docs/guides/studio.md#assemble-an-editor) cover files, filters, drawers, result states, searchable choices and UTC date ranges.
+- The [still studio](examples/components/studio.html) lets you frame Celeste and edit rows in three card formats. A separate [portrait selector](examples/components/portrait-selector.html) demonstrates paging through a collection. Optional modules add voice playback, seeded Canvas drawing, theme palettes and crop checks.
+- [ScrollTicks](examples/components/scroll-ticks.html) tracks overflowing panels. [Reversible previews](examples/components/reversible-preview.html) add a persistent keyboard control while keeping one-way reveal as the default.
+- PNG export can wait for images, pass decoded assets to a renderer and prepare a clone for automatic capture.
+- [Six walkthroughs](README.md#choose-your-next-step) cover a static page, time series, roster filters, reduced motion, share cards and PNG export. The searchable reference and npm package include the guides.
+- The [extensions showcase](examples/extensions-showcase.html#png) saves a transparent waveform directly from a canvas. The [signal card](examples/components/png-export.html) draws text, a gradient and wrapping badges at the requested scale.
+
+### Changed
+
+- `exportElementAsPng` uses PNG blobs for downloads. It checks automatic capture dimensions before loading the renderer and again after fonts settle. All output canvases are limited to 32,767 pixels per side and 67,108,864 pixels total.
+- Renderer loading, font readiness and PNG encoding each have a 15-second timeout. Asynchronous drawing has a 60-second timeout.
+- The example site requests unmodified responses and allows scripts only from its own origin or inline. The PNG demo no longer loads a third-party script.
+
+### Fixed
+
+- Text effects stop when the reader enables reduced motion and show the final text.
+- Empty or invalid PNG results reject the export promise. A result that arrives after a timeout cannot trigger a late download.
+- Documentation links resolve relative to their source guide, including when switching between nested guides and the component reference.
+
+### Deprecated
+
+- Automatic DOM capture with a missing or null `renderer` still uses the optional `html2canvas` peer. For new exports, [return or draw a canvas](docs/guides/png-export.md).
+
+### Subresource Integrity
+
+SHA-384 values for the local 0.4.1 candidate build. Verify the published files before pinning these values in production. The manifest includes a build timestamp, so its hash must come from the published file.
+
+| File | Integrity |
+| --- | --- |
+| `dist/clipboard-helpers.global.js` | `sha384-UuSlpAWcN5KD5lAax35jyrpHK8Napkyph12QjqPdUgtDoUOiw9fnluFSSTih2f3M` |
+| `dist/corrupted-text.global.js` | `sha384-ZmIUrUDZwYbVZZyR+fpULdesDuttEbnz8/3G/pHzsiEB6nv/CxS5iEvww6n7RICd` |
+| `dist/game-guide.global.js` | `sha384-sv4HvcWuMbgjY/xfxtvTxk4nZXSydwusCObEd36xYYsgRUJrxHgF//E06PCEC7eu` |
+| `dist/nikke-utilities.css` | `sha384-aYAIidAmD+/sH0dPsgxuNlUcNOMOk/oUDpYQbua9hOYYXBi8pUh9WSQQZ7kC32oi` |
+| `dist/theme.min.css` | `sha384-pTUFZK/RIdaJHy9jhf4gAvAJS7anOlXBDDKhCn/mTt2s5oeK7vDHOKCOAMPtEdUw` |
+| `dist/timer-registry.global.js` | `sha384-IiU5Z1bTQXBlf9+GN1QAGf9iYAZAJk/LPo2wDktaxKEqZ6H507QZ+EKe9TUzGh+G` |
+| `dist/toast.global.js` | `sha384-E6pgdAS3p1sh+1jLBw3pUw07jUbpNPFFHo0o+D/CWY7yqSDB7T51x/Zr2dTJmpI4` |
+
 ## [0.4.0] - 2026-12-17
 
 ### Added

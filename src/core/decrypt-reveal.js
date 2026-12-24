@@ -160,6 +160,11 @@ export class DecryptReveal {
    * @returns {number} Animation ID (pass to cleanup() to cancel early)
    */
   decode(element, content, opts = {}) {
+    return this._decode(element, content, opts);
+  }
+
+  // ScrollDecode retires its one-shot observers on the actual final tick.
+  _decode(element, content, opts, completed) {
     if (this._destroyed) return -1;
     // A second decode on the same element supersedes the first. Both write
     // textContent, so leaving the loser registered means a later stop() or
@@ -178,7 +183,10 @@ export class DecryptReveal {
     // settled nothing, and then killed the live interval — leaving the element
     // frozen on a scrambled frame.
     const handle = _decode(element, content, this._timers, mergedOpts,
-      () => this._animations.delete(id));
+      () => {
+        this._animations.delete(id);
+        completed?.();
+      });
 
     this._animations.set(id, { type: 'decode', handle, element });
 

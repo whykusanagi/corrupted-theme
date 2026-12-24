@@ -1,6 +1,6 @@
 # Colour System
 
-**Package**: `@whykusanagi/corrupted-theme` 0.4.0
+**Package**: `@whykusanagi/corrupted-theme` 0.4.1
 **Last Updated**: 2026-12-17
 **WCAG Compliance**: AA for body text. Not every colour reaches AAA — see the compliance matrix.
 

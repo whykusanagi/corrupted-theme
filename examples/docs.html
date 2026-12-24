@@ -35,7 +35,7 @@
             <a href="responsive-nav.html"><i class="fas fa-bars"></i> Responsive navigation</a>
             <a href="interactive-components.html"><i class="fas fa-sliders"></i> Interactive controls</a>
             <a href="controls.html"><i class="fas fa-sliders"></i> Control groups</a>
-            <a href="api-docs.html"><i class="fas fa-code"></i> API documentation</a>
+            <a href="components/studio.html"><i class="fas fa-pen-ruler"></i> Still image studio</a>
           </div>
         </li>
         <li class="has-submenu">
@@ -53,7 +53,7 @@
             <a href="basic/multi-gallery.html"><i class="fas fa-images"></i> Multiple galleries</a>
             <a href="components/showcase.html"><i class="fas fa-th-large"></i> Widgets</a>
             <a href="http-errors.html"><i class="fas fa-triangle-exclamation"></i> HTTP Error Pages</a>
-            <a href="components/utilities.html"><i class="fas fa-wrench"></i> Utilities</a>
+            <a href="components/png-export.html"><i class="fas fa-download"></i> PNG export</a>
           </div>
         </li>
         <li class="has-submenu">
@@ -131,19 +131,19 @@
   <main>
     <header class="ref-header">
       <div>
-        <span class="ref-version">Corrupted Theme / v0.4.0</span>
-        <h1>Component <em>reference</em></h1>
+        <span class="ref-version">Corrupted Theme / v0.4.1</span>
+        <h1>Guides and <em>reference</em></h1>
       </div>
     </header>
     <div class="ref-layout">
       <aside aria-label="Find documentation">
         <div class="ref-bar">
           <button class="btn secondary" type="button" aria-controls="ref-links" aria-expanded="false" hidden>Topics</button>
-          <a id="ref-source" href="https://github.com/whykusanagi/corrupted-theme/blob/main/docs/COMPONENTS_REFERENCE.md" target="_blank" rel="noopener noreferrer"><i class="fab fa-github" aria-hidden="true"></i> GitHub · main ↗</a>
+          <a id="ref-source" href="https://github.com/whykusanagi/corrupted-theme/blob/main/docs/COMPONENTS_REFERENCE.md" target="_blank" rel="noopener noreferrer"><i class="fab fa-github" aria-hidden="true"></i> GitHub · main</a>
         </div>
         <div class="ref-search" hidden>
           <label for="ref-query">Find a topic</label>
-          <input id="ref-query" type="search" placeholder="Search components…" autocomplete="off" aria-controls="ref-links">
+          <input id="ref-query" type="search" placeholder="Search topics…" autocomplete="off" aria-controls="ref-links">
           <span role="status"></span>
         </div>
         <nav id="ref-links" aria-label="Reference topics">
@@ -275,6 +275,7 @@
 <a href="#logobanner" class="ref-h3" data-guide="COMPONENTS_REFERENCE.md">LogoBanner</a>
 <a href="#lightbox-standalone" class="ref-h3" data-guide="COMPONENTS_REFERENCE.md">Lightbox (standalone)</a>
 <a href="#nsfwreveal" class="ref-h3" data-guide="COMPONENTS_REFERENCE.md">NsfwReveal</a>
+<a href="#reversible-previews" class="ref-h3" data-guide="COMPONENTS_REFERENCE.md">Reversible previews</a>
 <a href="#pngexport" class="ref-h3" data-guide="COMPONENTS_REFERENCE.md">PngExport</a>
 <a href="#websocketmanager" class="ref-h3" data-guide="COMPONENTS_REFERENCE.md">WebSocketManager</a>
 <a href="#random-utils" class="ref-h3" data-guide="COMPONENTS_REFERENCE.md">random-utils</a>
@@ -282,6 +283,9 @@
 <a href="#clipboard-helpers" class="ref-h3" data-guide="COMPONENTS_REFERENCE.md">clipboard-helpers</a>
 <a href="#url-state" class="ref-h3" data-guide="COMPONENTS_REFERENCE.md">url-state</a>
 <a href="#seamless-backgroundcss" class="ref-h3" data-guide="COMPONENTS_REFERENCE.md">seamless-background.css</a>
+<a href="#application-controls-and-share-cards" class="ref-h2" data-guide="COMPONENTS_REFERENCE.md">Application controls and share cards</a>
+<a href="#scrollticks" class="ref-h3" data-guide="COMPONENTS_REFERENCE.md">ScrollTicks</a>
+<a href="#connect-a-date-range-and-a-canvas" class="ref-h3" data-guide="COMPONENTS_REFERENCE.md">Connect a date range and a canvas</a>
 <a href="#javascript-api" class="ref-h2" data-guide="COMPONENTS_REFERENCE.md">JavaScript API</a>
 <a href="#gallery-1" class="ref-h3" data-guide="COMPONENTS_REFERENCE.md">gallery</a>
 <a href="#lightbox-1" class="ref-h3" data-guide="COMPONENTS_REFERENCE.md">lightbox</a>
@@ -323,6 +327,10 @@
 <a href="#clock-widget" class="ref-h3" data-guide="COMPONENTS_REFERENCE.md">clock-widget</a>
 <a href="#event-bar" class="ref-h3" data-guide="COMPONENTS_REFERENCE.md">event-bar</a>
 <a href="#logo-banner" class="ref-h3" data-guide="COMPONENTS_REFERENCE.md">logo-banner</a>
+<a href="#scroll-ticks" class="ref-h3" data-guide="COMPONENTS_REFERENCE.md">scroll-ticks</a>
+<a href="#application-controls" class="ref-h3" data-guide="COMPONENTS_REFERENCE.md">application-controls</a>
+<a href="#studio-controls" class="ref-h3" data-guide="COMPONENTS_REFERENCE.md">studio-controls</a>
+<a href="#studio-canvas" class="ref-h3" data-guide="COMPONENTS_REFERENCE.md">studio-canvas</a>
 <a href="#png-export" class="ref-h3" data-guide="COMPONENTS_REFERENCE.md">png-export</a>
 <a href="#nsfw-reveal" class="ref-h3" data-guide="COMPONENTS_REFERENCE.md">nsfw-reveal</a>
 <a href="#phrase-cycle" class="ref-h3" data-guide="COMPONENTS_REFERENCE.md">phrase-cycle</a>
@@ -343,6 +351,42 @@
 <a href="#corrupted-timeline" class="ref-h3" data-guide="COMPONENTS_REFERENCE.md">corrupted-timeline</a>
 <a href="#glitch-stagger-grid" class="ref-h3" data-guide="COMPONENTS_REFERENCE.md">glitch-stagger-grid</a>
 <a href="#corruption-easings" class="ref-h3" data-guide="COMPONENTS_REFERENCE.md">corruption-easings</a>
+<a href="#build-your-first-page" class="ref-h2" data-guide="guides/first-page.md">Build your first page</a>
+<a href="#put-the-theme-next-to-your-page" class="ref-h3" data-guide="guides/first-page.md">Put the theme next to your page</a>
+<a href="#save-the-complete-example" class="ref-h3" data-guide="guides/first-page.md">Save the complete example</a>
+<a href="#give-one-card-more-room" class="ref-h3" data-guide="guides/first-page.md">Give one card more room</a>
+<a href="#use-the-same-markup-in-an-app" class="ref-h3" data-guide="guides/first-page.md">Use the same markup in an app</a>
+<a href="#plot-an-hourly-report" class="ref-h2" data-guide="guides/reports.md">Plot an hourly report</a>
+<a href="#plot-the-observations" class="ref-h3" data-guide="guides/reports.md">Plot the observations</a>
+<a href="#prepare-real-observations" class="ref-h3" data-guide="guides/reports.md">Prepare real observations</a>
+<a href="#update-the-chart-in-place" class="ref-h3" data-guide="guides/reports.md">Update the chart in place</a>
+<a href="#choose-a-companion-view" class="ref-h3" data-guide="guides/reports.md">Choose a companion view</a>
+<a href="#build-a-filterable-roster" class="ref-h2" data-guide="guides/game-guide.md">Build a filterable roster</a>
+<a href="#mount-the-roster" class="ref-h3" data-guide="guides/game-guide.md">Mount the roster</a>
+<a href="#map-your-records" class="ref-h3" data-guide="guides/game-guide.md">Map your records</a>
+<a href="#pick-a-team-size" class="ref-h3" data-guide="guides/game-guide.md">Pick a team size</a>
+<a href="#connect-inventory-and-palettes" class="ref-h3" data-guide="guides/game-guide.md">Connect inventory and palettes</a>
+<a href="#animate-a-title-once" class="ref-h2" data-guide="guides/motion.md">Animate a title once</a>
+<a href="#keep-the-title-readable" class="ref-h3" data-guide="guides/motion.md">Keep the title readable</a>
+<a href="#respect-reduced-motion" class="ref-h3" data-guide="guides/motion.md">Respect reduced motion</a>
+<a href="#clean-up-a-changing-page" class="ref-h3" data-guide="guides/motion.md">Clean up a changing page</a>
+<a href="#choose-a-longer-effect" class="ref-h3" data-guide="guides/motion.md">Choose a longer effect</a>
+<a href="#export-a-png" class="ref-h2" data-guide="guides/png-export.md">Export a PNG</a>
+<a href="#save-an-existing-canvas" class="ref-h3" data-guide="guides/png-export.md">Save an existing canvas</a>
+<a href="#draw-a-sharper-share-card" class="ref-h3" data-guide="guides/png-export.md">Draw a sharper share card</a>
+<a href="#diagnose-an-export-failure" class="ref-h3" data-guide="guides/png-export.md">Diagnose an export failure</a>
+<a href="#build-a-share-card" class="ref-h2" data-guide="guides/studio.md">Build a share card</a>
+<a href="#filter-a-report-by-utc-day" class="ref-h3" data-guide="guides/studio.md">Filter a report by UTC day</a>
+<a href="#draw-the-card" class="ref-h3" data-guide="guides/studio.md">Draw the card</a>
+<a href="#check-the-crop" class="ref-h3" data-guide="guides/studio.md">Check the crop</a>
+<a href="#assemble-an-editor" class="ref-h3" data-guide="guides/studio.md">Assemble an editor</a>
+<a href="#export-images-reliably" class="ref-h3" data-guide="guides/studio.md">Export images reliably</a>
+<a href="#install-corrupted-theme-with-npm" class="ref-h2" data-guide="platforms/NPM_PACKAGE.md">Install Corrupted Theme with npm</a>
+<a href="#load-the-theme-once" class="ref-h3" data-guide="platforms/NPM_PACKAGE.md">Load the theme once</a>
+<a href="#choose-imports-by-task" class="ref-h3" data-guide="platforms/NPM_PACKAGE.md">Choose imports by task</a>
+<a href="#framework-integration" class="ref-h3" data-guide="platforms/NPM_PACKAGE.md">Framework integration</a>
+<a href="#optional-dom-capture" class="ref-h3" data-guide="platforms/NPM_PACKAGE.md">Optional DOM capture</a>
+<a href="#troubleshoot-installation" class="ref-h3" data-guide="platforms/NPM_PACKAGE.md">Troubleshoot installation</a>
 <a href="#cdn-consumption-guide" class="ref-h2" data-guide="CDN_CONSUMPTION.md">CDN Consumption Guide</a>
 <a href="#choosing-a-host" class="ref-h3" data-guide="CDN_CONSUMPTION.md">Choosing a host</a>
 <a href="#http-error-pages-035" class="ref-h3" data-guide="CDN_CONSUMPTION.md">HTTP Error Pages (0.3.5)</a>
@@ -361,13 +405,22 @@
       </aside>
       <article>
         <nav class="ref-shortcuts" aria-label="Popular topics">
+          <a href="#build-your-first-page">First page</a>
+          <a href="#export-a-png">PNG export</a>
           <a href="#game-guides">Game guides</a>
           <a href="#interactive-reports">Reports</a>
           <a href="#javascript-api">JavaScript API</a>
           <a href="#cdn-consumption-guide">CDN</a>
         </nav>
 <h2 id="getting-started" tabindex="-1">Getting started</h2>
-<p>Install the package in an application that can import CSS.</p>
+<p>Choose a walkthrough to see the markup, imports and expected result together.</p>
+<ul>
+<li><a href="#build-your-first-page">Build a static page with an accordion</a> or <a href="#install-corrupted-theme-with-npm">set up a bundler</a>.</li>
+<li><a href="#plot-an-hourly-report">Plot an hourly report</a> or <a href="#build-a-filterable-roster">build a filterable roster</a>.</li>
+<li><a href="#build-a-share-card">Build a share card</a> or <a href="components/scroll-ticks.html">add scroll indicators</a>.</li>
+<li><a href="#animate-a-title-once">Animate a title once</a> or <a href="#export-a-png">export a PNG</a>.</li>
+</ul>
+<p>For an app that imports CSS, install the package once.</p>
 <div class="ref-example"><div class="ref-language">sh</div><pre tabindex="0"><code>npm install @whykusanagi/corrupted-theme</code></pre></div>
 <p>Import the theme once in your application entry point. Add the controls
 module if you use interactive menus, modals, tabs or accordions.</p>
@@ -375,11 +428,11 @@ module if you use interactive menus, modals, tabs or accordions.</p>
 import '@whykusanagi/corrupted-theme/components-js';</code></pre></div>
 <p>For a secondary button, put both CSS classes on the same element.</p>
 <div class="ref-example"><div class="ref-language">html</div><pre tabindex="0"><code>&lt;button type=&quot;button&quot; class=&quot;btn secondary&quot;&gt;Compare builds&lt;/button&gt;</code></pre></div>
-<p>For a static website, follow the <a href="#choosing-a-host">CDN guide</a>.
+<p>For hosted assets, follow the <a href="#choosing-a-host">CDN guide</a>.
 Match the stylesheet and module versions. The npm and CDN defaults track
 the published release, which may differ from a local preview.</p>
 <h2 id="glass-components" tabindex="-1">Glass Components</h2>
-<p>The <a href="../examples/showcase-complete.html">component library</a> shows these controls
+<p>The <a href="showcase-complete.html">component library</a> shows these controls
 in a working report. Override <code>--panel-glass</code>, <code>--panel-edge</code> and <code>--field-edge</code>
 to change surface and input contrast. Use <code>--shadow-panel</code> for cards and
 <code>--shadow-float</code> for popovers. <code>--gradient-title</code> sets the title gradient.</p>
@@ -432,7 +485,7 @@ translucent secondary action.</p>
 <hr>
 <h2 id="standard-components" tabindex="-1">Standard Components</h2>
 <h3 id="page-header" tabindex="-1">Page header</h3>
-<p>Try the <a href="../examples/page-header.html">header editor</a> to copy HTML or JavaScript.
+<p>Try the <a href="page-header.html">header editor</a> to copy HTML or JavaScript.
 The full theme includes the header. For a smaller import, load
 <code>@whykusanagi/corrupted-theme/variables</code> and
 <code>@whykusanagi/corrupted-theme/page-header-css</code>. Load <code>/components</code> as well
@@ -475,8 +528,8 @@ intro.setContent({ kicker: 'Reports / July' });</code></pre></div>
 the action elements and their focus. Call <code>intro.destroy()</code> when unmounting to
 restore the host's original children.</p>
 <h3 id="custom-header-artwork" tabindex="-1">Custom header artwork</h3>
-<p>Open the <a href="../examples/page-header.html?artwork=seal">seal editor</a> or choose <strong>Use this header</strong>
-in the <a href="../examples/component-gallery.html">component gallery</a> to bring over its palette
+<p>Open the <a href="https://github.com/whykusanagi/corrupted-theme/blob/main/examples/page-header.html?artwork=seal" target="_blank" rel="noopener noreferrer">seal editor</a> or choose <strong>Use this header</strong>
+in the <a href="component-gallery.html">component gallery</a> to bring over its palette
 and motion setting. Choose <strong>HTML</strong> for a self-hosted page or <strong>JavaScript</strong> for a
 bundler that loads CSS. Start with <code>&lt;header id=&quot;intro&quot;&gt;&lt;/header&gt;</code> for JavaScript.</p>
 <div class="ref-example"><div class="ref-language">js</div><pre tabindex="0"><code>import '@whykusanagi/corrupted-theme';
@@ -538,7 +591,7 @@ corner radii are 8px, 4px and 2px respectively.</p>
 &lt;button class=&quot;btn sm&quot;&gt;Small&lt;/button&gt;
 &lt;button class=&quot;btn lg&quot;&gt;Large&lt;/button&gt;
 &lt;button class=&quot;btn&quot; disabled&gt;Disabled&lt;/button&gt;</code></pre></div>
-<p>The <a href="../examples/button.html">period selector</a> uses a button group. Mark the
+<p>The <a href="button.html">period selector</a> uses a button group. Mark the
 current choice with <code>aria-pressed=&quot;true&quot;</code> and update each button when the
 selection changes. The same styles apply to <code>.btn-group-vertical</code>.</p>
 <div class="ref-example"><div class="ref-language">html</div><pre tabindex="0"><code>&lt;div class=&quot;btn-group&quot; role=&quot;group&quot; aria-label=&quot;Reporting period&quot;&gt;
@@ -685,7 +738,7 @@ carousel.destroy();</code></pre></div>
 </ul>
 <hr>
 <h2 id="lifecycle-management" tabindex="-1">Lifecycle Management</h2>
-<p>All JS-driven components support proper initialization and teardown.</p>
+<p>Keep an instance for each gallery and carousel you mount. Destroy it before removing its host. Use <code>destroyComponents()</code> only when the whole page is finished with the shared controls.</p>
 <h3 id="init--destroy-pattern" tabindex="-1">Init / Destroy Pattern</h3>
 <div class="ref-example"><div class="ref-language">javascript</div><pre tabindex="0"><code>import { initGallery, destroyGallery } from '@whykusanagi/corrupted-theme/gallery';
 import { initCarousel, destroyCarousel } from '@whykusanagi/corrupted-theme/carousel';
@@ -700,7 +753,7 @@ const carousel = initCarousel('.my-carousel', { autoplay: true });
 gallery.destroy();
 carousel.destroy();
 
-// Or tear down all component managers at once
+// Separately release page-wide controls such as modals and tabs
 destroyComponents();</code></pre></div>
 <h3 id="multi-instance-support" tabindex="-1">Multi-Instance Support</h3>
 <p>Gallery and Carousel support multiple independent instances on the same page:</p>
@@ -711,9 +764,9 @@ const gallery2 = initGallery('#gallery-2', { filterBarSelector: '#filter-bar-2' 
 gallery1.destroy(); // Only destroys gallery1</code></pre></div>
 <hr>
 <h2 id="game-guides" tabindex="-1">Game guides</h2>
-<p>Use the <a href="../examples/game-guide.html">Orbit Guard demo</a> to try all three presets.
-The <a href="../examples/data-explorer.html">inventory explorer</a> reads the same
-<a href="../examples/assets/guide-data.js">sample records</a>. Each site supplies its own data,
+<p>Use the <a href="game-guide.html">Orbit Guard demo</a> to try all three presets.
+The <a href="data-explorer.html">inventory explorer</a> reads the same
+<a href="https://github.com/whykusanagi/corrupted-theme/blob/main/examples/assets/guide-data.js" target="_blank" rel="noopener noreferrer">sample records</a>. Each site supplies its own data,
 art, routes and game rules. The components handle rendering, navigation and filtering.</p>
 <div class="ref-table" tabindex="0"><table>
 <thead>
@@ -772,7 +825,7 @@ const inventory = new DataExplorer(document.querySelector('#inventory'), {
 Use a separate host per instance. The optional <code>/game-guide-css</code> stylesheet includes
 <code>/data-views-css</code> for sites already loading the theme variables and components.</p>
 <h3 id="game-palettes" tabindex="-1">Game palettes</h3>
-<p><a href="../examples/game-palettes.html">Compare rarity and element presets</a>. Share one
+<p><a href="game-palettes.html">Compare rarity and element presets</a>. Share one
 palette across every page of a site. A character's outline shows its first two
 elements. An equipment outline uses its grade. Both show the same rarity label
 and color for a given grade. The labels remain visible without color.</p>
@@ -956,7 +1009,7 @@ are combined before rounding batches. Cycles and unsafe integer totals are rejec
 </tr>
 </tbody>
 </table></div>
-<p>See <a href="../examples/game-palettes.html">game palettes</a> for matching character and item
+<p>See <a href="game-palettes.html">game palettes</a> for matching character and item
 profiles with copyable records. Set <code>--ct-game-min</code> on the guide host for the
 default minimum card width (14rem). Tactics, collection, item grids and narrow
 screens have their own sizes.</p>
@@ -972,12 +1025,12 @@ out for private views. To share an open explorer record, name a unique, nonempty
 declared column in <code>rowKey</code>. The inventory helper supplies this automatically.</p>
 <h2 id="interactive-reports" tabindex="-1">Interactive reports</h2>
 <h3 id="example-compositions" tabindex="-1">Example compositions</h3>
-<p>Start with <a href="../examples/showcase-complete.html">Components</a>, <a href="../examples/extensions-showcase.html">Extensions</a>,
-<a href="../examples/data.html">Data</a>, <a href="../examples/games.html">Games</a>, <a href="../examples/effects.html">Effects</a>
-or <a href="../examples/stream.html">Stream and Video</a>. Each category opens with a working overview.
+<p>Start with <a href="showcase-complete.html">Components</a>, <a href="extensions-showcase.html">Extensions</a>,
+<a href="data.html">Data</a>, <a href="games.html">Games</a>, <a href="effects.html">Effects</a>
+or <a href="stream.html">Stream and Video</a>. Each category opens with a working overview.
 Jump to a section, expand <strong>Usage</strong> for the code or follow <strong>Explore</strong> for variations and controls.
-For example, <a href="../examples/page-header.html?artwork=seal">change the header artwork</a>,
-<a href="../examples/nsfw-blur.html">configure the warning</a> or <a href="../examples/gallery.html">filter a gallery</a>.</p>
+For example, <a href="https://github.com/whykusanagi/corrupted-theme/blob/main/examples/page-header.html?artwork=seal" target="_blank" rel="noopener noreferrer">change the header artwork</a>,
+<a href="nsfw-blur.html">configure the warning</a> or <a href="gallery.html">filter a gallery</a>.</p>
 <p>Load the theme CSS first. The snippets use package imports with a bundler or an import map.
 Replace example image paths with your own assets. Layout files and example scripts belong
 to the site. Keep your own data, controls and routes in your app.</p>
@@ -991,37 +1044,37 @@ to the site. Keep your own data, controls and routes in your app.</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="../examples/component-gallery.html">Component gallery</a></td>
+<td><a href="component-gallery.html">Component gallery</a></td>
 <td><a href="#custom-header-artwork">Header visual slot and seal</a>, TrendChart, Heatmap, DataTable, ResponsiveNav</td>
-<td><a href="../examples/assets/gallery.js">Ranking buttons, region dialog, periods and SVG export</a>, <a href="../examples/assets/gallery.css">grid and controls</a></td>
+<td><a href="https://github.com/whykusanagi/corrupted-theme/blob/main/examples/assets/gallery.js" target="_blank" rel="noopener noreferrer">Ranking buttons, region dialog, periods and SVG export</a>, <a href="https://github.com/whykusanagi/corrupted-theme/blob/main/examples/assets/gallery.css" target="_blank" rel="noopener noreferrer">grid and controls</a></td>
 </tr>
 <tr>
-<td><a href="../examples/analytics-dashboard.html">Dashboard</a> and <a href="../examples/analytical-article.html">article</a></td>
+<td><a href="analytics-dashboard.html">Dashboard</a> and <a href="analytical-article.html">article</a></td>
 <td>Chart and table views, print colors</td>
-<td><a href="../examples/assets/report.css">Column widths, print layout and page links</a></td>
+<td><a href="https://github.com/whykusanagi/corrupted-theme/blob/main/examples/assets/report.css" target="_blank" rel="noopener noreferrer">Column widths, print layout and page links</a></td>
 </tr>
 <tr>
-<td><a href="../examples/game-palettes.html">Palette comparison</a></td>
+<td><a href="game-palettes.html">Palette comparison</a></td>
 <td>Shared palette and compact GameProfile for characters and gear</td>
-<td><a href="../examples/assets/game-palettes.js">Swatches, selection links and preview records</a></td>
+<td><a href="https://github.com/whykusanagi/corrupted-theme/blob/main/examples/assets/game-palettes.js" target="_blank" rel="noopener noreferrer">Swatches, selection links and preview records</a></td>
 </tr>
 <tr>
-<td><a href="../examples/game-guide.html">Game guide</a></td>
+<td><a href="game-guide.html">Game guide</a></td>
 <td>GuideTabs, GameCatalog, TeamBuilder and RecipeBook</td>
-<td><a href="../examples/assets/guide.css">Layout</a>, game records and navigation</td>
+<td><a href="https://github.com/whykusanagi/corrupted-theme/blob/main/examples/assets/guide.css" target="_blank" rel="noopener noreferrer">Layout</a>, game records and navigation</td>
 </tr>
 <tr>
-<td><a href="../examples/button.html#variables">Button toolbar</a></td>
+<td><a href="button.html#variables">Button toolbar</a></td>
 <td><code>.btn</code>, <code>.secondary</code>, <code>--accent-light</code>, <code>--control-height</code> and <code>--control-radius</code></td>
 <td>The toolbar's local padding and links</td>
 </tr>
 <tr>
-<td><a href="../examples/extensions-showcase.html#nsfw">Blur and lightbox</a></td>
+<td><a href="extensions-showcase.html#nsfw">Blur and lightbox</a></td>
 <td><a href="#nsfw-content-blur">Reveal, hide and scoped filters</a></td>
 <td>Warning copy, sample images and reset button</td>
 </tr>
 <tr>
-<td><a href="../examples/corrupted-mandala.html">Mandala</a></td>
+<td><a href="corrupted-mandala.html">Mandala</a></td>
 <td><a href="#time-utils">Seek and restore CSS animations</a></td>
 <td>Scrubber and preset controls</td>
 </tr>
@@ -1039,7 +1092,7 @@ generated views are needed.</p>
 <div class="ref-example"><div class="ref-language">html</div><pre tabindex="0"><code>&lt;div id=&quot;traffic&quot; class=&quot;ct-data-compact&quot;&gt;&lt;/div&gt;
 &lt;div id=&quot;weekday&quot; class=&quot;ct-data-compact&quot;&gt;&lt;/div&gt;
 &lt;div id=&quot;log&quot; class=&quot;ct-data-compact&quot;&gt;&lt;/div&gt;</code></pre></div>
-<p>Try the <a href="../examples/component-gallery.html">component gallery</a> to compare the
+<p>Try the <a href="component-gallery.html">component gallery</a> to compare the
 same date range in the chart, ranking and heatmap. Select a region to see its
 readings and filter the log. <strong>Export SVG</strong> saves the all-region summary for
 the selected period. These interactions are implemented in the example.</p>
@@ -1098,8 +1151,8 @@ array such as <code>[[0, null], [4, 8]]</code>. Supply a unit. Missing cells are
 and excluded from the scale. Use <code>setData(values)</code> for new measurements on
 the same axes. Create a new instance when the axes change.</li>
 </ul>
-<p>The <a href="../examples/analytics-dashboard.html">dashboard</a> aggregates two regions
-by date. The <a href="../examples/analytical-article.html">article</a> presents the same
+<p>The <a href="analytics-dashboard.html">dashboard</a> aggregates two regions
+by date. The <a href="analytical-article.html">article</a> presents the same
 observations with a printable table.</p>
 <h3 id="enhance-a-navigation-menu" tabindex="-1">Enhance a navigation menu</h3>
 <div class="ref-example"><div class="ref-language">html</div><pre tabindex="0"><code>&lt;nav class=&quot;navbar&quot; aria-label=&quot;Reports&quot;&gt;
@@ -1118,7 +1171,7 @@ const menu = new ResponsiveNav(document.querySelector('nav.navbar')).init();</co
 <p>The <code>data-ct-nav</code> wrapper keeps links available before enhancement. Each
 parent link retains its destination and gets a separate submenu button.
 Escape closes the innermost disclosure and returns focus to its button.
-See the <a href="../examples/responsive-nav.html">two-menu example</a>.</p>
+See the <a href="responsive-nav.html">two-menu example</a>.</p>
 <h2 id="data-display" tabindex="-1">Data Display</h2>
 <h3 id="loading--progress" tabindex="-1">Loading &amp; Progress</h3>
 <p><strong>Spinners:</strong></p>
@@ -1176,7 +1229,7 @@ bar sparklines, meters, ruled rows, chart frames, award rows and the post
 index. Every class is <code>ct-</code>-prefixed. A <em>state</em> is an <code>is-*</code> or <code>has-*</code> modifier on a
 <code>ct-</code> element (<code>.ct-card.is-raised</code>, <code>.ct-card.has-tick</code>); a named <em>variant</em>
 with vocabulary of its own keeps a <code>ct-</code> name (<code>.ct-warn</code>, <code>.ct-callout-aside</code>,
-<code>.ct-ranks-corrupted</code>). Live demo: <a href="../examples/editorial.html"><code>examples/editorial.html</code></a>.</p>
+<code>.ct-ranks-corrupted</code>). Live demo: <a href="editorial.html"><code>examples/editorial.html</code></a>.</p>
 <p>The <strong>markup is the contract</strong>, not just the class list. Several blocks only
 style correctly in the wrapper shown here, as noted below. Put <code>.ct-article</code>
 in a width-limited wrapper such as the theme's <code>.container</code>. It needs no body
@@ -1725,7 +1778,7 @@ sit on and so the worst case for light text:</p>
 </tbody>
 </table></div>
 <h3 id="migrating-from-a-hand-copied-version" tabindex="-1">Migrating from a hand-copied version</h3>
-<p>Compare your article markup with the <a href="../examples/editorial.html">editorial example</a>.
+<p>Compare your article markup with the <a href="editorial.html">editorial example</a>.
 Load the theme first and keep site overrides in a separate stylesheet. Remove
 duplicate rules one block at a time, checking narrow screens and keyboard focus.</p>
 <hr>
@@ -1996,7 +2049,7 @@ function toggleNavbar(button) {
 <h3 id="gallery-system" tabindex="-1">Gallery System</h3>
 <p>Importing the gallery module enhances <code>.gallery-container</code> automatically. For
 explicit setup, add <code>data-ct-gallery-manual</code> to the container before importing.
-Each <a href="../examples/basic/multi-gallery.html">independent gallery</a> can select a
+Each <a href="basic/multi-gallery.html">independent gallery</a> can select a
 filter bar or its buttons. Use <code>filterBarSelector: null</code> for no filters.
 Automatic setup looks for a preceding filter bar. A single gallery can also
 use page-wide filter buttons. Call <code>gallery.refresh()</code> after adding cards and
@@ -2071,7 +2124,7 @@ gallery.openLightbox(0);
 gallery.closeLightbox();</code></pre></div>
 <hr>
 <h3 id="nsfw-content-blur" tabindex="-1">NSFW Content Blur</h3>
-<p>Try the <a href="../examples/nsfw-blur.html">warning gallery</a>. Click, press
+<p>Try the <a href="nsfw-blur.html">warning gallery</a>. Click, press
 Enter or press Space once to reveal an image and again to open the lightbox.
 Previous and Next skip covered images. The browser downloads the image before
 reveal. Blur is a visual warning and provides no access control.</p>
@@ -2175,7 +2228,7 @@ initCountdown({
     }
   }
 });</code></pre></div>
-<p>Try the <a href="../examples/countdown.html">shape selector</a> for a
+<p>Try the <a href="countdown.html">shape selector</a> for a
 live configuration. For JSON, replace the inline call with
 <code>initCountdown({ event: 'new-year' })</code> and serve <code>data/countdown/new-year.json</code>
 relative to your page. A bare <code>initCountdown()</code> reads <code>?event=new-year</code>.
@@ -2697,7 +2750,7 @@ initCorruptedText(); // inits all .corrupted-multilang elements</code></pre></di
 <p><strong>Source:</strong> <code>src/lib/corruption-loading.js</code></p>
 <p>Importing <code>@whykusanagi/corrupted-theme/corruption-loading</code> in a browser
 plays the intro once per 72 hours. Set <code>data-no-corruption-loading</code> on
-<code>&lt;html&gt;</code> before the module loads for a <a href="../examples/text-effects.html#play-intro">manual preview</a>.</p>
+<code>&lt;html&gt;</code> before the module loads for a <a href="text-effects.html#play-intro">manual preview</a>.</p>
 <div class="ref-example"><div class="ref-language">js</div><pre tabindex="0"><code>import { showCorruptionLoading, cancelLoading, resetLoadingTimer }
   from '@whykusanagi/corrupted-theme/corruption-loading';
 
@@ -2727,7 +2780,7 @@ saved playback time for this origin, leaving other site storage intact.</p>
 CorruptionCharsets.katakana;  // Full-width Katakana glyphs (primary corruption)
 CorruptionCharsets.hiragana;  // Hiragana glyphs (softer corruption)
 CorruptionCharsets.kanji;     // Kanji set (deep/heavy corruption, 0.2.0+)
-CorruptionCharsets.symbols;   // Decorative symbols (★☆♥ etc.)
+CorruptionCharsets.symbols;   // Decorative symbols
 CorruptionCharsets.blocks;    // Block-drawing characters (█▓▒░ etc.)
 
 // Computed convenience sets
@@ -4548,8 +4601,8 @@ widget.destroy(); // full cleanup</code></pre></div>
 
 const eb = new EventBar(document.getElementById('events'), {
   items: [
-    { label: 'Latest Follow', content: '@user1', icon: '★' },
-    { label: 'Latest Sub',    content: '@user2', icon: '♥' },
+    { label: 'Latest Follow', content: '@user1' },
+    { label: 'Latest Sub',    content: '@user2' },
   ],
 });
 
@@ -4697,7 +4750,7 @@ lb.destroy();</code></pre></div>
 <p>Places a warning button over a standalone target inside a positioned parent
 (usually <code>position: relative</code>). Click, Enter or Space removes the blur.
 <code>destroy()</code> restores the original filter and classes. See the
-<a href="../examples/components/showcase.html#nsfw-stage">standalone example</a>.</p>
+<a href="components/showcase.html#nsfw-stage">standalone example</a>.</p>
 <div class="ref-example"><div class="ref-language">js</div><pre tabindex="0"><code>import { NsfwReveal } from '@whykusanagi/corrupted-theme/nsfw-reveal';
 
 const nr = new NsfwReveal(document.getElementById('img'), {
@@ -4731,54 +4784,69 @@ nr.destroy();  // restore original state</code></pre></div>
 </tbody>
 </table></div>
 <hr>
+<h3 id="reversible-previews" tabindex="-1">Reversible previews</h3>
+<p>Keep a still or text fallback outside the hidden wrapper. This keeps the preview concealed if the module fails to load. Keep navigation links outside the toggle. In 0.4.1, opt into a persistent button with <code>reversible: true</code>.</p>
+<div class="ref-example"><div class="ref-language">html</div><pre tabindex="0"><code>&lt;p&gt;Still image available. Play the clip to hear the cue.&lt;/p&gt;
+&lt;div id=&quot;preview&quot; hidden&gt;&lt;button type=&quot;button&quot;&gt;Play clip&lt;/button&gt;&lt;/div&gt;</code></pre></div>
+<div class="ref-example"><div class="ref-language">js</div><pre tabindex="0"><code>import { NsfwReveal } from '@whykusanagi/corrupted-theme/nsfw-reveal';
+
+const preview = new NsfwReveal(document.querySelector('#preview'), {
+  reversible: true, warning: 'Show clip', hideLabel: 'Hide clip',
+  revealedText: 'Clip available', hiddenText: 'Clip hidden',
+  onChange(visible, target) {
+    if (!visible) target.querySelector('video')?.pause();
+  }
+});</code></pre></div>
+<p>Use <code>reveal()</code>, <code>hide()</code> and <code>revealed</code> to coordinate instances. Use <code>destroy()</code> to restore the initial state. The <a href="components/reversible-preview.html">preview example</a> loads media only on Play and restores the still on hide.</p>
 <h3 id="pngexport" tabindex="-1">PngExport</h3>
 <p><strong>Module:</strong> <code>@whykusanagi/corrupted-theme/png-export</code>
 <strong>Source:</strong> <code>src/lib/png-export.js</code>
 <strong>Type:</strong> Pure function (<code>exportElementAsPng</code>)
 <strong>Since:</strong> 0.2.0</p>
-<blockquote>
-<p><strong>IMPORTANT — OPTIONAL PEER DEPENDENCY</strong>
-<code>png-export</code> dynamically imports <code>html2canvas</code> at call time. If <code>html2canvas</code> is not installed the function throws with a clear message. Install before using:</p>
-<div class="ref-example"><div class="ref-language">Example</div><pre tabindex="0"><code>npm install html2canvas</code></pre></div>
-</blockquote>
-<p>Captures a DOM element as a PNG and triggers a file download. Waits for <code>document.fonts.ready</code> before rendering so screenshots match what the user sees.</p>
+<p>Use <code>exportElementAsPng(element, options)</code> in a browser. The helper waits for fonts, calls your renderer, encodes the resulting canvas as a PNG blob and requests a download.</p>
 <div class="ref-example"><div class="ref-language">js</div><pre tabindex="0"><code>import { exportElementAsPng } from '@whykusanagi/corrupted-theme/png-export';
 
-await exportElementAsPng(document.getElementById('card'), {
-  filename:        'my-card.png',
-  scale:           2,          // 1 = 1:1, 2 = retina (default)
-  backgroundColor: '#000000',  // null = transparent (default)
+await exportElementAsPng(document.querySelector('canvas#chart'), {
+  filename: 'chart.png',
+  scale: 1,
+  renderer: canvas =&gt; canvas
 });</code></pre></div>
 <div class="ref-table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Option</th>
-<th>Type</th>
 <th>Default</th>
-<th>Description</th>
+<th>Behavior</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>filename</code></td>
-<td>string</td>
 <td><code>'export.png'</code></td>
-<td>Download filename</td>
+<td>Suggested file name</td>
 </tr>
 <tr>
 <td><code>scale</code></td>
-<td>number</td>
 <td><code>2</code></td>
-<td>Render scale</td>
+<td>Positive finite number. Numeric strings are accepted. Use <code>null</code> for the element's device pixel ratio.</td>
 </tr>
 <tr>
 <td><code>backgroundColor</code></td>
-<td>string | null</td>
 <td><code>null</code></td>
-<td>Background fill; null = transparent</td>
+<td>Passed to the renderer. The renderer decides how to fill the background.</td>
+</tr>
+<tr>
+<td><code>renderer</code></td>
+<td>Automatic capture (deprecated)</td>
+<td>Trusted <code>(element, { scale, backgroundColor })</code> function returning a final-size canvas or a promise for one</td>
 </tr>
 </tbody>
 </table></div>
+<p><strong>Output.</strong> The helper encodes the pixels you return without resizing. Check dimensions before allocating a canvas. Each side must be a positive integer up to 32,767 pixels, with at most 67,108,864 pixels total. The <a href="components/png-export.html">signal card demo</a> uses a smaller budget of 8,192 per side and 16,777,216 total.</p>
+<p><strong>Images.</strong> Set <code>waitForImages</code> to wait for image elements, or supply <code>images</code> for an injected renderer to receive decoded images in its second argument. Use <code>loadExportImage(url, signal)</code> to load an individual image anonymously. Automatic DOM capture accepts <code>useCORS</code> and a trusted <code>prepareClone(target)</code> hook. See <a href="#export-images-reliably">image handling</a>.</p>
+<p><strong>Timing.</strong> Image preparation, renderer loading, font readiness and encoding each have a 15-second timeout. An asynchronous render has 60 seconds. Timing out rejects the request and discards a late result. It cannot interrupt synchronous drawing or cancel work inside your callback.</p>
+<p><strong>Downloads.</strong> The promise resolves when the browser receives the request. Encoding errors, empty blobs and unexpected MIME types reject it. Calls on the same element run independently. See <a href="#export-a-png">PNG export</a> for click handling and higher-resolution drawing.</p>
+<p><strong>Compatibility.</strong> A null or omitted renderer loads the <a href="#optional-dom-capture">optional html2canvas peer</a>. Automatic capture checks the scaled element dimensions before loading the peer and again after fonts settle. All renderers have their output dimensions checked before encoding.</p>
 <hr>
 <h3 id="websocketmanager" tabindex="-1">WebSocketManager</h3>
 <p><strong>Module:</strong> <code>@whykusanagi/corrupted-theme/websocket-manager</code>
@@ -4945,7 +5013,7 @@ randomSample(['a','b','c','d'], 2);// ['c','a']  (no replacement)</code></pre></
 <strong>Source:</strong> <code>src/core/time-utils.js</code>
 <strong>Type:</strong> Formatting and animation helpers
 <strong>Since:</strong> 0.2.0</p>
-<p>The formatting helpers work without a DOM. To scrub the <a href="../examples/corrupted-mandala.html">mandala</a>,
+<p>The formatting helpers work without a DOM. To scrub the <a href="corrupted-mandala.html">mandala</a>,
 seek its SVG descendants in seconds. Repeated seeks preserve the starting delays.
 Resume restores the inline delay and play state from before the first seek.
 An animation that was paused stays paused.</p>
@@ -5217,9 +5285,49 @@ applyParamsToForm(form, params);</code></pre></div>
 </tbody>
 </table></div>
 <hr>
+<h2 id="application-controls-and-share-cards" tabindex="-1">Application controls and share cards</h2>
+<p>The <a href="#build-a-share-card">studio guide</a> covers <code>application-controls</code>, <code>studio-controls</code> and <code>studio-canvas</code>. Each control takes a host and options. Call <code>destroy()</code> when the host is removed. Import the painter separately for fixed-size images.</p>
+<h3 id="scrollticks" tabindex="-1">ScrollTicks</h3>
+<p>The native scroll panel needs an accessible name and a height limit. Wrap it in a frame for the decorative rail.</p>
+<div class="ref-example"><div class="ref-language">html</div><pre tabindex="0"><code>&lt;div class=&quot;ct-scroll-frame&quot;&gt;
+  &lt;section class=&quot;ct-scroll-panel&quot; aria-label=&quot;Chapter&quot; tabindex=&quot;0&quot; style=&quot;max-height:18rem&quot;&gt;
+    &lt;p&gt;Chapter text goes here.&lt;/p&gt;
+  &lt;/section&gt;
+&lt;/div&gt;</code></pre></div>
+<div class="ref-example"><div class="ref-language">js</div><pre tabindex="0"><code>import { ScrollTicks } from '@whykusanagi/corrupted-theme/scroll-ticks';
+const rail = new ScrollTicks(document.querySelector('.ct-scroll-panel'), { count: 13 }).init();</code></pre></div>
+<p>The <a href="components/scroll-ticks.html">scroll example</a> shows the rail only when content overflows. Layout changes normally refresh it automatically. Use <code>refresh()</code> after a custom layout change and <code>destroy()</code> when unmounting.</p>
+<h3 id="connect-a-date-range-and-a-canvas" tabindex="-1">Connect a date range and a canvas</h3>
+<p>The two examples below assume <code>#range</code> and <code>#chart</code> containers and a 320 × 160 canvas with <code>id=&quot;card&quot;</code> and <code>data-ct-tone=&quot;cyan&quot;</code>. Import the theme stylesheet in the application entry point.</p>
+<div class="ref-example"><div class="ref-language">js</div><pre tabindex="0"><code>import { dateRange } from '@whykusanagi/corrupted-theme/application-controls';
+import { TrendChart } from '@whykusanagi/corrupted-theme/trend-chart';
+
+const chart = new TrendChart(document.querySelector('#chart'), {
+  title: 'Traffic', unit: 'Visits', points: [], summary: 'Choose a range'
+}).init();
+const rows = [1, 2, 3].map((value, i) =&gt; ({ time: Date.UTC(2026, 0, i + 1), value }));
+const range = dateRange(document.querySelector('#range'), {
+  start: '2026-01-01', end: '2026-01-03',
+  onChange({ from, until }) {
+    const points = rows.filter(p =&gt; p.time &gt;= from &amp;&amp; p.time &lt; until);
+    chart.setData(points, points.reduce((n, p) =&gt; n + p.value, 0) + ' visits');
+  }
+});</code></pre></div>
+<p><code>onChange</code> runs on mount and on valid date changes. Call <code>range.destroy()</code> and <code>chart.destroy()</code> on teardown. Dates are inclusive UTC days. The upper millisecond bound is exclusive.</p>
+<div class="ref-example"><div class="ref-language">js</div><pre tabindex="0"><code>import { studioPainter, studioPalette } from '@whykusanagi/corrupted-theme/studio-canvas';
+
+await document.fonts.ready;
+const card = document.querySelector('#card');
+const ctx = card.getContext('2d');
+const palette = studioPalette('cyan', card);
+ctx.fillStyle = palette.surface;
+ctx.fillRect(0, 0, card.width, card.height);
+const painter = studioPainter(ctx, { palette, seed: 1 });
+painter.headline('title', 'Traffic', { x: 16, y: 16, width: 288, height: 80 }, { size: 48 });
+painter.meter('progress', 0.75, { x: 16, y: 120, width: 288, height: 8 });</code></pre></div>
 <h2 id="javascript-api" tabindex="-1">JavaScript API</h2>
 <p>Full manifest: <code>https://cdn.whykusanagi.xyz/corrupted-theme/@latest/dist/manifest.json</code> · LLM surface: <code>https://cdn.whykusanagi.xyz/corrupted-theme/@latest/dist/llms.txt</code>
-Version 0.4.0 · 60 JavaScript exports</p>
+Version 0.4.1 · 64 JavaScript exports</p>
 <p>Container expectations: overlay-suite and block components position themselves
 absolutely inside their container, so give the container <code>position: relative</code>
 and a size. The full-viewport canvas transitions render <code>position: fixed</code> and
@@ -5443,8 +5551,28 @@ from the local tree instead — e.g.
 <td>LogoBanner — positioned logo with optional subtitle and reveal animation.</td>
 </tr>
 <tr>
+<td><code>@whykusanagi/corrupted-theme/scroll-ticks</code></td>
+<td>ScrollTicks</td>
+<td>ScrollTicks — a decorative position rail beside a native vertical scroller.</td>
+</tr>
+<tr>
+<td><code>@whykusanagi/corrupted-theme/application-controls</code></td>
+<td>filePicker, filterChips, detailDrawer, resultRegion</td>
+<td>Native form controls, accessible results and UTC ranges</td>
+</tr>
+<tr>
+<td><code>@whykusanagi/corrupted-theme/studio-controls</code></td>
+<td>portraitSelector, voicePlayer, frameControls, slotRows</td>
+<td>Studio inputs for portraits, clips, framing and repeatable rows</td>
+</tr>
+<tr>
+<td><code>@whykusanagi/corrupted-theme/studio-canvas</code></td>
+<td>studioPalette, frameGeometry, drawPortrait, analyzeRegions</td>
+<td>Opt-in still graphics for posters and cards</td>
+</tr>
+<tr>
 <td><code>@whykusanagi/corrupted-theme/png-export</code></td>
-<td>exportElementAsPng</td>
+<td>exportElementAsPng, loadExportImage</td>
 <td>Export a DOM element to a PNG file.</td>
 </tr>
 <tr>
@@ -5700,7 +5828,7 @@ const typing = new TypingAnimation(element, {
 
 typing.start('Neural corruption detected...');</code></pre></div>
 <p><em>NSFW Mode (Explicit Opt-in)</em></p>
-<div class="ref-example"><div class="ref-language">javascript</div><pre tabindex="0"><code>// ⚠️ 18+ Content Warning
+<div class="ref-example"><div class="ref-language">javascript</div><pre tabindex="0"><code>// Adults only (18+)
 const typing = new TypingAnimation(element, {
   nsfw: true  // Explicit opt-in for NSFW phrases
 });</code></pre></div>
@@ -7370,7 +7498,7 @@ spectrum.start();</code></pre></div>
 <td><code>lines</code></td>
 <td><code>string[]</code></td>
 <td></td>
-<td>array of boot log lines. ⚠️ SECURITY: rendered as raw HTML via innerHTML. Pass static/author- controlled content only. If lines could contain user input, escape HTML entities (<code>&amp;</code>, <code>&lt;</code>, <code>&gt;</code>, <code>&quot;</code>) before passing.</td>
+<td>array of boot log lines. Security warning. Rendered as raw HTML via innerHTML. Pass static/author- controlled content only. If lines could contain user input, escape HTML entities (<code>&amp;</code>, <code>&lt;</code>, <code>&gt;</code>, <code>&quot;</code>) before passing.</td>
 </tr>
 <tr>
 <td><code>color</code></td>
@@ -7487,7 +7615,7 @@ spectrum.start();</code></pre></div>
 <td><code>lines</code></td>
 <td><code>string[]</code></td>
 <td></td>
-<td>array of diagnostic log lines. ⚠️ SECURITY: rendered as raw HTML via innerHTML. Pass static/author- controlled content only. If lines could contain user input, escape HTML entities (<code>&amp;</code>, <code>&lt;</code>, <code>&gt;</code>, <code>&quot;</code>) before passing.</td>
+<td>array of diagnostic log lines. Security warning. Rendered as raw HTML via innerHTML. Pass static/author- controlled content only. If lines could contain user input, escape HTML entities (<code>&amp;</code>, <code>&lt;</code>, <code>&gt;</code>, <code>&quot;</code>) before passing.</td>
 </tr>
 <tr>
 <td><code>color</code></td>
@@ -9031,9 +9159,9 @@ widget.start();</code></pre></div>
 </ul>
 <div class="ref-example"><div class="ref-language">js</div><pre tabindex="0"><code>new EventBar(document.getElementById('events'), {
   items: [
-    { label: 'Latest Follow', content: '@user1', icon: '★' },
-    { label: 'Latest Sub',    content: '@user2', icon: '♥' },
-    { label: 'Latest Tip',    content: '$5.00'             },
+    { label: 'Latest Follow', content: '@user1' },
+    { label: 'Latest Sub',    content: '@user2' },
+    { label: 'Latest Tip',    content: '$5.00' },
   ]
 });</code></pre></div>
 <div class="ref-table" tabindex="0"><table>
@@ -9136,6 +9264,343 @@ banner.show();</code></pre></div>
 </tr>
 </tbody>
 </table></div>
+<h3 id="scroll-ticks" tabindex="-1"><code>scroll-ticks</code></h3>
+<p>ScrollTicks — a decorative position rail beside a native vertical scroller.</p>
+<ul>
+<li>npm: <code>import { ScrollTicks } from '@whykusanagi/corrupted-theme/scroll-ticks'</code></li>
+<li>CDN (ES module): <code>https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/lib/scroll-ticks.js</code></li>
+<li>Constructor: <code>new ScrollTicks(panel, { count = 13 } = {})</code></li>
+<li>Methods:
+<ul>
+<li><code>init()</code> → <code>this</code> — Attach the marks and start observing the panel. Idempotent. @returns {this}</li>
+<li><code>refresh()</code> — Recompute overflow and the nearest mark after a manual layout change.</li>
+<li><code>destroy()</code> — Remove the marks, listeners and observers. Call init() to attach again.</li>
+</ul>
+</li>
+</ul>
+<div class="ref-example"><div class="ref-language">js</div><pre tabindex="0"><code>import { ScrollTicks } from '@whykusanagi/corrupted-theme/scroll-ticks';
+const ticks = new ScrollTicks(document.querySelector('.ct-scroll-panel')).init();
+// Before removing the panel:
+ticks.destroy();</code></pre></div>
+<div class="ref-table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Type</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>count</code></td>
+<td><code>number</code></td>
+<td><code>13</code></td>
+<td>Number of marks, from 2 through 100</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="application-controls" tabindex="-1"><code>application-controls</code></h3>
+<p>Native form controls, accessible results and UTC ranges. Each factory mounts in an empty host and returns a handle with destroy().</p>
+<ul>
+<li>npm: <code>import { filePicker } from '@whykusanagi/corrupted-theme/application-controls'</code></li>
+<li>CDN (ES module): <code>https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/lib/application-controls.js</code></li>
+<li>Functions:
+<ul>
+<li><code>filePicker(host, { types = [], maxBytes = Infinity, onFile, onClear, label = 'Choose a file' })</code> — Pick, drop or paste one local file. The application owns processing.
+<ul>
+<li><code>host</code>: <code>HTMLElement</code></li>
+<li><code>options</code>: <code>object</code></li>
+<li><code>options.onFile</code>: <code>Function</code> — Receives the file and a per-attempt AbortSignal.</li>
+<li><code>options.types</code>: <code>string[]</code> — Exact MIME types. Empty accepts any type.</li>
+<li><code>options.maxBytes</code>: <code>number</code> — Maximum accepted size.</li>
+</ul>
+</li>
+<li><code>filterChips(host, { items, facets, collection, cascade = false, initial = {}, onChange })</code> — Filter a collection using OR within facets and AND between facets.
+<ul>
+<li><code>host</code>: <code>HTMLElement</code></li>
+<li><code>options</code>: <code>object</code></li>
+<li><code>options.items</code>: <code>object[]</code> — Records with name and scalar facet fields.</li>
+<li><code>options.facets</code>: <code>string[]</code> — Keys in parent-first order.</li>
+<li><code>options.collection</code>: <code>string</code> — Optional single-choice scope.</li>
+<li><code>options.initial</code>: <code>object</code> — Facet arrays and an optional collection string keyed by field.</li>
+<li><code>options.cascade</code> (default <code>false</code>): <code>boolean</code> — Count choices against the other active groups.</li>
+<li><code>options.onChange</code>: <code>Function</code> — Receives matching items and selected values.</li>
+</ul>
+</li>
+<li><code>detailDrawer(host, { title, inline = false, ticks = false })</code> — Mount a labeled inline inspector or modal drawer. Narrow screens use a sheet.
+<ul>
+<li><code>host</code>: <code>HTMLElement</code></li>
+<li><code>options</code>: <code>object</code></li>
+<li><code>options.title</code>: <code>string</code></li>
+<li><code>options.inline</code> (default <code>false</code>): <code>boolean</code></li>
+<li><code>options.ticks</code> (default <code>false</code>): <code>boolean</code></li>
+</ul>
+</li>
+<li><code>resultRegion(host, { retry, label = 'Results' } = {})</code> — Present loading, empty, no-results, error and ready states in a stable region.
+<ul>
+<li><code>host</code>: <code>HTMLElement</code></li>
+<li><code>options</code>: <code>object</code></li>
+<li><code>options.retry</code>: <code>Function</code></li>
+</ul>
+</li>
+<li><code>choiceField(host, { items, label, onChange })</code> — Search fixed choices with native keyboard selection and stable record IDs.
+<ul>
+<li><code>host</code>: <code>HTMLElement</code></li>
+<li><code>options</code>: <code>object</code></li>
+<li><code>options.items</code>: <code>object[]</code> — Unique id, name and optional disabled.</li>
+<li><code>options.label</code>: <code>string</code></li>
+<li><code>options.onChange</code>: <code>Function</code></li>
+</ul>
+</li>
+<li><code>utcInterval(start, end)</code> — Convert inclusive UTC days to a half-open interval.</li>
+<li><code>dateRange(host, { start, end, presets = [], onChange })</code> — Share UTC bounds across charts, tables and heatmaps.
+<ul>
+<li><code>host</code>: <code>HTMLElement</code></li>
+<li><code>options</code>: <code>object</code></li>
+<li><code>options.start</code>: <code>string</code></li>
+<li><code>options.end</code>: <code>string</code></li>
+<li><code>options.presets</code>: <code>object[]</code> — Named start/end pairs.</li>
+<li><code>options.onChange</code>: <code>Function</code></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<div class="ref-table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Type</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>types</code></td>
+<td><code>string[]</code></td>
+<td></td>
+<td>Exact MIME types. Empty accepts any type.</td>
+</tr>
+<tr>
+<td><code>maxBytes</code></td>
+<td><code>number</code></td>
+<td></td>
+<td>Maximum accepted size.</td>
+</tr>
+<tr>
+<td><code>collection</code></td>
+<td><code>string</code></td>
+<td></td>
+<td>Optional single-choice scope.</td>
+</tr>
+<tr>
+<td><code>initial</code></td>
+<td><code>object</code></td>
+<td></td>
+<td>Facet arrays and an optional collection string keyed by field.</td>
+</tr>
+<tr>
+<td><code>cascade</code></td>
+<td><code>boolean</code></td>
+<td><code>false</code></td>
+<td>Count choices against the other active groups.</td>
+</tr>
+<tr>
+<td><code>onChange</code></td>
+<td><code>Function</code></td>
+<td></td>
+<td>Receives matching items and selected values.</td>
+</tr>
+<tr>
+<td><code>inline</code></td>
+<td><code>boolean</code></td>
+<td><code>false</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>ticks</code></td>
+<td><code>boolean</code></td>
+<td><code>false</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>retry</code></td>
+<td><code>Function</code></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>presets</code></td>
+<td><code>object[]</code></td>
+<td></td>
+<td>Named start/end pairs.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="studio-controls" tabindex="-1"><code>studio-controls</code></h3>
+<p>Studio inputs for portraits, clips, framing and repeatable rows. The host owns persistence, originals and upload policy.</p>
+<ul>
+<li>npm: <code>import { portraitSelector } from '@whykusanagi/corrupted-theme/studio-controls'</code></li>
+<li>CDN (ES module): <code>https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/lib/studio-controls.js</code></li>
+<li>Functions:
+<ul>
+<li><code>portraitSelector(host, { items, pageSize = 12, loadOriginal, onChange })</code> — Page through a large index without assigning URLs to off-page records.
+<ul>
+<li><code>host</code>: <code>HTMLElement</code></li>
+<li><code>options</code>: <code>object</code></li>
+<li><code>options.items</code>: <code>object[]</code> — id, name, preview and optional disabled.</li>
+<li><code>options.pageSize</code> (default <code>12</code>): <code>number</code> — At most 48 records per page.</li>
+<li><code>options.loadOriginal</code>: <code>Function</code> — Receives record and AbortSignal on demand.</li>
+<li><code>options.onChange</code>: <code>Function</code> — Receives the record and loaded original.</li>
+</ul>
+</li>
+<li><code>voicePlayer(host, { clips, onPlayback })</code> — Play a host-supplied list of transcript clips. No automatic playback.
+<ul>
+<li><code>host</code>: <code>HTMLElement</code></li>
+<li><code>options</code>: <code>object</code></li>
+<li><code>options.clips</code>: <code>object[]</code> — id, name, src and transcript.</li>
+<li><code>options.onPlayback</code>: <code>Function</code> — Receives event type and clip.</li>
+</ul>
+</li>
+<li><code>frameControls(host, { colors, customColor, onChange })</code> — Frame a source with relative offsets and named colors. Comparison is transient.
+<ul>
+<li><code>host</code>: <code>HTMLElement</code></li>
+<li><code>options</code>: <code>object</code></li>
+<li><code>options.colors</code>: <code>string[]</code> — Preset names.</li>
+<li><code>options.customColor</code>: <code>string</code> — Initial hex value for the optional accent picker.</li>
+<li><code>options.onChange</code>: <code>Function</code></li>
+</ul>
+</li>
+<li><code>slotRows(host, { rows, groups, onChange })</code> — Edit grouped slots. Move buttons and pointer drops share the same move operation.
+<ul>
+<li><code>host</code>: <code>HTMLElement</code></li>
+<li><code>options</code>: <code>object</code></li>
+<li><code>options.rows</code>: <code>object[]</code> — Records with id, label, value, group, optional icon and notes.</li>
+<li><code>options.groups</code>: <code>string[]</code></li>
+<li><code>options.onChange</code>: <code>Function</code></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<div class="ref-table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Type</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pageSize</code></td>
+<td><code>number</code></td>
+<td><code>12</code></td>
+<td>At most 48 records per page.</td>
+</tr>
+<tr>
+<td><code>onChange</code></td>
+<td><code>Function</code></td>
+<td></td>
+<td>Receives the record and loaded original.</td>
+</tr>
+<tr>
+<td><code>onPlayback</code></td>
+<td><code>Function</code></td>
+<td></td>
+<td>Receives event type and clip.</td>
+</tr>
+<tr>
+<td><code>customColor</code></td>
+<td><code>string</code></td>
+<td></td>
+<td>Initial hex value for the optional accent picker.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="studio-canvas" tabindex="-1"><code>studio-canvas</code></h3>
+<p>Opt-in still graphics for posters and cards. Geometry and drawing share a pixel coordinate system. Use the same seed, inputs and fonts on export.</p>
+<ul>
+<li>npm: <code>import { studioPalette } from '@whykusanagi/corrupted-theme/studio-canvas'</code></li>
+<li>CDN (ES module): <code>https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/lib/studio-canvas.js</code></li>
+<li>Functions:
+<ul>
+<li><code>studioPalette(name = 'pink', element)</code> — Read the resolved CSS roles or use the default palette off the DOM.</li>
+<li><code>frameGeometry(source, viewport, options = {})</code> — Project a source-pixel trim into an output viewport. Pan moves the image by a fraction of the viewport. Offsets are output pixels.
+<ul>
+<li><code>source</code>: <code>object</code> — width and height of the untrimmed image</li>
+<li><code>viewport</code>: <code>object</code> — x, y, width, height</li>
+<li><code>options</code>: <code>object</code></li>
+<li><code>options.trim</code>: <code>object</code> — Source-pixel crop</li>
+<li><code>options.fit</code> (default <code>'contain'</code>): <code>string</code></li>
+<li><code>options.zoom</code> (default <code>1</code>): <code>number</code></li>
+<li><code>options.flip</code> (default <code>false</code>): <code>boolean</code></li>
+</ul>
+</li>
+<li><code>drawPortrait(ctx, source, frame)</code> — Draw the projected crop and clip it to the viewport.</li>
+<li><code>analyzeRegions(frame, regions, overlays)</code> — Return clipped or obstructed source regions with their visible intersection and overlay IDs.</li>
+<li><code>studioPainter(ctx, { seed = 1, palette = studioPalette()</code> — Create a painter for a finished-size 2D context. The overlay list records content bounds for analyzeRegions. Background marks are decorative.
+<ul>
+<li><code>ctx</code>: <code>CanvasRenderingContext2D</code></li>
+<li><code>options</code>: <code>object</code></li>
+<li><code>options.seed</code> (default <code>1</code>): <code>number</code></li>
+<li><code>options.palette</code>: <code>object</code></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<div class="ref-table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Type</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>trim</code></td>
+<td><code>object</code></td>
+<td></td>
+<td>Source-pixel crop</td>
+</tr>
+<tr>
+<td><code>fit</code></td>
+<td><code>string</code></td>
+<td><code>'contain'</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>zoom</code></td>
+<td><code>number</code></td>
+<td><code>1</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>flip</code></td>
+<td><code>boolean</code></td>
+<td><code>false</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>seed</code></td>
+<td><code>number</code></td>
+<td><code>1</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>palette</code></td>
+<td><code>object</code></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
 <h3 id="png-export" tabindex="-1"><code>png-export</code></h3>
 <p>Export a DOM element to a PNG file.</p>
 <ul>
@@ -9150,17 +9615,27 @@ banner.show();</code></pre></div>
 <li><code>options.filename</code> (default <code>'export.png'</code>): <code>string</code> — Download filename</li>
 <li><code>options.scale</code> (default <code>2</code>): <code>number</code> — Render scale (1 = 1:1, 2 = retina)</li>
 <li><code>options.backgroundColor</code> (default <code>null</code>): <code>string|null</code> — Optional background fill (transparent if null)</li>
-<li><code>options.renderer</code>: <code>Function</code> — Trusted html2canvas implementation for unbundled pages</li>
+<li><code>options.renderer</code>: <code>Function</code> — Trusted (element, { scale, backgroundColor }) callback returning a final-size canvas or a promise for one. Omission uses the deprecated optional html2canvas peer.</li>
+<li><code>options.images</code>: <code>string[]</code> — URLs to load anonymously and pass to a custom renderer in order.</li>
+<li><code>options.waitForImages</code> (default <code>false</code>): <code>boolean</code> — Require the target's image elements to decode successfully.</li>
+<li><code>options.prepareClone</code>: <code>Function</code> — Trusted automatic capture hook for the cloned target only.</li>
+<li><code>options.useCORS</code> (default <code>false</code>): <code>boolean</code> — Use anonymous cross-origin loading during automatic capture.</li>
+</ul>
+</li>
+<li><code>loadExportImage(src, signal)</code> → <code>Promise&lt;HTMLImageElement&gt;</code> — Load a drawable image. Cross-origin servers must permit anonymous reads.
+<ul>
+<li><code>src</code>: <code>string</code> — Host-selected HTTP(S), blob or image data URL.</li>
+<li><code>signal</code>: <code>AbortSignal</code></li>
 </ul>
 </li>
 </ul>
 </li>
 </ul>
 <div class="ref-example"><div class="ref-language">js</div><pre tabindex="0"><code>const { exportElementAsPng } = await import('@whykusanagi/corrupted-theme/png-export');
-await exportElementAsPng(document.getElementById('card'), {
-  filename: 'my-card.png',
-  scale: 2,
-  backgroundColor: '#000000'
+await exportElementAsPng(document.querySelector('canvas#chart'), {
+  filename: 'chart.png',
+  scale: 1,
+  renderer: element =&gt; element
 });</code></pre></div>
 <div class="ref-table" tabindex="0"><table>
 <thead>
@@ -9194,7 +9669,31 @@ await exportElementAsPng(document.getElementById('card'), {
 <td><code>renderer</code></td>
 <td><code>Function</code></td>
 <td></td>
-<td>Trusted html2canvas implementation for unbundled pages</td>
+<td>Trusted (element, { scale, backgroundColor }) callback returning a final-size canvas or a promise for one. Omission uses the deprecated optional html2canvas peer.</td>
+</tr>
+<tr>
+<td><code>images</code></td>
+<td><code>string[]</code></td>
+<td></td>
+<td>URLs to load anonymously and pass to a custom renderer in order.</td>
+</tr>
+<tr>
+<td><code>waitForImages</code></td>
+<td><code>boolean</code></td>
+<td><code>false</code></td>
+<td>Require the target's image elements to decode successfully.</td>
+</tr>
+<tr>
+<td><code>prepareClone</code></td>
+<td><code>Function</code></td>
+<td></td>
+<td>Trusted automatic capture hook for the cloned target only.</td>
+</tr>
+<tr>
+<td><code>useCORS</code></td>
+<td><code>boolean</code></td>
+<td><code>false</code></td>
+<td>Use anonymous cross-origin loading during automatic capture.</td>
 </tr>
 </tbody>
 </table></div>
@@ -9206,7 +9705,8 @@ await exportElementAsPng(document.getElementById('card'), {
 <li>Constructor: <code>new NsfwReveal(target, options = {})</code></li>
 <li>Methods:
 <ul>
-<li><code>reveal()</code> — Remove the blur and overlay on demand (e.g. programmatic reveal).</li>
+<li><code>reveal()</code> — Reveal the target. Calling again has no effect.</li>
+<li><code>hide()</code> — Conceal a reversible preview. One-way reveals remain visible.</li>
 <li><code>destroy()</code> — Restore the element to its pre-NsfwReveal state and remove all references. Safe to call multiple times.</li>
 </ul>
 </li>
@@ -9236,7 +9736,37 @@ nr.destroy();</code></pre></div>
 <td><code>blurPx</code></td>
 <td><code>number</code></td>
 <td><code>20</code></td>
-<td>Blur radius in pixels.</td>
+<td>Blur radius in the default one-way mode</td>
+</tr>
+<tr>
+<td><code>reversible</code></td>
+<td><code>boolean</code></td>
+<td><code>false</code></td>
+<td>Toggle visibility with a persistent button</td>
+</tr>
+<tr>
+<td><code>hideLabel</code></td>
+<td><code>string</code></td>
+<td><code>'Hide preview'</code></td>
+<td>Button label while visible</td>
+</tr>
+<tr>
+<td><code>revealedText</code></td>
+<td><code>string</code></td>
+<td><code>'Preview visible'</code></td>
+<td>Announcement after reveal</td>
+</tr>
+<tr>
+<td><code>hiddenText</code></td>
+<td><code>string</code></td>
+<td><code>'Preview hidden'</code></td>
+<td>Announcement after hiding</td>
+</tr>
+<tr>
+<td><code>onChange</code></td>
+<td><code>Function</code></td>
+<td></td>
+<td>Called with (revealed, target) after a state change. Pause or unload host media on hide.</td>
 </tr>
 </tbody>
 </table></div>
@@ -10272,6 +10802,604 @@ new GlitchStaggerGrid(tileWall, { origin: 'center', wave: 80 })
 </li>
 </ul>
 
+<h2 id="build-your-first-page" tabindex="-1">Build your first page</h2>
+<p>Make a two-section report with a working accordion. You can serve the files from any static host. Only the setup step uses npm.</p>
+<h3 id="put-the-theme-next-to-your-page" tabindex="-1">Put the theme next to your page</h3>
+<p>In a new directory, run the following commands. On Windows you can copy the installed <code>src</code> folder in Explorer and rename the copy to <code>theme</code>.</p>
+<div class="ref-example"><div class="ref-language">sh</div><pre tabindex="0"><code>npm install @whykusanagi/corrupted-theme
+cp -R node_modules/@whykusanagi/corrupted-theme/src ./theme</code></pre></div>
+<p>Check that <code>theme/css/theme.css</code> and <code>theme/lib/components.js</code> exist. Keep the subfolders together so the stylesheet can load its imports.</p>
+<h3 id="save-the-complete-example" tabindex="-1">Save the complete example</h3>
+<p>Create <code>index.html</code> alongside the <code>theme</code> directory.</p>
+<div class="ref-example"><div class="ref-language">html</div><pre tabindex="0"><code>&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+  &lt;title&gt;Night shift report&lt;/title&gt;
+  &lt;link rel=&quot;stylesheet&quot; href=&quot;./theme/css/theme.css&quot;&gt;
+  &lt;script type=&quot;module&quot; src=&quot;./theme/lib/components.js&quot;&gt;&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;main class=&quot;container&quot;&gt;
+    &lt;h1&gt;Night shift report&lt;/h1&gt;
+    &lt;article class=&quot;card&quot;&gt;
+      &lt;h2&gt;All 24 stations checked in&lt;/h2&gt;
+      &lt;div class=&quot;accordion&quot;&gt;
+        &lt;div class=&quot;accordion-item active&quot;&gt;
+          &lt;button type=&quot;button&quot; class=&quot;accordion-header&quot;&gt;Coverage&lt;/button&gt;
+          &lt;div class=&quot;accordion-body&quot;&gt;North 10 · Central 8 · South 6&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;accordion-item&quot;&gt;
+          &lt;button type=&quot;button&quot; class=&quot;accordion-header&quot;&gt;Next check&lt;/button&gt;
+          &lt;div class=&quot;accordion-body&quot;&gt;The next shift starts at 06:00 UTC.&lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/article&gt;
+  &lt;/main&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></div>
+<p>Serve the directory over HTTP. If you have Python 3, run <code>python3 -m http.server 8000 --bind 127.0.0.1</code> and visit <code>http://127.0.0.1:8000/</code>. Stop the server with Ctrl+C.</p>
+<p><strong>Check the result.</strong> Coverage starts open. Tab to Next check and press Enter to reveal the start time. If the page has styling but the buttons do nothing, check the module request in your browser's Network panel. Opening a local file directly can block module loading.</p>
+<h3 id="give-one-card-more-room" tabindex="-1">Give one card more room</h3>
+<p>Place this rule after the theme stylesheet in a <code>&lt;style&gt;</code> element. The variable applies only inside the report card.</p>
+<div class="ref-example"><div class="ref-language">css</div><pre tabindex="0"><code>.container &gt; .card {
+  --panel-padding: clamp(1rem, 4vw, 2.5rem);
+}</code></pre></div>
+<p>Resize the window. The card should gain padding as the page widens. For a site-wide change, put the variable on <code>:root</code> instead.</p>
+<h3 id="use-the-same-markup-in-an-app" tabindex="-1">Use the same markup in an app</h3>
+<p>Keep the <code>&lt;main&gt;</code> block. Replace the stylesheet and script tags with the following entry imports.</p>
+<div class="ref-example"><div class="ref-language">js</div><pre tabindex="0"><code>import '@whykusanagi/corrupted-theme';
+import '@whykusanagi/corrupted-theme/components-js';</code></pre></div>
+<p>If the accordion arrives after page load, import <code>initAccordions</code> from <code>components-js</code> and call it once the markup is in place. See <a href="#interactive-components">interactive components</a> for more controls. For your next page, <a href="#plot-an-hourly-report">plot an hourly report</a> or <a href="layout.html">browse the layout examples</a>.</p>
+
+<h2 id="plot-an-hourly-report" tabindex="-1">Plot an hourly report</h2>
+<p>Show how many stations checked in each hour. The recorder went offline at 02:00. Use a gap in the line so readers can distinguish that outage from an hour when nobody checked in.</p>
+<h3 id="plot-the-observations" tabindex="-1">Plot the observations</h3>
+<p>Place the host in your page. Run the module once the host exists. If your app already imports the theme, keep that import in one place.</p>
+<div class="ref-example"><div class="ref-language">html</div><pre tabindex="0"><code>&lt;main class=&quot;container&quot;&gt;
+  &lt;h1&gt;Night shift report&lt;/h1&gt;
+  &lt;div id=&quot;check-ins&quot;&gt;&lt;/div&gt;
+&lt;/main&gt;</code></pre></div>
+<div class="ref-example"><div class="ref-language">js</div><pre tabindex="0"><code>import '@whykusanagi/corrupted-theme';
+import { TrendChart } from '@whykusanagi/corrupted-theme/trend-chart';
+
+const points = [0, 6, null, 11, 7].map((value, hour) =&gt; ({
+  time: Date.UTC(2026, 0, 1, hour),
+  value
+}));
+
+const chart = new TrendChart(document.querySelector('#check-ins'), {
+  title: 'Hourly check-ins',
+  unit: 'Stations',
+  summary: 'Check-ins peaked at 11 at 03:00 UTC. The 02:00 reading is missing.',
+  points
+}).init();</code></pre></div>
+<p><strong>Check the result.</strong> The first segment rises from zero to six. The second starts at eleven. Open <strong>Exact values</strong> and compare the five timestamps with your input.</p>
+<h3 id="prepare-real-observations" tabindex="-1">Prepare real observations</h3>
+<div class="ref-table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Rule</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>time</code></td>
+<td>UTC epoch milliseconds in strictly increasing order</td>
+<td>An unsorted or duplicate timestamp makes the sequence ambiguous.</td>
+</tr>
+<tr>
+<td><code>value</code></td>
+<td>A finite number or <code>null</code></td>
+<td>Zero is a measurement. A missing reading breaks the line.</td>
+</tr>
+<tr>
+<td><code>summary</code></td>
+<td>A short sentence with the main result and any gaps</td>
+<td>Readers can understand the trend without tracing the line.</td>
+</tr>
+</tbody>
+</table></div>
+<p>If an API omits missing hours entirely, insert a <code>null</code> point for each expected gap. Convert Unix seconds to milliseconds before sorting. Decide how to combine duplicate observations before passing them to the chart.</p>
+<h3 id="update-the-chart-in-place" tabindex="-1">Update the chart in place</h3>
+<p>When the recorder comes back online, send the complete corrected series and a fresh summary to the same instance.</p>
+<div class="ref-example"><div class="ref-language">js</div><pre tabindex="0"><code>const corrected = points.map((point, i) =&gt;
+  i === 2 ? { ...point, value: 4 } : point
+);
+chart.setData(corrected, 'Check-ins rose from 4 at 02:00 to 11 at 03:00 UTC.');</code></pre></div>
+<p>The line now connects across 02:00. Call <code>chart.destroy()</code> before removing the host in a single-page app.</p>
+<h3 id="choose-a-companion-view" tabindex="-1">Choose a companion view</h3>
+<p>Use a <a href="data-table.html">sortable table</a> when readers need individual records. Use a <a href="heatmap.html">heatmap</a> to compare hours across several days. The <a href="#interactive-reports">interactive reports reference</a> covers all three APIs.</p>
+<p>The line chart renders as SVG. For a shareable image, use the same observations to <a href="#export-a-png">draw a separate PNG card</a>.</p>
+
+<h2 id="build-a-filterable-roster" tabindex="-1">Build a filterable roster</h2>
+<p>Start with two characters and no artwork. This lets you check the filters, profiles and stat labels before connecting a larger dataset.</p>
+<h3 id="mount-the-roster" tabindex="-1">Mount the roster</h3>
+<p>Add one empty host. Load the module after the host exists.</p>
+<div class="ref-example"><div class="ref-language">html</div><pre tabindex="0"><code>&lt;main class=&quot;container&quot;&gt;
+  &lt;h1&gt;Night patrol&lt;/h1&gt;
+  &lt;div id=&quot;patrol&quot;&gt;&lt;/div&gt;
+&lt;/main&gt;</code></pre></div>
+<div class="ref-example"><div class="ref-language">js</div><pre tabindex="0"><code>import '@whykusanagi/corrupted-theme';
+import { GameGuide } from '@whykusanagi/corrupted-theme/game-guide';
+
+const patrol = {
+  preset: 'rpg',
+  colors: { Tide: '#00ffff', Ember: '#d94f90' },
+  characters: [
+    {
+      id: 'mira', name: 'Mira', type: 'Scout', tier: 4,
+      elements: ['Tide'], stats: { Power: 32, Armor: 0 },
+      skills: [{
+        name: 'Slipstream', description: 'Boost movement speed.',
+        values: [5, 8, 12], unit: '%'
+      }]
+    },
+    {
+      id: 'sol', name: 'Sol', type: 'Guard', tier: 3,
+      elements: ['Ember'], stats: { Power: 14, Armor: 27 }
+    }
+  ]
+};
+
+const guide = new GameGuide(document.querySelector('#patrol'), patrol).init();</code></pre></div>
+<p><strong>Check the result.</strong> Choose Scout to narrow the list to Mira. Open her profile to inspect Slipstream. Clear the filter before looking for Sol.</p>
+<h3 id="map-your-records" tabindex="-1">Map your records</h3>
+<ul>
+<li>Give each character a stable, unique <code>id</code>. Keep localized names in <code>name</code> so a translation does not change the identifier.</li>
+<li>Use consistent spelling in <code>type</code> and <code>elements</code>. Match each element to a key in <code>colors</code>.</li>
+<li>Keep zeroes in <code>stats</code>. Omitting Armor and recording zero Armor communicate different things.</li>
+<li>Supply skill <code>values</code> in level order. Put the suffix in <code>unit</code> so numeric values stay numeric.</li>
+</ul>
+<h3 id="pick-a-team-size" tabindex="-1">Pick a team size</h3>
+<div class="ref-table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Preset</th>
+<th>Use it for</th>
+<th>Team view</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rpg</code></td>
+<td>Classes and elements</td>
+<td>Three slots</td>
+</tr>
+<tr>
+<td><code>tactics</code></td>
+<td>Roles and factions</td>
+<td>Four slots</td>
+</tr>
+<tr>
+<td><code>collection</code></td>
+<td>Categories and series</td>
+<td>Hidden</td>
+</tr>
+</tbody>
+</table></div>
+<p>Try changing <code>preset</code> and reloading. To replace the guide without a reload, call <code>guide.destroy()</code> before mounting another instance in the same host.</p>
+<h3 id="connect-inventory-and-palettes" tabindex="-1">Connect inventory and palettes</h3>
+<p>The <a href="#game-guides">game guides reference</a> adds equipment and crafting recipes to the same object. The <a href="data-explorer.html">inventory explorer</a> shows how to reuse that data outside the roster.</p>
+<p>For game-specific colors, see <a href="#game-palettes">game palettes</a> and the <a href="nikke-team-builder.html">NIKKE example</a>. Import <code>@whykusanagi/corrupted-theme/nikke-utilities</code> only if you need its extra CSS.</p>
+
+<h2 id="animate-a-title-once" tabindex="-1">Animate a title once</h2>
+<p>Give a report a short opening effect. Keep a stable heading for screen readers and show the final title immediately if JavaScript is unavailable or the reader prefers reduced motion.</p>
+<h3 id="keep-the-title-readable" tabindex="-1">Keep the title readable</h3>
+<p>Use a separate span for the changing letters. Keep the heading label and the visible final text in sync.</p>
+<div class="ref-example"><div class="ref-language">html</div><pre tabindex="0"><code>&lt;h1 aria-label=&quot;Night shift report&quot;&gt;
+  &lt;span id=&quot;title-effect&quot; aria-hidden=&quot;true&quot;&gt;Night shift report&lt;/span&gt;
+&lt;/h1&gt;</code></pre></div>
+<h3 id="respect-reduced-motion" tabindex="-1">Respect reduced motion</h3>
+<p>In 0.4.1, <code>CorruptedText</code> and <code>ScrollDecode</code> show readable text when reduced motion is enabled, including during playback. This explicit wrapper also works on older releases.</p>
+<p>Run this module after the heading exists. The constructor starts the effect. Waiting for the page to finish parsing avoids starting a second instance during automatic initialization.</p>
+<div class="ref-example"><div class="ref-language">js</div><pre tabindex="0"><code>import '@whykusanagi/corrupted-theme';
+import { CorruptedText } from '@whykusanagi/corrupted-theme/corrupted-text';
+
+const title = document.querySelector('#title-effect');
+const original = title.textContent;
+const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let effect;
+
+function restoreTitle() {
+  effect?.destroy();
+  effect = undefined;
+  title.textContent = original;
+  title.classList.remove('corrupted-multilang');
+}
+
+function playTitle() {
+  if (motion.matches) return;
+  effect = new CorruptedText(title, {
+    loop: false,
+    finalText: original
+  });
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', playTitle, { once: true });
+} else {
+  playTitle();
+}
+motion.addEventListener('change', restoreTitle);
+
+function disposeTitle() {
+  document.removeEventListener('DOMContentLoaded', playTitle);
+  motion.removeEventListener('change', restoreTitle);
+  restoreTitle();
+}</code></pre></div>
+<p><strong>Check the result.</strong> Reload with reduced motion enabled. The title should remain readable throughout. Disable the preference and reload to see a single cycle. Turning reduced motion on during playback restores the title immediately.</p>
+<h3 id="clean-up-a-changing-page" tabindex="-1">Clean up a changing page</h3>
+<p>Call <code>disposeTitle()</code> when your route unmounts. Stopping a timer alone can leave a partially scrambled title on screen. Restoring the original text gives the next view a known starting point.</p>
+<p>Avoid adding <code>corrupted-multilang</code> in this example's HTML. That class opts the element into automatic initialization. Use either automatic setup or a constructor for a given element.</p>
+<h3 id="choose-a-longer-effect" tabindex="-1">Choose a longer effect</h3>
+<p>For multilingual variants see <a href="https://github.com/whykusanagi/corrupted-theme/blob/main/docs/CHARACTER_LEVEL_CORRUPTION.md" target="_blank" rel="noopener noreferrer">character corruption</a>. Keep <code>nsfw: false</code> for phrase effects on general-audience pages. For older integrations, <code>nsfw</code> replaces <code>includeLewd</code> on particles and <code>lewdMode</code> on animation blocks. The <a href="https://github.com/whykusanagi/corrupted-theme/blob/main/docs/CORRUPTION_PHRASES.md" target="_blank" rel="noopener noreferrer">phrase catalog</a> includes optional adult material.</p>
+<p>For continuous playback, try the <a href="stream-overlays.html">stream overlays</a>. For offline production, follow the <a href="https://github.com/whykusanagi/corrupted-theme/blob/main/docs/RENDER_TO_VIDEO.md" target="_blank" rel="noopener noreferrer">video rendering guide</a>.</p>
+
+<h2 id="export-a-png" tabindex="-1">Export a PNG</h2>
+<p>Use an existing canvas when you want the exact pixels on screen. For a share card with its own layout, draw a new canvas at the desired output size. Both approaches use the same download helper.</p>
+<h3 id="save-an-existing-canvas" tabindex="-1">Save an existing canvas</h3>
+<p>Add the preview, a button and a place to report the result.</p>
+<div class="ref-example"><div class="ref-language">html</div><pre tabindex="0"><code>&lt;canvas id=&quot;preview&quot; width=&quot;320&quot; height=&quot;96&quot; aria-label=&quot;24 stations online&quot;&gt;&lt;/canvas&gt;
+&lt;button type=&quot;button&quot; class=&quot;btn&quot; id=&quot;save&quot;&gt;Save PNG&lt;/button&gt;
+&lt;p id=&quot;result&quot; role=&quot;status&quot;&gt;&lt;/p&gt;</code></pre></div>
+<p>Run the module after the markup exists. The canvas has its own background because a CSS background on the page would disappear from the downloaded image.</p>
+<div class="ref-example"><div class="ref-language">js</div><pre tabindex="0"><code>import '@whykusanagi/corrupted-theme';
+import { exportElementAsPng } from '@whykusanagi/corrupted-theme/png-export';
+
+const preview = document.querySelector('#preview');
+const button = document.querySelector('#save');
+const result = document.querySelector('#result');
+
+function paint(canvas, scale, backgroundColor) {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Canvas unavailable');
+  ctx.scale(scale, scale);
+  ctx.fillStyle = backgroundColor;
+  ctx.fillRect(0, 0, 320, 96);
+  ctx.fillStyle = '#00ffff';
+  ctx.font = 'bold 24px sans-serif';
+  ctx.fillText('24 stations online', 24, 56);
+}
+
+paint(preview, 1, '#12121a');
+
+button.addEventListener('click', async () =&gt; {
+  button.disabled = true;
+  result.textContent = 'Preparing image…';
+  try {
+    await exportElementAsPng(preview, {
+      filename: 'stations.png',
+      scale: 1,
+      renderer: canvas =&gt; canvas
+    });
+    result.textContent = 'Download requested.';
+  } catch (error) {
+    result.textContent = 'Could not export the image. Try a smaller size.';
+    console.error(error);
+  } finally {
+    button.disabled = false;
+  }
+});</code></pre></div>
+<p>Open <code>stations.png</code>. It should measure 320 × 96 pixels, even if CSS scales the preview. Resolving the promise means the browser received the download request. The browser still controls where the file goes.</p>
+<h3 id="draw-a-sharper-share-card" tabindex="-1">Draw a sharper share card</h3>
+<p>Replace the <code>await exportElementAsPng(...)</code> call above with this one. Keep the preview small and redraw the text at double resolution for the file.</p>
+<div class="ref-example"><div class="ref-language">js</div><pre tabindex="0"><code>await exportElementAsPng(preview, {
+  filename: 'stations-2x.png',
+  scale: 2,
+  backgroundColor: '#12121a',
+  renderer: (source, { scale, backgroundColor }) =&gt; {
+    const canvas = document.createElement('canvas');
+    canvas.width = source.width * scale;
+    canvas.height = source.height * scale;
+    paint(canvas, scale, backgroundColor);
+    return canvas;
+  }
+});</code></pre></div>
+<p>The new file measures 640 × 192 pixels. The callback controls the background and final dimensions. Returning the original canvas with a larger <code>scale</code> would keep its original pixels.</p>
+<p>For a variable-height layout, compare the <a href="components/png-export.html">signal card</a> with its <a href="https://github.com/whykusanagi/corrupted-theme/blob/main/examples/components/png-card.js" target="_blank" rel="noopener noreferrer">drawing function</a>. It measures the heading and badges before painting. That function is specific to the card's markup.</p>
+<h3 id="diagnose-an-export-failure" tabindex="-1">Diagnose an export failure</h3>
+<div class="ref-table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The file has a transparent background</td>
+<td>Paint the background before the text or chart.</td>
+</tr>
+<tr>
+<td>The browser rejects encoding</td>
+<td>Confirm every image drawn onto the canvas is same-origin or loaded with the appropriate CORS permission.</td>
+</tr>
+<tr>
+<td>A large export fails</td>
+<td>Check the scaled dimensions before allocating. A 2× scale uses four times the pixels. Browser limits can be lower than the <a href="#pngexport">helper limits</a>.</td>
+</tr>
+<tr>
+<td>A click starts two downloads</td>
+<td>Bind one handler and disable the button while exporting. Calls run independently.</td>
+</tr>
+<tr>
+<td>The build cannot resolve <code>html2canvas</code></td>
+<td>Check the <a href="#optional-dom-capture">optional peer setup</a>.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Passing a trusted renderer avoids loading a DOM capture library at runtime. If you previously exported arbitrary HTML without a renderer, follow the <a href="https://github.com/whykusanagi/corrupted-theme/blob/main/docs/releases/0.4.1.md" target="_blank" rel="noopener noreferrer">0.4.1 migration steps</a>.</p>
+
+<h2 id="build-a-share-card" tabindex="-1">Build a share card</h2>
+<p>Start with a chart and a fixed-size canvas. The <a href="components/studio.html">working studio</a> adds three formats, a portrait editor and a download button. All three previews use the bundled Celeste portrait and sample stats. If the image fails to load, retry before exporting.</p>
+<h3 id="filter-a-report-by-utc-day" tabindex="-1">Filter a report by UTC day</h3>
+<p>Give each control its own host. Put this markup before the module. A bundler can import the theme stylesheet once in the entry file.</p>
+<div class="ref-example"><div class="ref-language">html</div><pre tabindex="0"><code>&lt;div id=&quot;range&quot;&gt;&lt;/div&gt;
+&lt;div id=&quot;chart&quot;&gt;&lt;/div&gt;
+&lt;canvas id=&quot;card&quot; width=&quot;320&quot; height=&quot;160&quot; data-ct-tone=&quot;cyan&quot;
+  role=&quot;img&quot; aria-label=&quot;Night shift&quot;&gt;&lt;/canvas&gt;</code></pre></div>
+<div class="ref-example"><div class="ref-language">js</div><pre tabindex="0"><code>import '@whykusanagi/corrupted-theme';
+import { dateRange } from '@whykusanagi/corrupted-theme/application-controls';
+import { TrendChart } from '@whykusanagi/corrupted-theme/trend-chart';
+
+const rows = [2, 4, 3].map((value, i) =&gt; ({ time: Date.UTC(2026, 0, i + 1), value }));
+let chart;
+const range = dateRange(document.querySelector('#range'), {
+  start: '2026-01-01', end: '2026-01-03',
+  onChange({ from, until }) {
+    chart?.destroy();
+    chart = undefined;
+    const points = rows.filter(p =&gt; p.time &gt;= from &amp;&amp; p.time &lt; until);
+    if (!points.length) return;
+    chart = new TrendChart(document.querySelector('#chart'), {
+      title: 'Night shift', unit: 'Visits', points,
+      summary: points.reduce((n, p) =&gt; n + p.value, 0) + ' visits'
+    }).init();
+  }
+});
+
+export function destroy() {
+  range.destroy();
+  chart?.destroy();
+}</code></pre></div>
+<p>The callback runs during setup and after valid changes. Both dates are inclusive. The returned bounds are UTC milliseconds with an exclusive upper bound. Use <code>utcInterval(start, end)</code> for the same conversion outside the control. Pass <code>presets: [{ name, start, end }]</code> for shortcuts. The <a href="components/date-range.html">date range example</a> updates a chart, table and heatmap together.</p>
+<h3 id="draw-the-card" tabindex="-1">Draw the card</h3>
+<p>Use the same canvas dimensions for preview and export. Resize its display with CSS. Wait for fonts before measuring text. Recreate the painter for each frame so the same seed produces the same texture.</p>
+<div class="ref-example"><div class="ref-language">js</div><pre tabindex="0"><code>import { studioPalette, studioPainter } from '@whykusanagi/corrupted-theme/studio-canvas';
+import { exportElementAsPng } from '@whykusanagi/corrupted-theme/png-export';
+
+await document.fonts.ready;
+const card = document.querySelector('#card');
+const ctx = card.getContext('2d');
+const palette = studioPalette('cyan', card);
+const paint = studioPainter(ctx, { seed: 704, palette });
+ctx.fillStyle = palette.surface;
+ctx.fillRect(0, 0, card.width, card.height);
+paint.texture({ grid: 32, stars: 18, corners: true });
+paint.headline('title', 'Night shift', { x: 18, y: 20, width: 284, height: 80 },
+  { size: 48, glow: 4, rgb: 1 });
+paint.meter('progress', 0.75, { x: 18, y: 116, width: 284, height: 10 });
+
+export function download() {
+  return exportElementAsPng(card, {
+    filename: 'night-shift.png', scale: 1, renderer: canvas =&gt; canvas
+  });
+}</code></pre></div>
+<p>Call <code>download()</code> from a button, show failures and allow retry. Update the accessible label when the card changes. For a live editor, copy the canvas into a fresh canvas on click to freeze the selected frame.</p>
+<p>Choose <code>pink</code>, <code>purple</code>, <code>magenta</code>, <code>white</code>, <code>night</code> or <code>cyan</code>. Set <code>data-ct-tone</code> on the card and pass the same name to <code>studioPalette(name, card)</code>. The painter reads the resolved <code>--ct-art-text</code>, <code>--ct-art-accent</code>, <code>--ct-art-surface</code>, <code>--ct-art-shadow</code> and <code>--ct-art-glow</code> properties. Omit the element for built-in values. Rarity and site element colors remain independent.</p>
+<p>Use an unscaled 2D context and positive rectangles in output pixels. <code>panel(id, rect)</code> paints a glass surface. <code>badge(id, label, rect)</code> adds fitted text. <code>headline</code> fits a single line, including CJK when the chosen font covers it. <code>meter</code> clamps progress to 0–1. For texture, <code>grid</code> is the spacing in pixels, <code>stars</code> and <code>slices</code> are counts, and <code>corners</code> and <code>scanlines</code> are switches.</p>
+<h3 id="check-the-crop" tabindex="-1">Check the crop</h3>
+<p>With the card and painter above, insert this step after drawing the background and before the headline. Run the final check after all overlays have been drawn. The demo serves <code>examples/assets/celeste-avatar.png</code> from the package root. In your app, copy the bundled file to that public path or adjust the URL to match where you serve it.</p>
+<div class="ref-example"><div class="ref-language">js</div><pre tabindex="0"><code>import { frameGeometry, drawPortrait, analyzeRegions } from '@whykusanagi/corrupted-theme/studio-canvas';
+import { loadExportImage } from '@whykusanagi/corrupted-theme/png-export';
+
+const portrait = await loadExportImage('/examples/assets/celeste-avatar.png');
+const frame = frameGeometry(portrait, { x: 160, y: 0, width: 160, height: 160 },
+  { fit: 'cover', zoom: 1.2, panX: 0.1, flip: true });
+drawPortrait(ctx, portrait, frame);
+
+// After painting the labels, check each source-pixel rectangle.
+const checks = analyzeRegions(frame, [
+  { id: 'face', x: 310, y: 300, width: 290, height: 245 }
+], paint.overlays);
+const warnings = checks.filter(r =&gt; r.clipped || r.collisions.length);</code></pre></div>
+<p><code>trim</code> uses source pixels. <code>fit</code> defaults to <code>contain</code>. Pan uses fractions of the viewport, offsets (<code>offsetX</code> and <code>offsetY</code>) use output pixels. Each result includes <code>id</code>, <code>mapped</code>, <code>visible</code>, <code>clipped</code> and colliding overlay IDs in <code>collisions</code>. The app decides whether to warn or stop export.</p>
+<p>Save a template version, dimensions, seed, chosen fonts, palette, row order and frame settings with each design. Resolve missing fields using that version's defaults. Keep authentication, original files, identifiers, calculations and sharing policy in the app. The example copies only the format and headline.</p>
+<h3 id="assemble-an-editor" tabindex="-1">Assemble an editor</h3>
+<p>Mount each function as <code>name(host, options)</code>. Call <code>destroy()</code> before reusing its host. Follow the example links for complete setup code.</p>
+<div class="ref-table" tabindex="0"><table>
+<thead>
+<tr>
+<th>From <code>/application-controls</code></th>
+<th>Options and result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="components/file-picker.html">filePicker</a></td>
+<td>Set <code>types</code> and <code>maxBytes</code>. Handle <code>onFile(file, signal)</code> and <code>onClear()</code>. Check the signal before applying a late result. Validate content in the app before storing it.</td>
+</tr>
+<tr>
+<td><a href="components/filter-chips.html">filterChips</a></td>
+<td>Pass <code>items</code>, ordered <code>facets</code> and an optional <code>collection</code> key. Use <code>cascade: true</code> to count against the other selections. Restore facet arrays and a collection string with <code>initial</code>. Read <code>results</code> initially and <code>onChange(matches, selections, collection)</code> later.</td>
+</tr>
+<tr>
+<td><a href="components/detail-drawer.html">detailDrawer</a></td>
+<td>Supply <code>title</code>, optional <code>inline</code> and <code>ticks</code>. Append controls to <code>body</code>. Call <code>open(trigger)</code> and <code>close()</code> to return focus.</td>
+</tr>
+<tr>
+<td><a href="components/result-region.html">resultRegion</a></td>
+<td>Append results to <code>body</code>. Call <code>set(state, message)</code> with <code>loading</code>, <code>empty</code>, <code>no-results</code>, <code>error</code> or <code>ready</code>. Supply <code>retry</code> for errors.</td>
+</tr>
+<tr>
+<td><a href="components/choice-field.html">choiceField</a></td>
+<td>Supply <code>label</code> and <code>items</code> with unique string IDs, names and optional <code>disabled</code>. Read <code>value</code> or handle <code>onChange(item)</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<div class="ref-table" tabindex="0"><table>
+<thead>
+<tr>
+<th>From <code>/studio-controls</code></th>
+<th>Options and result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="components/portrait-selector.html">portraitSelector</a></td>
+<td>Use <code>items</code> with <code>id</code>, <code>name</code> and <code>preview</code>. Set <code>pageSize</code> from 1 to 48. Provide <code>loadOriginal(item, signal)</code> and <code>onChange(item, original)</code>. Call <code>clear()</code> to discard the selection.</td>
+</tr>
+<tr>
+<td><a href="components/voice-player.html">voicePlayer</a></td>
+<td>Supply <code>clips</code> with <code>id</code>, <code>name</code>, <code>src</code> and <code>transcript</code>. Handle <code>onPlayback(event, clip)</code>. Playback starts on user action.</td>
+</tr>
+<tr>
+<td><a href="components/frame-controls.html">frameControls</a></td>
+<td>Supply preset names in <code>colors</code>. Pass a hex <code>customColor</code> to enable an optional <code>state.accent</code> override. Use <code>onChange(state)</code> for framing and palette, and <code>reset()</code> to start over. Treat <code>compare</code> as a preview state.</td>
+</tr>
+<tr>
+<td><a href="components/slot-rows.html">slotRows</a></td>
+<td>Pass <code>groups</code> and <code>rows</code> with <code>id</code>, <code>group</code>, <code>label</code>, <code>value</code> and optional <code>icon</code> and <code>notes</code>. Store snapshots from <code>onChange(rows)</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="export-images-reliably" tabindex="-1">Export images reliably</h3>
+<p>Use trusted image URLs. An anonymous cross-origin request needs permission from the image server. A custom renderer can request <code>images: [url]</code> and read decoded images in order from its second argument. Set <code>waitForImages: true</code> to wait for image elements in the target. Limit input dimensions before decoding where possible. Each list accepts up to 128 images. The URL list, target and any captured clone share a budget of 67,108,864 pixels per export. Each explicit decode reserves its full dimensions, including a second decode in a clone. Dimensions are checked again after decoding. Browser memory use can exceed the size of the final PNG.</p>
+<p>For an existing installation with the optional DOM renderer, restrict changes to the clone.</p>
+<div class="ref-example"><div class="ref-language">js</div><pre tabindex="0"><code>await exportElementAsPng(document.querySelector('#preview'), {
+  waitForImages: true, useCORS: true, scale: 1,
+  prepareClone(target) {
+    target.querySelector('[data-editor]')?.remove();
+    target.style.width = '1280px';
+  }
+});</code></pre></div>
+<p>Use a trusted callback. Automatic DOM capture is deprecated. See <a href="#export-a-png">PNG export</a> for renderer contracts, error handling and the optional peer.</p>
+
+<h2 id="install-corrupted-theme-with-npm" tabindex="-1">Install Corrupted Theme with npm</h2>
+<p>Use this setup for an app that imports CSS from JavaScript. For plain HTML, follow the <a href="#build-your-first-page">static page walkthrough</a>. For hosted files, see the <a href="#cdn-consumption-guide">CDN guide</a>.</p>
+<h3 id="load-the-theme-once" tabindex="-1">Load the theme once</h3>
+<div class="ref-example"><div class="ref-language">sh</div><pre tabindex="0"><code>npm install @whykusanagi/corrupted-theme</code></pre></div>
+<p>In the entry module, import the stylesheet before your own overrides.</p>
+<div class="ref-example"><div class="ref-language">js</div><pre tabindex="0"><code>import '@whykusanagi/corrupted-theme';</code></pre></div>
+<p>The package root supplies CSS. A card, badge or link works without a script. Add the controls module for accordions, dropdowns, tabs and modals.</p>
+<div class="ref-example"><div class="ref-language">js</div><pre tabindex="0"><code>import '@whykusanagi/corrupted-theme/components-js';</code></pre></div>
+<p>Try the <a href="https://github.com/whykusanagi/corrupted-theme/blob/main/README.md#make-your-first-card" target="_blank" rel="noopener noreferrer">starter card</a> before adding more modules. In React JSX, use <code>className</code> in place of <code>class</code>.</p>
+<h3 id="choose-imports-by-task" tabindex="-1">Choose imports by task</h3>
+<p>All paths in this table follow <code>@whykusanagi/corrupted-theme</code>. The full stylesheet already includes the component styles listed here except for NIKKE utilities.</p>
+<div class="ref-table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Styles</th>
+<th>JavaScript</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Use standard buttons and cards</td>
+<td><code>/components</code></td>
+<td>None</td>
+</tr>
+<tr>
+<td>Toggle an accordion</td>
+<td><code>/components</code></td>
+<td><code>/components-js</code></td>
+</tr>
+<tr>
+<td>Display notifications</td>
+<td><code>/toast-css</code></td>
+<td><code>/toast</code></td>
+</tr>
+<tr>
+<td>Plot a report</td>
+<td><code>/data-views-css</code></td>
+<td><code>/trend-chart</code>, <code>/heatmap</code> or <code>/data-table</code></td>
+</tr>
+<tr>
+<td>Build a roster</td>
+<td><code>/game-guide-css</code></td>
+<td><code>/game-guide</code></td>
+</tr>
+<tr>
+<td>Add NIKKE-specific classes</td>
+<td><code>/nikke-utilities</code></td>
+<td>None</td>
+</tr>
+</tbody>
+</table></div>
+<p>If you already have a base theme, you can choose individual stylesheets. For example, load these layers in order instead of importing the package root.</p>
+<div class="ref-example"><div class="ref-language">js</div><pre tabindex="0"><code>import '@whykusanagi/corrupted-theme/variables';
+import '@whykusanagi/corrupted-theme/typography';
+import '@whykusanagi/corrupted-theme/glassmorphism';
+import '@whykusanagi/corrupted-theme/components';</code></pre></div>
+<p>Override <a href="https://github.com/whykusanagi/corrupted-theme/blob/main/docs/brand/DESIGN_TOKENS.md" target="_blank" rel="noopener noreferrer">design tokens</a> after these imports. For example, set <code>--panel-padding</code> on a wrapper to adjust spacing in just one report.</p>
+<h3 id="framework-integration" tabindex="-1">Framework integration</h3>
+<div class="ref-table" tabindex="0"><table>
+<thead>
+<tr>
+<th>App</th>
+<th>Where to import CSS</th>
+<th>When to create a chart or guide</th>
+<th>When to call <code>destroy()</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>React</td>
+<td>App entry</td>
+<td>In <code>useEffect</code> with a host ref</td>
+<td>Effect cleanup</td>
+</tr>
+<tr>
+<td>Next.js App Router</td>
+<td>Root layout</td>
+<td>In a client component's effect</td>
+<td>Effect cleanup</td>
+</tr>
+<tr>
+<td>Vue</td>
+<td>Main entry</td>
+<td><code>onMounted</code> with a template ref</td>
+<td><code>onBeforeUnmount</code></td>
+</tr>
+<tr>
+<td>Svelte</td>
+<td>Root layout or entry</td>
+<td><code>onMount</code></td>
+<td>Return a cleanup function from <code>onMount</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>For example, this React component takes the <code>points</code> and <code>summary</code> from the <a href="#plot-an-hourly-report">hourly report</a>. Pass a stable points array so unrelated renders skip the effect.</p>
+<div class="ref-example"><div class="ref-language">jsx</div><pre tabindex="0"><code>import { useEffect, useRef } from 'react';
+import { TrendChart } from '@whykusanagi/corrupted-theme/trend-chart';
+
+export function CheckIns({ points, summary }) {
+  const host = useRef(null);
+  useEffect(() =&gt; {
+    const chart = new TrendChart(host.current, {
+      title: 'Hourly check-ins', unit: 'Stations', points, summary
+    }).init();
+    return () =&gt; chart.destroy();
+  }, [points, summary]);
+  return &lt;div ref={host} /&gt;;
+}</code></pre></div>
+<p>For frequent updates, keep the instance in a ref and call <code>setData(points, summary)</code>. If a module uses browser globals at import time, load it inside the client lifecycle hook.</p>
+<h3 id="optional-dom-capture" tabindex="-1">Optional DOM capture</h3>
+<p>The <a href="#export-a-png">PNG helper</a> accepts a callback that returns a canvas. The helper only imports <code>html2canvas</code> at runtime if the callback is missing or null. Automatic capture is deprecated in 0.4.1. To keep using it, install the optional peer in the consuming app.</p>
+<div class="ref-example"><div class="ref-language">sh</div><pre tabindex="0"><code>npm install html2canvas</code></pre></div>
+<p>Some bundlers try to resolve optional imports during the build. If all calls supply a renderer and your bundler still reports a missing peer, mark <code>html2canvas</code> as external in that build. For example, esbuild accepts <code>--external:html2canvas</code>. An external import still requires a runtime resolver if an automatic capture runs.</p>
+<h3 id="troubleshoot-installation" tabindex="-1">Troubleshoot installation</h3>
+<ul>
+<li><strong>The build cannot find a stylesheet.</strong> Use the published package exports above. The npm package ships source files. The prebuilt distribution files live on the CDN.</li>
+<li><strong>The accordion appears but does nothing.</strong> Check that <code>components-js</code> loaded. For content added after initialization, call <code>initAccordions()</code> from that module after inserting the markup.</li>
+<li><strong>A class looks different after an upgrade.</strong> Check <code>npm ls @whykusanagi/corrupted-theme</code>, your lockfile and any separate CDN links. Keep versions aligned and review the <a href="https://github.com/whykusanagi/corrupted-theme/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">changelog</a>.</li>
+</ul>
+
 <h2 id="cdn-consumption-guide" tabindex="-1">CDN Consumption Guide</h2>
 <p>corrupted-theme is served from a Cloudflare R2 bucket bound to BOTH:</p>
 <ul>
@@ -10279,7 +11407,7 @@ new GlitchStaggerGrid(tileWall, { origin: 'center', wave: 80 })
 <li><code>https://cdn.nikkers.cc/</code></li>
 </ul>
 <p>Files live under the <code>/corrupted-theme/</code> prefix. Both domains serve the
-same content.</p>
+same content. The pinned examples below target the version in this checkout. If you are previewing an unreleased version, use the <a href="#build-your-first-page">local files</a> until its CDN assets are available.</p>
 <h3 id="choosing-a-host" tabindex="-1">Choosing a host</h3>
 <p>A CDN subdomain is a separate origin from your application. Check the
 application’s content policy and the CDN response for your requesting origin,
@@ -10302,7 +11430,7 @@ especially for JavaScript modules and JSON.</p>
 </tr>
 <tr>
 <td>Third-party / external</td>
-<td>Either (cross-origin, see CORS section below)</td>
+<td><a href="#build-your-first-page">Self-host the source files</a> or check CORS access below</td>
 </tr>
 </tbody>
 </table></div>
@@ -10316,8 +11444,7 @@ the CSS export also requires importing <code>./variables</code> first. See
 for no-build sites, use the CDN copy of <code>src/core/http-errors.js</code> and
 <code>src/css/error-pages.css</code> with <code>src/css/variables.css</code>.</p>
 <h3 id="navigation-and-interactive-reports" tabindex="-1">Navigation and interactive reports</h3>
-<p>Load the full theme
-stylesheet and import each controller as an ES module from the same version.
+<p>Load the full theme stylesheet and import each controller as an ES module from the same version.
 Use <code>src/lib/responsive-nav.js</code>, <code>src/lib/data-table.js</code>,
 <code>src/lib/trend-chart.js</code> or <code>src/lib/heatmap.js</code>. When self-hosting, preserve
 the adjacent <code>src/lib/_view.js</code> helper so relative imports resolve.
@@ -10329,9 +11456,9 @@ The script exposes the <a href="#game-guides">guide components</a>
 and <code>DataExplorer</code> through <code>window.CorruptedGuide</code>. Share
 <a href="#game-palettes">a palette</a> across the site with
 <code>window.CorruptedGuide.createGamePalette('nikke')</code> or a custom configuration.</p>
-<div class="ref-example"><div class="ref-language">html</div><pre tabindex="0"><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.0/dist/theme.min.css&quot;&gt;
+<div class="ref-example"><div class="ref-language">html</div><pre tabindex="0"><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.1/dist/theme.min.css&quot;&gt;
 &lt;div id=&quot;guide&quot;&gt;&lt;/div&gt;
-&lt;script defer src=&quot;https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.0/dist/game-guide.global.js&quot;&gt;&lt;/script&gt;
+&lt;script defer src=&quot;https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.1/dist/game-guide.global.js&quot;&gt;&lt;/script&gt;
 &lt;script defer src=&quot;/guide.js&quot;&gt;&lt;/script&gt;</code></pre></div>
 <p>In your site's <code>/guide.js</code>, pass the records and preset.</p>
 <div class="ref-example"><div class="ref-language">js</div><pre tabindex="0"><code>new window.CorruptedGuide.GameGuide(document.querySelector('#guide'), {
@@ -10342,9 +11469,9 @@ and <code>DataExplorer</code> through <code>window.CorruptedGuide</code>. Share
 including the underscore-prefixed helpers.</p>
 <h3 id="pinned-version-mode-recommended-for-production" tabindex="-1">Pinned Version Mode (Recommended for Production)</h3>
 <div class="ref-example"><div class="ref-language">html</div><pre tabindex="0"><code>&lt;link rel=&quot;stylesheet&quot;
-      href=&quot;https://cdn.nikkers.cc/corrupted-theme/@0.4.0/dist/theme.min.css&quot;&gt;
+      href=&quot;https://cdn.nikkers.cc/corrupted-theme/@0.4.1/dist/theme.min.css&quot;&gt;
 &lt;script type=&quot;module&quot;
-        src=&quot;https://cdn.nikkers.cc/corrupted-theme/@0.4.0/src/lib/corrupted-text.js&quot;&gt;&lt;/script&gt;</code></pre></div>
+        src=&quot;https://cdn.nikkers.cc/corrupted-theme/@0.4.1/src/lib/corrupted-text.js&quot;&gt;&lt;/script&gt;</code></pre></div>
 <p><strong>Pro:</strong> Breaking changes never auto-propagate. <strong>Con:</strong> Manual version
 bump in each site.</p>
 <h3 id="floating-latest-mode-recommended-for-first-party-sites-updated-together" tabindex="-1">Floating <code>@latest</code> Mode (Recommended for First-Party Sites Updated Together)</h3>
@@ -10358,9 +11485,9 @@ verify together. The <code>@latest</code> route is cached for 5 minutes — upda
 propagate within that window.</p>
 <h3 id="subresource-integrity-sri" tabindex="-1">Subresource Integrity (SRI)</h3>
 <p>For production hardening, add SRI hashes:</p>
-<div class="ref-example"><div class="ref-language">html</div><pre tabindex="0"><code>&lt;script type=&quot;module&quot;
-        src=&quot;https://cdn.nikkers.cc/corrupted-theme/@0.4.0/dist/corrupted-text.global.js&quot;
-        integrity=&quot;sha384-bXckiUuAkcNxO6ME8+HGze7OfgazJk5p7AoYOUqp0a3ycZZmvxPGCy6vgcx1EA94&quot;
+<div class="ref-example"><div class="ref-language">html</div><pre tabindex="0"><code>&lt;script defer
+        src=&quot;https://cdn.nikkers.cc/corrupted-theme/@0.4.1/dist/corrupted-text.global.js&quot;
+        integrity=&quot;sha384-ZmIUrUDZwYbVZZyR+fpULdesDuttEbnz8/3G/pHzsiEB6nv/CxS5iEvww6n7RICd&quot;
         crossorigin=&quot;anonymous&quot;&gt;&lt;/script&gt;</code></pre></div>
 <p>Use the <a href="https://github.com/whykusanagi/corrupted-theme/blob/main/CHANGELOG.md#subresource-integrity" target="_blank" rel="noopener noreferrer">integrity hashes for your pinned version</a>.</p>
 <h3 id="content-security-policy" tabindex="-1">Content-Security-Policy</h3>
@@ -10406,16 +11533,15 @@ Currently allowed origins:</p>
 <code>raw.githubusercontent.com</code></li>
 <li><code>https://myoshi.co</code>, <code>https://oshi.to</code></li>
 </ul>
-<p>Third-party sites NOT in this allowlist can still embed corrupted-theme
-assets via <code>&lt;script&gt;</code>/<code>&lt;link&gt;</code> (those don't trigger CORS), but
-<code>fetch()</code>/<code>XMLHttpRequest</code> from outside the allowlist will fail. Either
-fetch + rehost on your own origin, or request to be added.</p>
+<p>For other origins, <a href="#build-your-first-page">serve the files alongside your page</a>.
+Cross-origin module scripts, JSON requests and assets with integrity checks require CORS permission.
+A working classic script tag alone does not establish access for these requests.</p>
 <h3 id="json-data-consumption" tabindex="-1">JSON Data Consumption</h3>
 <p>The canonical phrases/charsets/colors are available as JSON:</p>
 <div class="ref-example"><div class="ref-language">javascript</div><pre tabindex="0"><code>fetch('https://cdn.whykusanagi.xyz/corrupted-theme/@latest/data/phrases.json')
   .then(r =&gt; r.json())
   .then(phrases =&gt; { /* use */ });</code></pre></div>
-<p>See <code>docs/CROSS_LANGUAGE_CONTRACT.md</code> for the JSON schema.</p>
+<p>See the <a href="https://github.com/whykusanagi/corrupted-theme/blob/main/docs/CROSS_LANGUAGE_CONTRACT.md" target="_blank" rel="noopener noreferrer">data contract</a> for the JSON schema.</p>
 <h3 id="cache-behavior" tabindex="-1">Cache Behavior</h3>
 <div class="ref-table" tabindex="0"><table>
 <thead>
@@ -10442,15 +11568,11 @@ KV pointer updates propagate within ~5 minutes globally.</p>
 exports, so npm and CDN import paths stay symmetrical):</p>
 <div class="ref-example"><div class="ref-language">html</div><pre tabindex="0"><code>&lt;script type=&quot;module&quot;&gt;
   import { ScrollDecode } from
-    'https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.0/src/lib/scroll-decode.js';
+    'https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.1/src/lib/scroll-decode.js';
   new ScrollDecode(document.querySelector('h1')).start();
 &lt;/script&gt;</code></pre></div>
-<p><code>&lt;script type=&quot;module&quot;&gt;</code> imports are CORS-mode requests, unlike classic
-<code>&lt;script&gt;</code>/<code>&lt;link&gt;</code> tags. Keep module imports same-origin (the same rule as
-JSON fetching above), or install the npm package. Pages opened from
-<code>file://</code> cannot import CDN modules at all; run a local server or use the
-npm package during development.</p>
-<p><strong>Agent surface</strong>, for LLM sessions building against the design system:</p>
+<p>Serve the page over HTTP and check the <a href="#cross-origin-embedding-third-parties">cross-origin requirements</a> before using module imports.</p>
+<p><strong>Machine-readable documentation.</strong> For tools that generate pages, resolve these paths relative to the CDN's <code>/corrupted-theme/</code> prefix. Replace <code>@latest</code> with the version your app uses to get the corresponding API.</p>
 <div class="ref-table" tabindex="0"><table>
 <thead>
 <tr>

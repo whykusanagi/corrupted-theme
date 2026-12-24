@@ -95,7 +95,9 @@ test('the tarball carries package files only — no container, shell or dev stra
   for (const module of ['_view', 'page-header', 'responsive-nav', 'data-table', 'trend-chart', 'heatmap']) {
     assert.ok(files.includes(`src/lib/${module}.js`), 'Missing module ' + module);
   }
-  for (const file of [...navPages(), 'examples/assets/docs.js', 'examples/assets/docs.css', 'examples/assets/docs-panel.css',
+  for (const file of [
+    ...readdirSync(path.join(ROOT, 'docs/guides')).map(file => 'docs/guides/' + file),
+    'docs/releases/0.4.1.md', ...navPages(), 'examples/assets/docs.js', 'examples/assets/docs.css', 'examples/assets/docs-panel.css',
     'src/css/data-views.css', 'src/css/editorial.css',
     'examples/assets/catalog.css', 'examples/assets/home.css', 'examples/assets/home.js', 'examples/assets/guide-data.js', 'examples/assets/guide.js',
     'examples/assets/game-palettes.css', 'examples/assets/game-palettes.js',

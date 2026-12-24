@@ -1,6 +1,6 @@
 {
   "name": "@whykusanagi/corrupted-theme",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "type": "module",
   "description": "A dark, glassmorphic design system with pink/purple accents. Perfect for creating modern, visually striking web applications.",
   "main": "src/css/theme.css",
@@ -64,6 +64,12 @@
     "./clock-widget": "./src/lib/clock-widget.js",
     "./event-bar": "./src/lib/event-bar.js",
     "./logo-banner": "./src/lib/logo-banner.js",
+    "./scroll-ticks": "./src/lib/scroll-ticks.js",
+    "./application-controls": "./src/lib/application-controls.js",
+    "./application-controls-css": "./src/css/application-controls.css",
+    "./scroll-ticks-css": "./src/css/scroll-ticks.css",
+    "./studio-controls": "./src/lib/studio-controls.js",
+    "./studio-canvas": "./src/lib/studio-canvas.js",
     "./png-export": "./src/lib/png-export.js",
     "./nsfw-reveal": "./src/lib/nsfw-reveal.js",
     "./phrase-cycle": "./src/lib/phrase-cycle.js",
@@ -96,6 +102,8 @@
   "files": [
     "src",
     "docs/brand",
+    "docs/guides",
+    "docs/releases",
     "docs/components",
     "docs/standards",
     "docs/platforms/NPM_PACKAGE.md",
@@ -120,7 +128,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/whykusanagi/corrupted-theme.git"
+    "url": "git+https://github.com/whykusanagi/corrupted-theme.git"
   },
   "keywords": [
     "css",

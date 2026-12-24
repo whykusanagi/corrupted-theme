@@ -8,32 +8,6 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" integrity="sha384-blOohCVdhjmtROpu8+CfTnUWham9nkX7P7OZQMst+RUnhtoY/9qemFAkIKOYxDI3" crossorigin="anonymous">
   <link rel="stylesheet" href="../../src/css/theme.css">
   <style>
-    .demo-area {
-      padding: var(--spacing-lg);
-      background: var(--bg-secondary);
-      border-radius: var(--radius-md);
-      margin-block: var(--spacing-md);
-    }
-
-    /* ── Warning banner ────────────────────────────── */
-    .peer-dep-warning {
-      border: 1px solid var(--corrupted-magenta, #ff00ff);
-      border-radius: var(--radius-md);
-      padding: 0.75rem 1rem;
-      margin-bottom: var(--spacing-lg);
-      background: rgba(255,0,255,0.06);
-      font-size: 0.8rem;
-      color: var(--corrupted-magenta, #ff00ff);
-      line-height: 1.6;
-    }
-
-    .peer-dep-warning code {
-      background: rgba(255,0,255,0.1);
-      border-radius: 3px;
-      padding: 0.1em 0.3em;
-      font-family: inherit;
-    }
-
     /* ── Export target card ────────────────────────── */
     #export-target {
       background: linear-gradient(135deg, #0a0a1a, #1a001a);
@@ -54,7 +28,7 @@
 
     #export-target p {
       color: var(--text-secondary);
-      font-size: 0.8rem;
+      font-size: 1rem;
       margin: 0;
     }
 
@@ -113,7 +87,7 @@
             <a href="../responsive-nav.html"><i class="fas fa-bars"></i> Responsive navigation</a>
             <a href="../interactive-components.html"><i class="fas fa-sliders"></i> Interactive controls</a>
             <a href="../controls.html"><i class="fas fa-sliders"></i> Control groups</a>
-            <a href="../api-docs.html"><i class="fas fa-code"></i> API documentation</a>
+            <a href="studio.html"><i class="fas fa-pen-ruler"></i> Still image studio</a>
           </div>
         </li>
         <li class="has-submenu">
@@ -131,7 +105,7 @@
             <a href="../basic/multi-gallery.html"><i class="fas fa-images"></i> Multiple galleries</a>
             <a href="showcase.html"><i class="fas fa-th-large"></i> Widgets</a>
             <a href="../http-errors.html"><i class="fas fa-triangle-exclamation"></i> HTTP Error Pages</a>
-            <a href="utilities.html"><i class="fas fa-wrench"></i> Utilities</a>
+            <a href="png-export.html" class="active" aria-current="page"><i class="fas fa-download"></i> PNG export</a>
           </div>
         </li>
         <li class="has-submenu">
@@ -210,36 +184,21 @@
     <header class="specimen-head">
       <div class="ct-header-kicker">Corrupted theme / Utilities</div>
       <h1>PNG Export</h1>
-      <p>Export DOM elements as PNG via optional html2canvas peer dep.
-      Provided by <code>exportElementAsPng</code> from <code>src/lib/png-export.js</code>.</p>
+      <p>Use a Canvas renderer to draw the card below. The PNG exporter waits for fonts,
+      encodes the image and requests a download in your browser.</p>
     </header>
 
-    <!-- Peer dep warning + export demo -->
     <section class="example-group">
-      <h2><i class="fas fa-exclamation-triangle"></i> Optional Peer Dependency</h2>
-
-      <div class="peer-dep-warning">
-        <strong><i class="fas fa-exclamation-triangle"></i> OPTIONAL PEER DEPENDENCY</strong><br>
-        <code>png-export</code> dynamically imports <code>html2canvas</code> at runtime.
-        If it is not installed the function will throw with a clear error message.<br><br>
-        <strong>Install before using:</strong><br>
-        <code>npm install html2canvas</code><br><br>
-        This demo loads html2canvas from a CDN so no local install is required.
-        In a production bundle, install it as a project dependency (not a devDependency).
-      </div>
-
-      <h3><i class="fas fa-download"></i> Export Demo</h3>
-      <p style="color: var(--text-secondary); font-size: 0.875rem; margin-bottom: var(--spacing-md);">
-        Click "Export as PNG" to capture the card below and download it as a file.
-        Open the browser's Network tab to confirm html2canvas loaded from CDN.
-      </p>
+      <h2>Export a signal card</h2>
+      <p>Choose a transparent or black background for the rounded corners.
+      The default export draws two pixels per CSS pixel. Try 3× for a larger image.</p>
 
       <!-- The element we will export -->
       <div id="export-target">
         <h4>CORRUPTED SIGNAL</h4>
         <p>アイウエオ · Neural core stability: 42%</p>
         <div class="badge-row">
-          <span class="badge" data-package-version>0.4.0</span>
+          <span class="badge" data-package-version>0.4.1</span>
           <span class="badge">@whykusanagi/corrupted-theme</span>
           <span class="badge">png-export</span>
         </div>
@@ -251,56 +210,51 @@
         <button class="btn secondary" id="btn-export-bg">Export with background</button>
       </div>
 
-      <div id="export-status"></div>
+      <div id="export-status" role="status"></div>
     </section>
 
     <!-- Usage snippet -->
     <section class="example-group">
       <details class="usage">
         <summary>Usage</summary>
-        <pre><code><span class="comment">// Install peer dep first:  npm install html2canvas</span>
-import { exportElementAsPng } from '@whykusanagi/corrupted-theme/png-export';
+        <p>Pass a trusted function that returns a canvas at the final resolution.
+        See <a href="./png-card.js">the renderer for this card</a>. For automatic capture of
+        other HTML, install the optional peer with <code>npm install html2canvas</code> and omit
+        <code>renderer</code>.</p>
+        <pre><code>import { exportElementAsPng } from '@whykusanagi/corrupted-theme/png-export';
+import { drawSignalCard } from './png-card.js';
 
-const el = document.getElementById('my-card');
-
-<span class="comment">// Default: scale=2, transparent background, filename="export.png"</span>
-await exportElementAsPng(el);
-
-<span class="comment">// With options</span>
-await exportElementAsPng(el, {
-  filename:        'corrupted-card.png',
-  scale:           3,               <span class="comment">// 3× resolution for retina</span>
-  backgroundColor: '#000000',       <span class="comment">// null = transparent</span>
+await exportElementAsPng(document.getElementById('export-target'), {
+  renderer: drawSignalCard,
+  filename: 'corrupted-card.png',
+  scale: 2,
+  backgroundColor: null
 });</code></pre>
       </details>
     </section>
-
   </main>
 
-  <!--
-    Load html2canvas from CDN so the demo works without a local npm install.
-    SRI hash pinned so a compromised CDN can't substitute a tampered build.
-    In a real project: npm install html2canvas  (then it loads via dynamic import)
-  -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"
-          integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H"
-          crossorigin="anonymous"></script>
   <script type="module">
     import { exportElementAsPng } from '../../src/lib/png-export.js';
+    import { drawSignalCard } from './png-card.js';
 
     const target = document.getElementById('export-target');
     const status = document.getElementById('export-status');
+    const buttons = document.querySelectorAll('.controls button');
 
     async function runExport(opts) {
+      for (const button of buttons) button.disabled = true;
       status.style.color = 'var(--corrupted-cyan, #00ffff)';
       status.textContent = 'Rendering…';
       try {
-        await exportElementAsPng(target, { ...opts, renderer: window.html2canvas });
+        await exportElementAsPng(target, { ...opts, renderer: drawSignalCard });
         status.style.color = 'var(--corrupted-green, #00ff00)';
-        status.textContent = `Exported: ${opts.filename ?? 'export.png'}`;
-      } catch (err) {
+        status.textContent = `Download requested for ${opts.filename}.`;
+      } catch {
         status.style.color = 'var(--corrupted-red, #ff0000)';
-        status.textContent = `Error: ${err.message}`;
+        status.textContent = 'The image could not be exported. Please try again.';
+      } finally {
+        for (const button of buttons) button.disabled = false;
       }
     }
 

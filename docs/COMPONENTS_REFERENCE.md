@@ -2,7 +2,14 @@
 
 ## Getting started
 
-Install the package in an application that can import CSS.
+Choose a walkthrough to see the markup, imports and expected result together.
+
+- [Build a static page with an accordion](guides/first-page.md) or [set up a bundler](platforms/NPM_PACKAGE.md).
+- [Plot an hourly report](guides/reports.md) or [build a filterable roster](guides/game-guide.md).
+- [Build a share card](guides/studio.md) or [add scroll indicators](../examples/components/scroll-ticks.html).
+- [Animate a title once](guides/motion.md) or [export a PNG](guides/png-export.md).
+
+For an app that imports CSS, install the package once.
 
 ```sh
 npm install @whykusanagi/corrupted-theme
@@ -22,7 +29,7 @@ For a secondary button, put both CSS classes on the same element.
 <button type="button" class="btn secondary">Compare builds</button>
 ```
 
-For a static website, follow the [CDN guide](CDN_CONSUMPTION.md#choosing-a-host).
+For hosted assets, follow the [CDN guide](CDN_CONSUMPTION.md#choosing-a-host).
 Match the stylesheet and module versions. The npm and CDN defaults track
 the published release, which may differ from a local preview.
 
@@ -465,7 +472,7 @@ carousel.destroy();
 
 ## Lifecycle Management
 
-All JS-driven components support proper initialization and teardown.
+Keep an instance for each gallery and carousel you mount. Destroy it before removing its host. Use `destroyComponents()` only when the whole page is finished with the shared controls.
 
 ### Init / Destroy Pattern
 
@@ -483,7 +490,7 @@ const carousel = initCarousel('.my-carousel', { autoplay: true });
 gallery.destroy();
 carousel.destroy();
 
-// Or tear down all component managers at once
+// Separately release page-wide controls such as modals and tabs
 destroyComponents();
 ```
 
@@ -2311,7 +2318,7 @@ import { CorruptionCharsets } from '@whykusanagi/corrupted-theme/corruption-char
 CorruptionCharsets.katakana;  // Full-width Katakana glyphs (primary corruption)
 CorruptionCharsets.hiragana;  // Hiragana glyphs (softer corruption)
 CorruptionCharsets.kanji;     // Kanji set (deep/heavy corruption, 0.2.0+)
-CorruptionCharsets.symbols;   // Decorative symbols (★☆♥ etc.)
+CorruptionCharsets.symbols;   // Decorative symbols
 CorruptionCharsets.blocks;    // Block-drawing characters (█▓▒░ etc.)
 
 // Computed convenience sets
@@ -3059,8 +3066,8 @@ import { EventBar } from '@whykusanagi/corrupted-theme/event-bar';
 
 const eb = new EventBar(document.getElementById('events'), {
   items: [
-    { label: 'Latest Follow', content: '@user1', icon: '★' },
-    { label: 'Latest Sub',    content: '@user2', icon: '♥' },
+    { label: 'Latest Follow', content: '@user1' },
+    { label: 'Latest Sub',    content: '@user2' },
   ],
 });
 
@@ -3177,6 +3184,29 @@ nr.destroy();  // restore original state
 
 ---
 
+### Reversible previews
+
+Keep a still or text fallback outside the hidden wrapper. This keeps the preview concealed if the module fails to load. Keep navigation links outside the toggle. In 0.4.1, opt into a persistent button with `reversible: true`.
+
+```html
+<p>Still image available. Play the clip to hear the cue.</p>
+<div id="preview" hidden><button type="button">Play clip</button></div>
+```
+
+```js
+import { NsfwReveal } from '@whykusanagi/corrupted-theme/nsfw-reveal';
+
+const preview = new NsfwReveal(document.querySelector('#preview'), {
+  reversible: true, warning: 'Show clip', hideLabel: 'Hide clip',
+  revealedText: 'Clip available', hiddenText: 'Clip hidden',
+  onChange(visible, target) {
+    if (!visible) target.querySelector('video')?.pause();
+  }
+});
+```
+
+Use `reveal()`, `hide()` and `revealed` to coordinate instances. Use `destroy()` to restore the initial state. The [preview example](../examples/components/reversible-preview.html) loads media only on Play and restores the still on hide.
+
 ### PngExport
 
 **Module:** `@whykusanagi/corrupted-theme/png-export`
@@ -3184,29 +3214,34 @@ nr.destroy();  // restore original state
 **Type:** Pure function (`exportElementAsPng`)
 **Since:** 0.2.0
 
-> **IMPORTANT — OPTIONAL PEER DEPENDENCY**
-> `png-export` dynamically imports `html2canvas` at call time. If `html2canvas` is not installed the function throws with a clear message. Install before using:
-> ```
-> npm install html2canvas
-> ```
-
-Captures a DOM element as a PNG and triggers a file download. Waits for `document.fonts.ready` before rendering so screenshots match what the user sees.
+Use `exportElementAsPng(element, options)` in a browser. The helper waits for fonts, calls your renderer, encodes the resulting canvas as a PNG blob and requests a download.
 
 ```js
 import { exportElementAsPng } from '@whykusanagi/corrupted-theme/png-export';
 
-await exportElementAsPng(document.getElementById('card'), {
-  filename:        'my-card.png',
-  scale:           2,          // 1 = 1:1, 2 = retina (default)
-  backgroundColor: '#000000',  // null = transparent (default)
+await exportElementAsPng(document.querySelector('canvas#chart'), {
+  filename: 'chart.png',
+  scale: 1,
+  renderer: canvas => canvas
 });
 ```
 
-| Option | Type | Default | Description |
-|--------|------|---------|-------------|
-| `filename` | string | `'export.png'` | Download filename |
-| `scale` | number | `2` | Render scale |
-| `backgroundColor` | string \| null | `null` | Background fill; null = transparent |
+| Option | Default | Behavior |
+| --- | --- | --- |
+| `filename` | `'export.png'` | Suggested file name |
+| `scale` | `2` | Positive finite number. Numeric strings are accepted. Use `null` for the element's device pixel ratio. |
+| `backgroundColor` | `null` | Passed to the renderer. The renderer decides how to fill the background. |
+| `renderer` | Automatic capture (deprecated) | Trusted `(element, { scale, backgroundColor })` function returning a final-size canvas or a promise for one |
+
+**Output.** The helper encodes the pixels you return without resizing. Check dimensions before allocating a canvas. Each side must be a positive integer up to 32,767 pixels, with at most 67,108,864 pixels total. The [signal card demo](../examples/components/png-export.html) uses a smaller budget of 8,192 per side and 16,777,216 total.
+
+**Images.** Set `waitForImages` to wait for image elements, or supply `images` for an injected renderer to receive decoded images in its second argument. Use `loadExportImage(url, signal)` to load an individual image anonymously. Automatic DOM capture accepts `useCORS` and a trusted `prepareClone(target)` hook. See [image handling](guides/studio.md#export-images-reliably).
+
+**Timing.** Image preparation, renderer loading, font readiness and encoding each have a 15-second timeout. An asynchronous render has 60 seconds. Timing out rejects the request and discards a late result. It cannot interrupt synchronous drawing or cancel work inside your callback.
+
+**Downloads.** The promise resolves when the browser receives the request. Encoding errors, empty blobs and unexpected MIME types reject it. Calls on the same element run independently. See [PNG export](guides/png-export.md) for click handling and higher-resolution drawing.
+
+**Compatibility.** A null or omitted renderer loads the [optional html2canvas peer](platforms/NPM_PACKAGE.md#optional-dom-capture). Automatic capture checks the scaled element dimensions before loading the peer and again after fonts settle. All renderers have their output dimensions checked before encoding.
 
 ---
 
@@ -3459,11 +3494,71 @@ Multi-layer parallax tiled background with depth opacity, blur, and brightness f
 
 ---
 
+## Application controls and share cards
+
+The [studio guide](guides/studio.md) covers `application-controls`, `studio-controls` and `studio-canvas`. Each control takes a host and options. Call `destroy()` when the host is removed. Import the painter separately for fixed-size images.
+
+### ScrollTicks
+
+The native scroll panel needs an accessible name and a height limit. Wrap it in a frame for the decorative rail.
+
+```html
+<div class="ct-scroll-frame">
+  <section class="ct-scroll-panel" aria-label="Chapter" tabindex="0" style="max-height:18rem">
+    <p>Chapter text goes here.</p>
+  </section>
+</div>
+```
+
+```js
+import { ScrollTicks } from '@whykusanagi/corrupted-theme/scroll-ticks';
+const rail = new ScrollTicks(document.querySelector('.ct-scroll-panel'), { count: 13 }).init();
+```
+
+The [scroll example](../examples/components/scroll-ticks.html) shows the rail only when content overflows. Layout changes normally refresh it automatically. Use `refresh()` after a custom layout change and `destroy()` when unmounting.
+
+### Connect a date range and a canvas
+
+The two examples below assume `#range` and `#chart` containers and a 320 × 160 canvas with `id="card"` and `data-ct-tone="cyan"`. Import the theme stylesheet in the application entry point.
+
+```js
+import { dateRange } from '@whykusanagi/corrupted-theme/application-controls';
+import { TrendChart } from '@whykusanagi/corrupted-theme/trend-chart';
+
+const chart = new TrendChart(document.querySelector('#chart'), {
+  title: 'Traffic', unit: 'Visits', points: [], summary: 'Choose a range'
+}).init();
+const rows = [1, 2, 3].map((value, i) => ({ time: Date.UTC(2026, 0, i + 1), value }));
+const range = dateRange(document.querySelector('#range'), {
+  start: '2026-01-01', end: '2026-01-03',
+  onChange({ from, until }) {
+    const points = rows.filter(p => p.time >= from && p.time < until);
+    chart.setData(points, points.reduce((n, p) => n + p.value, 0) + ' visits');
+  }
+});
+```
+
+`onChange` runs on mount and on valid date changes. Call `range.destroy()` and `chart.destroy()` on teardown. Dates are inclusive UTC days. The upper millisecond bound is exclusive.
+
+```js
+import { studioPainter, studioPalette } from '@whykusanagi/corrupted-theme/studio-canvas';
+
+await document.fonts.ready;
+const card = document.querySelector('#card');
+const ctx = card.getContext('2d');
+const palette = studioPalette('cyan', card);
+ctx.fillStyle = palette.surface;
+ctx.fillRect(0, 0, card.width, card.height);
+const painter = studioPainter(ctx, { palette, seed: 1 });
+painter.headline('title', 'Traffic', { x: 16, y: 16, width: 288, height: 80 }, { size: 48 });
+painter.meter('progress', 0.75, { x: 16, y: 120, width: 288, height: 8 });
+```
+
 <!-- MANIFEST:START -->
 ## JavaScript API
 
 Full manifest: `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/dist/manifest.json` · LLM surface: `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/dist/llms.txt`
-Version 0.4.0 · 60 JavaScript exports
+Version 0.4.1 · 64 JavaScript exports
 
 Container expectations: overlay-suite and block components position themselves
 absolutely inside their container, so give the container `position: relative`
@@ -3523,7 +3618,11 @@ from the local tree instead — e.g.
 | `@whykusanagi/corrupted-theme/clock-widget` | ClockWidget | ClockWidget — cycling multi-timezone clock display. |
 | `@whykusanagi/corrupted-theme/event-bar` | EventBar | EventBar — horizontal status row with label + content + optional icon. |
 | `@whykusanagi/corrupted-theme/logo-banner` | LogoBanner | LogoBanner — positioned logo with optional subtitle and reveal animation. |
-| `@whykusanagi/corrupted-theme/png-export` | exportElementAsPng | Export a DOM element to a PNG file. |
+| `@whykusanagi/corrupted-theme/scroll-ticks` | ScrollTicks | ScrollTicks — a decorative position rail beside a native vertical scroller. |
+| `@whykusanagi/corrupted-theme/application-controls` | filePicker, filterChips, detailDrawer, resultRegion | Native form controls, accessible results and UTC ranges |
+| `@whykusanagi/corrupted-theme/studio-controls` | portraitSelector, voicePlayer, frameControls, slotRows | Studio inputs for portraits, clips, framing and repeatable rows |
+| `@whykusanagi/corrupted-theme/studio-canvas` | studioPalette, frameGeometry, drawPortrait, analyzeRegions | Opt-in still graphics for posters and cards |
+| `@whykusanagi/corrupted-theme/png-export` | exportElementAsPng, loadExportImage | Export a DOM element to a PNG file. |
 | `@whykusanagi/corrupted-theme/nsfw-reveal` | NsfwReveal | NsfwReveal — blur-until-clicked overlay. |
 | `@whykusanagi/corrupted-theme/phrase-cycle` | PhraseCycle | PhraseCycle — discrete phrase-state cycling primitive. |
 | `@whykusanagi/corrupted-theme/chromatic-pulse` | ChromaticPulse | ChromaticPulse — RGB-split chromatic-aberration pulse on any element. |
@@ -3646,7 +3745,7 @@ typing.start('Neural corruption detected...');
 _NSFW Mode (Explicit Opt-in)_
 
 ```javascript
-// ⚠️ 18+ Content Warning
+// Adults only (18+)
 const typing = new TypingAnimation(element, {
   nsfw: true  // Explicit opt-in for NSFW phrases
 });
@@ -4388,7 +4487,7 @@ Animation Building Blocks ========================= Ten modular animation compon
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `duration` | `number` | `3000` |  |
-| `lines` | `string[]` |  | array of boot log lines. ⚠️ SECURITY: rendered as raw HTML via innerHTML. Pass static/author- controlled content only. If lines could contain user input, escape HTML entities (`&`, `<`, `>`, `"`) before passing. |
+| `lines` | `string[]` |  | array of boot log lines. Security warning. Rendered as raw HTML via innerHTML. Pass static/author- controlled content only. If lines could contain user input, escape HTML entities (`&`, `<`, `>`, `"`) before passing. |
 | `color` | `string` | `'#ffffff'` |  |
 | `fontSize` | `string` | `'16px'` |  |
 
@@ -4416,7 +4515,7 @@ Animation Building Blocks ========================= Ten modular animation compon
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `duration` | `number` | `3000` |  |
-| `lines` | `string[]` |  | array of diagnostic log lines. ⚠️ SECURITY: rendered as raw HTML via innerHTML. Pass static/author- controlled content only. If lines could contain user input, escape HTML entities (`&`, `<`, `>`, `"`) before passing. |
+| `lines` | `string[]` |  | array of diagnostic log lines. Security warning. Rendered as raw HTML via innerHTML. Pass static/author- controlled content only. If lines could contain user input, escape HTML entities (`&`, `<`, `>`, `"`) before passing. |
 | `color` | `string` | `'#00ff00'` |  |
 | `position` | `string` | `'left'` | 'left'\|'right'\|'center' |
 | `fontSize` | `string` | `'16px'` |  |
@@ -4991,9 +5090,9 @@ EventBar — horizontal status row with label + content + optional icon.
 ```js
 new EventBar(document.getElementById('events'), {
   items: [
-    { label: 'Latest Follow', content: '@user1', icon: '★' },
-    { label: 'Latest Sub',    content: '@user2', icon: '♥' },
-    { label: 'Latest Tip',    content: '$5.00'             },
+    { label: 'Latest Follow', content: '@user1' },
+    { label: 'Latest Sub',    content: '@user2' },
+    { label: 'Latest Tip',    content: '$5.00' },
   ]
 });
 ```
@@ -5038,6 +5137,161 @@ banner.show();
 | `position` | `'top-left'\|'top-right'\|'top-center'\|'center'\|'bottom-left'\|'bottom-right'` | `'top-right'` |  |
 | `zIndex` | `number` | `250` |  |
 
+### `scroll-ticks`
+
+ScrollTicks — a decorative position rail beside a native vertical scroller.
+
+- npm: `import { ScrollTicks } from '@whykusanagi/corrupted-theme/scroll-ticks'`
+- CDN (ES module): `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/lib/scroll-ticks.js`
+- Constructor: `new ScrollTicks(panel, { count = 13 } = {})`
+- Methods:
+  - `init()` → `this` — Attach the marks and start observing the panel. Idempotent. @returns {this}
+  - `refresh()` — Recompute overflow and the nearest mark after a manual layout change.
+  - `destroy()` — Remove the marks, listeners and observers. Call init() to attach again.
+
+```js
+import { ScrollTicks } from '@whykusanagi/corrupted-theme/scroll-ticks';
+const ticks = new ScrollTicks(document.querySelector('.ct-scroll-panel')).init();
+// Before removing the panel:
+ticks.destroy();
+```
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `count` | `number` | `13` | Number of marks, from 2 through 100 |
+
+### `application-controls`
+
+Native form controls, accessible results and UTC ranges. Each factory mounts in an empty host and returns a handle with destroy().
+
+- npm: `import { filePicker } from '@whykusanagi/corrupted-theme/application-controls'`
+- CDN (ES module): `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/lib/application-controls.js`
+- Functions:
+  - `filePicker(host, { types = [], maxBytes = Infinity, onFile, onClear, label = 'Choose a file' })` — Pick, drop or paste one local file. The application owns processing.
+    - `host`: `HTMLElement`
+    - `options`: `object`
+    - `options.onFile`: `Function` — Receives the file and a per-attempt AbortSignal.
+    - `options.types`: `string[]` — Exact MIME types. Empty accepts any type.
+    - `options.maxBytes`: `number` — Maximum accepted size.
+  - `filterChips(host, { items, facets, collection, cascade = false, initial = {}, onChange })` — Filter a collection using OR within facets and AND between facets.
+    - `host`: `HTMLElement`
+    - `options`: `object`
+    - `options.items`: `object[]` — Records with name and scalar facet fields.
+    - `options.facets`: `string[]` — Keys in parent-first order.
+    - `options.collection`: `string` — Optional single-choice scope.
+    - `options.initial`: `object` — Facet arrays and an optional collection string keyed by field.
+    - `options.cascade` (default `false`): `boolean` — Count choices against the other active groups.
+    - `options.onChange`: `Function` — Receives matching items and selected values.
+  - `detailDrawer(host, { title, inline = false, ticks = false })` — Mount a labeled inline inspector or modal drawer. Narrow screens use a sheet.
+    - `host`: `HTMLElement`
+    - `options`: `object`
+    - `options.title`: `string`
+    - `options.inline` (default `false`): `boolean`
+    - `options.ticks` (default `false`): `boolean`
+  - `resultRegion(host, { retry, label = 'Results' } = {})` — Present loading, empty, no-results, error and ready states in a stable region.
+    - `host`: `HTMLElement`
+    - `options`: `object`
+    - `options.retry`: `Function`
+  - `choiceField(host, { items, label, onChange })` — Search fixed choices with native keyboard selection and stable record IDs.
+    - `host`: `HTMLElement`
+    - `options`: `object`
+    - `options.items`: `object[]` — Unique id, name and optional disabled.
+    - `options.label`: `string`
+    - `options.onChange`: `Function`
+  - `utcInterval(start, end)` — Convert inclusive UTC days to a half-open interval.
+  - `dateRange(host, { start, end, presets = [], onChange })` — Share UTC bounds across charts, tables and heatmaps.
+    - `host`: `HTMLElement`
+    - `options`: `object`
+    - `options.start`: `string`
+    - `options.end`: `string`
+    - `options.presets`: `object[]` — Named start/end pairs.
+    - `options.onChange`: `Function`
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `types` | `string[]` |  | Exact MIME types. Empty accepts any type. |
+| `maxBytes` | `number` |  | Maximum accepted size. |
+| `collection` | `string` |  | Optional single-choice scope. |
+| `initial` | `object` |  | Facet arrays and an optional collection string keyed by field. |
+| `cascade` | `boolean` | `false` | Count choices against the other active groups. |
+| `onChange` | `Function` |  | Receives matching items and selected values. |
+| `inline` | `boolean` | `false` |  |
+| `ticks` | `boolean` | `false` |  |
+| `retry` | `Function` |  |  |
+| `presets` | `object[]` |  | Named start/end pairs. |
+
+### `studio-controls`
+
+Studio inputs for portraits, clips, framing and repeatable rows. The host owns persistence, originals and upload policy.
+
+- npm: `import { portraitSelector } from '@whykusanagi/corrupted-theme/studio-controls'`
+- CDN (ES module): `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/lib/studio-controls.js`
+- Functions:
+  - `portraitSelector(host, { items, pageSize = 12, loadOriginal, onChange })` — Page through a large index without assigning URLs to off-page records.
+    - `host`: `HTMLElement`
+    - `options`: `object`
+    - `options.items`: `object[]` — id, name, preview and optional disabled.
+    - `options.pageSize` (default `12`): `number` — At most 48 records per page.
+    - `options.loadOriginal`: `Function` — Receives record and AbortSignal on demand.
+    - `options.onChange`: `Function` — Receives the record and loaded original.
+  - `voicePlayer(host, { clips, onPlayback })` — Play a host-supplied list of transcript clips. No automatic playback.
+    - `host`: `HTMLElement`
+    - `options`: `object`
+    - `options.clips`: `object[]` — id, name, src and transcript.
+    - `options.onPlayback`: `Function` — Receives event type and clip.
+  - `frameControls(host, { colors, customColor, onChange })` — Frame a source with relative offsets and named colors. Comparison is transient.
+    - `host`: `HTMLElement`
+    - `options`: `object`
+    - `options.colors`: `string[]` — Preset names.
+    - `options.customColor`: `string` — Initial hex value for the optional accent picker.
+    - `options.onChange`: `Function`
+  - `slotRows(host, { rows, groups, onChange })` — Edit grouped slots. Move buttons and pointer drops share the same move operation.
+    - `host`: `HTMLElement`
+    - `options`: `object`
+    - `options.rows`: `object[]` — Records with id, label, value, group, optional icon and notes.
+    - `options.groups`: `string[]`
+    - `options.onChange`: `Function`
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `pageSize` | `number` | `12` | At most 48 records per page. |
+| `onChange` | `Function` |  | Receives the record and loaded original. |
+| `onPlayback` | `Function` |  | Receives event type and clip. |
+| `customColor` | `string` |  | Initial hex value for the optional accent picker. |
+
+### `studio-canvas`
+
+Opt-in still graphics for posters and cards. Geometry and drawing share a pixel coordinate system. Use the same seed, inputs and fonts on export.
+
+- npm: `import { studioPalette } from '@whykusanagi/corrupted-theme/studio-canvas'`
+- CDN (ES module): `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/lib/studio-canvas.js`
+- Functions:
+  - `studioPalette(name = 'pink', element)` — Read the resolved CSS roles or use the default palette off the DOM.
+  - `frameGeometry(source, viewport, options = {})` — Project a source-pixel trim into an output viewport. Pan moves the image by a fraction of the viewport. Offsets are output pixels.
+    - `source`: `object` — width and height of the untrimmed image
+    - `viewport`: `object` — x, y, width, height
+    - `options`: `object`
+    - `options.trim`: `object` — Source-pixel crop
+    - `options.fit` (default `'contain'`): `string`
+    - `options.zoom` (default `1`): `number`
+    - `options.flip` (default `false`): `boolean`
+  - `drawPortrait(ctx, source, frame)` — Draw the projected crop and clip it to the viewport.
+  - `analyzeRegions(frame, regions, overlays)` — Return clipped or obstructed source regions with their visible intersection and overlay IDs.
+  - `studioPainter(ctx, { seed = 1, palette = studioPalette()` — Create a painter for a finished-size 2D context. The overlay list records content bounds for analyzeRegions. Background marks are decorative.
+    - `ctx`: `CanvasRenderingContext2D`
+    - `options`: `object`
+    - `options.seed` (default `1`): `number`
+    - `options.palette`: `object`
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `trim` | `object` |  | Source-pixel crop |
+| `fit` | `string` | `'contain'` |  |
+| `zoom` | `number` | `1` |  |
+| `flip` | `boolean` | `false` |  |
+| `seed` | `number` | `1` |  |
+| `palette` | `object` |  |  |
+
 ### `png-export`
 
 Export a DOM element to a PNG file.
@@ -5051,14 +5305,21 @@ Export a DOM element to a PNG file.
     - `options.filename` (default `'export.png'`): `string` — Download filename
     - `options.scale` (default `2`): `number` — Render scale (1 = 1:1, 2 = retina)
     - `options.backgroundColor` (default `null`): `string|null` — Optional background fill (transparent if null)
-    - `options.renderer`: `Function` — Trusted html2canvas implementation for unbundled pages
+    - `options.renderer`: `Function` — Trusted (element, { scale, backgroundColor }) callback returning a final-size canvas or a promise for one. Omission uses the deprecated optional html2canvas peer.
+    - `options.images`: `string[]` — URLs to load anonymously and pass to a custom renderer in order.
+    - `options.waitForImages` (default `false`): `boolean` — Require the target's image elements to decode successfully.
+    - `options.prepareClone`: `Function` — Trusted automatic capture hook for the cloned target only.
+    - `options.useCORS` (default `false`): `boolean` — Use anonymous cross-origin loading during automatic capture.
+  - `loadExportImage(src, signal)` → `Promise<HTMLImageElement>` — Load a drawable image. Cross-origin servers must permit anonymous reads.
+    - `src`: `string` — Host-selected HTTP(S), blob or image data URL.
+    - `signal`: `AbortSignal`
 
 ```js
 const { exportElementAsPng } = await import('@whykusanagi/corrupted-theme/png-export');
-await exportElementAsPng(document.getElementById('card'), {
-  filename: 'my-card.png',
-  scale: 2,
-  backgroundColor: '#000000'
+await exportElementAsPng(document.querySelector('canvas#chart'), {
+  filename: 'chart.png',
+  scale: 1,
+  renderer: element => element
 });
 ```
 
@@ -5067,7 +5328,11 @@ await exportElementAsPng(document.getElementById('card'), {
 | `filename` | `string` | `'export.png'` | Download filename |
 | `scale` | `number` | `2` | Render scale (1 = 1:1, 2 = retina) |
 | `backgroundColor` | `string\|null` | `null` | Optional background fill (transparent if null) |
-| `renderer` | `Function` |  | Trusted html2canvas implementation for unbundled pages |
+| `renderer` | `Function` |  | Trusted (element, { scale, backgroundColor }) callback returning a final-size canvas or a promise for one. Omission uses the deprecated optional html2canvas peer. |
+| `images` | `string[]` |  | URLs to load anonymously and pass to a custom renderer in order. |
+| `waitForImages` | `boolean` | `false` | Require the target's image elements to decode successfully. |
+| `prepareClone` | `Function` |  | Trusted automatic capture hook for the cloned target only. |
+| `useCORS` | `boolean` | `false` | Use anonymous cross-origin loading during automatic capture. |
 
 ### `nsfw-reveal`
 
@@ -5077,7 +5342,8 @@ NsfwReveal — blur-until-clicked overlay.
 - CDN (ES module): `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/lib/nsfw-reveal.js`
 - Constructor: `new NsfwReveal(target, options = {})`
 - Methods:
-  - `reveal()` — Remove the blur and overlay on demand (e.g. programmatic reveal).
+  - `reveal()` — Reveal the target. Calling again has no effect.
+  - `hide()` — Conceal a reversible preview. One-way reveals remain visible.
   - `destroy()` — Restore the element to its pre-NsfwReveal state and remove all references. Safe to call multiple times.
 
 ```js
@@ -5091,7 +5357,12 @@ nr.destroy();
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `warning` | `string` | `'NSFW — click to reveal'` |  |
-| `blurPx` | `number` | `20` | Blur radius in pixels. |
+| `blurPx` | `number` | `20` | Blur radius in the default one-way mode |
+| `reversible` | `boolean` | `false` | Toggle visibility with a persistent button |
+| `hideLabel` | `string` | `'Hide preview'` | Button label while visible |
+| `revealedText` | `string` | `'Preview visible'` | Announcement after reveal |
+| `hiddenText` | `string` | `'Preview hidden'` | Announcement after hiding |
+| `onChange` | `Function` |  | Called with (revealed, target) after a state change. Pause or unload host media on hide. |
 
 ### `phrase-cycle`
 

@@ -169,6 +169,33 @@ async function results({ page, demo, status, button }) {
   await button('Retry').press('Enter');
   assert.equal(await status.textContent(), 'Results ready');
   assert.match(await demo.innerText(), /24 stations/);
+  await focused(demo.locator('.ct-result'));
+  assert.equal(await demo.locator('.ct-result').getAttribute('tabindex'), '-1');
+
+  const transitions = await page.evaluate(async () => {
+    const { resultRegion } = await import('/src/lib/application-controls.js');
+    const outer = document.body.appendChild(document.createElement('div'));
+    const shadow = outer.attachShadow({ mode: 'open' });
+    const host = shadow.appendChild(document.createElement('div'));
+    const region = resultRegion(host);
+    const input = region.body.appendChild(document.createElement('input'));
+    const panel = host.querySelector('.ct-result');
+    region.set('ready');
+    input.focus();
+    region.set('ready', 'Updated');
+    const retained = shadow.activeElement === input;
+    region.set('loading');
+    const recovered = shadow.activeElement === panel;
+    const outside = document.querySelector('#states button');
+    outside.focus();
+    region.set('ready');
+    region.set('error');
+    const untouched = document.activeElement === outside;
+    region.destroy();
+    outer.remove();
+    return { retained, recovered, untouched };
+  });
+  assert.deepEqual(transitions, { retained: true, recovered: true, untouched: true });
 }
 
 async function choice({ page, demo, status }) {

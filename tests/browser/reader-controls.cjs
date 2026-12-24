@@ -122,6 +122,55 @@ async function reader(page, touch) {
   await active(12);
 }
 
+async function previewRecovery(page) {
+  await page.route('**/celeste-avatar.png', route => route.abort(), { times: 1 });
+  await page.goto(origin + '/examples/components/reversible-preview.html');
+  const card = page.locator('[data-preview="zoom"]');
+  const toggle = card.locator('.ct-preview-toggle');
+  const play = card.getByRole('button', { name: 'Play' });
+  const feedback = card.locator('#zoom [role=status]');
+  const still = card.locator('.still img[src*="mark.svg"]');
+  await toggle.press('Enter');
+  await play.press('Enter');
+  await feedback.filter({ hasText: /retry/i }).waitFor();
+  assert.equal(await still.isVisible(), true);
+  assert.equal(await play.isEnabled(), true);
+  await play.press('Enter');
+  await card.locator('.still img[src*="celeste-avatar"]').waitFor();
+  assert.equal(await feedback.textContent(), '');
+
+  // Hold a decoded image across hide and re-open. Checking revealed alone
+  // would let the previous request replace the still in the new session.
+  await page.evaluate(() => {
+    const decode = HTMLImageElement.prototype.decode;
+    window.pendingDecodes = [];
+    HTMLImageElement.prototype.decode = async function () {
+      await decode.call(this);
+      await new Promise((resolve, reject) => window.pendingDecodes.push({ resolve, reject }));
+    };
+  });
+  await play.press('Enter');
+  await page.waitForFunction(() => window.pendingDecodes.length === 1);
+  assert.equal(await still.isVisible(), true);
+  await toggle.press('Enter');
+  await toggle.press('Enter');
+  await page.evaluate(() => window.pendingDecodes[0].resolve());
+  assert.equal(await still.isVisible(), true);
+  assert.equal(await feedback.textContent(), '');
+
+  // A late failure must not replace a more recent successful Play.
+  await play.press('Enter');
+  await page.waitForFunction(() => window.pendingDecodes.length === 2);
+  await play.press('Enter');
+  await page.waitForFunction(() => window.pendingDecodes.length === 3);
+  await page.evaluate(() => window.pendingDecodes[2].resolve());
+  const portrait = card.locator('.still img[src*="celeste-avatar"]');
+  await portrait.waitFor();
+  await page.evaluate(() => window.pendingDecodes[1].reject(new Error('Late failure')));
+  assert.equal(await portrait.isVisible(), true);
+  assert.equal(await feedback.textContent(), '');
+}
+
 async function previews(page, touch) {
   const requests = [];
   page.on('request', req => { if (req.url().includes('celeste-avatar.png')) requests.push(req.url()); });
@@ -132,7 +181,7 @@ async function previews(page, touch) {
   await toggle.focus();
   await page.keyboard.press('Enter');
   assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
-  assert.equal(await first.locator('[role=status]').innerText(), 'Zoom ready to play');
+  assert.equal(await first.locator(':scope > [role=status]').innerText(), 'Zoom ready to play');
   assert.deepEqual(requests, []);
   await page.keyboard.press('Space');
   assert.ok(await toggle.evaluate(el => document.activeElement === el && el.textContent === 'Reveal Zoom'));
@@ -276,6 +325,12 @@ for (const name of engines) {
         });
       }
     }
+    await t.test('preview failure, retry and late decode', async t => {
+      const { page, errors } = await open(browser, 390);
+      t.after(() => page.close());
+      await previewRecovery(page);
+      assert.deepEqual(errors, []);
+    });
     await t.test('script-free preview', async t => {
       const { page } = await open(browser, 390, { javaScriptEnabled: false });
       t.after(() => page.close());

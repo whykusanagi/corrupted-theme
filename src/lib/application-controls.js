@@ -233,8 +233,16 @@ export function resultRegion(host, { retry, label = 'Results' } = {}) {
       live.textContent = message ?? names[state];
       loader.hidden = state !== 'loading';
       panel.setAttribute('aria-busy', String(!loader.hidden));
-      body.hidden = state !== 'ready';
-      again.hidden = !retry || state !== 'error';
+      const hideBody = state !== 'ready';
+      const hideRetry = !retry || state !== 'error';
+      const active = root.getRootNode().activeElement;
+      if ((!body.hidden && hideBody && body.contains(active)) ||
+          (!again.hidden && hideRetry && active === again)) {
+        panel.tabIndex = -1;
+        panel.focus({ preventScroll: true });
+      }
+      body.hidden = hideBody;
+      again.hidden = hideRetry;
     }
     set('empty');
     return { set, body };

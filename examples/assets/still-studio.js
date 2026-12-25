@@ -188,14 +188,30 @@ async function start() {
   if (retry.getAttribute('aria-disabled') === 'true') return;
   retry.setAttribute('aria-disabled', 'true');
   notice.textContent = 'Loading Celeste…';
+  const controller = new AbortController();
+  const artworkFailure = new Error('Artwork unavailable'), fontFailure = new Error('Fonts unavailable');
+  let image, portraitReady = false, timeout;
   try {
-    [celeste] = await Promise.all([loadExportImage(portraitURL), document.fonts.ready]);
-  } catch {
-    notice.textContent = 'Celeste could not load. Check your connection and try again.';
+    const deadline = new Promise((_, reject) => {
+      timeout = setTimeout(() => reject(portraitReady ? fontFailure : artworkFailure), 15_000);
+    });
+    const portrait = loadExportImage(portraitURL, controller.signal)
+      .then(value => { image = value; portraitReady = true; }, () => { throw artworkFailure; });
+    const fonts = document.fonts.ready.catch(() => { throw fontFailure; });
+    await Promise.race([Promise.all([portrait, fonts]), deadline]);
+  } catch (error) {
+    controller.abort();
+    notice.textContent = error === fontFailure ?
+      'Fonts could not become ready. Check your connection and try again.' :
+      error === artworkFailure ? 'Celeste could not load. Check your connection and try again.' :
+        'The editor could not start. Please try again.';
     retry.removeAttribute('aria-disabled');
     retry.hidden = false;
     return;
+  } finally {
+    clearTimeout(timeout);
   }
+  celeste = image;
   setup(true);
   for (const input of [format, get('edit'), get('share'), get('reset')]) input.disabled = false;
   if (document.activeElement === retry) format.focus();

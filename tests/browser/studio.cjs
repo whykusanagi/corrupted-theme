@@ -9,7 +9,7 @@ const base = 'https://theme.test';
 const engines = process.argv.length > 2 ? process.argv.slice(2) : ['chromium', 'firefox', 'webkit'];
 const formats = { stream: [1280, 720], recap: [1080, 1350], guide: [1200, 1500] };
 
-async function setup(browser, width) {
+async function setup(browser, width, stallFonts = false) {
   const page = await browser.newPage({ viewport: { width, height: 870 }, hasTouch: width === 390 });
   page.setDefaultTimeout(8000);
   const errors = [];
@@ -32,7 +32,30 @@ async function setup(browser, width) {
     }
     return route.fulfill({ path: local });
   });
+  if (stallFonts) {
+    await page.clock.install();
+    await page.addInitScript(() => {
+      const pending = new Promise(resolve => { window.releaseFonts = resolve; });
+      Object.defineProperty(document.fonts, 'ready', { configurable: true, value: pending });
+      const decode = HTMLImageElement.prototype.decode;
+      HTMLImageElement.prototype.decode = async function () {
+        await decode.call(this);
+        if (this.src.endsWith('/celeste-avatar.png')) window.portraitDecoded = true;
+      };
+    });
+  }
   await page.goto(base + '/examples/components/studio.html');
+  if (stallFonts) {
+    await page.waitForFunction(() => window.portraitDecoded);
+    await page.clock.fastForward(15001);
+    await page.waitForSelector('#retry:visible');
+    assert.match(await page.textContent('#notice'), /font/i);
+    for (const id of ['format', 'edit', 'share', 'reset', 'export']) {
+      assert.equal(await page.isDisabled('#' + id), true);
+    }
+    await page.evaluate(() => { delete document.fonts.ready; });
+    await page.locator('#retry').press('Enter');
+  }
   if (width === 390) {
     await page.waitForSelector('#retry:visible');
     assert.equal(await page.isDisabled('#export'), true);
@@ -41,7 +64,7 @@ async function setup(browser, width) {
   }
   await page.waitForFunction(() => !document.querySelector('#export').disabled);
   assert.equal(await page.isVisible('#retry'), false);
-  if (width === 390) assert.equal(await page.evaluate(() => document.activeElement.id), 'format');
+  if (width === 390 || stallFonts) assert.equal(await page.evaluate(() => document.activeElement.id), 'format');
   return { page, errors };
 }
 
@@ -181,6 +204,16 @@ async function interaction(page) {
 for (const engine of engines) test(engine + ' still studio', async t => {
   const browser = await playwright[engine].launch();
   t.after(() => browser.close());
+  await t.test('font timeout, keyboard retry and expired startup', async t => {
+    const { page, errors } = await setup(browser, 1440, true);
+    t.after(() => page.close());
+    await page.click('#edit');
+    await page.fill('#headline', 'After retry');
+    await page.evaluate(() => window.releaseFonts());
+    assert.equal(await page.inputValue('#headline'), 'After retry');
+    assert.equal(await page.isEnabled('#export'), true);
+    assert.deepEqual(errors, []);
+  });
   for (const width of [1440, 390]) {
     const { page, errors } = await setup(browser, width);
     for (const [name, dimensions] of Object.entries(formats)) {

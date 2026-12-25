@@ -211,6 +211,10 @@ for (const card of document.querySelectorAll('[data-preview]')) {
   const stage = card.querySelector('.still');
   const still = stage.firstElementChild;
   const name = card.querySelector('h2').textContent;
+  const status = document.createElement('p');
+  status.setAttribute('role', 'status');
+  target.append(status);
+  let generation = 0;
   const preview = new NsfwReveal(target, {
     reversible: true,
     warning: 'Reveal ' + name,
@@ -218,6 +222,8 @@ for (const card of document.querySelectorAll('[data-preview]')) {
     revealedText: name + ' ready to play',
     hiddenText: name + ' hidden',
     onChange(visible) {
+      ++generation;
+      status.textContent = '';
       if (!visible) stage.replaceChildren(still);
       else if (exclusive.checked) {
         for (const other of previews) if (other !== preview) other.hide();
@@ -225,18 +231,30 @@ for (const card of document.querySelectorAll('[data-preview]')) {
     }
   });
   previews.push(preview);
-  target.querySelector('button').addEventListener('click', () =&gt; {
+  target.querySelector('button').addEventListener('click', async () =&gt; {
+    if (!preview.revealed) return;
+    const requestGeneration = ++generation;
+    const isCurrent = () =&gt; requestGeneration === generation &amp;&amp; preview.revealed;
+    status.textContent = '';
+    stage.replaceChildren(still);
     const image = new Image();
     image.alt = 'Portrait of Celeste';
-    image.onload = () =&gt; {
-      if (stage.contains(image) &amp;&amp; !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        image.animate(card.dataset.preview === 'zoom'
-          ? [{ transform: 'scale(.8)' }, { transform: 'scale(1)' }]
-          : [{ opacity: 0 }, { opacity: 1 }], 500);
-      }
-    };
-    image.src = '../assets/celeste-avatar.png';
+    try {
+      image.src = '../assets/celeste-avatar.png';
+      await image.decode();
+    } catch {
+      if (!isCurrent()) return;
+      stage.replaceChildren(still);
+      status.textContent = name + ' preview could not be loaded. Press Play to retry.';
+      return;
+    }
+    if (!isCurrent()) return;
     stage.replaceChildren(image);
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      image.animate(card.dataset.preview === 'zoom'
+        ? [{ transform: 'scale(.8)' }, { transform: 'scale(1)' }]
+        : [{ opacity: 0 }, { opacity: 1 }], 500);
+    }
   });
 }
 exclusive.addEventListener('change', () =&gt; {
@@ -261,6 +279,10 @@ exclusive.addEventListener('change', () =&gt; {
       const stage = card.querySelector('.still');
       const still = stage.firstElementChild;
       const name = card.querySelector('h2').textContent;
+      const status = document.createElement('p');
+      status.setAttribute('role', 'status');
+      target.append(status);
+      let generation = 0;
       const preview = new NsfwReveal(target, {
         reversible: true,
         warning: 'Reveal ' + name,
@@ -268,6 +290,8 @@ exclusive.addEventListener('change', () =&gt; {
         revealedText: name + ' ready to play',
         hiddenText: name + ' hidden',
         onChange(visible) {
+          ++generation;
+          status.textContent = '';
           if (!visible) stage.replaceChildren(still);
           else if (exclusive.checked) {
             for (const other of previews) if (other !== preview) other.hide();
@@ -275,18 +299,30 @@ exclusive.addEventListener('change', () =&gt; {
         }
       });
       previews.push(preview);
-      target.querySelector('button').addEventListener('click', () => {
+      target.querySelector('button').addEventListener('click', async () => {
+        if (!preview.revealed) return;
+        const requestGeneration = ++generation;
+        const isCurrent = () => requestGeneration === generation && preview.revealed;
+        status.textContent = '';
+        stage.replaceChildren(still);
         const image = new Image();
         image.alt = 'Portrait of Celeste';
-        image.onload = () => {
-          if (stage.contains(image) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            image.animate(card.dataset.preview === 'zoom'
-              ? [{ transform: 'scale(.8)' }, { transform: 'scale(1)' }]
-              : [{ opacity: 0 }, { opacity: 1 }], 500);
-          }
-        };
-        image.src = '../assets/celeste-avatar.png';
+        try {
+          image.src = '../assets/celeste-avatar.png';
+          await image.decode();
+        } catch {
+          if (!isCurrent()) return;
+          stage.replaceChildren(still);
+          status.textContent = name + ' preview could not be loaded. Press Play to retry.';
+          return;
+        }
+        if (!isCurrent()) return;
         stage.replaceChildren(image);
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          image.animate(card.dataset.preview === 'zoom'
+            ? [{ transform: 'scale(.8)' }, { transform: 'scale(1)' }]
+            : [{ opacity: 0 }, { opacity: 1 }], 500);
+        }
       });
     }
     exclusive.addEventListener('change', () => {

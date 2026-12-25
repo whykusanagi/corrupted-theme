@@ -16,6 +16,7 @@
 // version-history table rows — are release history and must never be rewritten.
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
+import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -23,15 +24,25 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const VERSION = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
 
+// The example site can preview unreleased code. Copyable CDN URLs must
+// stay on the most recent published version with verified hashes.
+const releases = readFileSync(path.join(ROOT, 'CHANGELOG.md'), 'utf8').split(/^## \[/m).slice(1);
+const published = releases.find(section => /^\d+\.\d+\.\d+\] - \d{4}-\d\d-\d\d/.test(section));
+const CDN_VERSION = published.split(']')[0];
+
+function integrityTable(section) {
+  return new Map([...section.matchAll(/\x60(dist\/[^\x60]+)\x60 \| \x60(sha384-[A-Za-z0-9+/]{64})\x60/g)]
+    .map(([, file, hash]) => [file, hash]));
+}
+
 /**
- * Patterns that claim to be the shipped version. Each capture must equal
- * package.json's version.
+ * Compare source claims with package.json and CDN pins with the published release.
  */
 const CLAIMS = [
   ['page footer', /Corrupted Theme<\/strong>\s*v(\d+\.\d+\.\d+)/g],
   ['page footer', /Corrupted Theme v(\d+\.\d+\.\d+)/g],
   ['hero badge', />v(\d+\.\d+\.\d+)\s*(?:—|-|&mdash;)/g],
-  ['CDN pin', /corrupted-theme\/@(\d+\.\d+\.\d+)\//g],
+  ['CDN pin', /corrupted-theme\/@(\d+\.\d+\.\d+)\//g, CDN_VERSION],
   ['npm install pin', /@whykusanagi\/corrupted-theme@[\^~]?(\d+\.\d+\.\d+)/g],
   ['package metadata', /\*\*Package\*\*:\s*`@whykusanagi\/corrupted-theme`\s+(\d+\.\d+\.\d+)/g],
   ['export badge', /data-package-version>(\d+\.\d+\.\d+)</g],
@@ -78,19 +89,48 @@ function docsAndPages() {
   return out.filter((f) => !HISTORY(f) && !ILLUSTRATIVE.has(f));
 }
 
-test('every current-version claim matches package.json', () => {
+test('source and CDN version claims match their releases', () => {
   const stale = [];
   for (const rel of docsAndPages()) {
     const src = readFileSync(path.join(ROOT, rel), 'utf8');
-    for (const [kind, rx] of CLAIMS) {
+    for (const [kind, rx, expected = VERSION] of CLAIMS) {
       for (const m of src.matchAll(rx)) {
-        if (m[1] !== VERSION) stale.push(`${rel}: ${kind} says ${m[1]}, package.json says ${VERSION}`);
+        if (m[1] !== expected) stale.push(`${rel}: ${kind} says ${m[1]}, expected ${expected}`);
       }
     }
   }
-  assert.deepEqual([...new Set(stale)], [],
-    'these advertise a version the package no longer is — a stale CDN or install '
-    + 'pin hands the reader the previous release');
+  assert.deepEqual([...new Set(stale)], [], 'stale source or published version');
+});
+
+test('copyable CDN tags pin the published bytes and allow anonymous CORS', () => {
+  const hashes = integrityTable(published);
+  for (const file of ['index.html', 'examples/index.html', 'docs/CDN_CONSUMPTION.md']) {
+    const html = readFileSync(path.join(ROOT, file), 'utf8').replaceAll('&lt;', '<').replaceAll('&gt;', '>');
+    assert.ok(html.includes('CDN · ' + CDN_VERSION) || html.includes('published **' + CDN_VERSION + '**'), file);
+    const tags = html.match(/<(?:link|script)\b[^>]*https:\/\/cdn\.[^>]*>/g) ?? [];
+    const assets = new Set();
+    for (const tag of tags) {
+      const url = new URL(tag.match(/(?:src|href)="([^"]+)"/)[1]);
+      const prefix = '/corrupted-theme/@' + CDN_VERSION + '/';
+      assert.ok(url.pathname.startsWith(prefix), tag);
+      const asset = url.pathname.slice(prefix.length);
+      assert.ok(hashes.has(asset), asset);
+      assert.ok(tag.includes('integrity="' + hashes.get(asset) + '"'), tag);
+      assert.match(tag, /crossorigin="anonymous"/);
+      assets.add(asset);
+    }
+    assert.ok(assets.has('dist/theme.min.css') && assets.has('dist/corrupted-text.global.js'), file);
+    if (file.endsWith('.md')) assert.ok(assets.has('dist/game-guide.global.js'));
+  }
+});
+
+test('the current release integrity table matches the built styles and scripts', () => {
+  const hashes = integrityTable(releases.find(section => section.startsWith(VERSION + ']')));
+  for (const name of readdirSync(path.join(ROOT, 'dist')).filter(name => /\.(css|js)$/.test(name))) {
+    const file = 'dist/' + name;
+    const hash = createHash('sha384').update(readFileSync(path.join(ROOT, file))).digest('base64');
+    assert.equal(hashes.get(file), 'sha384-' + hash, file);
+  }
 });
 
 test('the committed lockfile carries the same version as package.json', () => {

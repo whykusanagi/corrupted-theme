@@ -388,12 +388,11 @@
 <a href="#optional-dom-capture" class="ref-h3" data-guide="platforms/NPM_PACKAGE.md">Optional DOM capture</a>
 <a href="#troubleshoot-installation" class="ref-h3" data-guide="platforms/NPM_PACKAGE.md">Troubleshoot installation</a>
 <a href="#cdn-consumption-guide" class="ref-h2" data-guide="CDN_CONSUMPTION.md">CDN Consumption Guide</a>
+<a href="#pinned-version-with-integrity-checks" class="ref-h3" data-guide="CDN_CONSUMPTION.md">Pinned version with integrity checks</a>
 <a href="#choosing-a-host" class="ref-h3" data-guide="CDN_CONSUMPTION.md">Choosing a host</a>
 <a href="#http-error-pages-035" class="ref-h3" data-guide="CDN_CONSUMPTION.md">HTTP Error Pages (0.3.5)</a>
 <a href="#navigation-and-interactive-reports" class="ref-h3" data-guide="CDN_CONSUMPTION.md">Navigation and interactive reports</a>
 <a href="#game-guides-on-static-sites" class="ref-h3" data-guide="CDN_CONSUMPTION.md">Game guides on static sites</a>
-<a href="#pinned-version-mode-recommended-for-production" class="ref-h3" data-guide="CDN_CONSUMPTION.md">Pinned Version Mode (Recommended for Production)</a>
-<a href="#floating-latest-mode-recommended-for-first-party-sites-updated-together" class="ref-h3" data-guide="CDN_CONSUMPTION.md">Floating @latest Mode (Recommended for First-Party Sites Updated Together)</a>
 <a href="#subresource-integrity-sri" class="ref-h3" data-guide="CDN_CONSUMPTION.md">Subresource Integrity (SRI)</a>
 <a href="#content-security-policy" class="ref-h3" data-guide="CDN_CONSUMPTION.md">Content-Security-Policy</a>
 <a href="#cross-origin-embedding-third-parties" class="ref-h3" data-guide="CDN_CONSUMPTION.md">Cross-Origin Embedding (Third Parties)</a>
@@ -11401,13 +11400,24 @@ export function CheckIns({ points, summary }) {
 </ul>
 
 <h2 id="cdn-consumption-guide" tabindex="-1">CDN Consumption Guide</h2>
-<p>corrupted-theme is served from a Cloudflare R2 bucket bound to BOTH:</p>
+<p>Corrupted Theme is available from two CDN hosts.</p>
 <ul>
 <li><code>https://cdn.whykusanagi.xyz/</code></li>
 <li><code>https://cdn.nikkers.cc/</code></li>
 </ul>
-<p>Files live under the <code>/corrupted-theme/</code> prefix. Both domains serve the
-same content. The pinned examples below target the version in this checkout. If you are previewing an unreleased version, use the <a href="#build-your-first-page">local files</a> until its CDN assets are available.</p>
+<p>Both hosts serve the same files under <code>/corrupted-theme/</code>. The tags below use
+the published <strong>0.4.0</strong> release. The example site also previews changes from
+<code>main</code>. Use <a href="#build-your-first-page">local files</a> to try unreleased features.</p>
+<h3 id="pinned-version-with-integrity-checks" tabindex="-1">Pinned version with integrity checks</h3>
+<p>Place the stylesheet in the page head. Include the optional script only if
+you use the <code>.corrupted-multilang</code> text effect. Choose the host that accepts
+your page's <a href="#cross-origin-embedding-third-parties">origin</a>.</p>
+<div class="ref-example"><div class="ref-language">html</div><pre tabindex="0"><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.0/dist/theme.min.css&quot;
+  integrity=&quot;sha384-QGXe3A+InCX/x1cMDJ6w0KqqQ/iDVk9ZQUG1TqoNCAwoqtErX3s7bqXYnlzzI3IO&quot;
+  crossorigin=&quot;anonymous&quot;&gt;
+&lt;script defer src=&quot;https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.0/dist/corrupted-text.global.js&quot;
+  integrity=&quot;sha384-bXckiUuAkcNxO6ME8+HGze7OfgazJk5p7AoYOUqp0a3ycZZmvxPGCy6vgcx1EA94&quot;
+  crossorigin=&quot;anonymous&quot;&gt;&lt;/script&gt;</code></pre></div>
 <h3 id="choosing-a-host" tabindex="-1">Choosing a host</h3>
 <p>A CDN subdomain is a separate origin from your application. Check the
 application’s content policy and the CDN response for your requesting origin,
@@ -11421,11 +11431,11 @@ especially for JavaScript modules and JSON.</p>
 </thead>
 <tbody>
 <tr>
-<td><code>nikkers.cc</code> (any subdomain)</td>
+<td><code>nikkers.cc</code></td>
 <td><code>https://cdn.nikkers.cc/...</code></td>
 </tr>
 <tr>
-<td><code>whykusanagi.xyz</code> (any subdomain)</td>
+<td><code>whykusanagi.xyz</code></td>
 <td><code>https://cdn.whykusanagi.xyz/...</code></td>
 </tr>
 <tr>
@@ -11450,15 +11460,18 @@ Use <code>src/lib/responsive-nav.js</code>, <code>src/lib/data-table.js</code>,
 the adjacent <code>src/lib/_view.js</code> helper so relative imports resolve.
 See <a href="#interactive-reports">Interactive reports</a>.</p>
 <h3 id="game-guides-on-static-sites" tabindex="-1">Game guides on static sites</h3>
-<p>Pin the theme and guide script together. Add
-<a href="#subresource-integrity-sri">release integrity hashes</a> for production.
+<p>Pin the theme and guide script together. If you already load the theme, skip the first tag.
 The script exposes the <a href="#game-guides">guide components</a>
 and <code>DataExplorer</code> through <code>window.CorruptedGuide</code>. Share
 <a href="#game-palettes">a palette</a> across the site with
 <code>window.CorruptedGuide.createGamePalette('nikke')</code> or a custom configuration.</p>
-<div class="ref-example"><div class="ref-language">html</div><pre tabindex="0"><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.1/dist/theme.min.css&quot;&gt;
+<div class="ref-example"><div class="ref-language">html</div><pre tabindex="0"><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.0/dist/theme.min.css&quot;
+  integrity=&quot;sha384-QGXe3A+InCX/x1cMDJ6w0KqqQ/iDVk9ZQUG1TqoNCAwoqtErX3s7bqXYnlzzI3IO&quot;
+  crossorigin=&quot;anonymous&quot;&gt;
 &lt;div id=&quot;guide&quot;&gt;&lt;/div&gt;
-&lt;script defer src=&quot;https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.1/dist/game-guide.global.js&quot;&gt;&lt;/script&gt;
+&lt;script defer src=&quot;https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.0/dist/game-guide.global.js&quot;
+  integrity=&quot;sha384-sv4HvcWuMbgjY/xfxtvTxk4nZXSydwusCObEd36xYYsgRUJrxHgF//E06PCEC7eu&quot;
+  crossorigin=&quot;anonymous&quot;&gt;&lt;/script&gt;
 &lt;script defer src=&quot;/guide.js&quot;&gt;&lt;/script&gt;</code></pre></div>
 <p>In your site's <code>/guide.js</code>, pass the records and preset.</p>
 <div class="ref-example"><div class="ref-language">js</div><pre tabindex="0"><code>new window.CorruptedGuide.GameGuide(document.querySelector('#guide'), {
@@ -11467,29 +11480,21 @@ and <code>DataExplorer</code> through <code>window.CorruptedGuide</code>. Share
 }).init();</code></pre></div>
 <p>When self-hosting ES modules, preserve the relative imports in <code>src/lib/</code>,
 including the underscore-prefixed helpers.</p>
-<h3 id="pinned-version-mode-recommended-for-production" tabindex="-1">Pinned Version Mode (Recommended for Production)</h3>
-<div class="ref-example"><div class="ref-language">html</div><pre tabindex="0"><code>&lt;link rel=&quot;stylesheet&quot;
-      href=&quot;https://cdn.nikkers.cc/corrupted-theme/@0.4.1/dist/theme.min.css&quot;&gt;
-&lt;script type=&quot;module&quot;
-        src=&quot;https://cdn.nikkers.cc/corrupted-theme/@0.4.1/src/lib/corrupted-text.js&quot;&gt;&lt;/script&gt;</code></pre></div>
-<p><strong>Pro:</strong> Breaking changes never auto-propagate. <strong>Con:</strong> Manual version
-bump in each site.</p>
-<h3 id="floating-latest-mode-recommended-for-first-party-sites-updated-together" tabindex="-1">Floating <code>@latest</code> Mode (Recommended for First-Party Sites Updated Together)</h3>
-<div class="ref-example"><div class="ref-language">html</div><pre tabindex="0"><code>&lt;link rel=&quot;stylesheet&quot;
-      href=&quot;https://cdn.whykusanagi.xyz/corrupted-theme/@latest/dist/theme.min.css&quot;&gt;
-&lt;script type=&quot;module&quot;
-        src=&quot;https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/lib/corrupted-text.js&quot;&gt;&lt;/script&gt;</code></pre></div>
-<p><strong>Pro:</strong> Publish once, every consumer site updates. <strong>Con:</strong> Breaking
-changes propagate immediately. Use only for sites you control and can
-verify together. The <code>@latest</code> route is cached for 5 minutes — updates
-propagate within that window.</p>
 <h3 id="subresource-integrity-sri" tabindex="-1">Subresource Integrity (SRI)</h3>
-<p>For production hardening, add SRI hashes:</p>
-<div class="ref-example"><div class="ref-language">html</div><pre tabindex="0"><code>&lt;script defer
-        src=&quot;https://cdn.nikkers.cc/corrupted-theme/@0.4.1/dist/corrupted-text.global.js&quot;
-        integrity=&quot;sha384-ZmIUrUDZwYbVZZyR+fpULdesDuttEbnz8/3G/pHzsiEB6nv/CxS5iEvww6n7RICd&quot;
-        crossorigin=&quot;anonymous&quot;&gt;&lt;/script&gt;</code></pre></div>
-<p>Use the <a href="https://github.com/whykusanagi/corrupted-theme/blob/main/CHANGELOG.md#subresource-integrity" target="_blank" rel="noopener noreferrer">integrity hashes for your pinned version</a>.</p>
+<p>For a page on <code>nikkers.cc</code>, use the same hashes with its CDN host.</p>
+<div class="ref-example"><div class="ref-language">html</div><pre tabindex="0"><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.nikkers.cc/corrupted-theme/@0.4.0/dist/theme.min.css&quot;
+  integrity=&quot;sha384-QGXe3A+InCX/x1cMDJ6w0KqqQ/iDVk9ZQUG1TqoNCAwoqtErX3s7bqXYnlzzI3IO&quot;
+  crossorigin=&quot;anonymous&quot;&gt;
+&lt;script defer src=&quot;https://cdn.nikkers.cc/corrupted-theme/@0.4.0/dist/corrupted-text.global.js&quot;
+  integrity=&quot;sha384-bXckiUuAkcNxO6ME8+HGze7OfgazJk5p7AoYOUqp0a3ycZZmvxPGCy6vgcx1EA94&quot;
+  crossorigin=&quot;anonymous&quot;&gt;&lt;/script&gt;</code></pre></div>
+<p>When upgrading, change the version and the hash together. Check the file
+path in the <a href="https://github.com/whykusanagi/corrupted-theme/blob/56fe4bb094e650055a880b5d027ef6b8ba263974/CHANGELOG.md#subresource-integrity" target="_blank" rel="noopener noreferrer">0.4.0 integrity table</a>.
+A global bundle and its source module have different bytes and need different hashes.
+Keep <code>crossorigin=&quot;anonymous&quot;</code> on both tags. If the host denies your origin,
+<a href="#build-your-first-page">self-host the files</a>.</p>
+<p>The <code>@latest</code> alias can change with each release. Use it for discovery only.
+A browser will block a changed file if its contents no longer match a fixed hash.</p>
 <h3 id="content-security-policy" tabindex="-1">Content-Security-Policy</h3>
 <p>Include the CDN host you use in the applicable directives. A site that uses both hosts might include the following entries.</p>
 <div class="ref-example"><div class="ref-language">Example</div><pre tabindex="0"><code>script-src 'self' https://cdn.whykusanagi.xyz https://cdn.nikkers.cc;
@@ -11568,10 +11573,10 @@ KV pointer updates propagate within ~5 minutes globally.</p>
 exports, so npm and CDN import paths stay symmetrical):</p>
 <div class="ref-example"><div class="ref-language">html</div><pre tabindex="0"><code>&lt;script type=&quot;module&quot;&gt;
   import { ScrollDecode } from
-    'https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.1/src/lib/scroll-decode.js';
+    'https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.0/src/lib/scroll-decode.js';
   new ScrollDecode(document.querySelector('h1')).start();
 &lt;/script&gt;</code></pre></div>
-<p>Serve the page over HTTP and check the <a href="#cross-origin-embedding-third-parties">cross-origin requirements</a> before using module imports.</p>
+<p>An inline module import does not inherit SRI from a separate script tag. Serve the page over HTTP and check the <a href="#cross-origin-embedding-third-parties">cross-origin requirements</a> before using module imports.</p>
 <p><strong>Machine-readable documentation.</strong> For tools that generate pages, resolve these paths relative to the CDN's <code>/corrupted-theme/</code> prefix. Replace <code>@latest</code> with the version your app uses to get the corresponding API.</p>
 <div class="ref-table" tabindex="0"><table>
 <thead>

@@ -5,7 +5,7 @@ All notable changes to the Corrupted Theme project will be documented in this fi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.4.1] - Unreleased
+## [0.4.1] - 2026-12-25
 
 [Release notes and migration steps](docs/releases/0.4.1.md)
 
@@ -36,7 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Subresource Integrity
 
-SHA-384 values for the local 0.4.1 candidate build. Verify the published files before pinning these values in production. The manifest includes a build timestamp, so its hash must come from the published file.
+Use these SHA-384 hashes with the pinned `@0.4.1` files on `cdn.whykusanagi.xyz` or `cdn.nikkers.cc`. The [CDN guide](docs/CDN_CONSUMPTION.md) includes copyable tags for both hosts.
 
 | File | Integrity |
 | --- | --- |

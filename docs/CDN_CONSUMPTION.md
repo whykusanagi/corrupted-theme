@@ -6,7 +6,7 @@ Corrupted Theme is available from two CDN hosts.
 - `https://cdn.nikkers.cc/`
 
 Both hosts serve the same files under `/corrupted-theme/`. The tags below use
-the published **0.4.0** release. The example site also previews changes from
+the published **0.4.1** release. The example site also previews changes from
 `main`. Use [local files](guides/first-page.md) to try unreleased features.
 
 ## Pinned version with integrity checks
@@ -16,11 +16,11 @@ you use the `.corrupted-multilang` text effect. Choose the host that accepts
 your page's [origin](#cross-origin-embedding-third-parties).
 
 ```html
-<link rel="stylesheet" href="https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.0/dist/theme.min.css"
-  integrity="sha384-QGXe3A+InCX/x1cMDJ6w0KqqQ/iDVk9ZQUG1TqoNCAwoqtErX3s7bqXYnlzzI3IO"
+<link rel="stylesheet" href="https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.1/dist/theme.min.css"
+  integrity="sha384-pTUFZK/RIdaJHy9jhf4gAvAJS7anOlXBDDKhCn/mTt2s5oeK7vDHOKCOAMPtEdUw"
   crossorigin="anonymous">
-<script defer src="https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.0/dist/corrupted-text.global.js"
-  integrity="sha384-bXckiUuAkcNxO6ME8+HGze7OfgazJk5p7AoYOUqp0a3ycZZmvxPGCy6vgcx1EA94"
+<script defer src="https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.1/dist/corrupted-text.global.js"
+  integrity="sha384-ZmIUrUDZwYbVZZyR+fpULdesDuttEbnz8/3G/pHzsiEB6nv/CxS5iEvww6n7RICd"
   crossorigin="anonymous"></script>
 ```
 
@@ -65,11 +65,11 @@ and `DataExplorer` through `window.CorruptedGuide`. Share
 `window.CorruptedGuide.createGamePalette('nikke')` or a custom configuration.
 
 ```html
-<link rel="stylesheet" href="https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.0/dist/theme.min.css"
-  integrity="sha384-QGXe3A+InCX/x1cMDJ6w0KqqQ/iDVk9ZQUG1TqoNCAwoqtErX3s7bqXYnlzzI3IO"
+<link rel="stylesheet" href="https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.1/dist/theme.min.css"
+  integrity="sha384-pTUFZK/RIdaJHy9jhf4gAvAJS7anOlXBDDKhCn/mTt2s5oeK7vDHOKCOAMPtEdUw"
   crossorigin="anonymous">
 <div id="guide"></div>
-<script defer src="https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.0/dist/game-guide.global.js"
+<script defer src="https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.1/dist/game-guide.global.js"
   integrity="sha384-sv4HvcWuMbgjY/xfxtvTxk4nZXSydwusCObEd36xYYsgRUJrxHgF//E06PCEC7eu"
   crossorigin="anonymous"></script>
 <script defer src="/guide.js"></script>
@@ -92,16 +92,16 @@ including the underscore-prefixed helpers.
 For a page on `nikkers.cc`, use the same hashes with its CDN host.
 
 ```html
-<link rel="stylesheet" href="https://cdn.nikkers.cc/corrupted-theme/@0.4.0/dist/theme.min.css"
-  integrity="sha384-QGXe3A+InCX/x1cMDJ6w0KqqQ/iDVk9ZQUG1TqoNCAwoqtErX3s7bqXYnlzzI3IO"
+<link rel="stylesheet" href="https://cdn.nikkers.cc/corrupted-theme/@0.4.1/dist/theme.min.css"
+  integrity="sha384-pTUFZK/RIdaJHy9jhf4gAvAJS7anOlXBDDKhCn/mTt2s5oeK7vDHOKCOAMPtEdUw"
   crossorigin="anonymous">
-<script defer src="https://cdn.nikkers.cc/corrupted-theme/@0.4.0/dist/corrupted-text.global.js"
-  integrity="sha384-bXckiUuAkcNxO6ME8+HGze7OfgazJk5p7AoYOUqp0a3ycZZmvxPGCy6vgcx1EA94"
+<script defer src="https://cdn.nikkers.cc/corrupted-theme/@0.4.1/dist/corrupted-text.global.js"
+  integrity="sha384-ZmIUrUDZwYbVZZyR+fpULdesDuttEbnz8/3G/pHzsiEB6nv/CxS5iEvww6n7RICd"
   crossorigin="anonymous"></script>
 ```
 
 When upgrading, change the version and the hash together. Check the file
-path in the [0.4.0 integrity table](https://github.com/whykusanagi/corrupted-theme/blob/56fe4bb094e650055a880b5d027ef6b8ba263974/CHANGELOG.md#subresource-integrity).
+path in the [0.4.1 integrity table](https://github.com/whykusanagi/corrupted-theme/blob/v0.4.1/CHANGELOG.md#subresource-integrity).
 A global bundle and its source module have different bytes and need different hashes.
 Keep `crossorigin="anonymous"` on both tags. If the host denies your origin,
 [self-host the files](guides/first-page.md).
@@ -191,7 +191,7 @@ exports, so npm and CDN import paths stay symmetrical):
 ```html
 <script type="module">
   import { ScrollDecode } from
-    'https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.0/src/lib/scroll-decode.js';
+    'https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.1/src/lib/scroll-decode.js';
   new ScrollDecode(document.querySelector('h1')).start();
 </script>
 ```

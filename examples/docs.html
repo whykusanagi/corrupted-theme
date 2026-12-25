@@ -11406,17 +11406,17 @@ export function CheckIns({ points, summary }) {
 <li><code>https://cdn.nikkers.cc/</code></li>
 </ul>
 <p>Both hosts serve the same files under <code>/corrupted-theme/</code>. The tags below use
-the published <strong>0.4.0</strong> release. The example site also previews changes from
+the published <strong>0.4.1</strong> release. The example site also previews changes from
 <code>main</code>. Use <a href="#build-your-first-page">local files</a> to try unreleased features.</p>
 <h3 id="pinned-version-with-integrity-checks" tabindex="-1">Pinned version with integrity checks</h3>
 <p>Place the stylesheet in the page head. Include the optional script only if
 you use the <code>.corrupted-multilang</code> text effect. Choose the host that accepts
 your page's <a href="#cross-origin-embedding-third-parties">origin</a>.</p>
-<div class="ref-example"><div class="ref-language">html</div><pre tabindex="0"><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.0/dist/theme.min.css&quot;
-  integrity=&quot;sha384-QGXe3A+InCX/x1cMDJ6w0KqqQ/iDVk9ZQUG1TqoNCAwoqtErX3s7bqXYnlzzI3IO&quot;
+<div class="ref-example"><div class="ref-language">html</div><pre tabindex="0"><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.1/dist/theme.min.css&quot;
+  integrity=&quot;sha384-pTUFZK/RIdaJHy9jhf4gAvAJS7anOlXBDDKhCn/mTt2s5oeK7vDHOKCOAMPtEdUw&quot;
   crossorigin=&quot;anonymous&quot;&gt;
-&lt;script defer src=&quot;https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.0/dist/corrupted-text.global.js&quot;
-  integrity=&quot;sha384-bXckiUuAkcNxO6ME8+HGze7OfgazJk5p7AoYOUqp0a3ycZZmvxPGCy6vgcx1EA94&quot;
+&lt;script defer src=&quot;https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.1/dist/corrupted-text.global.js&quot;
+  integrity=&quot;sha384-ZmIUrUDZwYbVZZyR+fpULdesDuttEbnz8/3G/pHzsiEB6nv/CxS5iEvww6n7RICd&quot;
   crossorigin=&quot;anonymous&quot;&gt;&lt;/script&gt;</code></pre></div>
 <h3 id="choosing-a-host" tabindex="-1">Choosing a host</h3>
 <p>A CDN subdomain is a separate origin from your application. Check the
@@ -11465,11 +11465,11 @@ The script exposes the <a href="#game-guides">guide components</a>
 and <code>DataExplorer</code> through <code>window.CorruptedGuide</code>. Share
 <a href="#game-palettes">a palette</a> across the site with
 <code>window.CorruptedGuide.createGamePalette('nikke')</code> or a custom configuration.</p>
-<div class="ref-example"><div class="ref-language">html</div><pre tabindex="0"><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.0/dist/theme.min.css&quot;
-  integrity=&quot;sha384-QGXe3A+InCX/x1cMDJ6w0KqqQ/iDVk9ZQUG1TqoNCAwoqtErX3s7bqXYnlzzI3IO&quot;
+<div class="ref-example"><div class="ref-language">html</div><pre tabindex="0"><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.1/dist/theme.min.css&quot;
+  integrity=&quot;sha384-pTUFZK/RIdaJHy9jhf4gAvAJS7anOlXBDDKhCn/mTt2s5oeK7vDHOKCOAMPtEdUw&quot;
   crossorigin=&quot;anonymous&quot;&gt;
 &lt;div id=&quot;guide&quot;&gt;&lt;/div&gt;
-&lt;script defer src=&quot;https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.0/dist/game-guide.global.js&quot;
+&lt;script defer src=&quot;https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.1/dist/game-guide.global.js&quot;
   integrity=&quot;sha384-sv4HvcWuMbgjY/xfxtvTxk4nZXSydwusCObEd36xYYsgRUJrxHgF//E06PCEC7eu&quot;
   crossorigin=&quot;anonymous&quot;&gt;&lt;/script&gt;
 &lt;script defer src=&quot;/guide.js&quot;&gt;&lt;/script&gt;</code></pre></div>
@@ -11482,14 +11482,14 @@ and <code>DataExplorer</code> through <code>window.CorruptedGuide</code>. Share
 including the underscore-prefixed helpers.</p>
 <h3 id="subresource-integrity-sri" tabindex="-1">Subresource Integrity (SRI)</h3>
 <p>For a page on <code>nikkers.cc</code>, use the same hashes with its CDN host.</p>
-<div class="ref-example"><div class="ref-language">html</div><pre tabindex="0"><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.nikkers.cc/corrupted-theme/@0.4.0/dist/theme.min.css&quot;
-  integrity=&quot;sha384-QGXe3A+InCX/x1cMDJ6w0KqqQ/iDVk9ZQUG1TqoNCAwoqtErX3s7bqXYnlzzI3IO&quot;
+<div class="ref-example"><div class="ref-language">html</div><pre tabindex="0"><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.nikkers.cc/corrupted-theme/@0.4.1/dist/theme.min.css&quot;
+  integrity=&quot;sha384-pTUFZK/RIdaJHy9jhf4gAvAJS7anOlXBDDKhCn/mTt2s5oeK7vDHOKCOAMPtEdUw&quot;
   crossorigin=&quot;anonymous&quot;&gt;
-&lt;script defer src=&quot;https://cdn.nikkers.cc/corrupted-theme/@0.4.0/dist/corrupted-text.global.js&quot;
-  integrity=&quot;sha384-bXckiUuAkcNxO6ME8+HGze7OfgazJk5p7AoYOUqp0a3ycZZmvxPGCy6vgcx1EA94&quot;
+&lt;script defer src=&quot;https://cdn.nikkers.cc/corrupted-theme/@0.4.1/dist/corrupted-text.global.js&quot;
+  integrity=&quot;sha384-ZmIUrUDZwYbVZZyR+fpULdesDuttEbnz8/3G/pHzsiEB6nv/CxS5iEvww6n7RICd&quot;
   crossorigin=&quot;anonymous&quot;&gt;&lt;/script&gt;</code></pre></div>
 <p>When upgrading, change the version and the hash together. Check the file
-path in the <a href="https://github.com/whykusanagi/corrupted-theme/blob/56fe4bb094e650055a880b5d027ef6b8ba263974/CHANGELOG.md#subresource-integrity" target="_blank" rel="noopener noreferrer">0.4.0 integrity table</a>.
+path in the <a href="https://github.com/whykusanagi/corrupted-theme/blob/v0.4.1/CHANGELOG.md#subresource-integrity" target="_blank" rel="noopener noreferrer">0.4.1 integrity table</a>.
 A global bundle and its source module have different bytes and need different hashes.
 Keep <code>crossorigin=&quot;anonymous&quot;</code> on both tags. If the host denies your origin,
 <a href="#build-your-first-page">self-host the files</a>.</p>
@@ -11573,7 +11573,7 @@ KV pointer updates propagate within ~5 minutes globally.</p>
 exports, so npm and CDN import paths stay symmetrical):</p>
 <div class="ref-example"><div class="ref-language">html</div><pre tabindex="0"><code>&lt;script type=&quot;module&quot;&gt;
   import { ScrollDecode } from
-    'https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.0/src/lib/scroll-decode.js';
+    'https://cdn.whykusanagi.xyz/corrupted-theme/@0.4.1/src/lib/scroll-decode.js';
   new ScrollDecode(document.querySelector('h1')).start();
 &lt;/script&gt;</code></pre></div>
 <p>An inline module import does not inherit SRI from a separate script tag. Serve the page over HTTP and check the <a href="#cross-origin-embedding-third-parties">cross-origin requirements</a> before using module imports.</p>

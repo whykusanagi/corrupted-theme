@@ -34,8 +34,9 @@ const D2R = Math.PI / 180;
 
 const DEFAULT_PALETTE = {
   sphere:    'rgba(10,10,10,0.82)',
-  limb:      'rgba(0,255,255,0.28)',  // the one cyan accent — spec: highlight use only
-  graticule: 'rgba(139,92,246,0.16)',
+  limb:      'rgba(0,255,255,0.44)',  // the one cyan accent — spec: highlight use only
+  graticule: 'rgba(139,92,246,0.65)',
+  head:       '#fff',
   glowInner: 'rgba(139,92,246,0.10)',
   glowOuter: 'rgba(139,92,246,0.05)',
   origin:     'rgba(0,255,0,0.9)',    // green = system reference (spec)
@@ -62,12 +63,12 @@ const isLatLon = p =>
  * @param {Array<{lat:number,lon:number,weight?:number,color?:string}>} [options.points=[]] - Static markers
  * @param {number}  [options.spin=0.0009]   - Rotation in radians per ms; 0 = static
  * @param {number}  [options.tilt=-18]      - Axial tilt in degrees
- * @param {number}  [options.radius=0.42]   - Globe radius as a fraction of min(w, h)
+ * @param {number}  [options.radius=0.38]   - Globe radius as a fraction of min(w, h)
  * @param {{parallels:number,meridians:number}|false} [options.graticule] - Grid step in degrees
  * @param {{lift:number, duration:number, trail:number, steps:number, impactRing:boolean}} [options.arc] - arc flight behaviour; see the arc.* entries below
  * @param {number}  [options.arc.lift=0.22]     - Peak altitude, fraction of globe radius
  * @param {number}  [options.arc.duration=1400] - Flight time in ms
- * @param {number}  [options.arc.trail=0.42]    - Visible fraction trailing the head
+ * @param {number}  [options.arc.trail=0.68]    - Visible fraction trailing the head
  * @param {number}  [options.arc.steps=44]      - Polyline resolution
  * @param {boolean} [options.arc.impactRing=true] - Expanding ring on landing
  * @param {object}  [options.palette]       - Colour overrides; see DEFAULT_PALETTE
@@ -85,14 +86,14 @@ export class CorruptedGlobe {
       origin:   isLatLon(options.origin) ? options.origin : { lat: 0, lon: 0 },
       spin:     options.spin ?? 0.0009,
       tilt:     options.tilt ?? -18,   // degrees — converted at use, see proj()
-      radius:   options.radius ?? 0.42,
+      radius:   options.radius ?? 0.38,
       graticule: options.graticule === false
         ? false
         : { parallels: 30, meridians: 30, ...(options.graticule || {}) },
       arc: {
         lift:       arc.lift ?? 0.22,
         duration:   arc.duration ?? 1400,
-        trail:      arc.trail ?? 0.42,
+        trail:      arc.trail ?? 0.68,
         steps:      arc.steps ?? 44,
         impactRing: arc.impactRing ?? true,
       },
@@ -384,10 +385,18 @@ export class CorruptedGlobe {
     g.fillStyle = palette.sphere; g.fill();
     g.strokeStyle = palette.limb; g.lineWidth = 1; g.stroke();
 
+    // A grazing rim keeps the night side distinct on a dark overlay.
+    const rim = g.createRadialGradient(cx, cy, R * .72, cx, cy, R);
+    rim.addColorStop(0, 'transparent');
+    rim.addColorStop(.88, palette.glowOuter);
+    rim.addColorStop(1, palette.glowInner);
+    g.fillStyle = rim;
+    g.fill();
+
     if (!graticule) return;
 
     g.strokeStyle = palette.graticule;
-    g.lineWidth = 0.6;
+    g.lineWidth = 1.15;
     for (let lat = -60; lat <= 60; lat += graticule.parallels) {
       this._strokeArcPath(lat, null);
     }
@@ -465,6 +474,7 @@ export class CorruptedGlobe {
       g.strokeStyle = a.color;
       g.beginPath();
       let started = false;
+      let tip;
       for (let k = 0; k <= arc.steps; k++) {
         const t = tail + (head - tail) * (k / arc.steps);
         if (t < 0 || t > 1) continue;
@@ -473,13 +483,20 @@ export class CorruptedGlobe {
         );
         // Lift in 3D, not screen space, so limb occlusion stays correct
         const lift = 1 + Math.sin(t * Math.PI) * arc.lift;
-        started = this._lineSegment(g, this.proj(la, lo, lift), started);
+        tip = this.proj(la, lo, lift);
+        started = this._lineSegment(g, tip, started);
       }
       g.globalAlpha = a.t > 1 ? Math.max(0, 1 - (a.t - 1) / FADE) : 1;
       g.shadowBlur = 8;
       g.shadowColor = a.color;
       g.stroke();
       g.shadowBlur = 0;
+      if (head < 1 && tip?.vis) {
+        g.fillStyle = palette.head;
+        g.beginPath();
+        g.arc(tip.x, tip.y, 3, 0, TAU);
+        g.fill();
+      }
       g.globalAlpha = 1;
 
       if (arc.impactRing && a.t >= 1 && a.t < 1.5) {
@@ -488,7 +505,7 @@ export class CorruptedGlobe {
           const k = (a.t - 1) / 0.5;
           g.beginPath(); g.arc(end.x, end.y, 4 + k * 22, 0, TAU);
           g.strokeStyle = `rgba(${palette.impact},${(0.7 * (1 - k)).toFixed(3)})`;
-          g.lineWidth = 1.4;
+          g.lineWidth = 2.5;
           g.stroke();
         }
       }

@@ -12,33 +12,21 @@
  *   Toast.info('Loading...');
  */
 
-let _container = null;
-
-function _ensureContainer() {
-  if (typeof document === 'undefined') return null;
-  if (_container && _container.isConnected) return _container;
-  _container = document.createElement('div');
-  _container.className = 'corrupted-toast-container';
-  document.body.appendChild(_container);
-  return _container;
-}
+import { getToastContainer } from './_toast-container.js';
 
 function _emit(message, variant, options = {}) {
   const { duration = 2000 } = options;
-  const container = _ensureContainer();
-  if (!container) return null;
+  if (typeof document === 'undefined') return null;
+  const container = getToastContainer('corrupted-toast-container');
 
   const toast = document.createElement('div');
   toast.className = `corrupted-toast corrupted-toast--${variant}`;
   toast.textContent = message;
   container.appendChild(toast);
 
-  // Force reflow for the enter animation
-  if (typeof requestAnimationFrame !== 'undefined') {
-    requestAnimationFrame(() => toast.classList.add('corrupted-toast--visible'));
-  } else {
-    toast.classList.add('corrupted-toast--visible');
-  }
+  // Commit the hidden state before applying the transition in the same task.
+  void toast.offsetWidth;
+  toast.classList.add('corrupted-toast--visible');
 
   setTimeout(() => {
     toast.classList.remove('corrupted-toast--visible');

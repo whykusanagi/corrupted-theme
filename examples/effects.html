@@ -95,6 +95,7 @@
           </a>
           <div class="submenu">
             <a href="effects.html" class="active" aria-current="page"><i class="fas fa-layer-group"></i> All Effects</a>
+            <a href="abyss-effects.html"><i class="fas fa-meteor"></i> Abyss effects</a>
             <a href="abyssal-seal.html"><i class="fas fa-stamp"></i> Abyssal seal</a>
             <a href="corrupted-mandala.html"><i class="fas fa-dharmachakra"></i> Mandala</a>
             <a href="corrupted-flares.html"><i class="fas fa-sun"></i> Flares</a>
@@ -103,7 +104,6 @@
             <a href="basic/typing-animation.html"><i class="fas fa-keyboard"></i> Typing animation</a>
             <a href="advanced/decrypt-reveal.html"><i class="fas fa-unlock"></i> Decrypt reveal</a>
             <a href="advanced/glsl-vortex.html"><i class="fas fa-hurricane"></i> GLSL vortex</a>
-            <a href="advanced/particles-bg.html"><i class="fas fa-atom"></i> Particle field</a>
           </div>
         </li>
         <li class="has-submenu">
@@ -138,6 +138,7 @@
   </header>
   <main class="showcase">
     <nav class="catalog-jumps" aria-label="On this page">
+      <a href="#abyss">Abyss effects</a>
       <a href="#seal">Abyssal Seal</a>
       <a href="#mandala">Mandala</a>
       <a href="#flares">Flares</a>
@@ -150,6 +151,41 @@
       <a href="#more">More</a>
     </nav>
     <div class="overview-grid">
+      <section class="overview-sample" id="abyss">
+        <div class="overview-title">
+          <h2>Abyss effects</h2>
+          <a class="link" href="abyss-effects.html" aria-label="Explore Abyss effects">Explore <span aria-hidden="true">↗</span></a>
+        </div>
+        <p>Draw an eclipse at a fixed time. Open the demo to scrub all eight effects and save a transparent frame.</p>
+        <div class="overview-demo">
+          <canvas id="eclipse" width="640" height="360" role="img" aria-label="Eclipse with a luminous corona" style="display:block;width:100%;height:auto"></canvas>
+        </div>
+        <details class="usage">
+          <summary>Usage</summary>
+          <pre><code>&lt;canvas id="eclipse" width="640" height="360" role="img" aria-label="Eclipse with a luminous corona" style="display:block;width:100%;height:auto"&gt;&lt;/canvas&gt;
+
+&lt;script type="module"&gt;
+  import { createAbyssEffect } from '@whykusanagi/corrupted-theme/abyss-effects';
+
+  const ctx = document.querySelector('#eclipse').getContext('2d');
+  const effect = createAbyssEffect('eclipse', { size: 220, seed: 17 });
+  ctx.save();
+  ctx.translate(320, 180);
+  effect.draw(ctx, effect.duration * 0.5);
+  ctx.restore();
+&lt;/script&gt;</code></pre>
+        </details>
+      </section>
+      <script type="module">
+        import { createAbyssEffect } from '../src/lib/abyss-effects.js';
+
+        const ctx = document.querySelector('#eclipse').getContext('2d');
+        const effect = createAbyssEffect('eclipse', { size: 220, seed: 17 });
+        ctx.save();
+        ctx.translate(320, 180);
+        effect.draw(ctx, effect.duration * 0.5);
+        ctx.restore();
+      </script>
       <section class="overview-sample" id="seal">
         <div class="overview-title">
           <h2>Abyssal Seal</h2>

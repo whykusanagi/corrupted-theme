@@ -8,7 +8,78 @@
  * @license MIT
  */
 
+import { TimerRegistry } from '../core/timer-registry.js';
+import { seededRandom } from '../core/random-utils.js';
 import { getRandomPhrase } from '../core/corruption-phrases.js';
+
+const reduced = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const hostWidth = host => host && host !== globalThis.document?.body && host.clientWidth || globalThis.innerWidth || 1920;
+const hostHeight = host => host && host !== globalThis.document?.body && host.clientHeight || globalThis.innerHeight || 1080;
+
+// Fit the authored dashboard coordinate system as a unit so labels stay
+// registered to their canvas positions, even in an embedded video stage.
+function fitPanel(host, panel, width, height, inset = 16) {
+    const scale = Math.max(.01, Math.min(1, (hostWidth(host) - inset * 2) / width,
+        (hostHeight(host) - inset * 2) / height));
+    panel.style.transformOrigin = 'center';
+    panel.style.transform += ' scale(' + scale + ')';
+}
+
+// A small repeating film stock avoids reading the entire frame back to the CPU.
+// Translate the tile in discrete steps and keep the source alpha intact.
+function grain(block, strength) {
+    const { ctx, canvas } = block;
+    if (!block._grain) {
+        const tile = document.createElement('canvas');
+        tile.width = tile.height = 192;
+        const g = tile.getContext('2d'), rng = seededRandom(17);
+        g.fillStyle = 'white';
+        for (let i = 0; i < 1900; i++) {
+            g.globalAlpha = rng() * strength;
+            g.fillRect(Math.floor(rng() * 192), Math.floor(rng() * 192), 1, 1);
+        }
+        block._grain = ctx.createPattern(tile, 'repeat');
+    }
+    const phase = Math.floor(block.time * 24);
+    ctx.save();
+    if (block.includeGrain) ctx.globalCompositeOperation = 'source-atop';
+    ctx.translate(-(phase * 73 % 192), -(phase * 47 % 192));
+    ctx.fillStyle = block._grain;
+    ctx.fillRect(0, 0, canvas.width + 192, canvas.height + 192);
+    ctx.restore();
+}
+
+// Rasterize glyphs in local space. Scale and rotate the cached ink instead
+// of re-stroking the font outlines and blurring them at each new angle.
+function drawInk(block, text, size, symbol) {
+    const { ctx } = block;
+    const cache = block._ink ??= new Map();
+    const key = [text, symbol, ctx.fillStyle, ctx.strokeStyle].join('|');
+    const em = symbol ? 176 : 28;
+    let tile = cache.get(key);
+    if (!tile) {
+        tile = document.createElement('canvas');
+        const g = tile.getContext('2d');
+        const font = symbol ? 'bold 176px "Noto Sans JP", "Yu Gothic", sans-serif' : '28px "Courier New", monospace';
+        g.font = font;
+        tile.width = Math.ceil(g.measureText(text).width + em * .8);
+        tile.height = Math.ceil(em * 1.8);
+        g.font = font;
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.strokeStyle = ctx.strokeStyle;
+        g.fillStyle = ctx.fillStyle;
+        g.lineWidth = symbol ? 3 : 1;
+        g.shadowColor = ctx.fillStyle;
+        g.shadowBlur = symbol ? 18 : 7;
+        g.strokeText(text, tile.width / 2, tile.height / 2);
+        g.fillText(text, tile.width / 2, tile.height / 2);
+        if (cache.size >= 96) cache.delete(cache.keys().next().value);
+        cache.set(key, tile);
+    }
+    const width = tile.width * size / em, height = tile.height * size / em;
+    ctx.drawImage(tile, -width / 2, -height / 2, width, height);
+}
 
 /**
  * Escapes HTML to prevent XSS.
@@ -26,835 +97,6 @@ function escapeHtml(text) {
 }
 
 /**
- * BLOCK 30: TYPING TEXT REVEAL
- * =============================
- * Typewriter effect with character-by-character reveal
- * Usage: Messages, prompts, dialogue
- * Duration: Variable based on text length (default: 50ms per character)
- */
-export class TypingTextReveal {
-    constructor(container, options = {}) {
-        this.container = container;
-        this.text = options.text || 'SYSTEM ONLINE';
-        this.duration = options.duration || 2000;
-        this.color = options.color || '#ffffff';
-        this.position = options.position || 'center';
-        this.fontSize = options.fontSize || '32px';
-        this.useCorruption = options.useCorruption || false; // Enable Pattern 2: Phrase Flickering
-        // Phrases come from the canonical corruption-phrases library behind
-        // nsfw:false (lewdMode is a deprecated alias for nsfw)
-        this.nsfw = options.nsfw !== undefined ? options.nsfw
-            : (options.lewdMode !== undefined
-                ? (console.warn('[TypingTextReveal] lewdMode is deprecated; use nsfw'), options.lewdMode)
-                : false);
-
-        this.element = null;
-        this.flickerInterval = null;
-    }
-
-    getRandomCorruptionPhrase() {
-        return getRandomPhrase(this.nsfw);
-    }
-
-    play() {
-        return new Promise((resolve) => {
-            // Create text container
-            this.element = document.createElement('div');
-            this.element.className = 'typing-text-reveal';
-
-            // Position styling
-            const positions = {
-                'center': 'top: 50%; left: 50%; transform: translate(-50%, -50%);',
-                'top': 'top: 20%; left: 50%; transform: translateX(-50%);',
-                'top-left': 'top: 20%; left: 10%;',
-                'bottom-left': 'bottom: 20%; left: 10%;',
-                'top-right': 'top: 20%; right: 10%;',
-                'bottom-right': 'bottom: 20%; right: 10%;'
-            };
-
-            this.element.style.cssText = `
-                position: fixed;
-                ${positions[this.position] || positions.center}
-                color: #ffffff;
-                font-family: 'Courier New', monospace;
-                font-size: ${this.fontSize};
-                font-weight: bold;
-                text-shadow:
-                    -2px -2px 0 #000000,
-                    2px -2px 0 #000000,
-                    -2px 2px 0 #000000,
-                    2px 2px 0 #000000,
-                    0 0 10px #d94f90,
-                    0 0 20px #8b5cf6,
-                    0 0 30px #ff00ff,
-                    0 0 40px #00ffff40;
-                white-space: pre;
-                z-index: 10000;
-                pointer-events: none;
-            `;
-
-            this.container.appendChild(this.element);
-
-            if (this.useCorruption) {
-                // Pattern 3: Hybrid Decoding (Neural Decryption with Buffer Window)
-                // Revealed text grows left-to-right, buffer flickers on the right
-                let currentIndex = 0;
-                const charDelay = this.duration / this.text.length;
-                const flickerSpeed = 100; // Flicker buffer every 100ms
-                const startTime = performance.now();
-
-                // Start buffer flickering
-                this.flickerInterval = setInterval(() => {
-                    const elapsed = performance.now() - startTime;
-                    const targetIndex = Math.floor(elapsed / charDelay);
-
-                    if (targetIndex !== currentIndex && targetIndex <= this.text.length) {
-                        currentIndex = targetIndex;
-                    }
-
-                    // XSS-safe: spans built once, text set via
-                    // textContent (caller text + phrases never parsed as HTML)
-                    if (!this._revealSpan) {
-                        this._revealSpan = document.createElement('span');
-                        this._revealSpan.style.cssText = 'color: #ffffff; text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000, 0 0 10px #d94f90, 0 0 20px #8b5cf6, 0 0 30px #ff00ff, 0 0 40px #00ffff40;';
-                        this._bufferSpan = document.createElement('span');
-                        this._bufferSpan.style.cssText = 'color: #d94f90; text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000, 0 0 10px #ff00ff, 0 0 20px #8b5cf6, 0 0 30px #d94f90, 0 0 40px #00ffff40;';
-                        this.element.append(this._revealSpan, this._bufferSpan);
-                    }
-                    if (currentIndex < this.text.length) {
-                        this._revealSpan.textContent = this.text.substring(0, currentIndex);
-                        this._bufferSpan.textContent = ` ${this.getRandomCorruptionPhrase()}`;
-                    } else {
-                        // Fully decrypted — stable readable endpoint
-                        clearInterval(this.flickerInterval);
-                        this._revealSpan.textContent = this.text;
-                        this._bufferSpan.textContent = '';
-                        setTimeout(resolve, 200);
-                    }
-                }, flickerSpeed);
-
-            } else {
-                // Standard typing without corruption
-                let currentIndex = 0;
-                const charDelay = this.duration / this.text.length;
-                const startTime = performance.now();
-
-                const typeChar = () => {
-                    const elapsed = performance.now() - startTime;
-                    const targetIndex = Math.floor(elapsed / charDelay);
-
-                    if (targetIndex > currentIndex && currentIndex < this.text.length) {
-                        currentIndex = targetIndex;
-                        this.element.textContent = this.text.substring(0, currentIndex);
-                    }
-
-                    if (currentIndex < this.text.length) {
-                        requestAnimationFrame(typeChar);
-                    } else {
-                        this.element.textContent = this.text;
-                        setTimeout(resolve, 200);
-                    }
-                };
-
-                requestAnimationFrame(typeChar);
-            }
-        });
-    }
-
-    destroy() {
-        if (this.flickerInterval) {
-            clearInterval(this.flickerInterval);
-            this.flickerInterval = null;
-        }
-        if (this.element) {
-            this.element.remove();
-            this.element = null;
-        }
-    }
-}
-
-/**
- * BLOCK 31: CIRCULAR DOTS INDICATOR
- * ==================================
- * Loading/thinking indicator with pulsing dots
- * Usage: Loading states, processing indicators
- * Duration: Infinite loop (must call destroy() to stop)
- */
-export class CircularDotsIndicator {
-    constructor(container, options = {}) {
-        this.container = container;
-        this.dotCount = options.dotCount || 3;
-        this.color = options.color || '#ffffff';
-        this.size = options.size || 10;
-        this.position = options.position || 'center';
-        this.spacing = options.spacing || 15;
-
-        this.element = null;
-        this.animationFrame = null;
-    }
-
-    play() {
-        return new Promise((resolve) => {
-            // Create container
-            this.element = document.createElement('div');
-            this.element.className = 'dots-indicator';
-
-            const positions = {
-                'center': 'top: 50%; left: 50%; transform: translate(-50%, -50%);',
-                'top-right': 'top: 30px; right: 30px;',
-                'bottom-right': 'bottom: 30px; right: 30px;',
-                'bottom-left': 'bottom: 30px; left: 30px;'
-            };
-
-            this.element.style.cssText = `
-                position: fixed;
-                ${positions[this.position] || positions.center}
-                display: flex;
-                gap: ${this.spacing}px;
-                z-index: 10000;
-                pointer-events: none;
-            `;
-
-            // Create dots
-            const dots = [];
-            for (let i = 0; i < this.dotCount; i++) {
-                const dot = document.createElement('div');
-                dot.style.cssText = `
-                    width: ${this.size}px;
-                    height: ${this.size}px;
-                    border-radius: 50%;
-                    background-color: ${this.color};
-                    box-shadow: 0 0 10px ${this.color};
-                    opacity: 0.3;
-                    will-change: transform, opacity;
-                `;
-                this.element.appendChild(dot);
-                dots.push(dot);
-            }
-
-            this.container.appendChild(this.element);
-
-            // Pulsing animation
-            const startTime = performance.now();
-            const pulseDuration = 900; // Total cycle duration
-            const delayBetweenDots = pulseDuration / this.dotCount;
-
-            const animate = (timestamp) => {
-                const elapsed = timestamp - startTime;
-
-                dots.forEach((dot, index) => {
-                    const offset = index * delayBetweenDots;
-                    const phase = (elapsed + offset) % pulseDuration;
-                    const progress = phase / pulseDuration;
-
-                    // Sine wave pulse
-                    const scale = 1 + Math.sin(progress * Math.PI * 2) * 0.3;
-                    const opacity = 0.3 + Math.sin(progress * Math.PI * 2) * 0.7;
-
-                    dot.style.transform = `scale(${scale})`;
-                    dot.style.opacity = opacity;
-                });
-
-                this.animationFrame = requestAnimationFrame(animate);
-            };
-
-            this.animationFrame = requestAnimationFrame(animate);
-
-            // Note: This is an infinite animation, caller must call destroy()
-            // Resolve immediately so it can run in background
-            resolve();
-        });
-    }
-
-    destroy() {
-        if (this.animationFrame) {
-            cancelAnimationFrame(this.animationFrame);
-            this.animationFrame = null;
-        }
-        if (this.element) {
-            this.element.remove();
-            this.element = null;
-        }
-    }
-}
-
-/**
- * BLOCK 25: RECTANGULAR WIPE
- * ===========================
- * Screen wipe transition with rectangular bars
- * Usage: Scene transitions, reveals
- * Duration: 800-1200ms
- */
-export class RectangularWipe {
-    constructor(container, options = {}) {
-        this.container = container;
-        this.duration = options.duration || 1000;
-        this.barCount = options.barCount || 5;
-        this.color = options.color || '#ffffff';
-        this.direction = options.direction || 'horizontal';  // horizontal, vertical
-        this.staggerDelay = options.staggerDelay || 50;
-
-        this.elements = [];
-    }
-
-    play() {
-        return new Promise((resolve) => {
-            const barSize = this.direction === 'horizontal'
-                ? `100vw`
-                : `100vh`;
-            const barThickness = this.direction === 'horizontal'
-                ? `${100 / this.barCount}vh`
-                : `${100 / this.barCount}vw`;
-
-            // Create bars
-            for (let i = 0; i < this.barCount; i++) {
-                const bar = document.createElement('div');
-                bar.className = `wipe-bar-${i}`;
-
-                const isHorizontal = this.direction === 'horizontal';
-                const position = isHorizontal
-                    ? `top: ${i * (100 / this.barCount)}vh;`
-                    : `left: ${i * (100 / this.barCount)}vw;`;
-
-                bar.style.cssText = `
-                    position: fixed;
-                    ${position}
-                    ${isHorizontal ? 'left: 0;' : 'top: 0;'}
-                    width: ${isHorizontal ? barSize : barThickness};
-                    height: ${isHorizontal ? barThickness : barSize};
-                    background-color: ${this.color};
-                    box-shadow: 0 0 20px ${this.color}80;
-                    z-index: 10000;
-                    pointer-events: none;
-                    will-change: transform;
-                    transform: ${isHorizontal ? 'translateX(-100%)' : 'translateY(-100%)'};
-                `;
-
-                this.container.appendChild(bar);
-                this.elements.push(bar);
-            }
-
-            // Animate bars
-            const startTime = performance.now();
-            let maxEndTime = 0;
-
-            this.elements.forEach((bar, index) => {
-                const delay = index * this.staggerDelay;
-                const endTime = delay + this.duration;
-                if (endTime > maxEndTime) maxEndTime = endTime;
-
-                const animate = (timestamp) => {
-                    const elapsed = timestamp - startTime - delay;
-
-                    if (elapsed < 0) {
-                        requestAnimationFrame(animate);
-                        return;
-                    }
-
-                    if (elapsed >= this.duration) {
-                        bar.style.transform = this.direction === 'horizontal'
-                            ? 'translateX(100%)'
-                            : 'translateY(100%)';
-                        return;
-                    }
-
-                    const progress = elapsed / this.duration;
-                    const eased = this.easeInOutQuad(progress);
-                    const translateValue = -100 + (eased * 200); // -100% to 100%
-
-                    bar.style.transform = this.direction === 'horizontal'
-                        ? `translateX(${translateValue}%)`
-                        : `translateY(${translateValue}%)`;
-
-                    requestAnimationFrame(animate);
-                };
-
-                requestAnimationFrame(animate);
-            });
-
-            // Resolve when all bars complete
-            setTimeout(() => {
-                this.destroy();
-                resolve();
-            }, maxEndTime + 100);
-        });
-    }
-
-    easeInOutQuad(t) {
-        return t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
-    }
-
-    destroy() {
-        this.elements.forEach(el => el.remove());
-        this.elements = [];
-    }
-}
-
-/**
- * BLOCK 32: CHROMATIC ABERRATION GLITCH
- * ======================================
- * RGB channel separation effect (TikTok-style glitch)
- * Usage: Logo reveals, glitch effects, emphasis
- * Duration: 200-600ms (pulsing glitch)
- */
-export class ChromaticAberrationGlitch {
-    constructor(container, options = {}) {
-        this.container = container;
-        this.duration = options.duration || 400;
-        this.text = options.text || 'GLITCH';
-        this.fontSize = options.fontSize || '48px';
-        this.position = options.position || 'center';
-        this.intensity = options.intensity || 4;  // px offset for RGB channels
-        this.pulseCount = options.pulseCount || 3;
-
-        this.element = null;
-    }
-
-    play() {
-        return new Promise((resolve) => {
-            // Create main text container
-            this.element = document.createElement('div');
-            this.element.className = 'chromatic-glitch';
-            this.element.setAttribute('data-text', this.text);
-
-            const positions = {
-                'center': 'top: 50%; left: 50%; transform: translate(-50%, -50%);',
-                'top': 'top: 20%; left: 50%; transform: translateX(-50%);',
-                'bottom': 'bottom: 20%; left: 50%; transform: translateX(-50%);'
-            };
-
-            this.element.style.cssText = `
-                position: fixed;
-                ${positions[this.position] || positions.center}
-                color: #d94f90;
-                font-family: 'Arial Black', sans-serif;
-                font-size: ${this.fontSize};
-                font-weight: 900;
-                text-transform: uppercase;
-                z-index: 10000;
-                pointer-events: none;
-                text-shadow:
-                    -2px -2px 0 #000000,
-                    2px -2px 0 #000000,
-                    -2px 2px 0 #000000,
-                    2px 2px 0 #000000,
-                    0 0 15px #d94f90,
-                    0 0 25px #8b5cf6,
-                    0 0 35px #ff00ff,
-                    0 0 45px #00ffff40;
-            `;
-
-            this.element.textContent = this.text;
-
-            // Create chromatic glitch layers with 4-color system
-            const styleSheet = document.createElement('style');
-            styleSheet.textContent = `
-                .chromatic-glitch::before,
-                .chromatic-glitch::after {
-                    content: attr(data-text);
-                    position: absolute;
-                    top: 0;
-                    left: 0;
-                    width: 100%;
-                    height: 100%;
-                }
-                .chromatic-glitch::before {
-                    color: #8b5cf6;  /* Purple - primary */
-                    text-shadow:
-                        -2px -2px 0 #000000,
-                        2px -2px 0 #000000,
-                        -2px 2px 0 #000000,
-                        2px 2px 0 #000000,
-                        0 0 15px #8b5cf6,
-                        0 0 25px #d94f90,
-                        0 0 35px #00ffff30;
-                    mix-blend-mode: screen;
-                    animation: glitch-purple ${this.duration / this.pulseCount}ms ease-in-out infinite;
-                }
-                .chromatic-glitch::after {
-                    color: #ff00ff;  /* Bright Magenta - primary */
-                    text-shadow:
-                        -2px -2px 0 #000000,
-                        2px -2px 0 #000000,
-                        -2px 2px 0 #000000,
-                        2px 2px 0 #000000,
-                        0 0 15px #ff00ff,
-                        0 0 25px #d94f90,
-                        0 0 35px #00ffff30;
-                    mix-blend-mode: screen;
-                    animation: glitch-bright-magenta ${this.duration / this.pulseCount}ms ease-in-out infinite;
-                }
-                @keyframes glitch-purple {
-                    0%, 100% { transform: translate(0, 0); }
-                    33% { transform: translate(-${this.intensity}px, ${this.intensity * 0.5}px); }
-                    66% { transform: translate(-${this.intensity * 1.5}px, -${this.intensity * 0.3}px); }
-                }
-                @keyframes glitch-bright-magenta {
-                    0%, 100% { transform: translate(0, 0); }
-                    33% { transform: translate(${this.intensity}px, -${this.intensity * 0.5}px); }
-                    66% { transform: translate(${this.intensity * 1.5}px, ${this.intensity * 0.3}px); }
-                }
-            `;
-
-            document.head.appendChild(styleSheet);
-            this.container.appendChild(this.element);
-
-            // Remove after duration
-            setTimeout(() => {
-                styleSheet.remove();
-                this.destroy();
-                resolve();
-            }, this.duration);
-        });
-    }
-
-    destroy() {
-        if (this.element) {
-            this.element.remove();
-            this.element = null;
-        }
-    }
-}
-
-/**
- * BLOCK 28: ROTATING DIAMOND
- * ===========================
- * Spinning diamond/rhombus geometric shape
- * Usage: Loading indicators, decorative elements, watermarks
- * Duration: Infinite loop (must call destroy() to stop)
- */
-export class RotatingDiamond {
-    constructor(container, options = {}) {
-        this.container = container;
-        this.size = options.size || 60;
-        this.color = options.color || '#8b5cf6';
-        this.position = options.position || 'center';
-        this.rotationSpeed = options.rotationSpeed || 3000;  // ms per full rotation
-        this.breathe = options.breathe !== undefined ? options.breathe : true;  // scale pulse
-
-        this.element = null;
-        this.animationFrame = null;
-    }
-
-    play() {
-        return new Promise((resolve) => {
-            // Create diamond (rotated square)
-            this.element = document.createElement('div');
-            this.element.className = 'rotating-diamond';
-
-            const positions = {
-                'center': 'top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(45deg);',
-                'top-right': 'top: 50px; right: 50px;',
-                'bottom-right': 'bottom: 50px; right: 50px;',
-                'top-left': 'top: 50px; left: 50px;'
-            };
-
-            this.element.style.cssText = `
-                position: fixed;
-                ${positions[this.position] || positions.center}
-                width: ${this.size}px;
-                height: ${this.size}px;
-                border: 3px solid ${this.color};
-                background-color: transparent;
-                box-shadow:
-                    0 0 20px ${this.color}80,
-                    inset 0 0 20px ${this.color}40;
-                z-index: 10000;
-                pointer-events: none;
-                will-change: transform;
-            `;
-
-            this.container.appendChild(this.element);
-
-            // Rotation animation
-            const startTime = performance.now();
-
-            const animate = (timestamp) => {
-                const elapsed = timestamp - startTime;
-                const rotationProgress = (elapsed % this.rotationSpeed) / this.rotationSpeed;
-                const rotation = rotationProgress * 360;
-
-                let scale = 1;
-                if (this.breathe) {
-                    const breathProgress = (elapsed % 2000) / 2000;
-                    scale = 0.9 + Math.sin(breathProgress * Math.PI * 2) * 0.1;
-                }
-
-                this.element.style.transform = this.position === 'center'
-                    ? `translate(-50%, -50%) rotate(${45 + rotation}deg) scale(${scale})`
-                    : `rotate(${45 + rotation}deg) scale(${scale})`;
-
-                this.animationFrame = requestAnimationFrame(animate);
-            };
-
-            this.animationFrame = requestAnimationFrame(animate);
-
-            // Note: Infinite animation, caller must call destroy()
-            resolve();
-        });
-    }
-
-    destroy() {
-        if (this.animationFrame) {
-            cancelAnimationFrame(this.animationFrame);
-            this.animationFrame = null;
-        }
-        if (this.element) {
-            this.element.remove();
-            this.element = null;
-        }
-    }
-}
-
-/**
- * PRIORITY 2 BLOCKS
- * =================
- */
-
-/**
- * BLOCK 26: FLOATING CARD STACK
- * ==============================
- * Multiple cards floating with parallax motion
- * Usage: Content display, image galleries, UI elements
- * Duration: Infinite loop (must call destroy() to stop)
- */
-
-/**
- * BLOCK 27: GRID OVERLAY
- * =======================
- * Wireframe grid pattern overlay
- * Usage: Surveillance aesthetic, technical backgrounds, scanning effects
- * Duration: Fade in, then infinite pulse (must call destroy() to stop)
- */
-export class GridOverlay {
-    constructor(container, options = {}) {
-        this.container = container;
-        this.gridSize = options.gridSize || 40;  // Size of each grid cell
-        this.color = options.color || '#ffffff';
-        this.opacity = options.opacity || 0.3;
-        this.style = options.style || 'square';  // square or diamond
-        this.pulse = options.pulse !== undefined ? options.pulse : true;
-
-        this.element = null;
-        this.animationFrame = null;
-    }
-
-    play() {
-        return new Promise((resolve) => {
-            // Create SVG pattern
-            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-            svg.style.cssText = `
-                position: fixed;
-                top: 0;
-                left: 0;
-                width: 100%;
-                height: 100%;
-                z-index: 9999;
-                pointer-events: none;
-                opacity: 0;
-            `;
-
-            // Define pattern
-            const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
-            const pattern = document.createElementNS('http://www.w3.org/2000/svg', 'pattern');
-            pattern.setAttribute('id', 'grid-pattern');
-            pattern.setAttribute('x', '0');
-            pattern.setAttribute('y', '0');
-            pattern.setAttribute('width', this.gridSize);
-            pattern.setAttribute('height', this.gridSize);
-            pattern.setAttribute('patternUnits', 'userSpaceOnUse');
-
-            if (this.style === 'square') {
-                // Vertical line
-                const vLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-                vLine.setAttribute('x1', '0');
-                vLine.setAttribute('y1', '0');
-                vLine.setAttribute('x2', '0');
-                vLine.setAttribute('y2', this.gridSize);
-                vLine.setAttribute('stroke', this.color);
-                vLine.setAttribute('stroke-width', '1');
-
-                // Horizontal line
-                const hLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-                hLine.setAttribute('x1', '0');
-                hLine.setAttribute('y1', '0');
-                hLine.setAttribute('x2', this.gridSize);
-                hLine.setAttribute('y2', '0');
-                hLine.setAttribute('stroke', this.color);
-                hLine.setAttribute('stroke-width', '1');
-
-                pattern.appendChild(vLine);
-                pattern.appendChild(hLine);
-            } else {
-                // Diamond pattern (45° rotated square)
-                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-                const half = this.gridSize / 2;
-                path.setAttribute('d', `M ${half},0 L ${this.gridSize},${half} L ${half},${this.gridSize} L 0,${half} Z`);
-                path.setAttribute('stroke', this.color);
-                path.setAttribute('stroke-width', '1');
-                path.setAttribute('fill', 'none');
-                pattern.appendChild(path);
-            }
-
-            defs.appendChild(pattern);
-            svg.appendChild(defs);
-
-            // Apply pattern
-            const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-            rect.setAttribute('width', '100%');
-            rect.setAttribute('height', '100%');
-            rect.setAttribute('fill', 'url(#grid-pattern)');
-            svg.appendChild(rect);
-
-            this.element = svg;
-            this.container.appendChild(svg);
-
-            // Fade in
-            setTimeout(() => {
-                svg.style.transition = 'opacity 1s ease-out';
-                svg.style.opacity = this.opacity;
-            }, 50);
-
-            // Pulse animation
-            if (this.pulse) {
-                const startTime = performance.now();
-
-                const animate = (timestamp) => {
-                    const elapsed = timestamp - startTime;
-                    const progress = (elapsed % 2000) / 2000;
-                    const pulsedOpacity = this.opacity + Math.sin(progress * Math.PI * 2) * 0.1;
-
-                    svg.style.opacity = Math.max(0.2, Math.min(0.5, pulsedOpacity));
-
-                    this.animationFrame = requestAnimationFrame(animate);
-                };
-
-                setTimeout(() => {
-                    this.animationFrame = requestAnimationFrame(animate);
-                }, 1000);
-            }
-
-            // Note: Infinite animation if pulse enabled
-            resolve();
-        });
-    }
-
-    destroy() {
-        if (this.animationFrame) {
-            cancelAnimationFrame(this.animationFrame);
-            this.animationFrame = null;
-        }
-        if (this.element) {
-            this.element.remove();
-            this.element = null;
-        }
-    }
-}
-
-/**
- * BLOCK 34: WAVEFORM OSCILLOSCOPE
- * ================================
- * Audio waveform visualization (animated wave)
- * Usage: Audio indicators, technical aesthetic, data visualization
- * Duration: Infinite loop (must call destroy() to stop)
- */
-export class WaveformOscilloscope {
-    constructor(container, options = {}) {
-        this.container = container;
-        this.width = options.width || window.innerWidth * 0.8;
-        this.height = options.height || 100;
-        this.color = options.color || '#ffffff';
-        this.position = options.position || 'center';
-        this.amplitude = options.amplitude || 30;
-        this.frequency = options.frequency || 0.02;
-        this.speed = options.speed || 0.1;
-
-        this.canvas = null;
-        this.ctx = null;
-        this.animationFrame = null;
-    }
-
-    play() {
-        return new Promise((resolve) => {
-            // Create canvas
-            this.canvas = document.createElement('canvas');
-            this.canvas.width = this.width;
-            this.canvas.height = this.height;
-            this.ctx = this.canvas.getContext('2d');
-
-            const positions = {
-                'center': 'top: 50%; left: 50%; transform: translate(-50%, -50%);',
-                'top': 'top: 20%; left: 50%; transform: translateX(-50%);',
-                'bottom': 'bottom: 20%; left: 50%; transform: translateX(-50%);'
-            };
-
-            this.canvas.style.cssText = `
-                position: fixed;
-                ${positions[this.position] || positions.center}
-                z-index: 10000;
-                pointer-events: none;
-            `;
-
-            this.container.appendChild(this.canvas);
-
-            // Waveform animation
-            let phase = 0;
-
-            const animate = () => {
-                // Clear canvas
-                this.ctx.clearRect(0, 0, this.width, this.height);
-
-                // Draw waveform
-                this.ctx.strokeStyle = this.color;
-                this.ctx.lineWidth = 3;
-                this.ctx.shadowBlur = 15;
-                this.ctx.shadowColor = this.color;
-
-                this.ctx.beginPath();
-                for (let i = 0; i < 100; i++) {
-                    const x = (this.width / 100) * i;
-                    const y = this.height / 2 + Math.sin(i * this.frequency + phase) * this.amplitude;
-
-                    if (i === 0) {
-                        this.ctx.moveTo(x, y);
-                    } else {
-                        this.ctx.lineTo(x, y);
-                    }
-                }
-                this.ctx.stroke();
-
-                phase += this.speed;
-
-                this.animationFrame = requestAnimationFrame(animate);
-            };
-
-            this.animationFrame = requestAnimationFrame(animate);
-
-            // Note: Infinite animation, caller must call destroy()
-            resolve();
-        });
-    }
-
-    destroy() {
-        if (this.animationFrame) {
-            cancelAnimationFrame(this.animationFrame);
-            this.animationFrame = null;
-        }
-        if (this.canvas) {
-            this.canvas.remove();
-            this.canvas = null;
-            this.ctx = null;
-        }
-    }
-}
-
-/* ─────────────────────────────────────────────────────────────────────────
-   Additional animation-block classes.
-   NSFW pools are opt-in via getRandomPhrase(nsfw:false); CharacterFlowParticles
-   emits from configurable targets (target/scaleWrapper/container options).
-   ───────────────────────────────────────────────────────────────────────── */
-
-/**
  * BLOCK 26: FLOATING CARD STACK
  * ==============================
  * Multiple cards floating with parallax motion
@@ -863,6 +105,7 @@ export class WaveformOscilloscope {
  */
 export class FloatingCardStack {
     constructor(container, options = {}) {
+        this._timers = new TimerRegistry();
         this.container = container;
         this.cardCount = options.cardCount || 5;
         this.cardWidth = options.cardWidth || 200;
@@ -873,7 +116,7 @@ export class FloatingCardStack {
             && (typeof CSS === 'undefined' || CSS.supports('color', color)) ? color : '#8b5cf6';
         this.images = options.images || [];  // Array of image URLs or tarot card objects
         this.tarotMode = options.tarotMode || false;  // Enable tarot card styling
-        this.corruptedText = options.corruptedText || true;  // Use corrupted text overlay
+        this.corruptedText = options.corruptedText ?? true;  // Use corrupted text overlay
         this.decodeDuration = options.decodeDuration || 5000;  // Milliseconds for full decode (default 5s)
         this.randomSeed = options.randomSeed || Date.now();
         this.nsfw = options.nsfw !== undefined ? options.nsfw
@@ -887,6 +130,7 @@ export class FloatingCardStack {
 
     play() {
         return new Promise((resolve) => {
+            this._finish = resolve;
             // Create cards
             for (let i = 0; i < this.cardCount; i++) {
                 const card = document.createElement('div');
@@ -898,44 +142,18 @@ export class FloatingCardStack {
                     return x - Math.floor(x);
                 };
 
-                let randomX, randomY, randomRotation;
-
-                if (this.tarotMode && this.cardCount <= 5) {
-                    // Tarot mode: Horizontal spread layout to prevent overlap
-                    // Use simple left-to-right positioning with guaranteed spacing
-                    const minSpacing = 40; // Minimum 40px gap between cards
-                    const totalCardWidth = this.cardCount * this.cardWidth;
-                    const totalMinSpacing = (this.cardCount - 1) * minSpacing;
-                    const requiredWidth = totalCardWidth + totalMinSpacing;
-
-                    // Center the entire card spread
-                    const startX = (window.innerWidth - requiredWidth) / 2;
-
-                    // Position this card with guaranteed spacing
-                    const cardX = startX + (i * (this.cardWidth + minSpacing));
-
-                    // Clamp to ensure card stays on screen
-                    const maxX = window.innerWidth - this.cardWidth - 20;
-                    const clampedX = Math.max(20, Math.min(cardX, maxX));
-                    randomX = (clampedX / window.innerWidth) * 100;
-
-                    // Vertical position: center with minimal variation to prevent visual overlap
-                    const centerY = (window.innerHeight - this.cardHeight) / 2;
-                    const yVariation = (seededRandom(this.randomSeed + i * 200) - 0.5) * 40; // ±20px (reduced)
-                    const clampedY = Math.max(50, Math.min(centerY + yVariation, window.innerHeight - this.cardHeight - 50));
-                    randomY = (clampedY / window.innerHeight) * 100;
-
-                    // Minimal rotation to prevent cards from tilting into each other
-                    randomRotation = (seededRandom(this.randomSeed + i * 300) - 0.5) * 6; // -3 to 3 deg
-                } else {
-                    // Regular mode: Random positioning with wider spread
-                    randomX = seededRandom(this.randomSeed + i * 100) * 80 + 10; // 10-90%
-                    randomY = seededRandom(this.randomSeed + i * 200) * 70 + 15; // 15-85%
-                    randomRotation = (seededRandom(this.randomSeed + i * 300) - 0.5) * 30; // -15 to 15 deg
-                }
+                const w = hostWidth(this.container), h = hostHeight(this.container);
+                const cols = this.tarotMode ? this.cardCount : Math.min(this.cardCount,
+                    Math.max(1, Math.round(Math.sqrt(this.cardCount * w / h))));
+                const rows = Math.ceil(this.cardCount / cols);
+                const cellW = w / cols, cellH = h / rows;
+                const scale = Math.min(1, cellW * .78 / this.cardWidth, cellH * .78 / this.cardHeight);
+                const randomX = ((i % cols + .5) * cellW - this.cardWidth / 2) / w * 100;
+                const randomY = ((Math.floor(i / cols) + .5) * cellH - this.cardHeight / 2) / h * 100;
+                const randomRotation = (seededRandom(this.randomSeed + i * 300) - .5) * (this.tarotMode ? 5 : 10);
 
                 card.style.cssText = `
-                    position: fixed;
+                    position: ${this.container === document.body ? 'fixed' : 'absolute'};
                     left: ${randomX}%;
                     top: ${randomY}%;
                     width: ${this.cardWidth}px;
@@ -950,7 +168,7 @@ export class FloatingCardStack {
                     z-index: ${10000 + i};
                     pointer-events: none;
                     will-change: transform;
-                    transform: rotate(${randomRotation}deg);
+                    transform: scale(${scale}) rotate(${randomRotation}deg);
                     opacity: 0;
                 `;
 
@@ -1077,7 +295,7 @@ export class FloatingCardStack {
                     element: card,
                     baseX: randomX,
                     baseY: randomY,
-                    baseRotation: randomRotation,
+                    baseRotation: randomRotation, scale,
                     nameEl: nameEl,
                     finalText: cardName,
                     decodingProgress: 0,
@@ -1087,10 +305,10 @@ export class FloatingCardStack {
 
             // Staggered fade-in
             this.elements.forEach((cardData, index) => {
-                setTimeout(() => {
+                this._timers.setTimeout(() => {
                     cardData.element.style.opacity = '1';
-                    cardData.element.style.transition = 'opacity 0.6s ease-out';
-                }, index * 100);
+                    cardData.element.style.transition = reduced() ? 'none' : 'opacity 0.6s ease-out';
+                }, reduced() ? 0 : index * 100);
             });
 
             // Floating animation
@@ -1102,7 +320,7 @@ export class FloatingCardStack {
                 this.elements.forEach((cardData, index) => {
                     // Floating parallax animation
                     const speed = 0.0005 + index * 0.0001; // Different speeds for parallax
-                    const amplitude = 15 + index * 3; // Different ranges for depth
+                    const amplitude = (6 + index % 5) * cardData.scale; // Different ranges for depth
 
                     const offsetX = Math.sin(elapsed * speed) * amplitude;
                     const offsetY = Math.cos(elapsed * speed * 0.8) * amplitude * 0.6;
@@ -1110,14 +328,14 @@ export class FloatingCardStack {
 
                     cardData.element.style.transform = `
                         translate(${offsetX}px, ${offsetY}px)
-                        rotate(${cardData.baseRotation + rotationWobble}deg)
+                        scale(${cardData.scale}) rotate(${cardData.baseRotation + rotationWobble * .4}deg)
                     `;
 
                     // Text decoding animation (if tarot mode and has text)
                     if (this.tarotMode && this.corruptedText && cardData.nameEl && cardData.finalText) {
                         // Gradually increase decoding progress
                         if (cardData.decodingProgress < 1.0) {
-                            cardData.decodingProgress += cardData.decodingSpeed * 0.016; // ~60fps
+                            cardData.decodingProgress = reduced() ? 1 : elapsed * cardData.decodingSpeed / 1000;
                             cardData.decodingProgress = Math.min(cardData.decodingProgress, 1.0);
 
                             // Update the text with progressive decoding
@@ -1131,10 +349,10 @@ export class FloatingCardStack {
                     }
                 });
 
-                this.animationFrame = requestAnimationFrame(animate);
+                if (!reduced()) this.animationFrame = this._timers.requestAnimationFrame(animate);
             };
 
-            this.animationFrame = requestAnimationFrame(animate);
+            this.animationFrame = this._timers.requestAnimationFrame(animate);
 
             // Note: Infinite animation, caller must call destroy()
             resolve();
@@ -1269,7 +487,12 @@ export class FloatingCardStack {
         }
     }
 
+    stop() { this.destroy(); }
+
     destroy() {
+        this._timers.clearAll();
+        this._finish?.();
+        this._finish = null;
         if (this.animationFrame) {
             cancelAnimationFrame(this.animationFrame);
             this.animationFrame = null;
@@ -1289,6 +512,7 @@ export class FloatingCardStack {
  */
 export class ImageGallerySlideshow {
     constructor(container, options = {}) {
+        this._timers = new TimerRegistry();
         this.container = container;
         this.images = options.images || [];
         this.layout = options.layout || 'grid';  // grid, scattered, vertical, horizontal
@@ -1302,106 +526,60 @@ export class ImageGallerySlideshow {
 
     play() {
         return new Promise((resolve) => {
+            this._finish = resolve;
             if (this.images.length === 0) {
                 console.warn('[ImageGallerySlideshow] No images provided');
                 resolve();
                 return;
             }
 
-            const totalDuration = this.images.length * this.staggerDelay + 600;
-
-            this.images.forEach((imageSrc, index) => {
+            const count = this.images.length;
+            const cols = this.layout === 'vertical' ? 1 : this.layout === 'horizontal'
+                ? count : Math.ceil(Math.sqrt(count));
+            const rows = Math.ceil(count / cols);
+            const cellW = hostWidth(this.container) / cols, cellH = hostHeight(this.container) / rows;
+            const scattered = this.layout === 'scattered';
+            const scale = Math.min(1, (scattered ? .72 : .9) *
+                Math.min(cellW / this.imageWidth, cellH / this.imageHeight));
+            const delay = reduced() ? 0 : this.staggerDelay;
+            this.images.forEach((src, i) => {
                 const img = document.createElement('div');
-                img.className = `gallery-image-${index}`;
-
-                // Layout positioning
-                let positionStyle = '';
-                let initialTransform = '';
-                switch (this.layout) {
-                    case 'grid':
-                        const cols = Math.ceil(Math.sqrt(this.images.length));
-                        const col = index % cols;
-                        const row = Math.floor(index / cols);
-                        const spacing = 20;
-                        const translateX = (col - (cols - 1) / 2) * (this.imageWidth + spacing);
-                        const translateY = (row - (Math.ceil(this.images.length / cols) - 1) / 2) * (this.imageHeight + spacing);
-                        positionStyle = `
-                            left: 50%;
-                            top: 50%;
-                        `;
-                        initialTransform = `translate(${translateX}px, ${translateY}px)`;
-                        break;
-
-                    case 'scattered':
-                        const randomX = 20 + (index * 13) % 60; // Pseudo-random 20-80%
-                        const randomY = 15 + (index * 17) % 70; // Pseudo-random 15-85%
-                        positionStyle = `
-                            left: ${randomX}%;
-                            top: ${randomY}%;
-                        `;
-                        initialTransform = `rotate(${(index % 3 - 1) * 10}deg)`;
-                        break;
-
-                    case 'horizontal':
-                        positionStyle = `
-                            left: ${10 + index * 15}%;
-                            top: 50%;
-                        `;
-                        initialTransform = `translateY(-50%)`;
-                        break;
-
-                    case 'vertical':
-                        positionStyle = `
-                            left: 50%;
-                            top: ${10 + index * 15}%;
-                        `;
-                        initialTransform = `translateX(-50%)`;
-                        break;
-                }
-
+                const row = Math.floor(i / cols), n = Math.min(cols, count - row * cols);
+                const x = (cols - n) / 2 + i % cols + .5;
+                const tilt = scattered ? (i % 3 - 1) * 9 : 0;
+                img.className = 'gallery-image-' + i;
                 img.style.cssText = `
-                    position: fixed;
-                    ${positionStyle}
-                    width: ${this.imageWidth}px;
-                    height: ${this.imageHeight}px;
-                    background: url(${imageSrc}) center/cover;
-                    border: 2px solid ${this.color};
-                    border-radius: 4px;
-                    box-shadow:
-                        0 0 15px ${this.color}50,
-                        0 4px 20px rgba(0, 0, 0, 0.6);
-                    z-index: ${10000 + index};
-                    pointer-events: none;
-                    opacity: 0;
-                    transform: ${initialTransform};
-                    will-change: transform, opacity;
+                    position: ${this.container === document.body ? 'fixed' : 'absolute'};
+                    left: ${100 * x / cols}%; top: ${100 * (row + .5) / rows}%;
+                    width: ${this.imageWidth * scale}px; height: ${this.imageHeight * scale}px;
+                    box-sizing: border-box; border: 1px solid; background: rgba(0,0,0,.62);
+                    box-shadow: 0 6px 18px rgba(0,0,0,.5), inset 0 0 12px rgba(139,92,246,.2);
+                    transform: translate(-50%,-50%) rotate(${tilt}deg);
+                    z-index: ${10000 + i}; pointer-events: none; opacity: 0;
                 `;
-
+                img.style.borderColor = this.color;
+                const art = document.createElement('img');
+                art.src = src;
+                art.alt = '';
+                art.style.cssText = 'width:100%;height:100%;object-fit:contain';
+                img.appendChild(art);
                 this.container.appendChild(img);
                 this.elements.push(img);
-
-                // Staggered fade-in
-                setTimeout(() => {
-                    img.style.transition = 'opacity 0.6s ease-out, transform 0.6s ease-out';
+                this._timers.setTimeout(() => {
+                    if (!reduced()) img.style.transition = 'opacity .55s ease-out';
                     img.style.opacity = '1';
-
-                    if (this.layout === 'scattered') {
-                        const currentRotation = (index % 3 - 1) * 10;
-                        img.style.transform = `scale(1) rotate(${currentRotation}deg)`;
-                    } else if (this.layout !== 'grid') {
-                        img.style.transform += ' scale(1)';
-                    }
-                }, index * this.staggerDelay);
+                }, i * delay);
             });
-
-            // Resolve when all images are shown
-            setTimeout(() => {
-                resolve();
-            }, totalDuration);
+            this._timers.setTimeout(resolve, reduced() ? 0 : (count - 1) * delay + 600);
         });
     }
 
+    stop() { this.destroy(); }
+
     destroy() {
+        this._timers.clearAll();
+        this._finish?.();
+        this._finish = null;
         this.elements.forEach(el => el.remove());
         this.elements = [];
     }
@@ -1418,6 +596,7 @@ export class ImageGallerySlideshow {
  */
 export class DataVisualizationDashboard {
     constructor(container, options = {}) {
+        this._timers = new TimerRegistry();
         this.container = container;
         this.title = options.title || 'NEURAL DATA MATRIX';
         this.subtitle = options.subtitle || 'CORRUPTION ANALYSIS: ACTIVE';
@@ -1518,7 +697,7 @@ export class DataVisualizationDashboard {
         }
 
         this.wrapper.style.cssText = `
-            position: fixed;
+            position: ${this.container === document.body ? 'fixed' : 'absolute'};
             ${positionStyle}
             width: 900px;
             height: 500px;
@@ -1527,7 +706,7 @@ export class DataVisualizationDashboard {
             border: 3px solid ${this.colorPrimary};
             border-radius: 12px;
             box-shadow:
-                0 0 30px ${this.colorPrimary}80,
+                0 0 10px ${this.colorPrimary}50,
                 inset 0 0 40px ${this.colorSecondary}30,
                 inset 0 0 60px rgba(0, 0, 0, 0.5);
             z-index: 10000;
@@ -1538,6 +717,7 @@ export class DataVisualizationDashboard {
         `;
 
         this.container.appendChild(this.wrapper);
+        fitPanel(this.container, this.wrapper, 906, 506);
         this.elements.push(this.wrapper);
 
         // Add scanlines overlay
@@ -1601,7 +781,7 @@ export class DataVisualizationDashboard {
 
         // Add corruption animation to subtitle
         const blockChars = ['█', '▓', '▒', '░'];
-        this.subtitleInterval = setInterval(() => {
+        if (!reduced()) this.subtitleInterval = setInterval(() => {
             if (Math.random() > 0.7) {
                 const original = this.subtitle;
 
@@ -1627,7 +807,7 @@ export class DataVisualizationDashboard {
                     subtitle.style.color = this.colorPrimary;
                 }
 
-                setTimeout(() => {
+                this._timers.setTimeout(() => {
                     subtitle.textContent = original;
                     subtitle.style.color = this.colorPrimary;
                 }, 50);
@@ -1705,7 +885,7 @@ export class DataVisualizationDashboard {
         this.wrapper.appendChild(footer);
 
         // Fade in
-        requestAnimationFrame(() => {
+        this._timers.requestAnimationFrame(() => {
             this.wrapper.style.transition = 'opacity 0.8s ease-out';
             this.wrapper.style.opacity = '1';
         });
@@ -1714,7 +894,8 @@ export class DataVisualizationDashboard {
         this.animate();
 
         return new Promise(resolve => {
-            setTimeout(() => {
+            this._finish = resolve;
+            this._timers.setTimeout(() => {
                 resolve();
             }, this.duration);
         });
@@ -1734,7 +915,7 @@ export class DataVisualizationDashboard {
         this.drawBarChart();
 
         // Continue animation
-        this.animationFrame = requestAnimationFrame(() => this.animate());
+        if (!reduced()) this.animationFrame = this._timers.requestAnimationFrame(() => this.animate());
     }
 
     drawPolarChart() {
@@ -1824,7 +1005,7 @@ export class DataVisualizationDashboard {
         this.ctx.closePath();
         this.ctx.strokeStyle = this.colorAccent;
         this.ctx.lineWidth = 2;
-        this.ctx.shadowBlur = 15;
+        this.ctx.shadowBlur = 6;
         this.ctx.shadowColor = this.colorAccent;
         this.ctx.stroke();
 
@@ -1910,14 +1091,14 @@ export class DataVisualizationDashboard {
             this.ctx.fillRect(x, y, barWidth, finalHeight);
 
             // Add multiple glow layers
-            this.ctx.shadowBlur = 30;
+            this.ctx.shadowBlur = 8;
             this.ctx.shadowColor = value.color;
             this.ctx.strokeStyle = value.color;
             this.ctx.lineWidth = 2;
             this.ctx.strokeRect(x, y, barWidth, finalHeight);
 
             // Inner glow
-            this.ctx.shadowBlur = 15;
+            this.ctx.shadowBlur = 6;
             this.ctx.strokeStyle = '#ffffff';
             this.ctx.lineWidth = 1;
             this.ctx.strokeRect(x + 2, y + 2, barWidth - 4, finalHeight - 4);
@@ -1953,7 +1134,7 @@ export class DataVisualizationDashboard {
             }
             // Phase 3: show final decoded label (else block, labelColor stays as value.color)
 
-            this.ctx.shadowBlur = 15;
+            this.ctx.shadowBlur = 6;
             this.ctx.shadowColor = labelColor;
             this.ctx.fillStyle = labelColor;
             this.ctx.fillText(displayLabel, x + barWidth / 2, startY + 25);
@@ -1961,7 +1142,7 @@ export class DataVisualizationDashboard {
             // Draw value under label with pulsing glow
             const displayValue = Math.floor(glitchedVal);
             this.ctx.font = 'bold 16px "Courier New"';
-            this.ctx.shadowBlur = 20;
+            this.ctx.shadowBlur = 8;
             this.ctx.fillText(displayValue, x + barWidth / 2, startY + 45);
             this.ctx.shadowBlur = 0;
         }
@@ -1972,7 +1153,7 @@ export class DataVisualizationDashboard {
         const flicker = Math.sin(this.time * 10) > 0.7;
         if (!flicker) {
             this.ctx.fillStyle = this.colorAccent;
-            this.ctx.shadowBlur = 15;
+            this.ctx.shadowBlur = 6;
             this.ctx.shadowColor = this.colorAccent;
             this.ctx.fillText('NEURAL DATA', centerX, startY - maxHeight - 30);
             this.ctx.shadowBlur = 0;
@@ -1981,7 +1162,12 @@ export class DataVisualizationDashboard {
         this.ctx.restore();
     }
 
+    stop() { this.destroy(); }
+
     destroy() {
+        this._timers.clearAll();
+        this._finish?.();
+        this._finish = null;
         // Clear the subtitle corruption interval to prevent memory leak
         if (this.subtitleInterval) {
             clearInterval(this.subtitleInterval);
@@ -2007,12 +1193,13 @@ export class DataVisualizationDashboard {
  */
 export class SegmentedProgressBar {
     constructor(container, options = {}) {
+        this._timers = new TimerRegistry();
         this.container = container;
         this.segmentCount = options.segmentCount || 20;
         this.duration = options.duration || 3000;
         this.color = options.color || '#ff8c00'; // Orange
         this.position = options.position || 'bottom'; // bottom, top, center
-        this.width = options.width || window.innerWidth * 0.8;
+        this.width = options.width || hostWidth(container) * 0.8;
         this.height = options.height || 20;
         this.segmentGap = options.segmentGap || 4;
         this.showPercentage = options.showPercentage || false;
@@ -2024,6 +1211,7 @@ export class SegmentedProgressBar {
 
     play() {
         return new Promise((resolve) => {
+            this._finish = resolve;
             // Create wrapper
             this.wrapper = document.createElement('div');
 
@@ -2053,7 +1241,7 @@ export class SegmentedProgressBar {
             }
 
             this.wrapper.style.cssText = `
-                position: fixed;
+                position: ${this.container === document.body ? 'fixed' : 'absolute'};
                 ${positionStyle}
                 width: ${this.width}px;
                 height: ${this.height}px;
@@ -2104,7 +1292,7 @@ export class SegmentedProgressBar {
             const startTime = Date.now();
             const animate = () => {
                 const elapsed = Date.now() - startTime;
-                this.progress = Math.min(elapsed / this.duration, 1.0);
+                this.progress = reduced() ? 1 : Math.min(elapsed / this.duration, 1.0);
 
                 const filledCount = Math.floor(this.progress * this.segmentCount);
 
@@ -2115,15 +1303,15 @@ export class SegmentedProgressBar {
                         segment.style.background = this.color;
                         segment.style.opacity = '1';
                         segment.style.boxShadow = `
-                            0 0 10px ${this.color},
-                            inset 0 0 10px rgba(255, 255, 255, 0.3)
+                            0 0 4px ${this.color},
+                            inset 0 1px rgba(255,255,255,.6)
                         `;
                     } else if (index === filledCount) {
                         // Currently filling segment (pulsing)
                         const pulse = Math.sin(elapsed * 0.01) * 0.3 + 0.7;
                         segment.style.background = this.color;
                         segment.style.opacity = pulse;
-                        segment.style.boxShadow = `0 0 20px ${this.color}`;
+                        segment.style.boxShadow = `0 0 9px ${this.color}, inset -2px 0 white`;
                     }
                 });
 
@@ -2133,24 +1321,28 @@ export class SegmentedProgressBar {
                 }
 
                 if (this.progress < 1.0) {
-                    requestAnimationFrame(animate);
+                    this._timers.requestAnimationFrame(animate);
                 } else {
                     // Complete - flash all segments
                     this.segments.forEach(segment => {
                         segment.style.boxShadow = `
-                            0 0 20px ${this.color},
-                            inset 0 0 15px rgba(255, 255, 255, 0.5)
+                            0 0 5px ${this.color}, inset 0 1px rgba(255,255,255,.6)
                         `;
                     });
-                    setTimeout(resolve, 300);
+                    this._timers.setTimeout(resolve, 300);
                 }
             };
 
-            requestAnimationFrame(animate);
+            this._timers.requestAnimationFrame(animate);
         });
     }
 
+    stop() { this.destroy(); }
+
     destroy() {
+        this._timers.clearAll();
+        this._finish?.();
+        this._finish = null;
         if (this.wrapper) {
             this.wrapper.remove();
             this.wrapper = null;
@@ -2169,6 +1361,7 @@ export class SegmentedProgressBar {
  */
 export class ModuleLoadingList {
     constructor(container, options = {}) {
+        this._timers = new TimerRegistry();
         this.container = container;
         this.modules = options.modules || this.generateDefaultModules();
         this.duration = options.duration || 3000;
@@ -2178,7 +1371,7 @@ export class ModuleLoadingList {
         this.width = options.width || 400;
         this.height = options.height || 400;
         this.fontSize = options.fontSize || 14;
-        this.loadSpeed = options.loadSpeed || 200; // ms per module
+        this.loadSpeed = options.loadSpeed || this.duration / Math.max(1, this.modules.length); // ms per module
         this.nsfw = options.nsfw !== undefined ? options.nsfw
           : ((options.lewdMode !== undefined || options.includeLewd !== undefined)
               ? (console.warn('[ModuleLoadingList] lewdMode/includeLewd is deprecated; use nsfw'), (options.lewdMode ?? options.includeLewd))
@@ -2231,6 +1424,7 @@ export class ModuleLoadingList {
 
     play() {
         return new Promise((resolve) => {
+            this._finish = resolve;
             // Create wrapper
             this.wrapper = document.createElement('div');
 
@@ -2272,7 +1466,7 @@ export class ModuleLoadingList {
             }
 
             this.wrapper.style.cssText = `
-                position: fixed;
+                position: ${this.container === document.body ? 'fixed' : 'absolute'};
                 ${positionStyle}
                 width: ${this.width}px;
                 height: ${this.height}px;
@@ -2284,6 +1478,10 @@ export class ModuleLoadingList {
             `;
             this.container.appendChild(this.wrapper);
 
+            this.wrapper.style.maxWidth = 'calc(100% - 48px)';
+            this.wrapper.style.maxHeight = 'calc(100% - 80px)';
+            this.wrapper.style.overflow = 'hidden';
+            this.wrapper.style.paddingLeft = '12px';
             // Create module list
             this.modules.forEach((moduleName, index) => {
                 const moduleDiv = document.createElement('div');
@@ -2302,16 +1500,22 @@ export class ModuleLoadingList {
                 this.moduleElements.push(moduleDiv);
             });
 
+            if (reduced()) {
+                this.moduleElements.forEach(el => { el.style.opacity = '1'; });
+                resolve();
+                return;
+            }
             // Animate sequential loading
             let currentIndex = 0;
             this.loadInterval = setInterval(() => {
                 if (currentIndex < this.modules.length) {
                     const element = this.moduleElements[currentIndex];
 
+                    this.wrapper.scrollTop = Math.max(0, element.offsetTop + element.offsetHeight - this.wrapper.clientHeight);
                     // Highlight current module with left shift
                     element.style.color = this.highlightColor;
                     element.style.opacity = '1';
-                    element.style.textShadow = `0 0 10px ${this.highlightColor}`;
+                    element.style.textShadow = `0 0 5px ${this.highlightColor}`;
                     element.style.fontWeight = 'bold';
                     element.style.transform = 'translateX(-10px)'; // Shift left when selected
 
@@ -2319,7 +1523,7 @@ export class ModuleLoadingList {
                     if (Math.random() > 0.7 && this.nsfw) {
                         const original = element.textContent;
                         element.textContent = this.getRandomCorruption();
-                        setTimeout(() => {
+                        this._timers.setTimeout(() => {
                             element.textContent = original;
                         }, 100);
                     }
@@ -2341,21 +1545,26 @@ export class ModuleLoadingList {
                     // Return last item to original position and flash all modules on completion
                     this.moduleElements.forEach(el => {
                         el.style.transform = 'translateX(0)'; // Return all to original position
-                        el.style.textShadow = `0 0 15px ${this.highlightColor}`;
+                        el.style.textShadow = `0 0 4px ${this.highlightColor}`;
                     });
 
-                    setTimeout(() => {
+                    this._timers.setTimeout(() => {
                         this.moduleElements.forEach(el => {
                             el.style.textShadow = `0 0 5px ${this.color}`;
                         });
-                        setTimeout(resolve, 300);
+                        this._timers.setTimeout(resolve, 300);
                     }, 200);
                 }
             }, this.loadSpeed);
         });
     }
 
+    stop() { this.destroy(); }
+
     destroy() {
+        this._timers.clearAll();
+        this._finish?.();
+        this._finish = null;
         // Clear the loading interval to prevent memory leak
         if (this.loadInterval) {
             clearInterval(this.loadInterval);
@@ -2380,6 +1589,7 @@ export class ModuleLoadingList {
  */
 export class TacticalTerrainMap {
     constructor(container, options = {}) {
+        this._timers = new TimerRegistry();
         this.container = container;
         this.title = options.title || 'ABYSS CONVERGENCE MAPPING';
         this.subtitle = options.subtitle || 'CORRUPTION NODES: TRACKING ACTIVE';
@@ -2455,6 +1665,11 @@ export class TacticalTerrainMap {
         const decodeDuration = 1500; // 1.5 seconds to fully decode
         const charsPerFrame = finalText.length / (decodeDuration / 50);
 
+        if (reduced()) {
+            element.textContent = finalText;
+            element.style.color = finalColor;
+            return;
+        }
         const decodeInterval = setInterval(() => {
             revealedChars += charsPerFrame;
 
@@ -2495,10 +1710,11 @@ export class TacticalTerrainMap {
 
     play() {
         return new Promise((resolve) => {
+            this._finish = resolve;
             // Create wrapper
             this.wrapper = document.createElement('div');
             this.wrapper.style.cssText = `
-                position: fixed;
+                position: ${this.container === document.body ? 'fixed' : 'absolute'};
                 top: 50%;
                 left: 50%;
                 transform: translate(-50%, -50%);
@@ -2515,6 +1731,7 @@ export class TacticalTerrainMap {
             `;
             this.container.appendChild(this.wrapper);
 
+            fitPanel(this.container, this.wrapper, 804, 604);
             // Create LIVE indicator
             const liveIndicator = document.createElement('div');
             liveIndicator.style.cssText = `
@@ -2535,7 +1752,7 @@ export class TacticalTerrainMap {
                 background: ${this.colorDanger};
                 border-radius: 50%;
                 box-shadow: 0 0 10px ${this.colorDanger};
-                animation: livePulse 1.5s ease-in-out infinite;
+
             `;
 
             const liveText = document.createElement('div');
@@ -2551,15 +1768,8 @@ export class TacticalTerrainMap {
             liveIndicator.appendChild(liveText);
             this.wrapper.appendChild(liveIndicator);
 
-            // Add LIVE pulse animation
-            const style = document.createElement('style');
-            style.textContent = `
-                @keyframes livePulse {
-                    0%, 100% { opacity: 1; transform: scale(1); }
-                    50% { opacity: 0.4; transform: scale(1.2); }
-                }
-            `;
-            document.head.appendChild(style);
+            if (!reduced()) liveDot.animate?.([{ opacity: 1 }, { opacity: .4 }, { opacity: 1 }],
+                { duration: 1500, iterations: Infinity });
 
             // Create title with corrupted decoding
             const titleEl = document.createElement('div');
@@ -2609,7 +1819,7 @@ export class TacticalTerrainMap {
             const animate = () => {
                 const elapsed = Date.now() - startTime;
                 this.time = elapsed / 1000;
-                this.rotation += this.rotationSpeed * 0.01;
+                this.rotation = this.rotationSpeed * this.time * .6;
 
                 // Clear canvas
                 this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
@@ -2636,10 +1846,12 @@ export class TacticalTerrainMap {
                     this.drawCoordinates();
                 }
 
-                if (elapsed < this.duration) {
-                    this.animationFrame = requestAnimationFrame(animate);
+                if (reduced()) {
+                    resolve();
+                } else if (elapsed < this.duration) {
+                    this.animationFrame = this._timers.requestAnimationFrame(animate);
                 } else {
-                    setTimeout(() => {
+                    this._timers.setTimeout(() => {
                         this.destroy();
                         resolve();
                     }, 500);
@@ -3046,7 +2258,7 @@ export class TacticalTerrainMap {
             this.ctx.lineTo(topPoint.x, topPoint.y);
             this.ctx.strokeStyle = wp.color;
             this.ctx.lineWidth = 3;
-            this.ctx.shadowBlur = 20;
+            this.ctx.shadowBlur = 8;
             this.ctx.shadowColor = wp.color;
             this.ctx.stroke();
             this.ctx.shadowBlur = 0;
@@ -3076,7 +2288,7 @@ export class TacticalTerrainMap {
             this.ctx.beginPath();
             this.ctx.arc(topPoint.x, topPoint.y, 8, 0, Math.PI * 2);
             this.ctx.fillStyle = wp.color;
-            this.ctx.shadowBlur = 25;
+            this.ctx.shadowBlur = 9;
             this.ctx.shadowColor = wp.color;
             this.ctx.fill();
             this.ctx.shadowBlur = 0;
@@ -3267,7 +2479,12 @@ export class TacticalTerrainMap {
         this.ctx.restore();
     }
 
+    stop() { this.destroy(); }
+
     destroy() {
+        this._timers.clearAll();
+        this._finish?.();
+        this._finish = null;
         if (this.animationFrame) {
             cancelAnimationFrame(this.animationFrame);
         }
@@ -3284,1128 +2501,7 @@ export class TacticalTerrainMap {
 }
 
 
-/**
- * Block 40: OminousTemple
- * Visual: Dark temple/pyramid silhouette with corrupted text and void atmosphere
- * Source: example_1.mov frame 25 (ominous temple scene)
- * Usage: Occult backgrounds, temple reveals, abyss atmosphere, ritual scenes
- * Duration: Infinite loop (animated atmosphere)
- * Theme: Dark temple rising from void with corrupted reality
- */
-export class OminousTemple {
-    constructor(container, options = {}) {
-        this.container = container;
-        this.duration = options.duration || 10000;
-        this.showCorruptedText = options.showCorruptedText !== undefined ? options.showCorruptedText : true;
-        this.showRitualMarkers = options.showRitualMarkers !== undefined ? options.showRitualMarkers : true;
-        this.templeSize = options.templeSize || 'large'; // 'small', 'medium', 'large'
-
-        // NSFW opt-in (default OFF); lewdMode/includeLewd are deprecated aliases
-        this.nsfw = options.nsfw !== undefined ? options.nsfw
-            : ((options.lewdMode !== undefined || options.includeLewd !== undefined)
-                ? (console.warn('[OminousTemple] lewdMode/includeLewd is deprecated; use nsfw'), (options.lewdMode ?? options.includeLewd))
-                : false);
-
-        // Corrupted theme colors
-        this.colorPrimary = '#00ffff';    // Cyan
-        this.colorSecondary = '#8b5cf6';  // Purple
-        this.colorAccent = '#d94f90';     // Magenta
-        this.colorDanger = '#ff0000';     // Red
-
-        this.wrapper = null;
-        this.canvas = null;
-        this.ctx = null;
-        this.animationFrame = null;
-        this.time = 0;
-        this.textFlickerInterval = null; // Track text flicker interval for cleanup
-
-        // Corrupted text phrases
-        this.corruptedPhrases = [
-            '闇が...私を呼んでいる...',
-            '古き神々が目覚める...',
-            '虚無の門が開く...',
-            '終焉の儀式...',
-            'アビスが見つめ返す...',
-            '腐敗した真実...'
-        ];
-
-        // Tentacle text phrases (shorter for flowing through tentacles)
-        this.tentacleText = [
-            '堕落', '腐敗', '虚無', '絶望',
-            '闇', '混沌', '呪', '崩壊'
-        ];
-
-        // Initialize tentacles
-        this.tentacles = [];
-        this.initTentacles();
-
-        // Initialize background lewd phrase particles
-        this.lewdParticles = [];
-        this.initLewdParticles();
-
-        // Floating corruption particles
-        this.corruptionParticles = [];
-        this.initCorruptionParticles();
-
-        // Large corruption kanji symbols
-        this.corruptionSymbols = [];
-        this.initCorruptionSymbols();
-
-        // Energy waves from temple
-        this.energyWaves = [];
-        this.nextWaveTime = 0;
-    }
-
-    /**
-     * Initialize tentacle entities at base
-     */
-    initTentacles() {
-        const tentacleCount = 8;
-        for (let i = 0; i < tentacleCount; i++) {
-            // Tentacles grow downward/outward, not upward into temple
-            // Left side tentacles: angles between PI/4 and 3*PI/4 (downward-left to downward-right)
-            // Right side tentacles: similar range
-            // Distribute along base, favoring downward growth
-            const isLeftSide = i < tentacleCount / 2;
-            let angle;
-
-            if (isLeftSide) {
-                // Left side: grow down-left to down-right (PI/4 to PI)
-                angle = Math.PI * 0.25 + (i / (tentacleCount / 2)) * Math.PI * 0.75;
-            } else {
-                // Right side: grow down-right to down-left (0 to 3*PI/4)
-                const rightIndex = i - tentacleCount / 2;
-                angle = (rightIndex / (tentacleCount / 2)) * Math.PI * 0.75;
-            }
-
-            // Add variation
-            angle += (Math.random() - 0.5) * Math.PI * 0.2;
-
-            this.tentacles.push({
-                angle: angle,
-                baseRadius: 0, // No longer used (attach directly to temple base)
-                length: 120 + Math.random() * 80,
-                segments: 15,
-                phase: Math.random() * Math.PI * 2,
-                speed: 0.5 + Math.random() * 0.5,
-                textPhrase: this.tentacleText[Math.floor(Math.random() * this.tentacleText.length)],
-                textOffset: Math.random() * Math.PI * 2
-            });
-        }
-    }
-
-    /**
-     * Initialize lewd phrase particles floating in background
-     */
-    initLewdParticles() {
-        const particleCount = 20;
-        for (let i = 0; i < particleCount; i++) {
-            this.lewdParticles.push({
-                phrase: getRandomPhrase(this.nsfw),
-                x: Math.random() * window.innerWidth,
-                y: Math.random() * window.innerHeight * 0.8, // Keep in upper 80% of screen
-                speedX: (Math.random() - 0.5) * 20,
-                speedY: (Math.random() - 0.5) * 15,
-                opacity: 0.1 + Math.random() * 0.2,
-                scale: 0.6 + Math.random() * 0.6,
-                phase: Math.random() * Math.PI * 2,
-                rotationSpeed: (Math.random() - 0.5) * 0.3,
-                rotation: Math.random() * Math.PI * 2
-            });
-        }
-    }
-
-    /**
-     * Initialize small corruption particles (glitch effects)
-     */
-    initCorruptionParticles() {
-        const particleCount = 50;
-        for (let i = 0; i < particleCount; i++) {
-            this.corruptionParticles.push({
-                x: Math.random() * window.innerWidth,
-                y: Math.random() * window.innerHeight,
-                size: 1 + Math.random() * 3,
-                speedX: (Math.random() - 0.5) * 30,
-                speedY: Math.random() * 20 + 10,
-                opacity: 0.3 + Math.random() * 0.5,
-                color: Math.random() > 0.5 ? this.colorAccent : this.colorPrimary,
-                life: 0.5 + Math.random() * 0.5,
-                phase: Math.random() * Math.PI * 2
-            });
-        }
-    }
-
-    /**
-     * Initialize large corruption kanji symbols
-     */
-    initCorruptionSymbols() {
-        const symbols = ['堕', '闇', '虚', '滅', '魔', '壊', '蝕', '歪'];
-        const symbolCount = 6;
-
-        for (let i = 0; i < symbolCount; i++) {
-            this.corruptionSymbols.push({
-                kanji: symbols[Math.floor(Math.random() * symbols.length)],
-                x: (Math.random() * 0.6 + 0.2) * window.innerWidth, // Center 60%
-                y: (Math.random() * 0.5 + 0.1) * window.innerHeight, // Upper 50%
-                scale: 2 + Math.random() * 3,
-                rotation: (Math.random() - 0.5) * Math.PI * 0.3,
-                rotationSpeed: (Math.random() - 0.5) * 0.5,
-                phase: Math.random() * Math.PI * 2,
-                pulseSpeed: 1 + Math.random() * 2,
-                opacity: 0.05 + Math.random() * 0.1,
-                driftX: (Math.random() - 0.5) * 10,
-                driftY: (Math.random() - 0.5) * 10
-            });
-        }
-    }
-
-    play() {
-        return new Promise((resolve) => {
-            // Create wrapper
-            this.wrapper = document.createElement('div');
-            this.wrapper.style.cssText = `
-                position: fixed;
-                top: 0;
-                left: 0;
-                width: 100%;
-                height: 100%;
-                background: #000000;
-                z-index: 9998;
-                overflow: hidden;
-            `;
-            this.container.appendChild(this.wrapper);
-
-            // Create canvas
-            this.canvas = document.createElement('canvas');
-            this.canvas.width = window.innerWidth;
-            this.canvas.height = window.innerHeight;
-            this.canvas.style.cssText = `
-                position: absolute;
-                top: 0;
-                left: 0;
-                width: 100%;
-                height: 100%;
-            `;
-            this.wrapper.appendChild(this.canvas);
-            this.ctx = this.canvas.getContext('2d', { willReadFrequently: true });
-
-            // Create corrupted text overlay if enabled
-            if (this.showCorruptedText) {
-                this.createCorruptedText();
-            }
-
-            // Start animation
-            const startTime = Date.now();
-            const animate = () => {
-                const elapsed = Date.now() - startTime;
-                this.time = elapsed / 1000;
-
-                // Clear canvas
-                this.ctx.fillStyle = '#000000';
-                this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
-
-                // Draw layered atmosphere
-                this.drawAtmosphere();
-
-                // Draw large corruption kanji symbols
-                this.drawCorruptionSymbols();
-
-                // Draw lewd phrases in background (behind temple)
-                this.drawLewdPhrases();
-
-                // Draw small corruption particles
-                this.drawCorruptionParticles();
-
-                // Draw energy waves from temple
-                this.drawEnergyWaves();
-
-                // Draw temple silhouette (must be before tentacles to populate base points)
-                this.drawTemple();
-
-                // Draw writhing tentacles with text (connects to temple base)
-                this.drawTentacles();
-
-                // Draw ritual markers if enabled
-                if (this.showRitualMarkers) {
-                    this.drawRitualMarkers();
-                }
-
-                // Add grain/noise texture
-                this.drawGrainTexture();
-
-                if (elapsed < this.duration) {
-                    this.animationFrame = requestAnimationFrame(animate);
-                } else {
-                    setTimeout(() => {
-                        this.destroy();
-                        resolve();
-                    }, 500);
-                }
-            };
-
-            animate();
-        });
-    }
-
-    /**
-     * Create corrupted text overlay at top
-     */
-    createCorruptedText() {
-        const textEl = document.createElement('div');
-        textEl.style.cssText = `
-            position: absolute;
-            top: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 90%;
-            text-align: center;
-            font-family: 'Courier New', monospace;
-            font-size: 16px;
-            letter-spacing: 4px;
-            color: ${this.colorSecondary};
-            text-shadow: 0 0 10px ${this.colorSecondary};
-            z-index: 2;
-            opacity: 0.7;
-        `;
-        this.wrapper.appendChild(textEl);
-
-        // Flicker corrupted phrases
-        this.textFlickerInterval = setInterval(() => {
-            const phrase = this.corruptedPhrases[Math.floor(Math.random() * this.corruptedPhrases.length)];
-            textEl.textContent = phrase;
-        }, 2000);
-    }
-
-    /**
-     * Draw layered atmospheric fog/mist (organic shapes)
-     */
-    drawAtmosphere() {
-        const centerX = this.canvas.width / 2;
-        const centerY = this.canvas.height * 0.35;
-
-        // Pulsing opacity for breathing effect
-        const pulse = 0.3 + Math.sin(this.time * 0.5) * 0.1;
-
-        // Background misty layer - irregular shape
-        this.ctx.save();
-        this.ctx.globalAlpha = pulse * 0.4;
-        this.ctx.fillStyle = this.colorSecondary;
-        this.ctx.beginPath();
-        this.ctx.moveTo(0, centerY + Math.sin(this.time * 0.3) * 10);
-
-        // Create wavy top edge
-        for (let x = 0; x <= this.canvas.width; x += 50) {
-            const waveY = centerY + Math.sin(x * 0.01 + this.time * 0.5) * 15;
-            this.ctx.lineTo(x, waveY);
-        }
-
-        // Bottom edge with irregularity
-        this.ctx.lineTo(this.canvas.width * 0.92 + Math.sin(this.time) * 5, centerY + 140);
-        this.ctx.lineTo(this.canvas.width * 0.08 + Math.cos(this.time) * 5, centerY + 145);
-        this.ctx.closePath();
-        this.ctx.fill();
-        this.ctx.restore();
-
-        // Mid layer - organic mist
-        this.ctx.save();
-        this.ctx.globalAlpha = pulse * 0.5;
-        this.ctx.fillStyle = this.colorAccent;
-        this.ctx.beginPath();
-
-        const midY = centerY + 50;
-        for (let x = this.canvas.width * 0.05; x <= this.canvas.width * 0.95; x += 40) {
-            const waveY = midY + Math.sin(x * 0.015 + this.time * 0.7) * 12;
-            if (x === this.canvas.width * 0.05) {
-                this.ctx.moveTo(x, waveY);
-            } else {
-                this.ctx.lineTo(x, waveY);
-            }
-        }
-
-        this.ctx.lineTo(this.canvas.width * 0.78, centerY + 140);
-        this.ctx.lineTo(this.canvas.width * 0.22, centerY + 145);
-        this.ctx.closePath();
-        this.ctx.fill();
-        this.ctx.restore();
-
-        // Foreground layer - closest mist
-        this.ctx.save();
-        this.ctx.globalAlpha = pulse * 0.6;
-        this.ctx.fillStyle = this.colorPrimary;
-        this.ctx.beginPath();
-
-        const frontY = centerY + 95;
-        for (let x = this.canvas.width * 0.15; x <= this.canvas.width * 0.85; x += 35) {
-            const waveY = frontY + Math.sin(x * 0.02 + this.time * 0.9) * 10;
-            if (x === this.canvas.width * 0.15) {
-                this.ctx.moveTo(x, waveY);
-            } else {
-                this.ctx.lineTo(x, waveY);
-            }
-        }
-
-        this.ctx.lineTo(this.canvas.width * 0.67, centerY + 145);
-        this.ctx.lineTo(this.canvas.width * 0.33, centerY + 150);
-        this.ctx.closePath();
-        this.ctx.fill();
-        this.ctx.restore();
-    }
-
-    /**
-     * Draw floating lewd phrases in background (behind temple)
-     */
-    drawLewdPhrases() {
-        this.ctx.save();
-
-        this.lewdParticles.forEach(particle => {
-            // Update particle position
-            particle.x += particle.speedX * 0.016; // ~60fps
-            particle.y += particle.speedY * 0.016;
-            particle.rotation += particle.rotationSpeed * 0.016;
-
-            // Wrap around screen
-            if (particle.x < -200) particle.x = this.canvas.width + 200;
-            if (particle.x > this.canvas.width + 200) particle.x = -200;
-            if (particle.y < -100) particle.y = this.canvas.height + 100;
-            if (particle.y > this.canvas.height + 100) particle.y = -100;
-
-            // Flickering opacity
-            const flicker = Math.sin(this.time * 3 + particle.phase) * 0.1;
-            const finalOpacity = Math.max(0, particle.opacity + flicker);
-
-            // Random complete flicker-out
-            if (Math.sin(this.time * 5 + particle.phase * 2) > 0.9) {
-                return; // Skip rendering this frame
-            }
-
-            this.ctx.save();
-            this.ctx.translate(particle.x, particle.y);
-            this.ctx.rotate(particle.rotation);
-
-            // Text styling
-            const fontSize = 14 * particle.scale;
-            this.ctx.font = `${fontSize}px "Courier New", monospace`;
-            this.ctx.textAlign = 'center';
-            this.ctx.textBaseline = 'middle';
-
-            // Color shifts between magenta and purple
-            const colorShift = Math.sin(this.time * 2 + particle.phase);
-            if (colorShift > 0) {
-                this.ctx.fillStyle = this.colorAccent; // Magenta
-                this.ctx.strokeStyle = this.colorSecondary; // Purple outline
-            } else {
-                this.ctx.fillStyle = this.colorSecondary; // Purple
-                this.ctx.strokeStyle = this.colorAccent; // Magenta outline
-            }
-
-            this.ctx.globalAlpha = finalOpacity;
-            this.ctx.lineWidth = 0.5;
-
-            // Shadow glow
-            this.ctx.shadowBlur = 15 * particle.scale;
-            this.ctx.shadowColor = this.ctx.fillStyle;
-
-            // Draw phrase
-            this.ctx.strokeText(particle.phrase, 0, 0);
-            this.ctx.fillText(particle.phrase, 0, 0);
-
-            this.ctx.restore();
-        });
-
-        this.ctx.restore();
-    }
-
-    /**
-     * Draw small corruption particle effects
-     */
-    drawCorruptionParticles() {
-        this.ctx.save();
-
-        this.corruptionParticles.forEach(particle => {
-            // Update particle position
-            particle.x += particle.speedX * 0.016;
-            particle.y += particle.speedY * 0.016;
-
-            // Fade over time
-            particle.life -= 0.01;
-
-            // Respawn if dead
-            if (particle.life <= 0) {
-                particle.x = Math.random() * this.canvas.width;
-                particle.y = -10;
-                particle.speedX = (Math.random() - 0.5) * 30;
-                particle.speedY = Math.random() * 20 + 10;
-                particle.life = 0.5 + Math.random() * 0.5;
-                particle.color = Math.random() > 0.5 ? this.colorAccent : this.colorPrimary;
-            }
-
-            // Wrap horizontally
-            if (particle.x < 0) particle.x = this.canvas.width;
-            if (particle.x > this.canvas.width) particle.x = 0;
-
-            // Pulsing
-            const pulse = Math.sin(this.time * 10 + particle.phase) * 0.3 + 0.7;
-            const finalOpacity = particle.opacity * particle.life * pulse;
-
-            this.ctx.globalAlpha = finalOpacity;
-            this.ctx.fillStyle = particle.color;
-            this.ctx.shadowBlur = 8;
-            this.ctx.shadowColor = particle.color;
-
-            // Draw particle (small square or circle)
-            if (Math.random() > 0.5) {
-                this.ctx.fillRect(particle.x - particle.size / 2, particle.y - particle.size / 2, particle.size, particle.size);
-            } else {
-                this.ctx.beginPath();
-                this.ctx.arc(particle.x, particle.y, particle.size / 2, 0, Math.PI * 2);
-                this.ctx.fill();
-            }
-        });
-
-        this.ctx.restore();
-    }
-
-    /**
-     * Draw large pulsing corruption kanji symbols
-     */
-    drawCorruptionSymbols() {
-        this.ctx.save();
-
-        this.corruptionSymbols.forEach(symbol => {
-            // Update position (slow drift)
-            symbol.x += symbol.driftX * 0.016;
-            symbol.y += symbol.driftY * 0.016;
-            symbol.rotation += symbol.rotationSpeed * 0.016;
-
-            // Wrap around screen
-            if (symbol.x < -100) symbol.x = this.canvas.width + 100;
-            if (symbol.x > this.canvas.width + 100) symbol.x = -100;
-            if (symbol.y < -100) symbol.y = this.canvas.height + 100;
-            if (symbol.y > this.canvas.height + 100) symbol.y = -100;
-
-            // Pulsing opacity and scale
-            const pulse = Math.sin(this.time * symbol.pulseSpeed + symbol.phase);
-            const finalOpacity = symbol.opacity * (0.5 + pulse * 0.5);
-            const finalScale = symbol.scale * (0.9 + pulse * 0.1);
-
-            this.ctx.save();
-            this.ctx.translate(symbol.x, symbol.y);
-            this.ctx.rotate(symbol.rotation);
-
-            // Text styling
-            const fontSize = 80 * finalScale;
-            this.ctx.font = `bold ${fontSize}px "Noto Sans JP", "Yu Gothic", sans-serif`;
-            this.ctx.textAlign = 'center';
-            this.ctx.textBaseline = 'middle';
-
-            // Color between purple and red
-            const colorPhase = Math.sin(this.time * 0.5 + symbol.phase);
-            if (colorPhase > 0) {
-                this.ctx.fillStyle = this.colorSecondary; // Purple
-                this.ctx.strokeStyle = this.colorDanger; // Red
-            } else {
-                this.ctx.fillStyle = this.colorDanger; // Red
-                this.ctx.strokeStyle = this.colorSecondary; // Purple
-            }
-
-            this.ctx.globalAlpha = finalOpacity;
-            this.ctx.lineWidth = 2;
-
-            // Glow effect
-            this.ctx.shadowBlur = 40 * finalScale;
-            this.ctx.shadowColor = this.ctx.fillStyle;
-
-            // Draw kanji
-            this.ctx.strokeText(symbol.kanji, 0, 0);
-            this.ctx.fillText(symbol.kanji, 0, 0);
-
-            this.ctx.restore();
-        });
-
-        this.ctx.restore();
-    }
-
-    /**
-     * Draw energy waves emanating from temple
-     */
-    drawEnergyWaves() {
-        // Spawn new wave periodically
-        if (this.time > this.nextWaveTime) {
-            this.energyWaves.push({
-                centerX: this.canvas.width / 2,
-                centerY: this.canvas.height * 0.55,
-                radius: 0,
-                maxRadius: 300 + Math.random() * 200,
-                speed: 80 + Math.random() * 40,
-                opacity: 0.4 + Math.random() * 0.3,
-                color: Math.random() > 0.5 ? this.colorAccent : this.colorPrimary,
-                life: 1.0
-            });
-            this.nextWaveTime = this.time + 1.5 + Math.random() * 2; // Every 1.5-3.5 seconds
-        }
-
-        this.ctx.save();
-
-        // Update and draw waves
-        this.energyWaves = this.energyWaves.filter(wave => {
-            // Update wave
-            wave.radius += wave.speed * 0.016;
-            wave.life -= 0.01;
-
-            // Remove if dead or too large
-            if (wave.life <= 0 || wave.radius > wave.maxRadius) {
-                return false;
-            }
-
-            // Draw wave
-            const finalOpacity = wave.opacity * wave.life;
-            this.ctx.globalAlpha = finalOpacity;
-            this.ctx.strokeStyle = wave.color;
-            this.ctx.lineWidth = 2 + (1 - wave.life) * 3;
-            this.ctx.shadowBlur = 15;
-            this.ctx.shadowColor = wave.color;
-
-            this.ctx.beginPath();
-            this.ctx.arc(wave.centerX, wave.centerY, wave.radius, 0, Math.PI * 2);
-            this.ctx.stroke();
-
-            return true;
-        });
-
-        this.ctx.restore();
-    }
-
-    /**
-     * Draw writhing glassmorphic tentacles with flickering text
-     */
-    drawTentacles() {
-        // Skip if temple hasn't been drawn yet (no base points)
-        if (!this.templeBasePoints || this.templeBasePoints.length === 0) {
-            return;
-        }
-
-        this.tentacles.forEach((tentacle, index) => {
-            // Attach tentacle to specific temple base point (FIXED)
-            const basePointIndex = index % this.templeBasePoints.length;
-            const basePoint = this.templeBasePoints[basePointIndex];
-            const baseX = basePoint.x;
-            const baseYPos = basePoint.y;
-
-            // Writhing animation - tentacle sways and undulates
-            const writhePhase = tentacle.phase + this.time * tentacle.speed;
-
-            // Build tentacle path with segments
-            const points = [];
-            for (let i = 0; i <= tentacle.segments; i++) {
-                const segmentRatio = i / tentacle.segments;
-
-                // Writhing intensity increases with distance from base (0 at base, full at tip)
-                // First 30% is rooted/anchored, then gradually increases writhing
-                const writheIntensity = Math.max(0, (segmentRatio - 0.3) / 0.7);
-                const writheX = Math.sin(writhePhase + segmentRatio * Math.PI * 2) * (30 + segmentRatio * 20) * writheIntensity;
-                const writheY = Math.cos(writhePhase * 1.3 + segmentRatio * Math.PI * 3) * 15 * writheIntensity;
-
-                // Tentacle extends from fixed base point
-                if (i === 0) {
-                    // Base point - absolutely fixed to temple
-                    points.push({ x: baseX, y: baseYPos, ratio: segmentRatio });
-                } else {
-                    // Tentacle extends outward and curves (with writhing only on upper portions)
-                    const x = baseX + Math.cos(tentacle.angle + segmentRatio * 0.3) * segmentRatio * tentacle.length + writheX;
-                    const y = baseYPos + segmentRatio * 80 + writheY;
-                    points.push({ x, y, ratio: segmentRatio });
-                }
-            }
-
-            // Draw base anchor (corruption veins spreading into temple)
-            this.ctx.save();
-            this.ctx.globalAlpha = 0.6;
-            this.ctx.strokeStyle = this.colorAccent;
-            this.ctx.lineWidth = 1.5;
-            this.ctx.shadowBlur = 10;
-            this.ctx.shadowColor = this.colorAccent;
-
-            // Draw 3-5 corruption veins radiating from attachment point into temple
-            const veinCount = 3 + Math.floor(Math.random() * 3);
-            for (let v = 0; v < veinCount; v++) {
-                const veinAngle = tentacle.angle + (Math.random() - 0.5) * Math.PI * 0.5;
-                const veinLength = 15 + Math.random() * 20;
-                const veinPulse = Math.sin(writhePhase + v) * 0.3;
-
-                this.ctx.beginPath();
-                this.ctx.moveTo(baseX, baseYPos);
-
-                // Branching vein
-                const midX = baseX - Math.cos(veinAngle) * veinLength * 0.6;
-                const midY = baseYPos - Math.sin(veinAngle) * veinLength * 0.3;
-                this.ctx.lineTo(midX, midY);
-
-                const endX = baseX - Math.cos(veinAngle) * veinLength;
-                const endY = baseYPos - Math.sin(veinAngle) * veinLength * 0.5;
-                this.ctx.lineTo(endX, endY);
-
-                this.ctx.globalAlpha = 0.3 + veinPulse;
-                this.ctx.stroke();
-
-                // Small branch off main vein
-                if (Math.random() > 0.5) {
-                    this.ctx.beginPath();
-                    this.ctx.moveTo(midX, midY);
-                    this.ctx.lineTo(
-                        midX - Math.cos(veinAngle + Math.PI / 4) * 8,
-                        midY - Math.sin(veinAngle + Math.PI / 4) * 4
-                    );
-                    this.ctx.globalAlpha = 0.2;
-                    this.ctx.stroke();
-                }
-            }
-
-            // Draw thicker root at base (merging with temple)
-            this.ctx.globalAlpha = 0.8;
-            this.ctx.lineWidth = 8;
-            this.ctx.beginPath();
-            this.ctx.arc(baseX, baseYPos, 5, 0, Math.PI * 2);
-            this.ctx.fillStyle = this.colorAccent;
-            this.ctx.fill();
-
-            this.ctx.restore();
-
-            // Draw glassmorphic tentacle body with tapered segments
-            // Render as multiple segments with varying width (thick at base, thin at tip)
-            this.ctx.save();
-            this.ctx.strokeStyle = this.colorAccent; // Magenta
-            this.ctx.lineCap = 'round';
-            this.ctx.lineJoin = 'round';
-            this.ctx.shadowBlur = 25;
-            this.ctx.shadowColor = this.colorAccent;
-
-            // Draw outer layer with tapering
-            for (let i = 1; i < points.length; i++) {
-                const prev = points[i - 1];
-                const curr = points[i];
-                const segmentRatio = i / points.length;
-
-                // Taper from thick (18px) at base to thin (4px) at tip
-                const baseWidth = 18;
-                const tipWidth = 4;
-                const width = baseWidth - (baseWidth - tipWidth) * segmentRatio;
-                const pulse = Math.sin(writhePhase * 0.5 + segmentRatio * Math.PI) * 2;
-
-                this.ctx.lineWidth = width + pulse;
-                this.ctx.globalAlpha = 0.3 + Math.sin(writhePhase + segmentRatio * Math.PI) * 0.1;
-
-                this.ctx.beginPath();
-                this.ctx.moveTo(prev.x, prev.y);
-                this.ctx.lineTo(curr.x, curr.y);
-                this.ctx.stroke();
-            }
-
-            // Add inner glow layer (also tapered)
-            this.ctx.shadowBlur = 15;
-            for (let i = 1; i < points.length; i++) {
-                const prev = points[i - 1];
-                const curr = points[i];
-                const segmentRatio = i / points.length;
-
-                // Inner layer is thinner
-                const baseWidth = 10;
-                const tipWidth = 2;
-                const width = baseWidth - (baseWidth - tipWidth) * segmentRatio;
-
-                this.ctx.lineWidth = width;
-                this.ctx.globalAlpha = 0.5;
-
-                this.ctx.beginPath();
-                this.ctx.moveTo(prev.x, prev.y);
-                this.ctx.lineTo(curr.x, curr.y);
-                this.ctx.stroke();
-            }
-
-            this.ctx.restore();
-
-            // Draw flickering text flowing through tentacle
-            this.ctx.save();
-
-            // Text properties
-            this.ctx.font = '20px "Courier New", monospace';
-            this.ctx.textAlign = 'center';
-            this.ctx.textBaseline = 'middle';
-
-            // Distribute text characters along tentacle path
-            const text = tentacle.textPhrase;
-            const textPoints = Math.min(text.length, Math.floor(tentacle.segments / 2));
-
-            for (let i = 0; i < textPoints; i++) {
-                const charRatio = (i / textPoints) * 0.7 + 0.15; // Keep text in middle section
-                const pointIndex = Math.floor(charRatio * points.length);
-                const point = points[Math.min(pointIndex, points.length - 1)];
-
-                // Flickering effect - each character flickers independently
-                const flickerPhase = writhePhase + i * 0.5 + tentacle.textOffset;
-                const flickerAlpha = 0.5 + Math.abs(Math.sin(flickerPhase * 3)) * 0.5;
-
-                // Random flicker out completely
-                if (Math.sin(flickerPhase * 7 + i) > 0.85) {
-                    continue; // Skip this character (flicker out)
-                }
-
-                this.ctx.globalAlpha = flickerAlpha;
-                this.ctx.fillStyle = this.colorPrimary; // Cyan for contrast
-                this.ctx.strokeStyle = this.colorAccent; // Magenta outline
-                this.ctx.lineWidth = 1;
-
-                // Glow effect on text
-                this.ctx.shadowBlur = 10;
-                this.ctx.shadowColor = this.colorPrimary;
-
-                // Draw character
-                this.ctx.fillText(text[i], point.x, point.y);
-                this.ctx.strokeText(text[i], point.x, point.y);
-            }
-
-            this.ctx.restore();
-        });
-    }
-
-    /**
-     * Draw ancient temple ruins silhouette (architectural, stepped structure)
-     */
-    drawTemple() {
-        const centerX = this.canvas.width / 2;
-        const baseY = this.canvas.height * 0.55;
-
-        // Determine temple size
-        let baseWidth, height;
-        switch(this.templeSize) {
-            case 'small':
-                baseWidth = 180;
-                height = 140;
-                break;
-            case 'medium':
-                baseWidth = 280;
-                height = 220;
-                break;
-            case 'large':
-            default:
-                baseWidth = 380;
-                height = 300;
-        }
-
-        // Pulsing scale for breathing effect (subtle)
-        const pulseScale = 1 + Math.sin(this.time * 0.8) * 0.01;
-        baseWidth *= pulseScale;
-        height *= pulseScale;
-
-        const baseLeft = centerX - baseWidth / 2;
-        const baseRight = centerX + baseWidth / 2;
-
-        // Store temple base points for tentacle attachment
-        this.templeBasePoints = [];
-
-        this.ctx.save();
-        this.ctx.fillStyle = '#000000';
-        this.ctx.strokeStyle = this.colorSecondary;
-        this.ctx.lineWidth = 2;
-        this.ctx.shadowBlur = 20;
-        this.ctx.shadowColor = this.colorSecondary;
-
-        // Draw multi-tiered stepped temple structure
-        this.ctx.beginPath();
-
-        // Base level - foundation with columns
-        const tier1Width = baseWidth;
-        const tier1Height = height * 0.25;
-        const tier1Y = baseY - tier1Height;
-
-        // Left base with broken column stumps
-        this.ctx.moveTo(baseLeft, baseY);
-        this.templeBasePoints.push({ x: baseLeft, y: baseY });
-
-        // Column stumps along base (broken pillars) - store for later drawing and tentacles
-        const columnCount = 5;
-        const columns = [];
-        for (let i = 0; i < columnCount; i++) {
-            const columnX = baseLeft + (tier1Width / (columnCount - 1)) * i;
-            const columnHeight = (tier1Height * 0.6) + (Math.sin(i * 1.5) * 10); // Broken height variation
-
-            columns.push({ x: columnX, height: columnHeight, width: 8 });
-
-            // Store base points for tentacles
-            this.templeBasePoints.push({ x: columnX, y: baseY });
-        }
-
-        // Draw tier 1 outline (foundation)
-        this.ctx.lineTo(baseLeft, baseY);
-        this.ctx.lineTo(baseLeft + 15, tier1Y + 10); // Slight inset with damage
-
-        // Tier 2 - middle section (narrower)
-        const tier2Width = baseWidth * 0.7;
-        const tier2Height = height * 0.35;
-        const tier2Y = tier1Y - tier2Height;
-        const tier2Left = centerX - tier2Width / 2;
-        const tier2Right = centerX + tier2Width / 2;
-
-        // Left side tier 2 with angular breaks
-        this.ctx.lineTo(tier2Left - 8, tier1Y + 5);
-        this.ctx.lineTo(tier2Left + 5, tier1Y - 10); // Broken corner
-        this.ctx.lineTo(tier2Left + 12, tier1Y - 25);
-        this.ctx.lineTo(tier2Left + 8, tier2Y + 15); // Crumbling edge
-
-        // Tier 3 - upper section (peak structure)
-        const tier3Width = baseWidth * 0.4;
-        const tier3Height = height * 0.4;
-        const tier3Y = tier2Y - tier3Height;
-        const tier3Left = centerX - tier3Width / 2;
-        const tier3Right = centerX + tier3Width / 2;
-
-        // Left side tier 3
-        this.ctx.lineTo(tier3Left - 5, tier2Y + 8);
-        this.ctx.lineTo(tier3Left + 10, tier2Y - 15);
-        this.ctx.lineTo(tier3Left + 15, tier2Y - 35); // Angular step
-        this.ctx.lineTo(tier3Left + 12, tier3Y + 20);
-
-        // Peak structure - angular top
-        const peakY = tier3Y - 40;
-        this.ctx.lineTo(centerX - 25, tier3Y + 10);
-        this.ctx.lineTo(centerX - 18, tier3Y - 15); // Broken peak left
-        this.ctx.lineTo(centerX - 10, peakY + 8);
-        this.ctx.lineTo(centerX, peakY); // Central spire
-        this.ctx.lineTo(centerX + 10, peakY + 8);
-        this.ctx.lineTo(centerX + 18, tier3Y - 15); // Broken peak right
-        this.ctx.lineTo(centerX + 25, tier3Y + 10);
-
-        // Right side tier 3 (mirror with variation)
-        this.ctx.lineTo(tier3Right - 12, tier3Y + 20);
-        this.ctx.lineTo(tier3Right - 15, tier2Y - 35);
-        this.ctx.lineTo(tier3Right - 10, tier2Y - 15);
-        this.ctx.lineTo(tier3Right + 5, tier2Y + 8);
-
-        // Right side tier 2
-        this.ctx.lineTo(tier2Right - 8, tier2Y + 15);
-        this.ctx.lineTo(tier2Right - 12, tier1Y - 25);
-        this.ctx.lineTo(tier2Right - 5, tier1Y - 10);
-        this.ctx.lineTo(tier2Right + 8, tier1Y + 5);
-
-        // Right base
-        this.ctx.lineTo(baseRight - 15, tier1Y + 10);
-        this.ctx.lineTo(baseRight, baseY);
-        this.templeBasePoints.push({ x: baseRight, y: baseY });
-
-        this.ctx.closePath();
-        this.ctx.fill();
-        this.ctx.stroke();
-
-        // Draw broken column stumps on the base
-        this.ctx.globalAlpha = 0.8;
-        columns.forEach((column, index) => {
-            // Skip corners (already part of outline)
-            if (index === 0 || index === columnCount - 1) return;
-
-            const stumbleX = Math.sin(this.time * 0.5 + index) * 2; // Slight movement
-
-            this.ctx.beginPath();
-            // Column base
-            this.ctx.moveTo(column.x - column.width / 2 + stumbleX, baseY);
-            this.ctx.lineTo(column.x - column.width / 2 + stumbleX, baseY - column.height);
-            // Broken top (irregular)
-            this.ctx.lineTo(column.x - column.width / 4 + stumbleX, baseY - column.height - 5);
-            this.ctx.lineTo(column.x + column.width / 4 + stumbleX, baseY - column.height - 3);
-            this.ctx.lineTo(column.x + column.width / 2 + stumbleX, baseY - column.height);
-            this.ctx.lineTo(column.x + column.width / 2 + stumbleX, baseY);
-            this.ctx.closePath();
-            this.ctx.fill();
-            this.ctx.stroke();
-
-            // Add crack on column
-            if (Math.random() > 0.5) {
-                this.ctx.globalAlpha = 0.4;
-                this.ctx.beginPath();
-                const crackY = baseY - column.height * 0.3;
-                this.ctx.moveTo(column.x - column.width / 2 + stumbleX, crackY);
-                this.ctx.lineTo(column.x + column.width / 2 + stumbleX, crackY - 10);
-                this.ctx.stroke();
-            }
-        });
-        this.ctx.globalAlpha = 1;
-
-        // Add crumbling detail lines (cracks and weathering)
-        this.ctx.globalAlpha = 0.6;
-        for (let i = 0; i < 8; i++) {
-            const startRatio = 0.2 + Math.random() * 0.6;
-            const endRatio = startRatio + 0.1 + Math.random() * 0.15;
-
-            const startY = baseY - (height * startRatio);
-            const endY = baseY - (height * endRatio);
-
-            const side = Math.random() > 0.5 ? 1 : -1;
-            const startX = centerX + side * (baseWidth / 2) * (1 - startRatio * 0.8) + Math.random() * 20 - 10;
-            const endX = centerX + side * (baseWidth / 2) * (1 - endRatio * 0.8) + Math.random() * 20 - 10;
-
-            this.ctx.beginPath();
-            this.ctx.moveTo(startX, startY);
-            this.ctx.lineTo(endX, endY);
-            this.ctx.stroke();
-        }
-        this.ctx.globalAlpha = 1;
-
-        // Glowing void at peak (entrance to abyss)
-        const voidPulse = 0.5 + Math.sin(this.time * 2) * 0.3;
-        const voidX = centerX + Math.sin(this.time * 0.5) * 2;
-        const voidY = peakY - 35 + Math.cos(this.time * 0.3) * 2;
-
-        // Outer glow
-        this.ctx.beginPath();
-        this.ctx.arc(voidX, voidY, 12 * voidPulse, 0, Math.PI * 2);
-        this.ctx.fillStyle = this.colorDanger;
-        this.ctx.globalAlpha = 0.3 * voidPulse;
-        this.ctx.shadowBlur = 40 * voidPulse;
-        this.ctx.shadowColor = this.colorDanger;
-        this.ctx.fill();
-
-        // Inner void
-        this.ctx.globalAlpha = 1;
-        this.ctx.beginPath();
-        this.ctx.arc(voidX, voidY, 6, 0, Math.PI * 2);
-        this.ctx.fillStyle = this.colorDanger;
-        this.ctx.shadowBlur = 25 * voidPulse;
-        this.ctx.shadowColor = this.colorDanger;
-        this.ctx.fill();
-
-        this.ctx.restore();
-
-        // Add ruins/debris at base
-        this.drawRuins(centerX, baseY, baseWidth);
-    }
-
-    /**
-     * Draw scattered ruins and debris at temple base
-     */
-    drawRuins(centerX, baseY, baseWidth) {
-        this.ctx.save();
-        this.ctx.fillStyle = '#000000';
-        this.ctx.strokeStyle = this.colorSecondary;
-        this.ctx.lineWidth = 1;
-        this.ctx.globalAlpha = 0.7;
-
-        // Left ruins
-        const leftRuins = [
-            { x: -0.6, width: 20, height: 25 },
-            { x: -0.75, width: 15, height: 18 },
-            { x: -0.5, width: 12, height: 20 }
-        ];
-
-        leftRuins.forEach(ruin => {
-            const ruinX = centerX + (baseWidth * ruin.x);
-            const ruinY = baseY;
-            const tilt = Math.sin(this.time * 0.3) * 0.05;
-
-            this.ctx.beginPath();
-            this.ctx.moveTo(ruinX, ruinY);
-            this.ctx.lineTo(ruinX + ruin.width * Math.cos(tilt), ruinY - ruin.height);
-            this.ctx.lineTo(ruinX + ruin.width, ruinY - ruin.height * 0.8);
-            this.ctx.lineTo(ruinX + ruin.width * 0.8, ruinY);
-            this.ctx.closePath();
-            this.ctx.fill();
-            this.ctx.stroke();
-        });
-
-        // Right ruins
-        const rightRuins = [
-            { x: 0.6, width: 18, height: 22 },
-            { x: 0.72, width: 14, height: 16 },
-            { x: 0.52, width: 10, height: 15 }
-        ];
-
-        rightRuins.forEach(ruin => {
-            const ruinX = centerX + (baseWidth * ruin.x);
-            const ruinY = baseY;
-            const tilt = Math.cos(this.time * 0.4) * 0.05;
-
-            this.ctx.beginPath();
-            this.ctx.moveTo(ruinX, ruinY);
-            this.ctx.lineTo(ruinX - ruin.width * Math.cos(tilt), ruinY - ruin.height);
-            this.ctx.lineTo(ruinX - ruin.width, ruinY - ruin.height * 0.8);
-            this.ctx.lineTo(ruinX - ruin.width * 0.8, ruinY);
-            this.ctx.closePath();
-            this.ctx.fill();
-            this.ctx.stroke();
-        });
-
-        this.ctx.restore();
-    }
-
-    /**
-     * Draw ritual markers (circles at bottom)
-     */
-    drawRitualMarkers() {
-        const markerY = this.canvas.height * 0.7;
-        const markerSpacing = this.canvas.width * 0.6;
-        const leftX = (this.canvas.width - markerSpacing) / 2;
-        const rightX = leftX + markerSpacing;
-
-        const pulse = 0.5 + Math.sin(this.time * 1.5) * 0.3;
-
-        // Left marker
-        this.ctx.save();
-        this.ctx.beginPath();
-        this.ctx.arc(leftX, markerY, 12, 0, Math.PI * 2);
-        this.ctx.strokeStyle = this.colorPrimary;
-        this.ctx.lineWidth = 2;
-        this.ctx.shadowBlur = 15 * pulse;
-        this.ctx.shadowColor = this.colorPrimary;
-        this.ctx.stroke();
-        this.ctx.restore();
-
-        // Right marker
-        this.ctx.save();
-        this.ctx.beginPath();
-        this.ctx.arc(rightX, markerY, 12, 0, Math.PI * 2);
-        this.ctx.strokeStyle = this.colorPrimary;
-        this.ctx.lineWidth = 2;
-        this.ctx.shadowBlur = 15 * pulse;
-        this.ctx.shadowColor = this.colorPrimary;
-        this.ctx.stroke();
-        this.ctx.restore();
-    }
-
-    /**
-     * Add grain/noise texture for ominous effect
-     */
-    drawGrainTexture() {
-        const imageData = this.ctx.getImageData(0, 0, this.canvas.width, this.canvas.height);
-        const pixels = imageData.data;
-
-        // Add random noise
-        for (let i = 0; i < pixels.length; i += 4) {
-            if (Math.random() > 0.95) {
-                const noise = Math.random() * 50;
-                pixels[i] += noise;     // R
-                pixels[i + 1] += noise; // G
-                pixels[i + 2] += noise; // B
-            }
-        }
-
-        this.ctx.putImageData(imageData, 0, 0);
-    }
-
-    destroy() {
-        // Clear the text flicker interval to prevent memory leak
-        if (this.textFlickerInterval) {
-            clearInterval(this.textFlickerInterval);
-            this.textFlickerInterval = null;
-        }
-        if (this.animationFrame) {
-            cancelAnimationFrame(this.animationFrame);
-        }
-        if (this.wrapper) {
-            this.wrapper.remove();
-            this.wrapper = null;
-        }
-        this.canvas = null;
-        this.ctx = null;
-    }
-}
-
+export { OminousTemple } from './_ominous-temple.js';
 
 /**
  * BLOCK 41: CORRUPTED TEXT OVERLAY
@@ -4458,6 +2554,7 @@ export class CorruptedTextOverlay {
      * @param {number} [options.height=1080] - Canvas pixel height.
      */
     constructor(container, options = {}) {
+        this._timers = new TimerRegistry();
         this.container = container;
         this.nsfw = options.nsfw !== undefined ? options.nsfw
           : ((options.lewdMode !== undefined || options.includeLewd !== undefined)
@@ -4501,8 +2598,8 @@ export class CorruptedTextOverlay {
         for (let i = 0; i < count; i++) {
             this.phraseParticles.push({
                 phrase: getRandomPhrase(this.nsfw),
-                x: Math.random() * window.innerWidth,
-                y: Math.random() * window.innerHeight,
+                x: Math.random() * hostWidth(this.container),
+                y: Math.random() * hostHeight(this.container),
                 speedX: (Math.random() - 0.5) * 20,
                 speedY: (Math.random() - 0.5) * 15,
                 opacity: 0.3 + Math.random() * 0.3,  // Increased from 0.1-0.25 to 0.3-0.6 for higher contrast
@@ -4521,8 +2618,8 @@ export class CorruptedTextOverlay {
         for (let i = 0; i < this.kanjiCount; i++) {
             this.corruptionSymbols.push({
                 kanji: this.kanjiSymbols[Math.floor(Math.random() * this.kanjiSymbols.length)],
-                x: (Math.random() * 0.8 + 0.1) * window.innerWidth,
-                y: (Math.random() * 0.8 + 0.1) * window.innerHeight,
+                x: (Math.random() * 0.8 + 0.1) * hostWidth(this.container),
+                y: (Math.random() * 0.8 + 0.1) * hostHeight(this.container),
                 scale: 2 + Math.random() * 3,
                 rotation: (Math.random() - 0.5) * Math.PI * 0.3,
                 rotationSpeed: (Math.random() - 0.5) * 0.5,
@@ -4541,8 +2638,8 @@ export class CorruptedTextOverlay {
     initGlitchParticles() {
         for (let i = 0; i < this.particleCount; i++) {
             this.glitchParticles.push({
-                x: Math.random() * window.innerWidth,
-                y: Math.random() * window.innerHeight,
+                x: Math.random() * hostWidth(this.container),
+                y: Math.random() * hostHeight(this.container),
                 size: 1 + Math.random() * 3,
                 speedX: (Math.random() - 0.5) * 30,
                 speedY: Math.random() * 20 + 10,
@@ -4556,10 +2653,11 @@ export class CorruptedTextOverlay {
 
     play() {
         return new Promise((resolve) => {
+            this._finish = resolve;
             // Create wrapper with configurable background (fully opaque)
             this.wrapper = document.createElement('div');
             this.wrapper.style.cssText = `
-                position: fixed;
+                position: ${this.container === document.body ? 'fixed' : 'absolute'};
                 top: 0;
                 left: 0;
                 width: 100%;
@@ -4572,8 +2670,8 @@ export class CorruptedTextOverlay {
 
             // Create canvas with optional opacity (only if specified)
             this.canvas = document.createElement('canvas');
-            this.canvas.width = window.innerWidth;
-            this.canvas.height = window.innerHeight;
+            this.canvas.width = hostWidth(this.container);
+            this.canvas.height = hostHeight(this.container);
             const opacityStyle = this.opacity !== undefined ? `opacity: ${this.opacity};` : '';
             this.canvas.style.cssText = `
                 position: absolute;
@@ -4584,9 +2682,7 @@ export class CorruptedTextOverlay {
                 ${opacityStyle}
             `;
             this.wrapper.appendChild(this.canvas);
-            this.ctx = this.canvas.getContext('2d', {
-                willReadFrequently: this.includeGrain
-            });
+            this.ctx = this.canvas.getContext('2d');
 
             // Initialize particles
             this.initPhraseParticles();
@@ -4611,12 +2707,12 @@ export class CorruptedTextOverlay {
                     this.drawGrainTexture();
                 }
 
-                this.animationFrame = requestAnimationFrame(animate);
+                if (!reduced()) this.animationFrame = this._timers.requestAnimationFrame(animate);
             };
 
             animate();
 
-            // Note: Infinite animation, caller must call destroy()
+            resolve();
         });
     }
 
@@ -4648,12 +2744,6 @@ export class CorruptedTextOverlay {
             this.ctx.rotate(symbol.rotation);
 
             // Text styling
-            const fontSize = 80 * finalScale;
-            this.ctx.font = `bold ${fontSize}px "Noto Sans JP", "Yu Gothic", sans-serif`;
-            this.ctx.textAlign = 'center';
-            this.ctx.textBaseline = 'middle';
-
-            // Color shift
             const colorPhase = Math.sin(this.time * 0.5 + symbol.phase);
             if (colorPhase > 0) {
                 this.ctx.fillStyle = this.colorSecondary;
@@ -4664,13 +2754,7 @@ export class CorruptedTextOverlay {
             }
 
             this.ctx.globalAlpha = finalOpacity;
-            this.ctx.lineWidth = 3;  // Increased from 2 for stronger outline
-            this.ctx.shadowBlur = 60 * finalScale;  // Increased from 40 for more dramatic glow
-            this.ctx.shadowColor = this.ctx.fillStyle;
-
-            // Draw kanji
-            this.ctx.strokeText(symbol.kanji, 0, 0);
-            this.ctx.fillText(symbol.kanji, 0, 0);
+            drawInk(this, symbol.kanji, 80 * finalScale, true);
 
             this.ctx.restore();
         });
@@ -4710,12 +2794,6 @@ export class CorruptedTextOverlay {
             this.ctx.rotate(particle.rotation);
 
             // Text styling
-            const fontSize = 14 * particle.scale;
-            this.ctx.font = `${fontSize}px "Courier New", monospace`;
-            this.ctx.textAlign = 'center';
-            this.ctx.textBaseline = 'middle';
-
-            // Color shift
             const colorShift = Math.sin(this.time * 2 + particle.phase);
             if (colorShift > 0) {
                 this.ctx.fillStyle = this.colorAccent;
@@ -4726,13 +2804,7 @@ export class CorruptedTextOverlay {
             }
 
             this.ctx.globalAlpha = finalOpacity;
-            this.ctx.lineWidth = 1;  // Increased from 0.5 for stronger outline
-            this.ctx.shadowBlur = 25 * particle.scale;  // Increased from 15 for more glow
-            this.ctx.shadowColor = this.ctx.fillStyle;
-
-            // Draw phrase
-            this.ctx.strokeText(particle.phrase, 0, 0);
-            this.ctx.fillText(particle.phrase, 0, 0);
+            drawInk(this, particle.phrase, 14 * particle.scale, false);
 
             this.ctx.restore();
         });
@@ -4772,8 +2844,7 @@ export class CorruptedTextOverlay {
 
             this.ctx.globalAlpha = finalOpacity;
             this.ctx.fillStyle = particle.color;
-            this.ctx.shadowBlur = 8;
-            this.ctx.shadowColor = particle.color;
+            this.ctx.shadowBlur = 0;
 
             // Draw
             if (Math.random() > 0.5) {
@@ -4792,23 +2863,17 @@ export class CorruptedTextOverlay {
      * Add grain/noise texture
      */
     drawGrainTexture() {
-        const imageData = this.ctx.getImageData(0, 0, this.canvas.width, this.canvas.height);
-        const pixels = imageData.data;
-
-        // Add random noise
-        for (let i = 0; i < pixels.length; i += 4) {
-            if (Math.random() > 0.95) {
-                const noise = Math.random() * 30;
-                pixels[i] += noise;     // R
-                pixels[i + 1] += noise; // G
-                pixels[i + 2] += noise; // B
-            }
-        }
-
-        this.ctx.putImageData(imageData, 0, 0);
+        grain(this, .11);
     }
 
+    stop() { this.destroy(); }
+
     destroy() {
+        this._ink = null;
+        this._grain = null;
+        this._timers.clearAll();
+        this._finish?.();
+        this._finish = null;
         if (this.animationFrame) {
             cancelAnimationFrame(this.animationFrame);
             this.animationFrame = null;
@@ -4919,7 +2984,7 @@ export class CharacterFlowParticles {
     }
 
     play() {
-        if (!this.enabled) {
+        if (!this.enabled || reduced()) {
             return Promise.resolve();
         }
 
@@ -4927,6 +2992,9 @@ export class CharacterFlowParticles {
             return Promise.resolve();
         }
 
+        // stop() leaves a still frame mounted. Retire its canvas and resize
+        // listener before a replay or enable() allocates a replacement.
+        if (this.wrapper) this.destroy();
         return new Promise((resolve) => {
             try {
                 // Create wrapper (transparent background, z-index 91)
@@ -4983,6 +3051,7 @@ export class CharacterFlowParticles {
 
             } catch (error) {
                 console.warn('[CharacterFlowParticles] failed to start:', error);
+                this.destroy();
                 this.enabled = false;
                 resolve();
             }
@@ -4994,6 +3063,10 @@ export class CharacterFlowParticles {
      */
     animate() {
         if (!this.isPlaying) return;
+        if (reduced()) {
+            this.stop();
+            return;
+        }
 
         const currentTime = performance.now();
         const deltaTime = (currentTime - this.lastTime) / 1000; // Convert to seconds
@@ -5097,41 +3170,31 @@ export class CharacterFlowParticles {
         for (const p of this.particles) {
             this.ctx.save();
 
-            // Position with glitch jitter (10% chance for position shift)
-            const jitterX = Math.random() < 0.1 ? (Math.random() - 0.5) * 3 : 0;
-            const jitterY = Math.random() < 0.1 ? (Math.random() - 0.5) * 3 : 0;
-            this.ctx.translate(p.x + jitterX, p.y + jitterY);
+            // Hold each glyph's glitch for at least 100 ms, independently
+            // of the display refresh rate. Physics and typing stay continuous.
+            if (!p.glitch || p.age >= p.glitch.until) {
+                const colors = [this.colorDanger, this.colorPrimary, '#ff00ff', this.colorSecondary];
+                p.glitch = {
+                    until: p.age + 0.1,
+                    x: Math.random() < 0.1 ? (Math.random() - 0.5) * 3 : 0,
+                    y: Math.random() < 0.1 ? (Math.random() - 0.5) * 3 : 0,
+                    color: Math.random() < 0.15 ? colors[Math.floor(Math.random() * colors.length)] : null,
+                    opacity: Math.random() < 0.2 ? 0.3 + Math.random() * 0.7 : 1,
+                    glow: Math.random() < 0.1,
+                };
+            }
+            const glitch = p.glitch;
+            this.ctx.translate(p.x + glitch.x, p.y + glitch.y);
             this.ctx.rotate(p.rotation);
-
-            // Glitch color shift (15% chance to shift to corruption colors)
-            let renderColor = p.color;
-            if (Math.random() < 0.15) {
-                const glitchColors = [
-                    'rgba(255, 0, 0, 0.9)',      // Red glitch
-                    'rgba(0, 255, 255, 0.9)',    // Cyan glitch
-                    'rgba(255, 0, 255, 0.9)',    // Magenta glitch
-                    'rgba(139, 92, 246, 0.9)'    // Violet glitch
-                ];
-                renderColor = glitchColors[Math.floor(Math.random() * glitchColors.length)];
-            }
-
-            // Glitch opacity flicker (20% chance for rapid flicker)
-            let renderOpacity = p.opacity;
-            if (Math.random() < 0.2) {
-                renderOpacity *= 0.3 + Math.random() * 0.7; // Flicker between 30-100% of base
-            }
-
-            // Style
-            this.ctx.fillStyle = renderColor;
-            this.ctx.globalAlpha = renderOpacity;
+            this.ctx.fillStyle = glitch.color || p.color;
+            this.ctx.globalAlpha = Math.min(1, p.opacity * glitch.opacity * 1.6) * (glitch.color ? 0.9 : 1);
             this.ctx.font = `${p.size}px "Courier New", monospace`;
             this.ctx.textAlign = 'center';
             this.ctx.textBaseline = 'middle';
 
-            // Render text with glow on random particles (10% chance)
-            if (Math.random() < 0.1) {
+            if (glitch.glow) {
                 this.ctx.shadowBlur = 8;
-                this.ctx.shadowColor = renderColor;
+                this.ctx.shadowColor = this.ctx.fillStyle;
             }
             this.ctx.fillText(p.content, 0, 0);
             this.ctx.shadowBlur = 0;
@@ -5154,6 +3217,7 @@ export class CharacterFlowParticles {
         // Remove resize listener
         if (this.resizeHandler) {
             window.removeEventListener('resize', this.resizeHandler);
+            this.resizeHandler.cancel();
             this.resizeHandler = null;
         }
 
@@ -5174,14 +3238,12 @@ export class CharacterFlowParticles {
      */
     debounce(func, wait) {
         let timeout;
-        return function executedFunction(...args) {
-            const later = () => {
-                clearTimeout(timeout);
-                func(...args);
-            };
+        const handler = (...args) => {
             clearTimeout(timeout);
-            timeout = setTimeout(later, wait);
+            timeout = setTimeout(() => func(...args), wait);
         };
+        handler.cancel = () => clearTimeout(timeout);
+        return handler;
     }
 
     /**
@@ -5298,24 +3360,15 @@ export class CharacterFlowParticles {
             return null;
         }
 
-        // getBoundingClientRect() returns viewport coords which are wrong when
-        // an optional scale wrapper applies a CSS scale transform
+        // Subtract the rendered canvas origin before undoing ancestor scale.
         const rect = element.getBoundingClientRect();
-        let scaleEl = null;
-        if (typeof this.scaleWrapper === 'string') {
-            scaleEl = document.querySelector(this.scaleWrapper);
-        } else if (this.scaleWrapper instanceof Element) {
-            scaleEl = this.scaleWrapper;
-        }
-        const scale = scaleEl ? (parseFloat(scaleEl.style.transform.replace('scale(', '')) || 1) : 1;
-        return {
-            x: rect.left / scale,
-            y: rect.top / scale,
-            width: rect.width / scale,
-            height: rect.height / scale,
-            centerX: (rect.left + rect.width / 2) / scale,
-            centerY: (rect.top + rect.height / 2) / scale
-        };
+        const host = (this.canvas || this.container).getBoundingClientRect();
+        if (!host.width || !host.height) return null;
+        const sx = (this.canvas?.width || this.container.clientWidth) / host.width || 1;
+        const sy = (this.canvas?.height || this.container.clientHeight) / host.height || 1;
+        const x = (rect.left - host.left) * sx, y = (rect.top - host.top) * sy;
+        const width = rect.width * sx, height = rect.height * sy;
+        return { x, y, width, height, centerX: x + width / 2, centerY: y + height / 2 };
     }
 
     /**

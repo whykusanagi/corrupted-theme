@@ -6,7 +6,11 @@
 
 Corrupted Theme is a CSS design system with optional JavaScript for dark, glass-styled interfaces. Build a page with cards and controls, turn a dataset into an interactive report, or add a game roster to an existing site.
 
-[Live examples](https://corrupted.whykusanagi.xyz/examples/) · [Search the docs](https://corrupted.whykusanagi.xyz/examples/docs) · [npm](https://www.npmjs.com/package/@whykusanagi/corrupted-theme) · [0.4.1 release notes](docs/releases/0.4.1.md)
+[Live examples](https://corrupted.whykusanagi.xyz/examples/) · [Search the docs](https://corrupted.whykusanagi.xyz/examples/docs) · [npm](https://www.npmjs.com/package/@whykusanagi/corrupted-theme) · [0.5.0 release notes](docs/releases/0.5.0.md)
+
+## What’s new in 0.5.0
+
+Try [eight Abyss effects](examples/abyss-effects.html) on your own artwork or [seek a terminal scene](docs/RENDER_TO_VIDEO.md#seekable-animation-blocks) to a specific frame. The [upgrade guide](docs/guides/visual-effects.md) covers canvas layers, playback, safe phrase defaults and reduced motion.
 
 ## Make your first card
 
@@ -48,6 +52,7 @@ You should see a glass panel with a status badge and a link to the breakdown. Th
 | Filter a roster and inspect characters | [Game guide](docs/guides/game-guide.md) | [Orbit Guard](examples/game-guide.html) |
 | Animate a title and respect reduced motion | [Text effects](docs/guides/motion.md) | [Effects](examples/text-effects.html) |
 | Frame portraits, edit rows and check a crop | [Share cards](docs/guides/studio.md) | [Still studio](examples/components/studio.html) |
+| Dissolve a sprite or layer an effect over video | [Canvas effects](docs/RENDER_TO_VIDEO.md#abyss-effects) | [Abyss effects](examples/abyss-effects.html) |
 | Download a canvas or draw a share card | [PNG export](docs/guides/png-export.md) | [Signal card](examples/components/png-export.html) |
 
 ## Look up a detail

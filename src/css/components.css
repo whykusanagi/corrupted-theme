@@ -404,7 +404,6 @@ pre .code-inline {
   padding: .85rem 1rem;
   border: 1px solid var(--panel-edge);
   border-radius: var(--control-radius);
-  border-left: 2px solid var(--accent-light);
   background: var(--surface);
   color: var(--text);
   margin-bottom: 1rem;
@@ -412,24 +411,19 @@ pre .code-inline {
   overflow-wrap: anywhere;
 }
 
-.alert.success, .alert.alert-success {
-  border-left-color: #00ff00;
-  background: color-mix(in srgb, var(--corrupted-green) 4%, var(--surface));
+/* Match the label and the full frame without adding a heavier leading edge. */
+.alert.success, .alert.alert-success, .toast.success { --status-color: var(--corrupted-green); }
+.alert.warning, .alert.alert-warning, .toast.warning { --status-color: var(--corrupted-magenta2); }
+.alert.error, .alert.alert-error, .toast.error { --status-color: var(--corrupted-red); }
+.alert.info, .alert.alert-info, .toast.info { --status-color: var(--corrupted-purple); }
+
+.alert > :is(strong, .alert-title, i, svg):first-child {
+  color: color-mix(in srgb, var(--status-color, var(--accent-light)) 32%, var(--text));
 }
 
-.alert.warning, .alert.alert-warning {
-  border-left-color: #d94f90;
-  background: color-mix(in srgb, var(--corrupted-magenta2) 4%, var(--surface));
-}
-
-.alert.error, .alert.alert-error {
-  border-left-color: #ff0000;
-  background: color-mix(in srgb, var(--corrupted-red) 4%, var(--surface));
-}
-
-.alert.info, .alert.alert-info {
-  border-left-color: #8b5cf6;
-  background: color-mix(in srgb, var(--corrupted-purple) 4%, var(--surface));
+.alert > :is(strong, .alert-title):first-child {
+  margin-inline-end: .35em;
+  font: 600 .875em/1.5 var(--font-mono);
 }
 
 /* ========== GLASS COMPONENTS (Reusable API Components) ========== */
@@ -616,7 +610,7 @@ pre .code-inline {
     rgba(255, 255, 255, 0.3),
     transparent
   );
-  animation: shimmer 1.5s infinite;
+  animation: ct-bar-shimmer 1.5s linear infinite;
 }
 
 @keyframes loading {
@@ -625,7 +619,7 @@ pre .code-inline {
   100% { width: 100%; }
 }
 
-@keyframes shimmer {
+@keyframes ct-bar-shimmer {
   0% { transform: translateX(-100%); }
   100% { transform: translateX(100%); }
 }
@@ -1645,7 +1639,6 @@ nav.navbar {
   background: var(--surface-elevated);
   backdrop-filter: blur(15px);
   border: 1px solid var(--panel-edge);
-  border-left: 2px solid var(--accent);
   border-radius: var(--control-radius);
   padding: var(--spacing-md);
   box-shadow: var(--shadow-float);
@@ -1659,28 +1652,32 @@ nav.navbar {
   overflow-wrap: anywhere;
 }
 
+.alert, .toast {
+  border-color: color-mix(in srgb, var(--status-color, var(--accent-light)) 23%, var(--panel-edge));
+}
+
 .toast.hiding {
   animation: toastSlideOut 0.3s ease-in forwards;
 }
 
 @keyframes toastSlideIn {
   from {
-    transform: translateX(400px);
+    transform: translateY(14px);
     opacity: 0;
   }
   to {
-    transform: translateX(0);
+    transform: translateY(0);
     opacity: 1;
   }
 }
 
 @keyframes toastSlideOut {
   from {
-    transform: translateX(0);
+    transform: translateY(0);
     opacity: 1;
   }
   to {
-    transform: translateX(400px);
+    transform: translateY(14px);
     opacity: 0;
   }
 }
@@ -1691,7 +1688,7 @@ nav.navbar {
   justify-content: space-between;
   margin-bottom: var(--spacing-sm);
   font-weight: 600;
-  color: var(--text);
+  color: color-mix(in srgb, var(--status-color, var(--accent-light)) 32%, var(--text));
 }
 
 .toast-body {
@@ -1722,23 +1719,6 @@ nav.navbar {
 .toast-close:hover {
   background: rgba(217, 79, 144, 0.1);
   color: var(--accent-light);
-}
-
-/* Toast variants */
-.toast.success {
-  border-left-color: #00ff00;
-}
-
-.toast.warning {
-  border-left-color: #d94f90;
-}
-
-.toast.error {
-  border-left-color: #ff0000;
-}
-
-.toast.info {
-  border-left-color: #8b5cf6;
 }
 
 /* ========== BUTTON GROUPS ========== */
@@ -2251,7 +2231,14 @@ nav.navbar {
   display: none;
   width: 100%;
   opacity: 0;
-  transition: opacity var(--transition-fast);
+}
+
+.carousel-slide.outgoing {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
 }
 
 .carousel-slide.active {

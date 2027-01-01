@@ -38,7 +38,7 @@ const TAU = Math.PI * 2;
 /* Theme colours carry the graph; cyan is used only to highlight the node
    under the pointer, which is exactly what the spec reserves accents for. */
 const DEFAULT_NODE_COLORS = ['#ffffff', '#ff00ff', '#8b5cf6', '#d94f90'];
-const EDGE_COLOR = 'rgba(139,92,246,0.30)';
+const EDGE_COLOR = 'rgba(139,92,246,0.48)';
 const EDGE_DIM   = 'rgba(139,92,246,0.05)';
 const DIM_NODE   = 'rgba(139,92,246,0.16)';
 const HIGHLIGHT  = '#00ffff';
@@ -572,7 +572,7 @@ export class CorruptedGraph {
     // sit above the mesh instead of being buried in it.
     const active = this._selected || this._hover;
     const hot = [];
-    g.lineWidth = 0.5;
+    g.lineWidth = this.edges.length > 200 ? .5 : .85;
     for (const e of this.edges) {
       const a = this.nodes[e.a], b = this.nodes[e.b];
       if (active && (a === active || b === active)) { hot.push({ a, b }); continue; }
@@ -590,7 +590,7 @@ export class CorruptedGraph {
       const lit = !dimming || this._visible(n);
       const color = lit ? this._typeColor.get(n.type) : DIM_NODE;
       if (this.options.nodeShape === 'glyph') {
-        const size = 9 + n.r;
+        const size = 11 + n.r;
         g.font = `${size}px 'Courier New', monospace`;
         g.textAlign = 'center';
         g.textBaseline = 'middle';

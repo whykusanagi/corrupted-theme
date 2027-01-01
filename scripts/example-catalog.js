@@ -61,6 +61,7 @@ export const groups = {
   ],
   'Effects': [
     ['effects', 'layer-group', 'All Effects', 'Explore illustrations, text animation and particle effects.'],
+    ['abyss-effects', 'meteor', 'Abyss effects', 'Dissolve artwork into crosses and export transparent effects.'],
     ['abyssal-seal', 'stamp', 'Abyssal seal', 'Compare animated, ink and gilt versions.'],
     ['corrupted-mandala', 'dharmachakra', 'Mandala', 'Draw a radial, geometric pattern.'],
     ['corrupted-flares', 'sun', 'Flares', 'Adjust light and lens effects.'],

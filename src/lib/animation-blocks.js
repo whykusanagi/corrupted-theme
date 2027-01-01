@@ -28,19 +28,28 @@
  */
 
 import { CorruptionCharsets } from '../core/corruption-charsets.js';
+import { seededRandom } from '../core/random-utils.js';
 import { TimerRegistry } from '../core/timer-registry.js';
 
 // ─── Shared helpers ────────────────────────────────────────────────────────────
 
-/**
- * Clamp n between lo and hi (inclusive).
- * @param {number} n
- * @param {number} lo
- * @param {number} hi
- * @returns {number}
- */
-function _clamp(n, lo, hi) {
-  return n < lo ? lo : n > hi ? hi : n;
+const reduced = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+// stop() intentionally leaves the last frame mounted. Release that frame
+// and settle the previous run before replacing its DOM and promise handles.
+function prepareReplay(block) {
+  if (block._element) block.destroy();
+  block._destroyed = false;
+}
+
+// A full-width glyph reserves cursor space even when the loader CSS is absent.
+function cursor() {
+  const block = document.createElement('span');
+  block.textContent = '█';
+  block.setAttribute('aria-hidden', 'true');
+  if (!reduced()) block.animate?.([{ opacity: 1 }, { opacity: .2 }],
+    { duration: 760, easing: 'steps(2, end)', iterations: Infinity });
+  return block;
 }
 
 /**
@@ -64,20 +73,6 @@ function _caf(id) {
   if (typeof cancelAnimationFrame !== 'undefined') {
     cancelAnimationFrame(id);
   }
-}
-
-/**
- * Safe setTimeout — falls back to a no-op in Node when called inside a class
- * that guards DOM usage. Returns the timeout id, or 0 in Node.
- * @param {Function} fn
- * @param {number} delay
- * @returns {number}
- */
-function _setTimeout(fn, delay) {
-  if (typeof setTimeout !== 'undefined') {
-    return setTimeout(fn, delay);
-  }
-  return 0;
 }
 
 /**
@@ -136,6 +131,7 @@ export class TitleDecoder {
     _applyLewdModeShim(TitleDecoder, options);
 
     this.container = container;
+    this._seed = options.seed ?? 0;
     this.options = {
       finalText: options.finalText || 'SYSTEM READY',
       duration:  options.duration  || 2000,
@@ -157,11 +153,11 @@ export class TitleDecoder {
   static get BLOCKS()   { return CorruptionCharsets.blocks; }
 
   /** @returns {string} one random corrupt character */
-  _randomCorruptChar() {
+  _randomCorruptChar(random = Math.random) {
     const pool = this.options.nsfw
       ? CorruptionCharsets.all
       : CorruptionCharsets.standard;
-    return pool[Math.floor(Math.random() * pool.length)];
+    return pool[Math.floor(random() * pool.length)];
   }
 
   /**
@@ -169,6 +165,7 @@ export class TitleDecoder {
    * @returns {Promise<void>} Resolves when animation completes and hold expires.
    */
   start() {
+    prepareReplay(this);
     return new Promise((resolve) => {
       this._resolve = resolve;
 
@@ -188,7 +185,7 @@ export class TitleDecoder {
         font-size: ${this.options.fontSize};
         font-family: 'Courier New', monospace;
         color: ${this.options.color};
-        text-shadow: 0 0 20px ${this.options.color};
+        text-shadow: 0 0 6px ${this.options.color};
         letter-spacing: 4px;
         white-space: nowrap;
         z-index: 100;
@@ -196,50 +193,60 @@ export class TitleDecoder {
       this.container.appendChild(this._element);
 
       const finalText  = this.options.finalText;
-      const chars      = finalText.split('');
+      // Reserve enough space for wide buffer glyphs during the decode.
+      const chars      = Array.from(finalText);
+      const maxWidth = this.container.clientWidth * .92;
+      const size = parseFloat(this._element.ownerDocument.defaultView.getComputedStyle(this._element).fontSize);
+      if (maxWidth && (size + 4) * chars.length > maxWidth) {
+        this._element.style.letterSpacing = '0';
+        this._element.style.fontSize = Math.min(size, maxWidth / chars.length) + 'px';
+      }
       const totalChars = chars.length;
       const startTime  = Date.now();
 
+      const motion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
       const animate = () => {
         if (this._destroyed) return;
 
-        const elapsed  = Date.now() - startTime;
+        const elapsed  = motion?.matches ? this.options.duration : Date.now() - startTime;
         const progress = Math.min(elapsed / this.options.duration, 1);
         const decoded  = Math.floor(progress * totalChars);
 
+        const step = Math.floor(elapsed / 72);
+        const random = seededRandom(this._seed + step);
         let display = '';
         for (let i = 0; i < chars.length; i++) {
           if (i < decoded) {
             display += chars[i];
           } else if (i === decoded) {
-            display += Math.random() > 0.5 ? chars[i] : this._randomCorruptChar();
+            display += random() > 0.5 ? chars[i] : this._randomCorruptChar(random);
           } else {
-            display += this._randomCorruptChar();
+            display += this._randomCorruptChar(random);
           }
         }
         this._element.textContent = display;
 
-        if (decoded < totalChars && Math.random() > 0.7) {
+        if (decoded < totalChars && step % 6 === 2) {
           this._element.style.textShadow = `
-            0 0 20px ${this.options.color},
-            2px 0 10px #ff0000,
-            -2px 0 10px #00ffff
+            0 0 6px ${this.options.color},
+            2px 0 #d94f90,
+            -2px 0 #00ffff
           `;
         } else {
-          this._element.style.textShadow = `0 0 20px ${this.options.color}`;
+          this._element.style.textShadow = `0 0 6px ${this.options.color}`;
         }
 
         if (progress < 1) {
           this._rafId = _raf(animate);
         } else {
           this._element.textContent = finalText;
-          this._element.style.textShadow = `0 0 20px ${this.options.color}`;
+          this._element.style.textShadow = `0 0 6px ${this.options.color}`;
           this._timers.setTimeout(() => {
             if (this._resolve) {
               this._resolve();
               this._resolve = null;
             }
-          }, 500);
+          }, motion?.matches ? 0 : 500);
         }
       };
 
@@ -311,6 +318,7 @@ export class ProgressBar {
   }
 
   start() {
+    prepareReplay(this);
     return new Promise((resolve) => {
       this._resolve = resolve;
 
@@ -337,8 +345,8 @@ export class ProgressBar {
       this._bar.style.cssText = `
         width: 0%;
         height: 100%;
-        background: ${this.options.color};
-        box-shadow: 0 0 10px ${this.options.color};
+        background: repeating-linear-gradient(90deg, transparent 0 15px, rgba(0,0,0,.45) 15px 16px), ${this.options.color};
+        box-shadow: inset -2px 0 white;
       `;
       this._element.appendChild(this._bar);
       this.container.appendChild(this._element);
@@ -347,16 +355,13 @@ export class ProgressBar {
       const animate = () => {
         if (this._destroyed) return;
 
-        const elapsed  = Date.now() - startTime;
+        const elapsed  = reduced() ? this.options.duration : Date.now() - startTime;
         const progress = Math.min(elapsed / this.options.duration, 1);
 
         this._bar.style.width = `${progress * 100}%`;
 
-        if (this.options.glitch && Math.random() > 0.9) {
-          this._bar.style.boxShadow = `0 0 20px ${this.options.color}, 0 0 30px #ff00ff`;
-        } else {
-          this._bar.style.boxShadow = `0 0 10px ${this.options.color}`;
-        }
+        const flash = this.options.glitch && progress < 1 && Math.floor(elapsed / 62) % 9 === 2;
+        this._bar.style.boxShadow = `inset -2px 0 white, 0 0 ${flash ? 9 : 3}px ${this.options.color}`;
 
         if (progress < 1) {
           this._rafId = _raf(animate);
@@ -431,6 +436,7 @@ export class ScanlineSweep {
   }
 
   start() {
+    prepareReplay(this);
     return new Promise((resolve) => {
       this._resolve = resolve;
 
@@ -445,9 +451,14 @@ export class ScanlineSweep {
         position: absolute;
         left: 0;
         width: 100%;
-        height: 3px;
-        background: linear-gradient(to bottom, transparent, ${this.options.color}, transparent);
-        box-shadow: 0 0 20px ${this.options.color};
+        height: 44px;
+        transform: translateY(-100%);
+        pointer-events: none;
+        background:
+          linear-gradient(90deg, transparent 4%, white 45%, transparent 96%) bottom/100% 1px no-repeat,
+          repeating-linear-gradient(0deg, transparent 0 2px, rgba(0,0,0,.5) 2px 3px),
+          linear-gradient(to top, ${this.options.color}, transparent 2px),
+          linear-gradient(to top, color-mix(in srgb, ${this.options.color} 28%, transparent), transparent);
         z-index: 98;
       `;
       this.container.appendChild(this._element);
@@ -458,17 +469,14 @@ export class ScanlineSweep {
       const animate = () => {
         if (this._destroyed) return;
 
-        const elapsed       = Date.now() - startTime;
+        const elapsed       = reduced() ? this.options.duration : Date.now() - startTime;
         const totalProgress = elapsed / this.options.duration;
         const sweepProgress = (elapsed % sweepDuration) / sweepDuration;
 
         this._element.style.top = `${sweepProgress * 100}%`;
 
-        if (Math.random() > 0.7) {
-          this._element.style.opacity = String(_clamp(0.5 + Math.random() * 0.5, 0, 1));
-        } else {
-          this._element.style.opacity = '1';
-        }
+        this._element.style.opacity = String(totalProgress >= 1 ? 0 :
+          Math.min(1, sweepProgress * 12, (1 - sweepProgress) * 12));
 
         if (totalProgress < 1) {
           this._rafId = _raf(animate);
@@ -550,6 +558,7 @@ export class TerminalBoot {
   }
 
   start() {
+    prepareReplay(this);
     return new Promise((resolve) => {
       this._resolve = resolve;
 
@@ -567,36 +576,34 @@ export class TerminalBoot {
         font-family: 'Courier New', monospace;
         font-size: ${this.options.fontSize};
         color: ${this.options.color};
-        text-shadow: 0 0 10px ${this.options.color};
-        line-height: 1.8;
+        text-shadow: 0 0 4px ${this.options.color};
+        max-width: calc(100% - 64px);
+        overflow-wrap: anywhere;
+        line-height: 1.5;
         z-index: 100;
       `;
       this.container.appendChild(this._element);
 
-      const timePerLine = this.options.duration / this.options.lines.length;
-      const startTime   = Date.now();
-
+      const lines = this.options.lines;
+      const timePerLine = this.options.duration / Math.max(1, lines.length);
+      const startTime = Date.now();
+      const caret = cursor();
+      let shown = 0;
       const animate = () => {
         if (this._destroyed) return;
-
-        const elapsed     = Date.now() - startTime;
-        const currentLine = Math.floor(elapsed / timePerLine);
-
-        if (currentLine < this.options.lines.length) {
-          let html = '';
-          for (let i = 0; i <= currentLine; i++) {
-            html += this.options.lines[i];
-            if (i === currentLine) {
-              html += '<span style="animation: blink 0.5s infinite;">█</span>';
-            }
-            html += '<br>';
-          }
-          // eslint-disable-next-line no-unsanitized/property -- options.lines is raw HTML by documented contract (⚠️ SECURITY JSDoc above; SECURITY.md trust boundary)
-          this._element.innerHTML = html;
+        const elapsed = reduced() ? this.options.duration : Date.now() - startTime;
+        const active = Math.floor(elapsed / timePerLine);
+        while (shown <= active && shown < lines.length) {
+          const row = document.createElement('div');
+          // eslint-disable-next-line no-unsanitized/property -- options.lines is raw HTML by documented contract (SECURITY.md)
+          row.innerHTML = lines[shown++];
+          this._element.appendChild(row);
+          row.appendChild(caret);
+        }
+        if (active < lines.length) {
           this._rafId = _raf(animate);
         } else {
-          // eslint-disable-next-line no-unsanitized/property -- options.lines is raw HTML by documented contract (⚠️ SECURITY JSDoc above; SECURITY.md trust boundary)
-          this._element.innerHTML = this.options.lines.join('<br>');
+          caret.remove();
           this._timers.setTimeout(() => {
             if (this._resolve) {
               this._resolve();
@@ -648,15 +655,16 @@ export class GlitchPulse {
    * @param {number} [options.intensity=0.5]  — max bar opacity
    * @param {string} [options.color='#ff00ff'] — CSS color value; values
    *   outside the safe color charset fall back to the default (the string is
-   *   interpolated into generated markup)
+   *   assigned to a CSS gradient)
    */
   constructor(container, options = {}) {
     _applyLewdModeShim(GlitchPulse, options);
 
     this.container = container;
+    this._seed = options.seed ?? 0;
     this.options = {
       duration:  options.duration  || 1000,
-      intensity: options.intensity || 0.5,
+      intensity: options.intensity ?? 0.5,
       color:     /^[#a-zA-Z0-9(),.%\s-]+$/.test(options.color || '')
         ? options.color : '#ff00ff',
     };
@@ -669,6 +677,7 @@ export class GlitchPulse {
   }
 
   start() {
+    prepareReplay(this);
     return new Promise((resolve) => {
       this._resolve = resolve;
 
@@ -685,35 +694,47 @@ export class GlitchPulse {
         width: 100%; height: 100%;
         pointer-events: none;
         z-index: 97;
+        overflow: hidden;
         mix-blend-mode: screen;
       `;
       this.container.appendChild(this._element);
 
       const startTime = Date.now();
+      this._step = -1;
       const animate = () => {
         if (this._destroyed) return;
 
-        const elapsed  = Date.now() - startTime;
+        const elapsed  = reduced() ? this.options.duration : Date.now() - startTime;
         const progress = elapsed / this.options.duration;
 
         if (progress < 1) {
-          if (Math.random() > 0.7) {
-            const count = Math.floor(Math.random() * 5) + 3;
-            let html = '';
-            for (let i = 0; i < count; i++) {
-              const top     = Math.random() * 100;
-              const height  = Math.random() * 10 + 2;
-              const opacity = Math.random() * this.options.intensity;
-              html += `<div style="position:absolute;top:${top}%;left:0;width:100%;height:${height}%;background:${this.options.color};opacity:${opacity};"></div>`;
+          // Hold each tear for multiple refreshes. Keep the gaps between
+          // rows transparent so the underlying scene stays recognizable.
+          const step = Math.floor(elapsed / 60);
+          if (step !== this._step) {
+            this._step = step;
+            this._element.replaceChildren();
+            const rng = seededRandom(this._seed + step);
+            const envelope = Math.sin(Math.PI * progress) * this.options.intensity;
+            for (let i = 0; i < 3; i++) {
+              const y = rng() * 94, x = rng() * 65;
+              for (let j = 0; j < 5; j++) {
+                const strip = document.createElement('div');
+                strip.style.cssText = `
+                  position:absolute;top:calc(${y}% + ${j * 3}px);
+                  left:${x + rng() * 5}%;width:${rng() * 26 + 3}%;
+                  height:${j === 0 ? 4 : 1}px;
+                  background:linear-gradient(90deg,${this.options.color},transparent);
+                  border-left:2px solid ${j % 2 ? '#00ffff' : 'white'};
+                  opacity:${envelope * (1 - .14 * j)};
+                `;
+                this._element.appendChild(strip);
+              }
             }
-            // eslint-disable-next-line no-unsanitized/property -- html is built only from Math.random numbers and options.color, which the constructor validates against a safe CSS-color charset
-            this._element.innerHTML = html;
-          } else {
-            this._element.innerHTML = '';
           }
           this._rafId = _raf(animate);
         } else {
-          this._element.innerHTML = '';
+          this._element.replaceChildren();
           if (this._resolve) {
             this._resolve();
             this._resolve = null;
@@ -799,6 +820,7 @@ export class ASCIIBorder {
   }
 
   start() {
+    prepareReplay(this);
     return new Promise((resolve) => {
       this._resolve = resolve;
 
@@ -833,8 +855,8 @@ export class ASCIIBorder {
         el.style.cssText = `
           position: absolute; ${css}
           font-family: 'Courier New', monospace;
-          font-size: 24px; color: ${color};
-          text-shadow: 0 0 10px ${color};
+          font-size: 24px; line-height: 1; color: ${color};
+          text-shadow: 0 0 4px ${color};
           opacity: 0; will-change: opacity;
         `;
         el.textContent = char;
@@ -843,9 +865,8 @@ export class ASCIIBorder {
       });
 
       // Edge borders
-      // Use screen dimensions if available, else fall back to sensible defaults.
-      const screenW = (typeof window !== 'undefined' ? window.innerWidth  : 800);
-      const screenH = (typeof window !== 'undefined' ? window.innerHeight : 600);
+      const screenW = this.container.clientWidth;
+      const screenH = this.container.clientHeight;
       const hLength = (screenW - padding * 2 - 60) / 15;
       const vLength = (screenH - padding * 2 - 60) / 30;
 
@@ -860,13 +881,14 @@ export class ASCIIBorder {
         el.style.cssText = `
           position: absolute; ${css}
           font-family: 'Courier New', monospace;
-          font-size: 24px; color: ${color};
-          text-shadow: 0 0 10px ${color};
+          font-size: 24px; line-height: 1; color: ${color};
+          text-shadow: 0 0 4px ${color};
           opacity: 0; will-change: opacity;
         `;
         for (let i = 0; i < Math.floor(len); i++) {
           const span = document.createElement('span');
           span.textContent = char;
+          span.style.opacity = i % 6 === 0 ? '1' : '.58';
           el.appendChild(span);
         }
         this._element.appendChild(el);
@@ -877,7 +899,7 @@ export class ASCIIBorder {
       const animate = () => {
         if (this._destroyed) return;
 
-        const elapsed  = Date.now() - startTime;
+        const elapsed  = reduced() ? this.options.duration : Date.now() - startTime;
         const progress = Math.min(elapsed / this.options.duration, 1.0);
 
         if (this.options.drawOrder === 'corners-first') {
@@ -973,6 +995,7 @@ export class SystemDiagnostic {
    * @param {string}   [options.position='left']   — 'left'|'right'|'center'
    * @param {string}   [options.fontSize='16px']
    * @param {number}   [options.scrollSpeed=1.0]   — multiplier (0.5=slow, 2.0=fast)
+   * @param {boolean}  [options.plainText=false] — render lines literally, including angle brackets
    * @param {boolean}  [options.showCursor=true]
    */
   constructor(container, options = {}) {
@@ -995,6 +1018,7 @@ export class SystemDiagnostic {
       position:    options.position    || 'left',
       fontSize:    options.fontSize    || '16px',
       scrollSpeed: options.scrollSpeed || 1.0,
+      plainText:   options.plainText ?? false,
       showCursor:  options.showCursor  !== undefined ? options.showCursor : true,
     };
 
@@ -1007,6 +1031,7 @@ export class SystemDiagnostic {
   }
 
   start() {
+    prepareReplay(this);
     return new Promise((resolve) => {
       this._resolve = resolve;
 
@@ -1027,57 +1052,48 @@ export class SystemDiagnostic {
 
       this._element.style.cssText = `
         position: absolute;
-        top: 100px;
+        top: 12%;
         ${positionStyles[position] || positionStyles.left}
         font-family: 'Courier New', monospace;
         font-size: ${fontSize};
         color: ${color};
-        text-shadow: 0 0 10px ${color};
-        line-height: 1.8;
+        text-shadow: 0 0 4px ${color};
+        max-width: calc(100% - 64px);
+        overflow-wrap: anywhere;
+        line-height: 1.5;
         z-index: 101;
         pointer-events: none;
       `;
       this.container.appendChild(this._element);
 
-      const timePerLine = (this.options.duration * 0.8) / lines.length;
-      const startTime   = Date.now();
-
+      const timePerLine = this.options.duration * .8 / Math.max(1, lines.length);
+      const startTime = Date.now();
+      const caret = showCursor ? cursor() : null;
       const animate = () => {
         if (this._destroyed) return;
-
-        const elapsed          = Date.now() - startTime;
-        const currentLineIndex = Math.floor((elapsed / timePerLine) * this.options.scrollSpeed);
-
-        if (currentLineIndex < lines.length) {
-          while (this._lineElements.length <= currentLineIndex) {
-            const div      = document.createElement('div');
-            div.style.cssText = 'opacity: 0; will-change: opacity; margin: 2px 0;';
-            const lineText = lines[this._lineElements.length];
-            div.textContent = lineText;
-            if (showCursor && this._lineElements.length === currentLineIndex) {
-              // eslint-disable-next-line no-unsanitized/property -- options.lines is raw HTML by documented contract (⚠️ SECURITY JSDoc above; SECURITY.md trust boundary)
-              div.innerHTML = lineText + '<span style="animation: blink 0.8s infinite;">█</span>';
-            }
-            this._element.appendChild(div);
-            this._lineElements.push(div);
+        const elapsed = reduced() ? this.options.duration : Date.now() - startTime;
+        const scan = elapsed >= this.options.duration ? lines.length : elapsed / timePerLine * this.options.scrollSpeed;
+        const index = Math.floor(scan);
+        while (this._lineElements.length <= index && this._lineElements.length < lines.length) {
+          const previous = this._lineElements.at(-1);
+          if (previous) previous.style.opacity = '1';
+          const row = document.createElement('div');
+          const line = lines[this._lineElements.length];
+          if (this.options.plainText) row.textContent = line;
+          else {
+            // eslint-disable-next-line no-unsanitized/property -- documented trusted HTML contract for SystemDiagnostic.lines
+            row.innerHTML = line;
           }
-
-          const lineProgress = ((elapsed % timePerLine) / timePerLine) * this.options.scrollSpeed;
-          this._lineElements[currentLineIndex].style.opacity = String(Math.min(lineProgress * 3, 1.0));
-
-          for (let i = 0; i < currentLineIndex; i++) {
-            this._lineElements[i].style.opacity = '1';
-            if (showCursor && this._lineElements[i].querySelector('span')) {
-              this._lineElements[i].textContent = lines[i];
-            }
-          }
-
+          if (caret) row.appendChild(caret);
+          this._element.appendChild(row);
+          this._lineElements.push(row);
+        }
+        if (index < lines.length) {
+          this._lineElements[index].style.opacity = String(Math.min(1, (scan - index) * 3));
           this._rafId = _raf(animate);
         } else {
-          if (showCursor && this._lineElements.length > 0) {
-            const last = this._lineElements[this._lineElements.length - 1];
-            last.textContent = lines[lines.length - 1];
-          }
+          caret?.remove();
+          if (lines.length) this._lineElements.at(-1).style.opacity = '1';
           this._timers.setTimeout(() => {
             if (this._resolve) {
               this._resolve();
@@ -1163,6 +1179,7 @@ export class LoadingBarMulti {
   }
 
   start() {
+    prepareReplay(this);
     return new Promise((resolve) => {
       this._resolve = resolve;
 
@@ -1188,6 +1205,7 @@ export class LoadingBarMulti {
       `;
       this.container.appendChild(this._element);
 
+      const slowest = Math.min(1, ...bars.map(bar => bar.speed > 0 ? bar.speed : 1));
       bars.forEach((barConfig) => {
         const barContainer = document.createElement('div');
         barContainer.style.cssText = `
@@ -1199,7 +1217,7 @@ export class LoadingBarMulti {
         const label = document.createElement('div');
         label.style.cssText = `
           color: ${barConfig.color};
-          text-shadow: 0 0 10px ${barConfig.color};
+          text-shadow: 0 0 3px ${barConfig.color};
           margin-bottom: 5px;
           letter-spacing: 2px;
         `;
@@ -1208,18 +1226,19 @@ export class LoadingBarMulti {
 
         const barBg = document.createElement('div');
         barBg.style.cssText = `
-          width: ${width}px; height: ${height}px;
+          width: ${Math.min(width, this.container.clientWidth - 40)}px; height: ${height}px;
           background: rgba(0, 0, 0, 0.8);
-          border: 2px solid ${barConfig.color};
-          box-shadow: 0 0 15px ${barConfig.color};
+          border: 1px solid ${barConfig.color};
+          box-shadow: 0 0 4px ${barConfig.color};
           position: relative; overflow: hidden;
         `;
 
         const barFill = document.createElement('div');
         barFill.style.cssText = `
           height: 100%; width: 0%;
-          background: ${barConfig.color};
-          box-shadow: 0 0 20px ${barConfig.color}, inset 0 0 10px rgba(255,255,255,0.3);
+          background: repeating-linear-gradient(90deg, transparent 0 12px, rgba(0,0,0,.45) 12px 14px), ${barConfig.color};
+          box-shadow: inset -2px 0 white;
+          overflow: hidden;
           will-change: width;
           position: relative;
         `;
@@ -1239,8 +1258,8 @@ export class LoadingBarMulti {
           percentText.style.cssText = `
             position: absolute; top: 50%; right: 10px;
             transform: translateY(-50%);
-            color: #fff; font-weight: bold;
-            text-shadow: 0 0 10px ${barConfig.color};
+            color: #fff; font-weight: bold; padding: 0 4px; background: rgba(0,0,0,.75);
+            text-shadow: 0 0 3px ${barConfig.color};
             font-size: 12px;
           `;
           percentText.textContent = '0%';
@@ -1256,12 +1275,12 @@ export class LoadingBarMulti {
       const animate = () => {
         if (this._destroyed) return;
 
-        const elapsed      = Date.now() - startTime;
+        const elapsed      = reduced() ? this.options.duration : Date.now() - startTime;
         const baseProgress = elapsed / this.options.duration;
         let   allComplete  = true;
 
         this._barElements.forEach((bar) => {
-          const barProgress = Math.min(baseProgress * bar.config.speed, 1.0);
+          const barProgress = Math.min(baseProgress * (bar.config.speed > 0 ? bar.config.speed : 1) / slowest, 1);
           if (barProgress < 1.0) allComplete = false;
 
           bar.fill.style.width = `${barProgress * 100}%`;
@@ -1269,14 +1288,12 @@ export class LoadingBarMulti {
             bar.percent.textContent = `${Math.floor(barProgress * 100)}%`;
           }
 
-          const scanPos = (barProgress * 150) % 150;
+          const scanPos = barProgress * 300;
           bar.scanline.style.transform = `translateX(${scanPos}%)`;
 
-          if (glitchEffect && Math.random() < 0.02) {
+          if (glitchEffect && barProgress < 1 && Math.floor(barProgress * 60) === 37) {
             bar.fill.style.opacity = '0.7';
-            // Use native setTimeout here (not tracked) for the tiny 50ms restore —
-            // this is fire-and-forget; destroy() will clean the DOM anyway.
-            _setTimeout(() => { bar.fill.style.opacity = '1'; }, 50);
+            this._timers.setTimeout(() => { bar.fill.style.opacity = '1'; }, 50);
           }
         });
 
@@ -1343,6 +1360,7 @@ export class DataTransmission {
     _applyLewdModeShim(DataTransmission, options);
 
     this.container = container;
+    this._seed = options.seed ?? 0;
     this.options = {
       duration:     options.duration     || 2500,
       color:        options.color        || '#ffffff',
@@ -1361,6 +1379,7 @@ export class DataTransmission {
   }
 
   start() {
+    prepareReplay(this);
     return new Promise((resolve) => {
       this._resolve = resolve;
 
@@ -1391,66 +1410,58 @@ export class DataTransmission {
           font-family: 'Courier New', monospace;
           font-size: 14px;
           color: ${color};
-          text-shadow: 0 0 10px ${color};
+          text-shadow: 0 0 4px ${color};
         `;
         dataRateDisplay.textContent = 'DATA RATE: 0 KB/s';
         this._element.appendChild(dataRateDisplay);
       }
 
-      const screenW = typeof window !== 'undefined' ? window.innerWidth  : 800;
-      const screenH = typeof window !== 'undefined' ? window.innerHeight : 600;
+      const screenW = this._element.clientWidth;
+      const screenH = this._element.clientHeight;
 
+      const random = seededRandom(this._seed);
       for (let i = 0; i < packetCount; i++) {
         const packet = document.createElement('div');
 
-        if (direction === 'horizontal') {
-          const yPos = 100 + (i * (screenH - 200) / packetCount);
-          packet.style.cssText = `
-            position: absolute;
-            left: -${packetSize * 3}px;
-            top: ${yPos}px;
-            width: ${packetSize * 3}px; height: ${packetSize}px;
-            background: linear-gradient(90deg, transparent, ${color}, transparent);
-            box-shadow: 0 0 10px ${color};
-            will-change: transform;
-          `;
-        } else {
-          const xPos = 100 + (i * (screenW - 200) / packetCount);
-          packet.style.cssText = `
-            position: absolute;
-            left: ${xPos}px;
-            top: -${packetSize * 3}px;
-            width: ${packetSize}px; height: ${packetSize * 3}px;
-            background: linear-gradient(180deg, transparent, ${color}, transparent);
-            box-shadow: 0 0 10px ${color};
-            will-change: transform;
-          `;
-        }
+        const horizontal = direction === 'horizontal';
+        const length = packetSize * (6 + random() * 11);
+        const lane = 16 + 68 * i / packetCount;
+        packet.style.cssText = `
+          position: absolute;
+          left: ${horizontal ? -length + 'px' : lane + '%'};
+          top: ${horizontal ? lane + '%' : -length + 'px'};
+          width: ${horizontal ? length : packetSize * .45}px;
+          height: ${horizontal ? packetSize * .45 : length}px;
+          background: linear-gradient(${horizontal ? 90 : 180}deg, transparent, ${color} 85%, white 98%);
+          filter: drop-shadow(0 0 3px ${color});
+          will-change: transform;
+        `;
 
         this._element.appendChild(packet);
         this._packets.push({
-          element: packet,
-          delay:   i * 50,
-          speed:   0.9 + Math.random() * 0.2,
+          element: packet, length,
+          delay:   i * Math.min(50, this.options.duration * .35 / packetCount),
+          speed:   .78 + random() * .44,
         });
       }
 
       const startTime = Date.now();
+      const motion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
       const animate = () => {
         if (this._destroyed) return;
 
-        const elapsed  = Date.now() - startTime;
+        const elapsed  = motion?.matches ? this.options.duration : Date.now() - startTime;
         const progress = Math.min(elapsed / this.options.duration, 1.0);
 
         this._packets.forEach((pkt) => {
           const pktElapsed  = Math.max(0, elapsed - pkt.delay);
-          const pktProgress = Math.min((pktElapsed / this.options.duration) * pkt.speed, 1.0);
+          const pktProgress = Math.min(pktElapsed / (this.options.duration - pkt.delay), 1) ** pkt.speed;
 
           if (direction === 'horizontal') {
-            const xPos = -packetSize * 3 + pktProgress * (screenW + packetSize * 6);
+            const xPos = pktProgress * (screenW + pkt.length);
             pkt.element.style.transform = `translateX(${xPos}px)`;
           } else {
-            const yPos = -packetSize * 3 + pktProgress * (screenH + packetSize * 6);
+            const yPos = pktProgress * (screenH + pkt.length);
             pkt.element.style.transform = `translateY(${yPos}px)`;
           }
 
@@ -1472,7 +1483,7 @@ export class DataTransmission {
               this._resolve();
               this._resolve = null;
             }
-          }, 200);
+          }, motion?.matches ? 0 : 200);
         }
       };
 
@@ -1515,7 +1526,8 @@ export class TerminalPrompt {
   /**
    * @param {HTMLElement|null} container
    * @param {Object}   [options]
-   * @param {number}   [options.duration=2000]        — max total ms (safety cap)
+   * @param {number}   [options.duration=2000]        — total typing time when fitDuration is enabled
+   * @param {boolean}  [options.fitDuration=false]    — scale the command sequence to duration
    * @param {string[]} [options.commands]             — lines to type
    * @param {string}   [options.color='#00ff00']
    * @param {string}   [options.position='bottom-left'] — 'bottom-left'|'top-left'|'center'
@@ -1538,6 +1550,7 @@ export class TerminalPrompt {
       position:     options.position     || 'bottom-left',
       fontSize:     options.fontSize     || '16px',
       typingSpeed:  options.typingSpeed  || 50,
+      fitDuration:  options.fitDuration ?? false,
     };
 
     this._element      = null;
@@ -1547,11 +1560,11 @@ export class TerminalPrompt {
     this._resolve      = null;
     this._currentLine  = 0;
     this._currentChar  = 0;
-    this._lastCharTime = 0;
     this._destroyed    = false;
   }
 
   start() {
+    prepareReplay(this);
     return new Promise((resolve) => {
       this._resolve      = resolve;
       this._currentLine  = 0;
@@ -1578,26 +1591,32 @@ export class TerminalPrompt {
         font-family: 'Courier New', monospace;
         font-size: ${fontSize};
         color: ${color};
-        text-shadow: 0 0 10px ${color};
+        text-shadow: 0 0 4px ${color};
         line-height: 1.6;
         z-index: 102;
         background: rgba(0, 0, 0, 0.9);
         padding: 20px;
-        border: 2px solid ${color};
-        box-shadow: 0 0 20px ${color};
+        border: 1px solid ${color}; border-left-width: 3px;
+        box-shadow: 0 0 5px ${color};
         pointer-events: none;
-        max-width: 600px;
+        max-width: min(600px, 100% - 80px); box-sizing: border-box; overflow-wrap: anywhere;
       `;
       this.container.appendChild(this._element);
 
-      this._lastCharTime = Date.now();
+      const started = Date.now();
+      const total = commands.reduce((sum, line) => sum + Math.max(1, line.length), 0);
+      let typed = 0;
+      const caret = cursor();
 
       const animate = () => {
         if (this._destroyed) return;
 
         const now = Date.now();
 
-        if (now - this._lastCharTime >= this.options.typingSpeed && this._currentLine < commands.length) {
+        const duration = this.options.fitDuration ? this.options.duration : total * this.options.typingSpeed;
+        const target = reduced() || duration <= 0 ? total : Math.floor((now - started) / duration * total);
+        while (typed < target && this._currentLine < commands.length) {
+          typed++;
           if (!this._lineElements[this._currentLine]) {
             const div = document.createElement('div');
             this._element.appendChild(div);
@@ -1608,13 +1627,9 @@ export class TerminalPrompt {
           const displayText = command.substring(0, this._currentChar + 1);
           const lineEl = this._lineElements[this._currentLine];
           lineEl.textContent = displayText;
-          const cursor = document.createElement('span');
-          cursor.style.animation = 'blink 0.5s infinite';
-          cursor.textContent = '█';
-          lineEl.appendChild(cursor);
+          lineEl.appendChild(caret);
 
           this._currentChar++;
-          this._lastCharTime = now;
 
           if (this._currentChar >= command.length) {
             this._lineElements[this._currentLine].textContent = command;
@@ -1670,6 +1685,19 @@ TerminalPrompt._warnedLewdMode = false;
 // Combine multiple blocks into full transition scenes.
 // ═══════════════════════════════════════════════════════════════════════════════
 
+// Advanced blocks implement play() only. Keep start() for external adapters.
+async function runBlock(block) {
+  return typeof block.start === 'function' ? block.start() : block.play();
+}
+
+async function runAndDestroy(block) {
+  try {
+    await runBlock(block);
+  } finally {
+    block.destroy();
+  }
+}
+
 /**
  * Play multiple animation blocks in parallel.
  * Calls destroy() on each block when all complete.
@@ -1677,8 +1705,11 @@ TerminalPrompt._warnedLewdMode = false;
  * @returns {Promise<void>}
  */
 export async function playParallel(blocks) {
-  await Promise.all(blocks.map(block => block.start()));
-  blocks.forEach(block => block.destroy());
+  try {
+    await Promise.all(blocks.map(runBlock));
+  } finally {
+    blocks.forEach(block => block.destroy());
+  }
 }
 
 /**
@@ -1688,10 +1719,7 @@ export async function playParallel(blocks) {
  * @returns {Promise<void>}
  */
 export async function playSequence(blocks) {
-  for (const block of blocks) {
-    await block.start();
-    block.destroy();
-  }
+  for (const block of blocks) await runAndDestroy(block);
 }
 
 /**
@@ -1701,14 +1729,10 @@ export async function playSequence(blocks) {
  * @returns {Promise<void>}
  */
 export async function playStaggered(blocks, staggerDelay = 200) {
-  const promises = blocks.map((block, index) => new Promise((resolve) => {
-    _setTimeout(async () => {
-      await block.start();
-      block.destroy();
-      resolve();
-    }, index * staggerDelay);
+  await Promise.all(blocks.map(async (block, index) => {
+    await new Promise(resolve => setTimeout(resolve, index * staggerDelay));
+    await runAndDestroy(block);
   }));
-  await Promise.all(promises);
 }
 
 
@@ -1738,6 +1762,8 @@ if (typeof module !== 'undefined' && module.exports) {
 export {
   TypingTextReveal, CircularDotsIndicator, RectangularWipe,
   ChromaticAberrationGlitch, RotatingDiamond, GridOverlay, WaveformOscilloscope,
+} from './_blocks-terminal.js';
+export {
   FloatingCardStack, ImageGallerySlideshow, DataVisualizationDashboard,
   SegmentedProgressBar, ModuleLoadingList, TacticalTerrainMap, OminousTemple,
   CorruptedTextOverlay, CharacterFlowParticles,

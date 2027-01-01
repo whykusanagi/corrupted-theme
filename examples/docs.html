@@ -93,6 +93,7 @@
           </a>
           <div class="submenu">
             <a href="effects.html"><i class="fas fa-layer-group"></i> All Effects</a>
+            <a href="abyss-effects.html"><i class="fas fa-meteor"></i> Abyss effects</a>
             <a href="abyssal-seal.html"><i class="fas fa-stamp"></i> Abyssal seal</a>
             <a href="corrupted-mandala.html"><i class="fas fa-dharmachakra"></i> Mandala</a>
             <a href="corrupted-flares.html"><i class="fas fa-sun"></i> Flares</a>
@@ -101,7 +102,6 @@
             <a href="basic/typing-animation.html"><i class="fas fa-keyboard"></i> Typing animation</a>
             <a href="advanced/decrypt-reveal.html"><i class="fas fa-unlock"></i> Decrypt reveal</a>
             <a href="advanced/glsl-vortex.html"><i class="fas fa-hurricane"></i> GLSL vortex</a>
-            <a href="advanced/particles-bg.html"><i class="fas fa-atom"></i> Particle field</a>
           </div>
         </li>
         <li class="has-submenu">
@@ -131,7 +131,7 @@
   <main>
     <header class="ref-header">
       <div>
-        <span class="ref-version">Corrupted Theme / v0.4.1</span>
+        <span class="ref-version">Corrupted Theme / v0.5.0</span>
         <h1>Guides and <em>reference</em></h1>
       </div>
     </header>
@@ -264,6 +264,7 @@
 <a href="#datavisualizationdashboard" class="ref-h3" data-guide="COMPONENTS_REFERENCE.md">DataVisualizationDashboard</a>
 <a href="#moduleloadinglist" class="ref-h3" data-guide="COMPONENTS_REFERENCE.md">ModuleLoadingList</a>
 <a href="#tacticalterrainmap" class="ref-h3" data-guide="COMPONENTS_REFERENCE.md">TacticalTerrainMap</a>
+<a href="#play-a-composite-transition" class="ref-h3" data-guide="COMPONENTS_REFERENCE.md">Play a composite transition</a>
 <a href="#ominoustemple" class="ref-h3" data-guide="COMPONENTS_REFERENCE.md">OminousTemple</a>
 <a href="#segmentedprogressbar" class="ref-h3" data-guide="COMPONENTS_REFERENCE.md">SegmentedProgressBar</a>
 <a href="#imagegalleryslideshow" class="ref-h3" data-guide="COMPONENTS_REFERENCE.md">ImageGallerySlideshow</a>
@@ -300,6 +301,7 @@
 <a href="#corrupted-graph" class="ref-h3" data-guide="COMPONENTS_REFERENCE.md">corrupted-graph</a>
 <a href="#micro-gfx" class="ref-h3" data-guide="COMPONENTS_REFERENCE.md">micro-gfx</a>
 <a href="#corrupted-flares" class="ref-h3" data-guide="COMPONENTS_REFERENCE.md">corrupted-flares</a>
+<a href="#abyss-effects" class="ref-h3" data-guide="COMPONENTS_REFERENCE.md">abyss-effects</a>
 <a href="#canvas-seek" class="ref-h3" data-guide="COMPONENTS_REFERENCE.md">canvas-seek</a>
 <a href="#lipsync" class="ref-h3" data-guide="COMPONENTS_REFERENCE.md">lipsync</a>
 <a href="#audio-spectrum" class="ref-h3" data-guide="COMPONENTS_REFERENCE.md">audio-spectrum</a>
@@ -371,6 +373,10 @@
 <a href="#respect-reduced-motion" class="ref-h3" data-guide="guides/motion.md">Respect reduced motion</a>
 <a href="#clean-up-a-changing-page" class="ref-h3" data-guide="guides/motion.md">Clean up a changing page</a>
 <a href="#choose-a-longer-effect" class="ref-h3" data-guide="guides/motion.md">Choose a longer effect</a>
+<a href="#upgrading-visual-effects" class="ref-h2" data-guide="guides/visual-effects.md">Upgrading visual effects</a>
+<a href="#try-a-terminal-transition" class="ref-h3" data-guide="guides/visual-effects.md">Try a terminal transition</a>
+<a href="#choose-a-playback-api" class="ref-h3" data-guide="guides/visual-effects.md">Choose a playback API</a>
+<a href="#check-existing-integrations" class="ref-h3" data-guide="guides/visual-effects.md">Check existing integrations</a>
 <a href="#export-a-png" class="ref-h2" data-guide="guides/png-export.md">Export a PNG</a>
 <a href="#save-an-existing-canvas" class="ref-h3" data-guide="guides/png-export.md">Save an existing canvas</a>
 <a href="#draw-a-sharper-share-card" class="ref-h3" data-guide="guides/png-export.md">Draw a sharper share card</a>
@@ -382,6 +388,7 @@
 <a href="#assemble-an-editor" class="ref-h3" data-guide="guides/studio.md">Assemble an editor</a>
 <a href="#export-images-reliably" class="ref-h3" data-guide="guides/studio.md">Export images reliably</a>
 <a href="#install-corrupted-theme-with-npm" class="ref-h2" data-guide="platforms/NPM_PACKAGE.md">Install Corrupted Theme with npm</a>
+<a href="#upgrading" class="ref-h3" data-guide="platforms/NPM_PACKAGE.md">Upgrading</a>
 <a href="#load-the-theme-once" class="ref-h3" data-guide="platforms/NPM_PACKAGE.md">Load the theme once</a>
 <a href="#choose-imports-by-task" class="ref-h3" data-guide="platforms/NPM_PACKAGE.md">Choose imports by task</a>
 <a href="#framework-integration" class="ref-h3" data-guide="platforms/NPM_PACKAGE.md">Framework integration</a>
@@ -417,6 +424,7 @@
 <li><a href="#build-your-first-page">Build a static page with an accordion</a> or <a href="#install-corrupted-theme-with-npm">set up a bundler</a>.</li>
 <li><a href="#plot-an-hourly-report">Plot an hourly report</a> or <a href="#build-a-filterable-roster">build a filterable roster</a>.</li>
 <li><a href="#build-a-share-card">Build a share card</a> or <a href="components/scroll-ticks.html">add scroll indicators</a>.</li>
+<li><a href="#upgrading-visual-effects">Upgrade visual effects</a> from 0.4.1 to 0.5.0.</li>
 <li><a href="#animate-a-title-once">Animate a title once</a> or <a href="#export-a-png">export a PNG</a>.</li>
 </ul>
 <p>For an app that imports CSS, install the package once.</p>
@@ -610,10 +618,10 @@ selection changes. The same styles apply to <code>.btn-group-vertical</code>.</p
 &lt;span class=&quot;badge badge-get&quot;&gt;GET&lt;/span&gt;
 &lt;span class=&quot;badge badge-post&quot;&gt;POST&lt;/span&gt;</code></pre></div>
 <h3 id="alerts" tabindex="-1">Alerts</h3>
-<div class="ref-example"><div class="ref-language">html</div><pre tabindex="0"><code>&lt;div class=&quot;alert success&quot;&gt;Success message&lt;/div&gt;
-&lt;div class=&quot;alert info&quot;&gt;Info message&lt;/div&gt;
-&lt;div class=&quot;alert warning&quot;&gt;Warning message&lt;/div&gt;
-&lt;div class=&quot;alert error&quot;&gt;Error message&lt;/div&gt;</code></pre></div>
+<div class="ref-example"><div class="ref-language">html</div><pre tabindex="0"><code>&lt;div class=&quot;alert success&quot;&gt;&lt;strong&gt;Saved&lt;/strong&gt; Your settings are up to date.&lt;/div&gt;
+&lt;div class=&quot;alert info&quot;&gt;&lt;strong&gt;Info&lt;/strong&gt; Preview uses sample data.&lt;/div&gt;
+&lt;div class=&quot;alert warning&quot;&gt;&lt;strong&gt;Warning&lt;/strong&gt; One record is missing.&lt;/div&gt;
+&lt;div class=&quot;alert error&quot;&gt;&lt;strong&gt;Error&lt;/strong&gt; Check the file and retry.&lt;/div&gt;</code></pre></div>
 <h3 id="links" tabindex="-1">Links</h3>
 <div class="ref-example"><div class="ref-language">html</div><pre tabindex="0"><code>&lt;a href=&quot;#&quot; class=&quot;link&quot;&gt;Link with underline animation&lt;/a&gt;</code></pre></div>
 <hr>
@@ -697,7 +705,8 @@ closeModal('#my-modal');</code></pre></div>
   &lt;p&gt;Collapsible content here.&lt;/p&gt;
 &lt;/div&gt;</code></pre></div>
 <h3 id="carousel" tabindex="-1">Carousel</h3>
-<div class="ref-example"><div class="ref-language">html</div><pre tabindex="0"><code>&lt;div class=&quot;carousel&quot; data-ct-autoplay data-ct-interval=&quot;5000&quot;&gt;
+<p>Choose one initialization method per carousel. For manual control, use the markup and JavaScript below. Importing the module also starts any <code>.carousel[data-ct-autoplay]</code> it finds when the DOM is ready. For automatic setup, add <code>data-ct-autoplay data-ct-interval=&quot;5000&quot;</code> to the outer element and skip the <code>initCarousel()</code> call on that element.</p>
+<div class="ref-example"><div class="ref-language">html</div><pre tabindex="0"><code>&lt;div class=&quot;carousel&quot; id=&quot;featured-slides&quot;&gt;
   &lt;div class=&quot;carousel-inner&quot;&gt;
     &lt;div class=&quot;carousel-slide active&quot;&gt;
       &lt;img src=&quot;slide1.jpg&quot; alt=&quot;Slide 1&quot;&gt;
@@ -711,9 +720,9 @@ closeModal('#my-modal');</code></pre></div>
   &lt;/div&gt;
 &lt;/div&gt;</code></pre></div>
 <p><strong>Programmatic API:</strong></p>
-<div class="ref-example"><div class="ref-language">javascript</div><pre tabindex="0"><code>import { initCarousel } from '@whykusanagi/corrupted-theme/carousel';
+<div class="ref-example"><div class="ref-language">javascript</div><pre tabindex="0"><code>import { initCarousel, destroyCarousel } from '@whykusanagi/corrupted-theme/carousel';
 
-const carousel = initCarousel('.carousel', {
+const carousel = initCarousel('#featured-slides', {
   autoplay: true,
   interval: 5000,
   indicators: true,
@@ -723,10 +732,8 @@ const carousel = initCarousel('.carousel', {
   pauseOnHover: true
 });
 
-carousel.next();
-carousel.prev();
-carousel.goTo(2);
-carousel.destroy();</code></pre></div>
+// Controls can call carousel.next(), carousel.prev() or carousel.goTo(2).
+// When removing the carousel, call destroyCarousel(carousel).</code></pre></div>
 <p><strong>Features:</strong></p>
 <ul>
 <li>Autoplay with pause on hover</li>
@@ -743,14 +750,14 @@ carousel.destroy();</code></pre></div>
 import { initCarousel, destroyCarousel } from '@whykusanagi/corrupted-theme/carousel';
 import { destroyComponents } from '@whykusanagi/corrupted-theme/components-js';
 
-// Components auto-initialize on DOMContentLoaded when data-ct-* attributes
-// are present. For manual control:
+// Before importing, put data-ct-gallery-manual on the gallery host
+// and leave data-ct-autoplay off the carousel host.
 const gallery = initGallery('#my-gallery');
 const carousel = initCarousel('.my-carousel', { autoplay: true });
 
 // Tear down individual components
-gallery.destroy();
-carousel.destroy();
+destroyGallery(gallery);
+destroyCarousel(carousel);
 
 // Separately release page-wide controls such as modals and tabs
 destroyComponents();</code></pre></div>
@@ -3477,7 +3484,7 @@ block.destroy();       // cancel + remove all DOM nodes created by this block</c
 <td><code>lines</code></td>
 <td>string[]</td>
 <td><code>['&gt; INITIALIZING...', ...]</code></td>
-<td>Boot log lines</td>
+<td>Trusted HTML only. For untrusted logs use SystemDiagnostic with <code>plainText: true</code>.</td>
 </tr>
 <tr>
 <td><code>color</code></td>
@@ -3592,7 +3599,13 @@ block.destroy();       // cancel + remove all DOM nodes created by this block</c
 <td><code>lines</code></td>
 <td>string[]</td>
 <td><code>['&gt; INITIALIZING NEURAL CORE...', ...]</code></td>
-<td>Log lines</td>
+<td>Log lines rendered as HTML by default. Only supply trusted markup in this mode.</td>
+</tr>
+<tr>
+<td><code>plainText</code></td>
+<td>boolean</td>
+<td><code>false</code></td>
+<td>Set to <code>true</code> for untrusted strings. Angle brackets and other characters display literally.</td>
 </tr>
 <tr>
 <td><code>color</code></td>
@@ -3749,7 +3762,13 @@ block.destroy();       // cancel + remove all DOM nodes created by this block</c
 <td><code>duration</code></td>
 <td>number</td>
 <td><code>2000</code></td>
-<td>Safety cap in ms (animation driven by <code>typingSpeed</code>)</td>
+<td>Total typing time in ms when <code>fitDuration</code> is enabled</td>
+</tr>
+<tr>
+<td><code>fitDuration</code></td>
+<td>boolean</td>
+<td><code>false</code></td>
+<td>Fit all commands into <code>duration</code>. By default the character count and <code>typingSpeed</code> determine the length.</td>
 </tr>
 <tr>
 <td><code>commands</code></td>
@@ -3787,14 +3806,15 @@ block.destroy();       // cancel + remove all DOM nodes created by this block</c
 <h2 id="advanced-animation-blocks" tabindex="-1">Advanced animation blocks</h2>
 <p><strong>Module:</strong> <code>@whykusanagi/corrupted-theme/animation-blocks</code> (same import surface as the ten blocks above)
 <strong>Since:</strong> Added across 0.3.0–0.3.1. Available from the same <code>animation-blocks</code> import surface.</p>
-<p>All advanced blocks share the block lifecycle contract: <code>new ClassName(container, options)</code>, then <code>play()</code> (alias <code>start()</code> where present), <code>stop()</code>, <code>destroy()</code>. These are <strong>browser-only</strong> (they read <code>window</code>/<code>canvas</code> at construct or play time). Every block that renders phrase text defaults to <code>nsfw: false</code> and pulls phrases from the canonical <code>corruption-phrases</code> library; <code>lewdMode</code> and <code>includeLewd</code> are deprecated aliases that map to <code>nsfw</code> with a one-time <code>console.warn</code>.</p>
+<p>In the browser, construct a block with <code>new ClassName(container, options)</code>, then call <code>play()</code> to start, <code>stop()</code> to interrupt or <code>destroy()</code> to release the layer. Blocks with phrase pools use safe text by default. Use <code>nsfw: true</code> only after explicit opt-in. The older <code>lewdMode</code> and <code>includeLewd</code> options are deprecated.</p>
+<p>The <strong>Since</strong> column dates the public class. The <strong>Renders</strong> column describes this checkout. The first 17 blocks in the table now draw into one transparent canvas per instance. Replace selectors targeting individual child nodes with block options. Set <code>seed</code> and call <code>renderAt(elapsedMs)</code> for <a href="https://github.com/whykusanagi/corrupted-theme/blob/main/docs/RENDER_TO_VIDEO.md#seekable-animation-blocks" target="_blank" rel="noopener noreferrer">frame capture</a>. Without a <code>duration</code>, CircularDotsIndicator, RotatingDiamond, GridOverlay and WaveformOscilloscope keep playing after their playback promise resolves. Call <code>destroy()</code> on teardown.</p>
 <p><strong>Import</strong> (all blocks are named exports of the same module, over both npm and the CDN ES-module URL):</p>
 <div class="ref-example"><div class="ref-language">js</div><pre tabindex="0"><code>// npm
 import { CorruptedTextOverlay, CharacterFlowParticles } from '@whykusanagi/corrupted-theme/animation-blocks';
-// CDN (ES module — named exports work identically)
-import { CorruptedTextOverlay, CharacterFlowParticles }
-  from 'https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/lib/animation-blocks.js';
-// pin a version for reproducibility: swap @latest for @0.3.1</code></pre></div>
+
+// For the published CDN version, replace the import above with
+// import { CorruptedTextOverlay, CharacterFlowParticles }
+//   from 'https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/lib/animation-blocks.js';</code></pre></div>
 <p><strong>Container contract:</strong> <code>container</code> must be a <strong>DOM <code>Element</code></strong> (not a selector string). Canvas/overlay blocks create their own <code>&lt;canvas&gt;</code>/wrapper positioned <code>absolute</code> inside it and size to it (or to explicit <code>width</code>/<code>height</code> where offered) — give the container <code>position: relative</code> and a size, and for <code>CorruptedTextOverlay</code>/<code>CharacterFlowParticles</code> overlaying existing content, make the container the positioned ancestor that overlaps what you want particles to emit from.</p>
 <div class="ref-table" tabindex="0"><table>
 <thead>
@@ -3809,37 +3829,37 @@ import { CorruptedTextOverlay, CharacterFlowParticles }
 <tr>
 <td><code>TypingTextReveal</code></td>
 <td>0.3.0</td>
-<td>DOM</td>
+<td>Canvas</td>
 <td>Typewriter reveal with optional phrase flicker</td>
 </tr>
 <tr>
 <td><code>CircularDotsIndicator</code></td>
 <td>0.3.0</td>
-<td>DOM</td>
+<td>Canvas</td>
 <td>Loading dots</td>
 </tr>
 <tr>
 <td><code>RectangularWipe</code></td>
 <td>0.3.0</td>
-<td>DOM</td>
+<td>Canvas</td>
 <td>Screen wipe transition</td>
 </tr>
 <tr>
 <td><code>ChromaticAberrationGlitch</code></td>
 <td>0.3.0</td>
-<td>DOM</td>
+<td>Canvas</td>
 <td>RGB channel-split glitch</td>
 </tr>
 <tr>
 <td><code>RotatingDiamond</code></td>
 <td>0.3.0</td>
-<td>DOM</td>
+<td>Canvas</td>
 <td>Spinning diamond accent</td>
 </tr>
 <tr>
 <td><code>GridOverlay</code></td>
 <td>0.3.0</td>
-<td>DOM</td>
+<td>Canvas</td>
 <td>Wireframe grid pattern</td>
 </tr>
 <tr>
@@ -3847,6 +3867,66 @@ import { CorruptedTextOverlay, CharacterFlowParticles }
 <td>0.3.0</td>
 <td>Canvas</td>
 <td>Audio-style waveform</td>
+</tr>
+<tr>
+<td><code>ParticleGrid</code></td>
+<td>0.3.0</td>
+<td>Canvas</td>
+<td>Staggered grid of particles</td>
+</tr>
+<tr>
+<td><code>HeartPulse</code></td>
+<td>0.3.0</td>
+<td>Canvas</td>
+<td>Pulsing heart with particle bursts</td>
+</tr>
+<tr>
+<td><code>ShatterGrid</code></td>
+<td>0.3.0</td>
+<td>Canvas</td>
+<td>Shards with scanline tears and glyphs</td>
+</tr>
+<tr>
+<td><code>WaveRipple</code></td>
+<td>0.3.0</td>
+<td>Canvas</td>
+<td>Expanding concentric waves</td>
+</tr>
+<tr>
+<td><code>SpiralVortex</code></td>
+<td>0.3.0</td>
+<td>Canvas</td>
+<td>Spiral of light trails and dust</td>
+</tr>
+<tr>
+<td><code>CircularProgress</code></td>
+<td>0.3.0</td>
+<td>Canvas</td>
+<td>Circular progress gauge</td>
+</tr>
+<tr>
+<td><code>RadialBurst</code></td>
+<td>0.3.0</td>
+<td>Canvas</td>
+<td>Streaks radiating from a bright center</td>
+</tr>
+<tr>
+<td><code>DataStream</code></td>
+<td>0.3.0</td>
+<td>Canvas</td>
+<td>Scrolling columns of glyphs</td>
+</tr>
+<tr>
+<td><code>HexagonGrid</code></td>
+<td>0.3.0</td>
+<td>Canvas</td>
+<td>Staggered hexagonal cells</td>
+</tr>
+<tr>
+<td><code>CorruptionWave</code></td>
+<td>0.3.0</td>
+<td>Canvas</td>
+<td>Moving band of digital distortion</td>
 </tr>
 <tr>
 <td><code>FloatingCardStack</code></td>
@@ -3888,7 +3968,7 @@ import { CorruptedTextOverlay, CharacterFlowParticles }
 <td><code>OminousTemple</code></td>
 <td><strong>0.3.1</strong></td>
 <td>Canvas</td>
-<td>Cosmic-horror temple + tentacle text</td>
+<td>Terminal shrine drawn from box characters and shaded blocks</td>
 </tr>
 <tr>
 <td><code>CorruptedTextOverlay</code></td>
@@ -3972,7 +4052,7 @@ import { CorruptedTextOverlay, CharacterFlowParticles }
 </tr>
 </tbody>
 </table></div>
-<p>Lifecycle: <code>play()</code>, <code>resize(width, height)</code> <em>(not present — resize via re-construct)</em>, <code>destroy()</code>.</p>
+<p>Call <code>play()</code> to start. To resize, call <code>destroy()</code> and create a new instance with the updated dimensions.</p>
 <h3 id="characterflowparticles" tabindex="-1">CharacterFlowParticles</h3>
 <p>Emits corrupted code/phrase particles that flow outward from a character element's body. Decoupled from any specific page in 0.3.1 — point it at your character element with <code>target</code>.</p>
 <div class="ref-table" tabindex="0"><table>
@@ -4266,8 +4346,14 @@ import { CorruptedTextOverlay, CharacterFlowParticles }
 </tr>
 </tbody>
 </table></div>
+<h3 id="play-a-composite-transition" tabindex="-1">Play a composite transition</h3>
+<p>Give the stage a nonzero size and <code>position: relative</code>. Use the completion callback to advance the scene. Reduced motion completes immediately. Calling <code>stop()</code> on unmount cancels the callback.</p>
+<div class="ref-example"><div class="ref-language">js</div><pre tabindex="0"><code>import { GlitchCascade } from '@whykusanagi/corrupted-theme/transitions';
+
+const scene = new GlitchCascade(document.querySelector('#stage'));
+scene.play({ duration: 1800 }, () =&gt; console.log('Transition complete'));</code></pre></div>
 <h3 id="ominoustemple" tabindex="-1">OminousTemple</h3>
-<p>Cosmic-horror temple backdrop with tentacle text and ritual markers.</p>
+<p>A terminal draws the shrine row by row under a dithered eclipse. The gate opens in shaded blocks and the signal tears along character rows. Call <code>play()</code> for timed playback or <code>renderAt(elapsedMs)</code> to seek. Both <code>stop()</code> and <code>destroy()</code> remove the scene. Reduced motion shows a still frame.</p>
 <div class="ref-table" tabindex="0"><table>
 <thead>
 <tr>
@@ -4282,31 +4368,37 @@ import { CorruptedTextOverlay, CharacterFlowParticles }
 <td><code>nsfw</code></td>
 <td>boolean</td>
 <td><code>false</code></td>
-<td>NSFW pool for corrupted-text particles. <code>lewdMode</code>/<code>includeLewd</code> deprecated aliases</td>
+<td>Use the explicit phrase pool for the peripheral text trails. The older <code>lewdMode</code> and <code>includeLewd</code> aliases are deprecated.</td>
 </tr>
 <tr>
 <td><code>templeSize</code></td>
-<td>number</td>
-<td>—</td>
-<td>Temple scale</td>
+<td>string or number</td>
+<td><code>'large'</code></td>
+<td><code>'small'</code>, <code>'medium'</code>, <code>'large'</code> or a scale from 0.5 to 1</td>
 </tr>
 <tr>
 <td><code>showCorruptedText</code></td>
 <td>boolean</td>
-<td>—</td>
-<td>Toggle drifting phrase particles</td>
+<td><code>true</code></td>
+<td>Show the prompt, seal lettering and text trails. The shrine itself always uses box characters.</td>
 </tr>
 <tr>
 <td><code>showRitualMarkers</code></td>
 <td>boolean</td>
-<td>—</td>
-<td>Toggle ritual glyphs</td>
+<td><code>true</code></td>
+<td>Show the rotating glyphs, hanging markers and side seals</td>
 </tr>
 <tr>
 <td><code>duration</code></td>
 <td>number</td>
-<td>—</td>
-<td>Animation duration (ms)</td>
+<td><code>10000</code></td>
+<td>Animation in milliseconds, followed by a 500 ms hold during playback</td>
+</tr>
+<tr>
+<td><code>seed</code></td>
+<td>number</td>
+<td><code>0</code></td>
+<td>Reproduce the same landscape, text trails, particles and glitch rows</td>
 </tr>
 </tbody>
 </table></div>
@@ -5326,7 +5418,7 @@ painter.headline('title', 'Traffic', { x: 16, y: 16, width: 288, height: 80 }, {
 painter.meter('progress', 0.75, { x: 16, y: 120, width: 288, height: 8 });</code></pre></div>
 <h2 id="javascript-api" tabindex="-1">JavaScript API</h2>
 <p>Full manifest: <code>https://cdn.whykusanagi.xyz/corrupted-theme/@latest/dist/manifest.json</code> · LLM surface: <code>https://cdn.whykusanagi.xyz/corrupted-theme/@latest/dist/llms.txt</code>
-Version 0.4.1 · 64 JavaScript exports</p>
+Version 0.5.0 · 65 JavaScript exports</p>
 <p>Container expectations: overlay-suite and block components position themselves
 absolutely inside their container, so give the container <code>position: relative</code>
 and a size. The full-viewport canvas transitions render <code>position: fixed</code> and
@@ -5413,6 +5505,11 @@ from the local tree instead — e.g.
 <td><code>@whykusanagi/corrupted-theme/corrupted-flares</code></td>
 <td>CorruptedFlares, FLARE_RECIPES, FLARE_GRID</td>
 <td>CorruptedFlares — geometric micro-VFX flares that decay on their own clock, for compositing over video, artwork or a transparent overlay layer.</td>
+</tr>
+<tr>
+<td><code>@whykusanagi/corrupted-theme/abyss-effects</code></td>
+<td>createAbyssEffect, ABYSS_EFFECTS</td>
+<td>Seekable Canvas 2D effects for transparent overlays and sprite dissolves.</td>
 </tr>
 <tr>
 <td><code>@whykusanagi/corrupted-theme/canvas-seek</code></td>
@@ -5978,6 +6075,7 @@ corrupted.settle('Final Text');</code></pre></div>
 <li><code>showCorruptionLoading(options = {})</code> — Show the loading screen, or return false if the playback interval has not elapsed.
 <ul>
 <li><code>options</code>: <code>object</code> — Playback settings</li>
+<li><code>options.nsfw</code> (default <code>false</code>): <code>boolean</code> — Opt in to explicit background phrases</li>
 <li><code>options.force</code> (default <code>false</code>): <code>boolean</code> — Play even during the waiting period</li>
 <li><code>options.duration</code> (default <code>8000</code>): <code>number</code> — Milliseconds before fading</li>
 <li><code>options.checkInterval</code> (default <code>72</code>): <code>number</code> — Hours between unforced plays</li>
@@ -5997,6 +6095,12 @@ corrupted.settle('Final Text');</code></pre></div>
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><code>nsfw</code></td>
+<td><code>boolean</code></td>
+<td><code>false</code></td>
+<td>Opt in to explicit background phrases</td>
+</tr>
 <tr>
 <td><code>force</code></td>
 <td><code>boolean</code></td>
@@ -6352,7 +6456,7 @@ globe.fire({ lat: 51.5, lon: -0.13 }, { weight: 0.8 });</code></pre></div>
 <tr>
 <td><code>radius</code></td>
 <td><code>number</code></td>
-<td><code>0.42</code></td>
+<td><code>0.38</code></td>
 <td>Globe radius as a fraction of min(w, h)</td>
 </tr>
 <tr>
@@ -6892,6 +6996,56 @@ const png = await flares.toPNG({ scale: 2 });</code></pre></div>
 <td><code>() =&gt; void</code></td>
 <td></td>
 <td>Fired each time the whole board reaches its settled end state. Re-arms across <code>restart()</code>, so a caller flipping a button between Pause and Replay gets the event every cycle, not only the first. Not fired by <code>settle()</code>, which is a direct jump rather than the animation arriving there.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="abyss-effects" tabindex="-1"><code>abyss-effects</code></h3>
+<p>Seekable Canvas 2D effects for transparent overlays and sprite dissolves.</p>
+<ul>
+<li>npm: <code>import { createAbyssEffect } from '@whykusanagi/corrupted-theme/abyss-effects'</code></li>
+<li>CDN (ES module): <code>https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/lib/abyss-effects.js</code></li>
+<li>Functions:
+<ul>
+<li><code>createAbyssEffect(name, options = {})</code> → <code>{duration:number, draw:(ctx:CanvasRenderingContext2D, elapsedMs:number)=&gt;void}</code> — Prepare a one-shot effect. Draw at any elapsed millisecond or clock.time. Place it with the context transform. The effect never clears the canvas.
+<ul>
+<li><code>name</code>: <code>string</code> — vaporize, sigil, eclipse, crossfall, lance, feathers, petals or shards</li>
+<li><code>options</code> (default <code>{}</code>): <code>object</code></li>
+<li><code>options.seed</code> (default <code>0</code>): <code>number</code> — Repeatable particle layout</li>
+<li><code>options.size</code> (default <code>256</code>): <code>number</code> — Nominal span in user units, or longest source edge</li>
+<li><code>options.source</code>: <code>HTMLImageElement|HTMLCanvasElement|OffscreenCanvas|ImageBitmap</code> — Origin-clean sprite for vaporize</li>
+<li>returns: Duration in milliseconds and a centered renderer.</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<div class="ref-table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Type</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>seed</code></td>
+<td><code>number</code></td>
+<td><code>0</code></td>
+<td>Repeatable particle layout</td>
+</tr>
+<tr>
+<td><code>size</code></td>
+<td><code>number</code></td>
+<td><code>256</code></td>
+<td>Nominal span in user units, or longest source edge</td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td><code>HTMLImageElement|HTMLCanvasElement|OffscreenCanvas|ImageBitmap</code></td>
+<td></td>
+<td>Origin-clean sprite for vaporize</td>
 </tr>
 </tbody>
 </table></div>
@@ -7540,7 +7694,7 @@ spectrum.start();</code></pre></div>
 <td><code>color</code></td>
 <td><code>string</code></td>
 <td><code>'#ff00ff'</code></td>
-<td>CSS color value; values outside the safe color charset fall back to the default (the string is interpolated into generated markup)</td>
+<td>CSS color value; values outside the safe color charset fall back to the default (the string is assigned to a CSS gradient)</td>
 </tr>
 </tbody>
 </table></div>
@@ -7639,6 +7793,12 @@ spectrum.start();</code></pre></div>
 <td><code>number</code></td>
 <td><code>1.0</code></td>
 <td>multiplier (0.5=slow, 2.0=fast)</td>
+</tr>
+<tr>
+<td><code>plainText</code></td>
+<td><code>boolean</code></td>
+<td><code>false</code></td>
+<td>render lines literally, including angle brackets</td>
 </tr>
 <tr>
 <td><code>showCursor</code></td>
@@ -7767,7 +7927,13 @@ spectrum.start();</code></pre></div>
 <td><code>duration</code></td>
 <td><code>number</code></td>
 <td><code>2000</code></td>
-<td>max total ms (safety cap)</td>
+<td>total typing time when fitDuration is enabled</td>
+</tr>
+<tr>
+<td><code>fitDuration</code></td>
+<td><code>boolean</code></td>
+<td><code>false</code></td>
+<td>scale the command sequence to duration</td>
 </tr>
 <tr>
 <td><code>commands</code></td>
@@ -7801,7 +7967,7 @@ spectrum.start();</code></pre></div>
 </tr>
 </tbody>
 </table></div>
-<p><strong>CorruptedTextOverlay</strong> options:</p>
+<p><strong>CorruptedTextOverlay</strong> options (methods: <code>initPhraseParticles()</code>, <code>initCorruptionSymbols()</code>, <code>initGlitchParticles()</code>, <code>play()</code>, <code>drawCorruptionSymbols()</code>, <code>drawPhraseParticles()</code>, <code>drawGlitchParticles()</code>, <code>drawGrainTexture()</code>, <code>stop()</code>, <code>destroy()</code>):</p>
 <div class="ref-table" tabindex="0"><table>
 <thead>
 <tr>
@@ -7874,7 +8040,7 @@ spectrum.start();</code></pre></div>
 </tr>
 </tbody>
 </table></div>
-<p><strong>CharacterFlowParticles</strong> options:</p>
+<p><strong>CharacterFlowParticles</strong> options (methods: <code>play()</code>, <code>animate()</code>, <code>updateParticles()</code>, <code>render()</code>, <code>stop()</code>, <code>destroy()</code>, <code>debounce()</code>, <code>handleResize()</code>, <code>setDensity()</code>, <code>setSpeed()</code>, <code>setGlowColor()</code>, <code>enable()</code>, <code>disable()</code>, <code>getState()</code>, <code>getCharacterBounds()</code>, <code>updateCharacterBounds()</code>, <code>getEdgeSpawnPoint()</code>, <code>createParticle()</code>):</p>
 <div class="ref-table" tabindex="0"><table>
 <thead>
 <tr>
@@ -7938,7 +8104,7 @@ spectrum.start();</code></pre></div>
 <li>Methods:
 <ul>
 <li><code>start()</code> — Manually start (or resume after stop()). No-op if not yet initialised or destroyed.</li>
-<li><code>stop()</code> — Pause rendering without tearing down. Resumes on start() or visibilitychange.</li>
+<li><code>stop()</code> — Pause rendering without tearing down. Resumes on start().</li>
 <li><code>destroy()</code> — Tear down completely: stop animation, remove canvas from DOM, remove listeners. After destroy() this instance cannot be reused.</li>
 </ul>
 </li>
@@ -10315,7 +10481,7 @@ seekAnimations(svgEl, frameIdx / 60);</code></pre></div>
 <td><code>textScale</code></td>
 <td><code>number</code></td>
 <td><code>2.0</code></td>
-<td>Ring text size multiplier</td>
+<td>Ring text size multiplier, capped to fit each band</td>
 </tr>
 <tr>
 <td><code>elements</code></td>
@@ -10536,6 +10702,26 @@ seekAnimations(svgEl, t);   // rings, twinkles, cable flow: CSS animations
 <li>npm: <code>import { AbyssalCableSystem } from '@whykusanagi/corrupted-theme/abyssal-cables'</code></li>
 <li>CDN (ES module): <code>https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/lib/abyssal-cables.js</code></li>
 <li>Constructor: <code>new AbyssalCableSystem(ctx, width, height)</code></li>
+<li>Methods:
+<ul>
+<li><code>createCable(startX, startY, endX, endY, options = {})</code></li>
+<li><code>generateControlPoints(startX, startY, endX, endY, options)</code></li>
+<li><code>calculateBezierPoints(cable)</code></li>
+<li><code>cubicBezier(p0, p1, p2, p3, t)</code></li>
+<li><code>initializeTextParticles(cable)</code></li>
+<li><code>getRandomCorruptionChar(nsfw)</code></li>
+<li><code>update(deltaTime)</code></li>
+<li><code>getCableById(id)</code></li>
+<li><code>render(progress = 1.0)</code></li>
+<li><code>renderCable(cable, progress)</code></li>
+<li><code>drawCurvePath(cable)</code></li>
+<li><code>renderTextParticle(particle, progress)</code></li>
+<li><code>connectPoints(points, options = {})</code></li>
+<li><code>createRadialCables(centerX, centerY, count, radius, options = {})</code></li>
+<li><code>clear()</code></li>
+<li><code>removeCable(cableId)</code></li>
+</ul>
+</li>
 </ul>
 <h3 id="geometric-morpher" tabindex="-1"><code>geometric-morpher</code></h3>
 <p>Geometric Morpher Transition - ENHANCED WITH BUILDING BLOCKS</p>
@@ -10543,6 +10729,45 @@ seekAnimations(svgEl, t);   // rings, twinkles, cable flow: CSS animations
 <li>npm: <code>import { GeometricMorpher } from '@whykusanagi/corrupted-theme/geometric-morpher'</code></li>
 <li>CDN (ES module): <code>https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/lib/geometric-morpher.js</code></li>
 <li>Constructor: <code>new GeometricMorpher(container)</code></li>
+<li>Methods:
+<ul>
+<li><code>play(options = {}, callback)</code></li>
+<li><code>setupCanvas()</code></li>
+<li><code>animateSequence(duration, color, finalShape, customText, callback)</code></li>
+<li><code>drawLayeredBackground(progress)</code></li>
+<li><code>getProgressiveColor(progress)</code></li>
+<li><code>initParticles(centerX, centerY, count)</code></li>
+<li><code>createParticleCables(centerX, centerY)</code></li>
+<li><code>updateParticles(centerX, centerY, progress)</code></li>
+<li><code>drawParticles()</code></li>
+<li><code>drawShapeWithBloom(shapeType, x, y, size, rotation, color, shapeProgress, globalProgress)</code></li>
+<li><code>drawShapeGeometry(shapeType, size, progress)</code></li>
+<li><code>drawCircle(size)</code></li>
+<li><code>drawPentagram(size, progress)</code></li>
+<li><code>drawHexagon(size)</code></li>
+<li><code>drawTriangleGrid(size, progress)</code></li>
+<li><code>drawMetatronsCube(size, progress)</code></li>
+<li><code>drawSphereWireframe(size, progress)</code></li>
+<li><code>initNuclearStrikes(centerX, centerY)</code></li>
+<li><code>drawGlobeWithStrikes(centerX, centerY, size, shapeProgress, globalProgress)</code></li>
+<li><code>drawSphericalEarth(size, rotation, progress)</code></li>
+<li><code>drawGlobeGrid(size, rotation, progress)</code></li>
+<li><code>drawSphericalContinents(size, rotation, progress)</code></li>
+<li><code>drawContinentMercator(size, rotation, progress)</code></li>
+<li><code>latLonToScreenSpherical(lat, lon, radius, rotation)</code></li>
+<li><code>getSimplifiedContinents()</code></li>
+<li><code>updateNuclearStrikes(size, rotation, globalProgress)</code></li>
+<li><code>drawSignalLostMarkers(size, rotation)</code></li>
+<li><code>drawHexagonMarker(x, y, size, color)</code></li>
+<li><code>drawCorruptedDecodeText()</code></li>
+<li><code>generateCorruptedText(finalText, progress)</code></li>
+<li><code>drawCorruptionEffect(centerX, centerY, size, progress)</code></li>
+<li><code>interpolateColor(color1, color2, factor)</code></li>
+<li><code>hexToRgb(hex)</code></li>
+<li><code>stop()</code></li>
+<li><code>cleanup()</code></li>
+</ul>
+</li>
 </ul>
 <h3 id="neural-deserializer" tabindex="-1"><code>neural-deserializer</code></h3>
 <p>Neural Deserializer Transition - ENHANCED</p>
@@ -10550,6 +10775,29 @@ seekAnimations(svgEl, t);   // rings, twinkles, cable flow: CSS animations
 <li>npm: <code>import { NeuralDeserializer } from '@whykusanagi/corrupted-theme/neural-deserializer'</code></li>
 <li>CDN (ES module): <code>https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/lib/neural-deserializer.js</code></li>
 <li>Constructor: <code>new NeuralDeserializer(container)</code></li>
+<li>Methods:
+<ul>
+<li><code>play(options = {}, callback)</code></li>
+<li><code>setupCanvas()</code></li>
+<li><code>initializeColumns()</code></li>
+<li><code>initializeGlitchStructures()</code></li>
+<li><code>generatePixelBlocks(count)</code></li>
+<li><code>initializeCharacterSphere()</code></li>
+<li><code>createObservationCables(centerX, centerY, nsfw)</code></li>
+<li><code>createRitualCircles(centerX, centerY, nsfw)</code></li>
+<li><code>connectSphereToRain(centerX, centerY, nsfw)</code></li>
+<li><code>animateSequence(duration, nsfw, customText, callback)</code></li>
+<li><code>renderLayeredMatrixRain(intensity)</code></li>
+<li><code>renderGlitchStructures(intensity)</code></li>
+<li><code>renderCharacterSphere(intensity, rotation, centerX, centerY)</code></li>
+<li><code>renderCorruptionPhrase(text, alpha, progress)</code></li>
+<li><code>renderTerminalHeader(headerText, progress)</code></li>
+<li><code>renderCodeBlocks(elapsed, phaseProgress)</code></li>
+<li><code>renderPixelExplosion(progress, centerX, centerY)</code></li>
+<li><code>stop()</code></li>
+<li><code>cleanup()</code></li>
+</ul>
+</li>
 </ul>
 <h3 id="spectrum-terminal" tabindex="-1"><code>spectrum-terminal</code></h3>
 <p>Spectrum Terminal Transition - ENHANCED WITH BUILDING BLOCKS</p>
@@ -10557,6 +10805,27 @@ seekAnimations(svgEl, t);   // rings, twinkles, cable flow: CSS animations
 <li>npm: <code>import { SpectrumTerminal } from '@whykusanagi/corrupted-theme/spectrum-terminal'</code></li>
 <li>CDN (ES module): <code>https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/lib/spectrum-terminal.js</code></li>
 <li>Constructor: <code>new SpectrumTerminal(container)</code></li>
+<li>Methods:
+<ul>
+<li><code>play(options = {}, callback)</code></li>
+<li><code>setupCanvas()</code></li>
+<li><code>initializeUI()</code></li>
+<li><code>createBootSequenceCables(centerX, centerY, maxDepth = 3)</code></li>
+<li><code>createCommandHierarchy(headerY, sidebarX)</code></li>
+<li><code>drawFracturedClock(centerX, centerY, repairProgress)</code></li>
+<li><code>animateSequence(duration, headerText, customText, callback)</code></li>
+<li><code>renderScanLine(progress)</code></li>
+<li><code>renderBorder(progress)</code></li>
+<li><code>renderHeaderTyping(text, progress)</code></li>
+<li><code>renderSidebar(progress)</code></li>
+<li><code>renderMesh(fadeProgress, elapsed)</code></li>
+<li><code>renderLoadingDialog(progress)</code></li>
+<li><code>renderToolbar(progress)</code></li>
+<li><code>renderFinalPulse(progress)</code></li>
+<li><code>stop()</code></li>
+<li><code>cleanup()</code></li>
+</ul>
+</li>
 </ul>
 <h3 id="transitions" tabindex="-1"><code>transitions</code></h3>
 <p>Composite transitions barrel — 12 thin scene transitions composed from animation-blocks building blocks. Added in 0.3.0.</p>
@@ -11038,6 +11307,69 @@ function disposeTitle() {
 <p>For multilingual variants see <a href="https://github.com/whykusanagi/corrupted-theme/blob/main/docs/CHARACTER_LEVEL_CORRUPTION.md" target="_blank" rel="noopener noreferrer">character corruption</a>. Keep <code>nsfw: false</code> for phrase effects on general-audience pages. For older integrations, <code>nsfw</code> replaces <code>includeLewd</code> on particles and <code>lewdMode</code> on animation blocks. The <a href="https://github.com/whykusanagi/corrupted-theme/blob/main/docs/CORRUPTION_PHRASES.md" target="_blank" rel="noopener noreferrer">phrase catalog</a> includes optional adult material.</p>
 <p>For continuous playback, try the <a href="stream-overlays.html">stream overlays</a>. For offline production, follow the <a href="https://github.com/whykusanagi/corrupted-theme/blob/main/docs/RENDER_TO_VIDEO.md" target="_blank" rel="noopener noreferrer">video rendering guide</a>.</p>
 
+<h2 id="upgrading-visual-effects" tabindex="-1">Upgrading visual effects</h2>
+<p>These examples need 0.5.0 or later. Open the <a href="abyss-effects.html">Abyss preview</a> to try local artwork. When testing a checkout before publication, install its tarball in a separate consumer project and leave production pins on the published release.</p>
+<h3 id="try-a-terminal-transition" tabindex="-1">Try a terminal transition</h3>
+<p>Give the effect a sized host. Keep the actual message in HTML so it stays readable during the effect and when motion is disabled.</p>
+<div class="ref-example"><div class="ref-language">html</div><pre tabindex="0"><code>&lt;section style=&quot;position:relative; overflow:hidden; min-height:12rem&quot;&gt;
+  &lt;h2&gt;Connection lost&lt;/h2&gt;
+  &lt;div id=&quot;impact&quot; aria-hidden=&quot;true&quot; style=&quot;position:absolute; inset:0; pointer-events:none&quot;&gt;&lt;/div&gt;
+&lt;/section&gt;</code></pre></div>
+<div class="ref-example"><div class="ref-language">js</div><pre tabindex="0"><code>import { ShatterGrid } from '@whykusanagi/corrupted-theme/animation-blocks';
+
+const stage = document.querySelector('#impact');
+const impact = new ShatterGrid(stage, {
+  gridSize: 12, duration: 1600, seed: 17, terminalMix: 0.65
+});
+try {
+  await impact.play();
+} finally {
+  impact.destroy();
+}</code></pre></div>
+<p>The default mix breaks some fragments into scanlines and glyphs. Set <code>terminalMix</code> to 0 for glass or 1 for digital fragments. For a comparison still, replace the playback call with <code>impact.renderAt(640)</code> and capture the stage before destroying the block. Keep the same seed, dimensions and clock when comparing mixes.</p>
+<h3 id="choose-a-playback-api" tabindex="-1">Choose a playback API</h3>
+<div class="ref-table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Goal</th>
+<th>API</th>
+<th>What your app owns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Draw over video or dissolve a sprite</td>
+<td><a href="https://github.com/whykusanagi/corrupted-theme/blob/main/docs/RENDER_TO_VIDEO.md#abyss-effects" target="_blank" rel="noopener noreferrer">Abyss effects</a> with <code>fx.draw(ctx, elapsedMs)</code></td>
+<td>Clear the layer, position the effect, supply elapsed milliseconds and skip motion when requested.</td>
+</tr>
+<tr>
+<td>Seek a single block</td>
+<td><a href="https://github.com/whykusanagi/corrupted-theme/blob/main/docs/RENDER_TO_VIDEO.md#seekable-animation-blocks" target="_blank" rel="noopener noreferrer">Seekable blocks</a> with <code>renderAt(elapsedMs)</code></td>
+<td>Stop live playback before seeking. Call <code>destroy()</code> on unmount. Ominous Temple fills its own background.</td>
+</tr>
+<tr>
+<td>Run a composite transition</td>
+<td><a href="https://github.com/whykusanagi/corrupted-theme/blob/main/docs/RENDER_TO_VIDEO.md#live-playback" target="_blank" rel="noopener noreferrer">Live playback</a> with <code>play(options, onComplete)</code></td>
+<td>Cancel with <code>stop()</code>. Cancellation suppresses completion. Reduced motion completes without playing the scene.</td>
+</tr>
+<tr>
+<td>Follow speech</td>
+<td><a href="#getting-started">AudioSpectrum</a> and <code>lipsync</code></td>
+<td>Resume audio from a user gesture. Use time-domain samples for mouth movement. Supply a source you control and destroy the meter on unmount.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="check-existing-integrations" tabindex="-1">Check existing integrations</h3>
+<ul>
+<li><strong>DOM and styling.</strong> Seventeen blocks draw on a transparent canvas. Replace selectors for individual shards, dots, letters or SVG paths with block options. Keep accessible text in the document. Size the host before the first draw.</li>
+<li><strong>Content.</strong> The loading screen now defaults to safe phrases. Enable <code>nsfw: true</code> only for opted-in audiences. Pass <code>plainText: true</code> to SystemDiagnostic for external strings. Its default line format accepts trusted HTML.</li>
+<li><strong>Framing.</strong> To retain the previous globe framing and trail, set <code>radius: 0.42</code> and <code>arc.trail</code> to <code>0.42</code>. Test a portrait stage as well as a wide one.</li>
+<li><strong>Notifications.</strong> Alerts and toasts use an outline on all sides. Remove local left-edge overrides. Both toast APIs can share a stack. Include meaningful status text so the color is optional.</li>
+<li><strong>Interaction.</strong> Use one initialization path per carousel. Verify focus returns to the opener when the lightbox closes. Check the single-column gallery at 390 px and the fill and border of custom countdown hearts.</li>
+<li><strong>Playback.</strong> Test a short duration, stop and replay, and reduced motion. Verify that leaving the page removes the layer and that the next scene starts only once.</li>
+</ul>
+<p>For rollback, keep the previous package and stylesheet together. Switch both back together and remove imports of <code>/abyss-effects</code> before returning to 0.4.1.</p>
+
 <h2 id="export-a-png" tabindex="-1">Export a PNG</h2>
 <p>Use an existing canvas when you want the exact pixels on screen. For a share card with its own layout, draw a new canvas at the desired output size. Both approaches use the same download helper.</p>
 <h3 id="save-an-existing-canvas" tabindex="-1">Save an existing canvas</h3>
@@ -11280,6 +11612,25 @@ const warnings = checks.filter(r =&gt; r.clipped || r.collisions.length);</code>
 
 <h2 id="install-corrupted-theme-with-npm" tabindex="-1">Install Corrupted Theme with npm</h2>
 <p>Use this setup for an app that imports CSS from JavaScript. For plain HTML, follow the <a href="#build-your-first-page">static page walkthrough</a>. For hosted files, see the <a href="#cdn-consumption-guide">CDN guide</a>.</p>
+<h3 id="upgrading" tabindex="-1">Upgrading</h3>
+<div class="ref-table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Guide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.5.0</td>
+<td><a href="#upgrading-visual-effects">Abyss effects, terminal animation and responsive overlays</a></td>
+</tr>
+<tr>
+<td>0.4.1</td>
+<td><a href="https://github.com/whykusanagi/corrupted-theme/blob/main/docs/releases/0.4.1.md" target="_blank" rel="noopener noreferrer">Studio, controls and native PNG export</a></td>
+</tr>
+</tbody>
+</table></div>
 <h3 id="load-the-theme-once" tabindex="-1">Load the theme once</h3>
 <div class="ref-example"><div class="ref-language">sh</div><pre tabindex="0"><code>npm install @whykusanagi/corrupted-theme</code></pre></div>
 <p>In the entry module, import the stylesheet before your own overrides.</p>

@@ -1000,40 +1000,17 @@ document.querySelector('.form').addEventListener('submit', (e) => {
 
 ### Toast Notifications
 
-```html
-<div class="toast toast-success" role="alert">
-  ✓ Success! Data saved.
-</div>
+The theme includes both toast styles. Use a short message for a standalone
+toast, or provide a title when the message needs a separate status label.
+Both use an even outline tinted with the status color. Message text stays neutral.
 
-<style>
-.toast {
-  position: fixed;
-  bottom: 2rem;
-  right: 2rem;
-  background: rgba(20, 12, 40, 0.95);
-  backdrop-filter: blur(15px);
-  border: 1px solid rgba(217, 79, 144, 0.3);
-  border-radius: 8px;
-  padding: 1rem 1.5rem;
-  box-shadow: 0 4px 16px rgba(217, 79, 144, 0.25);
-  animation: slideIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
+```js
+import '@whykusanagi/corrupted-theme';
+import { Toast } from '@whykusanagi/corrupted-theme/toast';
+import { showToast } from '@whykusanagi/corrupted-theme/components-js';
 
-@keyframes slideIn {
-  from {
-    transform: translateX(400px);
-    opacity: 0;
-  }
-  to {
-    transform: translateX(0);
-    opacity: 1;
-  }
-}
-
-.toast-success {
-  border-left: 4px solid #00ff00;  /* Green — success */
-}
-</style>
+Toast.success('Preset saved');
+showToast({ type: 'error', title: 'Upload failed', message: 'Check the file and retry.' });
 ```
 
 ### Modal Dialog

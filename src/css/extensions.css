@@ -196,6 +196,8 @@
 .lightbox.active {
   opacity: 1;
   visibility: visible;
+  /* Make controls focusable immediately, including on the first fade frame. */
+  transition-property: opacity;
 }
 
 .lightbox-image {
@@ -255,6 +257,10 @@
   justify-content: center;
   transition: all var(--transition-fast);
   z-index: 10;
+}
+
+.lightbox-close, .lightbox-prev, .lightbox-next {
+  transition-property: background-color, border-color, color, opacity;
 }
 
 .lightbox-prev {
@@ -549,6 +555,8 @@
  */
 
 #countdown-widget {
+  width: 100%;
+  min-width: 0;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -559,20 +567,35 @@
 
 .countdown-container {
   position: relative;
-  width: 600px;
-  height: 600px;
+  width: min(94%, 520px);
+  min-width: 0;
   margin: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 1.5rem;
+  padding-block: 1rem;
+  container-type: inline-size;
 }
 
-/* Shape Container - Base */
+/* Keep a square portrait slot independent of the timer's text height. */
+.countdown-container::before {
+  content: '';
+  grid-area: 1 / 1;
+  width: 70%;
+  aspect-ratio: 1;
+}
+
 .shape-container {
-  position: absolute;
-  width: 375px;
-  height: 375px;
+  position: relative;
+  grid-area: 1 / 1;
+  place-self: start;
+  width: 66%;
+  aspect-ratio: 1;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  border: 12px solid var(--accent-dark);
+  border: 3px solid var(--accent-dark);
   box-shadow: 0 0 30px rgba(217, 79, 144, 0.4),
               inset 0 0 30px rgba(217, 79, 144, 0.1);
   overflow: hidden;
@@ -593,6 +616,7 @@
 
 /* Shape Variants */
 .shape-container.diamond {
+  width: 48%;
   transform: translate(-50%, -50%) rotate(45deg);
   border-radius: var(--panel-radius);
 }
@@ -606,6 +630,7 @@
 }
 
 .shape-container.star {
+  width: 75%;
   clip-path: polygon(
     50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%
   );
@@ -636,21 +661,28 @@
 }
 
 .shape-container.heart {
-  clip-path: path('M187.5,56.25 C150,18.75 93.75,18.75 56.25,56.25 C18.75,93.75 18.75,168.75 56.25,225 L187.5,356.25 L318.75,225 C356.25,168.75 356.25,93.75 318.75,56.25 C281.25,18.75 225,18.75 187.5,56.25 Z');
+  --heart: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 17C28 -7 0 9 1.5 34Q1.6 57 50 96.2Q98.6 57 98.5 34C100 9 72 -7 50 17Z'/%3E%3C/svg%3E");
+  mask: var(--heart) center / contain no-repeat;
+  background: var(--gradient-accent);
   border: none;
-  border-radius: 0;
+}
+
+.shape-container.heart .shape-content {
+  mask: var(--heart) center / contain no-repeat;
+  transform: scale(.967);
+  background: var(--bg-secondary);
 }
 
 /* Character Image */
 .countdown-character {
   position: absolute;
-  width: 150%;
-  height: 150%;
+  width: 116%;
+  height: 116%;
   top: 50%;
   left: 50%;
-  transform: translate(-50%, -50%) scale(0.9);
+  transform: translate(-50%, -50%) scale(1);
   object-fit: cover;
-  object-position: center;
+  object-position: center 5%;
   z-index: 2;
   transition: transform var(--transition-normal);
 }
@@ -683,44 +715,46 @@
 
 /* Countdown Timer Box */
 .countdown-box {
-  position: absolute;
+  position: relative;
   width: 100%;
+  min-width: 0;
   text-align: center;
   background: var(--panel-glass);
-  padding: var(--spacing-md);
+  padding: 13px 10px 12px;
   border-radius: var(--panel-radius);
-  border: 1px solid var(--border-light);
+  border: 1px solid var(--panel-edge);
   z-index: 4;
-  bottom: 20px;
   box-shadow: var(--shadow-float);
+  overflow-wrap: anywhere;
 }
 
 .countdown-title {
-  font-size: .85rem;
-  font-weight: 600;
+  font: 600 .75rem var(--font-mono);
   color: var(--accent-light);
-  margin-bottom: var(--spacing-xs);
+  margin-bottom: 10px;
   text-transform: uppercase;
-  letter-spacing: 1px;
-  font-family: var(--font-mono);
+  letter-spacing: .16em;
 }
 
 .countdown-timer {
-  font-size: 2rem;
-  font-weight: 650;
+  font: 650 clamp(1rem, 7.5cqi, 2rem)/1.2 var(--font-mono);
   color: var(--text);
   font-variant-numeric: tabular-nums;
-  font-family: var(--font-mono);
 }
 
-.countdown-timer .unit {
-  display: inline-block;
-  min-width: 3.5rem;
+.countdown-timer:has(.unit) {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  row-gap: 4px;
 }
 
+.countdown-timer .unit { grid-row: 1; }
+.countdown-timer .seconds { color: var(--accent-light); }
 .countdown-timer .separator {
-  opacity: 0.7;
-  margin: 0 0.25rem;
+  grid-row: 2;
+  color: var(--text-secondary);
+  font-size: clamp(.6rem, 4cqi, .75rem);
+  font-weight: 400;
 }
 
 /* Countdown Popup */
@@ -888,33 +922,6 @@
     font-size: 1rem;
   }
   
-  /* Countdown */
-  .countdown-container {
-    width: 100%;
-    max-width: 400px;
-    height: 400px;
-  }
-  
-  .shape-container {
-    width: 250px;
-    height: 250px;
-    border-width: 8px;
-  }
-  
-  .countdown-box {
-    padding: var(--spacing-sm) var(--spacing-md);
-    border-width: 6px;
-    bottom: 10px;
-  }
-  
-  .countdown-title {
-    font-size: 0.85rem;
-  }
-  
-  .countdown-timer {
-    font-size: 1.5rem;
-  }
-  
   .countdown-popup {
     font-size: 1rem;
     padding: var(--spacing-md);
@@ -925,21 +932,6 @@
   .gallery-container {
     grid-template-columns: 1fr;
   }
-  
-  .countdown-container {
-    max-width: 320px;
-    height: 350px;
-  }
-  
-  .shape-container {
-    width: 200px;
-    height: 200px;
-    border-width: 6px;
-  }
-  
-  .countdown-timer {
-    font-size: 1.25rem;
-  }
 }
 
 :is(.filter-btn, .lightbox-prev, .lightbox-next, .lightbox-close, .link-item, .gallery-item):focus-visible {
@@ -948,6 +940,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .shape-container, .shape-container.diamond, .countdown-overlay-img.animate-float,
+  .countdown-box.completed .countdown-timer { animation: none; }
   .gallery-item img, .profile-avatar, .lightbox, .lightbox-image, .countdown-popup { transition: none; }
   .gallery-item:hover img, .profile-avatar:hover { transform: none; }
   .countdown-overlay-img.animate-float { animation: none; }

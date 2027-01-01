@@ -19,43 +19,32 @@
 }
 
 .corrupted-toast {
+  --toast-tone: var(--accent-light, #e86ca8);
   background: var(--surface-elevated, #1a1a24);
-  color: var(--text-primary, #fff);
-  border: 1px solid var(--border, rgba(217, 79, 144, 0.3));
+  color: var(--text-primary, var(--text, #fff));
+  border: 1px solid var(--panel-edge, rgba(90, 69, 117, .6));
+  border-color: color-mix(in srgb, var(--toast-tone) 23%, var(--panel-edge, #1a1a24));
   border-radius: var(--control-radius, 4px);
-  padding: 0.75rem 1.25rem;
+  padding: .9rem 1.35rem;
   font-size: 0.95rem;
   box-shadow: var(--shadow-float, 0 8px 24px rgba(0, 0, 0, 0.5));
   opacity: 0;
-  transform: translateX(120%);
-  transition: opacity 200ms ease-out, transform 200ms ease-out;
+  transform: translateY(14px);
+  transition: opacity 200ms ease-out, transform 260ms cubic-bezier(.2,.75,.22,1);
   pointer-events: auto;
   max-width: min(22rem, 100vw - 3rem);
   word-break: break-word;
   line-height: 1.5;
-  border-left-width: 2px;
 }
 
 .corrupted-toast--visible {
   opacity: 1;
-  transform: translateX(0);
+  transform: translateY(0);
 }
 
-/* Variant border accents */
-/* Status colours match the .badge / .alert family exactly — success is the
-   system green, error the alarm red, info violet. Two were off:
-
-   - success was cyan. Cyan is an ACCENT: a compositional tool, never a state
-     signal (CORRUPTED_THEME_SPEC.md, Colour Palette). A toast is nothing but a
-     state signal, so that was the one place it could not be used.
-   - info was magenta2, which is `.badge.warning`. The same colour meant
-     "warning" on a badge and "info" on a toast.
-
-   There is no --warning variant because the Toast API has no warning() method;
-   success/error/info are the whole surface. */
-.corrupted-toast--success { border-left-color: var(--corrupted-green,   #00ff00); }
-.corrupted-toast--error   { border-left-color: var(--corrupted-red,     #ff0000); }
-.corrupted-toast--info    { border-left-color: var(--corrupted-purple,  #8b5cf6); }
+.corrupted-toast--success { --toast-tone: var(--corrupted-green, #00ff00); }
+.corrupted-toast--error   { --toast-tone: var(--corrupted-red, #ff0000); }
+.corrupted-toast--info    { --toast-tone: var(--corrupted-purple, #8b5cf6); }
 @media (prefers-reduced-motion: reduce) {
   .corrupted-toast { transition: none; }
 }

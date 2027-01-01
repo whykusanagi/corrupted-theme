@@ -2,6 +2,13 @@
 
 Use this setup for an app that imports CSS from JavaScript. For plain HTML, follow the [static page walkthrough](../guides/first-page.md). For hosted files, see the [CDN guide](../CDN_CONSUMPTION.md).
 
+## Upgrading
+
+| Version | Guide |
+| --- | --- |
+| 0.5.0 | [Abyss effects, terminal animation and responsive overlays](../guides/visual-effects.md) |
+| 0.4.1 | [Studio, controls and native PNG export](../releases/0.4.1.md) |
+
 ## Load the theme once
 
 ```sh

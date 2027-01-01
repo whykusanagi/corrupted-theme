@@ -247,7 +247,7 @@
 .detail-demo label:not(.form-switch) { display: grid; gap: .45rem; min-width: 0; max-width: 100%; }
 .detail-demo .sample-actions { align-items: end; }
 .detail-demo input, .detail-demo select { min-width: 0; max-width: 100%; }
-.detail-demo .countdown-demo-container { display: flex; justify-content: center; }
+.detail-demo .countdown-demo-container #countdown-widget { min-height: 0; }
 @media (max-width: 52rem) {
   .overview-grid { grid-template-columns: minmax(0, 1fr); }
   .overview-sample { padding-block: 1.65rem; }

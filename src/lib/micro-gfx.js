@@ -368,7 +368,7 @@ function drawBase(parent, { rng, w, h, theme }, style) {
 
 /** Corner screentone — dense at the corner, thinning inward. */
 function drawHalftone(parent, { rng, w, h, theme }) {
-  const g = el('g', { opacity: 0.5 }, parent);
+  const g = el('g', { opacity: .32 }, parent);
   const corner = pick(rng, [[0, 0], [1, 0], [0, 1], [1, 1]]);
   const cols = 26, rows = 18, cell = Math.min(w, h) / 26;
   for (let i = 0; i < cols; i++) {
@@ -515,7 +515,7 @@ const DRAW = {
     while (x < b.x + b.w) {
       const bw = 1 + rng() * 5;
       if (rng() > 0.35) {
-        el('rect', { x: x.toFixed(1), y: b.y, width: bw.toFixed(1), height: b.h, fill: theme.ink }, g);
+        el('rect', { x: x.toFixed(1), y: b.y, width: Math.min(bw, b.x + b.w - x).toFixed(1), height: b.h, fill: theme.ink }, g);
       }
       x += bw + 1 + rng() * 3;
     }
@@ -529,8 +529,8 @@ const DRAW = {
         if (rng() > 0.55) continue;
         el('circle', {
           cx: (b.x + i * cell + cell / 2).toFixed(1),
-          cy: (b.y + j * cell + cell / 2).toFixed(1),
-          r: (cell * 0.18).toFixed(2),
+          cy: (b.y + (j + .5) * b.h / rows).toFixed(1),
+          r: (Math.min(cell, b.h / rows) * .24).toFixed(2),
           fill: rng() < 0.15 ? theme.accent : theme.structure,
         }, g);
       }
@@ -543,8 +543,8 @@ const DRAW = {
     for (let i = 0; i < rows; i++) {
       const y = b.y + i * rh + rh * 0.25;
       const hh = rh * 0.4;
-      el('rect', { x: b.x, y: y.toFixed(1), width: b.w, height: hh.toFixed(1), fill: 'none', stroke: theme.structure, 'stroke-width': 0.8 }, g);
-      el('rect', { x: b.x, y: y.toFixed(1), width: (b.w * (0.15 + rng() * 0.8)).toFixed(1), height: hh.toFixed(1), fill: theme.accent, opacity: 0.75 }, g);
+      el('rect', { x: b.x, y: y.toFixed(1), width: b.w, height: hh.toFixed(1), fill: 'none', stroke: theme.structure, 'stroke-width': 1.2 }, g);
+      el('rect', { x: b.x, y: y.toFixed(1), width: (b.w * (0.15 + rng() * 0.8)).toFixed(1), height: hh.toFixed(1), fill: theme.accent, opacity: .9 }, g);
     }
   },
 
@@ -563,12 +563,13 @@ const DRAW = {
 
   coordReadout(g, { rng, theme }, b) {
     const lines = 4;
+    const step = Math.min(18, b.h / lines);
     for (let i = 0; i < lines; i++) {
       const lat = (rng() * 180 - 90).toFixed(4);
       const lon = (rng() * 360 - 180).toFixed(4);
       el('text', {
-        x: b.x, y: (b.y + 14 + i * 18).toFixed(1),
-        'font-family': MONO, 'font-size': 12, 'letter-spacing': 1,
+        x: b.x, y: (b.y + (.8 + i) * step).toFixed(1),
+        'font-family': MONO, 'font-size': Math.min(12, step * .75, b.w / 15),
         fill: i === 0 ? theme.ink : theme.structure,
       }, g, `${lat} / ${lon}`);
     }
@@ -602,12 +603,12 @@ Object.assign(DRAW, {
     }
     el('polyline', {
       points: pts.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' '),
-      fill: 'none', stroke: theme.ink, 'stroke-width': 1.4,
+      fill: 'none', stroke: theme.ink, 'stroke-width': 1.8, 'stroke-linejoin': 'round',
     }, g);
     // dashed envelope above and below
     for (const off of [-b.h * 0.22, b.h * 0.22]) {
       el('polyline', {
-        points: pts.map(p => `${p[0].toFixed(1)},${(p[1] + off).toFixed(1)}`).join(' '),
+        points: pts.map(p => `${p[0].toFixed(1)},${Math.min(b.y + b.h, Math.max(b.y, p[1] + off)).toFixed(1)}`).join(' '),
         fill: 'none', stroke: theme.structure, 'stroke-width': 0.7,
         'stroke-dasharray': '3 4', opacity: 0.7,
       }, g);
@@ -621,15 +622,17 @@ Object.assign(DRAW, {
     for (let i = 0; i < rows; i++) {
       const raw = pick(rng, pool);
       const [k, v] = raw.includes(':') ? raw.split(':') : [raw, ''];
-      const y = b.y + 11 + i * 14;
+      const step = Math.min(15, b.h / rows);
+      const size = Math.min(11, step * .8, b.w / ((k.length + v.length + 2) * .62));
+      const y = b.y + (i + .8) * step;
       el('text', {
-        x: b.x, y: y.toFixed(1), 'font-family': MONO, 'font-size': 10,
+        x: b.x, y: y.toFixed(1), 'font-family': MONO, 'font-size': size,
         fill: theme.structure,
       }, g, k.trim().toUpperCase());
       if (v) {
         el('text', {
           x: (b.x + b.w).toFixed(1), y: y.toFixed(1), 'font-family': MONO,
-          'font-size': 10, fill: theme.ink, 'text-anchor': 'end',
+          'font-size': size, fill: theme.ink, 'text-anchor': 'end',
         }, g, v.trim());
       }
     }
@@ -639,7 +642,9 @@ Object.assign(DRAW, {
   qr(g, { rng, theme }, b) {
     const n = 11;
     const side = Math.min(b.w, b.h);
-    const cell = side / n;
+    // Keep the outer finder strokes inside the module.
+    const cell = side / (n + .5);
+    b = { ...b, x: b.x + cell * .25, y: b.y + cell * .25 };
     const finder = (cx, cy) => {
       el('rect', { x: b.x + cx * cell, y: b.y + cy * cell, width: cell * 3, height: cell * 3,
         fill: 'none', stroke: theme.ink, 'stroke-width': cell * 0.5 }, g);

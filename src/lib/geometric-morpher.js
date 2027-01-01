@@ -9,6 +9,8 @@ import { AbyssalCableSystem } from './abyssal-cables.js';
 import { ProgressBar, TitleDecoder } from './animation-blocks.js';
 
 export class GeometricMorpher {
+    static playWithOptions = true;
+
     constructor(container) {
         this.container = container;
         this.canvas = null;
@@ -36,6 +38,10 @@ export class GeometricMorpher {
             return;
         }
 
+        if (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+            callback?.();
+            return;
+        }
         this.isPlaying = true;
         const duration = options.duration || 8000;
         const color = options.color || '#d94f90';
@@ -63,7 +69,7 @@ export class GeometricMorpher {
         this.canvas = document.createElement('canvas');
         this.canvas.className = 'transition-canvas';
         this.canvas.style.cssText = `
-            position: fixed;
+            position: ${this.container === document.body ? 'fixed' : 'absolute'};
             top: 0;
             left: 0;
             width: 100%;
@@ -72,8 +78,8 @@ export class GeometricMorpher {
             background: #000;
         `;
 
-        this.canvas.width = window.innerWidth;
-        this.canvas.height = window.innerHeight;
+        this.canvas.width = this.container === document.body ? window.innerWidth : this.container.clientWidth;
+        this.canvas.height = this.container === document.body ? window.innerHeight : this.container.clientHeight;
         this.ctx = this.canvas.getContext('2d');
         this.container.appendChild(this.canvas);
 
@@ -344,10 +350,10 @@ export class GeometricMorpher {
 
         // Draw 3 layers with increasing blur for bloom
         const layers = [
-            { blur: 40, alpha: 0.3, lineWidth: 4 },
-            { blur: 20, alpha: 0.5, lineWidth: 3 },
-            { blur: 10, alpha: 0.8, lineWidth: 2 },
-            { blur: 0, alpha: 1.0, lineWidth: 2 }
+            { blur: 18, alpha: 0.18, lineWidth: 4 },
+            { blur: 8, alpha: 0.34, lineWidth: 3 },
+            { blur: 3, alpha: 0.6, lineWidth: 2 },
+            { blur: 0, alpha: 1.0, lineWidth: 1.25 }
         ];
 
         layers.forEach(layer => {
@@ -886,14 +892,14 @@ export class GeometricMorpher {
     drawCorruptedDecodeText() {
         // Draw corrupted/decoding text for all active strikes
         this.ctx.save();
-        this.ctx.font = 'bold 20px monospace'; // Larger, bold font for readability
         this.ctx.textAlign = 'left';
         this.ctx.textBaseline = 'top';
 
-        let yOffset = 40; // Start below top of screen
+        let yOffset = Math.min(36, this.canvas.height * .06);
         const xOffset = 40;
-        const lineHeight = 30; // Increased line spacing
+        const lineHeight = Math.min(27, (this.canvas.height * .40 - yOffset) / Math.max(1, this.nuclearStrikes.length));
 
+        this.ctx.font = 'bold ' + Math.min(16, lineHeight * .85) + 'px monospace';
         for (const strike of this.nuclearStrikes) {
             if (!strike.triggered || strike.decodeProgress === 0) continue;
 
@@ -909,8 +915,8 @@ export class GeometricMorpher {
 
             this.ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
             this.ctx.shadowColor = this.ctx.fillStyle;
-            this.ctx.shadowBlur = 10;
-            this.ctx.fillText(displayText, xOffset, yOffset);
+            this.ctx.shadowBlur = 3;
+            this.ctx.fillText(displayText, xOffset, yOffset, this.canvas.width * .38);
 
             yOffset += lineHeight;
         }

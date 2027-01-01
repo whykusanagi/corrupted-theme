@@ -100,8 +100,8 @@ This document maps **web components** (from @whykusanagi/corrupted-theme) to the
 | `.stepper` | Progress steps | 🔄 | `1 → 2 → 3` | Arrow notation |
 | `.menu` | Vertical option list | ✅ | Arrow navigation | Same pattern |
 | **Feedback** |
-| `.alert` | Banner message | ✅ | Colored border + icon | Same layout |
-| `.toast` | Temporary message | 🔄 | Bottom status line | Different position |
+| `.alert` | Banner message | ✅ | Status word and message | Color on the label |
+| `.toast` | Temporary message | 🔄 | Status text | Different position |
 | `.notification` | Badge count | ✅ | `[3]` number indicator | Same format |
 | `.loading` | Spinner + text | ✅ | Same spinner | Identical animation |
 | `.skeleton` | `░░░░░` placeholder | 🔄 | Light block chars | Text-based |
@@ -135,7 +135,7 @@ The following JS modules have no CLI equivalent — they target browser/canvas/W
 | `./corrupted-text` | `CorruptedText` | Corruption | `CorruptTextJapanese()` |
 | `./corrupted-particles` | `CorruptedParticles` | Visual | None |
 | `./corrupted-vortex` | `CorruptedVortex` | Visual | None |
-| `./toast` | `ToastManager` | Feedback | Banner alerts |
+| `./toast` | `Toast` | Feedback | Banner alerts |
 | `./nsfw-reveal` | `NsfwReveal` | Overlay | None |
 | `./gallery` | `Gallery` | Extension | None |
 | `./lightbox` | `Lightbox` | Extension | None |
@@ -316,63 +316,30 @@ func RenderProgress(percent float64, width int) string {
 **Purpose**: Show important messages with severity levels
 
 #### Web (`.alert`)
+
 ```html
-<div class="alert alert-success">
-  ✓ Successfully saved data
-</div>
+<div class="alert alert-success"><strong>Saved</strong> Settings updated.</div>
 ```
 
-```css
-.alert {
-  background: rgba(20, 12, 40, 0.9);
-  border-left: 4px solid;
-  padding: 1rem;
-  border-radius: 4px;
-}
-
-.alert-success {
-  border-color: #00ff00;  /* Green — success */
-}
-
-.alert-error {
-  border-color: #ef4444;  /* Red */
-}
-```
+The label and the thin outline share the status color on the web.
 
 #### CLI (Banner Message)
-```go
-// Alert banner with colored border
-func RenderAlert(message string, severity string) string {
-    var color lipgloss.Color
 
+```go
+func RenderAlert(message string, severity string) string {
+    tone := lipgloss.Color("#8b5cf6")
     switch severity {
     case "success":
-        color = lipgloss.Color("#00ff00")  // Green — success
+        tone = lipgloss.Color("#00ff00")
     case "error":
-        color = lipgloss.Color("#ef4444")  // Red
+        tone = lipgloss.Color("#ff0000")
     case "warning":
-        color = lipgloss.Color("#f59e0b")  // Orange
-    default:
-        color = lipgloss.Color("#8b5cf6")  // Violet — info
+        tone = lipgloss.Color("#d94f90")
     }
-
-    return lipgloss.NewStyle().
-        BorderStyle(lipgloss.RoundedBorder()).
-        BorderForeground(color).
-        BorderLeft(true).
-        Padding(0, 2).
-        Render(message)
+    label := lipgloss.NewStyle().Bold(true).Foreground(tone).Render(severity)
+    return label + "  " + message
 }
-
-// Output:
-// │ ✓ Successfully saved data
 ```
-
-**Shared Attributes**:
-- Colored left border indicating severity
-- Same color palette (green/red/orange/blue)
-- Padding around message
-- Icon prefix (✓ ✗ ⚠ ℹ)
 
 ---
 
@@ -570,8 +537,8 @@ Need a progress bar?
 └─ CLI: Use ████▓▒░░ block characters (same visual)
 
 Need an alert?
-├─ Web: Use .alert with colored border
-└─ CLI: Use banner with colored border (identical)
+├─ Web: Use .alert with a status word
+└─ CLI: Use a banner with a status word
 
 Need navigation?
 ├─ Web: Use .navbar (persistent header)

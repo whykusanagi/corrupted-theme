@@ -44,12 +44,16 @@
   position: absolute;
   bottom: 18px;
   left: 0;
-  width: 100%;
   color: var(--accent-light);
   font-family: var(--font-mono, 'Courier New', monospace);
   font-size: clamp(.85rem, 1.5vw, 1.125rem);
   white-space: nowrap;
-  opacity: .85;
+  opacity: .94;
+  padding-block: .35em;
+  border-block: 1px solid rgba(217,79,144,.36);
+  background: rgba(0,0,0,.72);
+  width: max-content;
+  min-width: 100%;
   pointer-events: none;
 }
 
@@ -64,9 +68,54 @@
   font-size: 32px;
   padding: 60px;
   line-height: 1.6;
-  text-shadow: 0 0 8px #ff00ff, 0 0 18px #8b5cf6;
+  text-shadow: 0 0 5px rgba(217, 79, 144, .62);
+  box-sizing: border-box;
+  container-type: size;
   overflow: hidden;
   pointer-events: none;
+}
+
+.corrupted-takeover-log {
+  display: flex;
+  flex-direction: column;
+  padding: 4%;
+  color: var(--accent-light, #d94f90);
+  background: repeating-linear-gradient(0deg, transparent 0 3px, rgba(0,0,0,.2) 3px 4px),
+              linear-gradient(90deg, rgba(0,0,0,.92), rgba(0,0,0,.45));
+}
+
+.takeover-lines {
+  min-height: 0;
+  overflow: hidden;
+  font-size: clamp(12px, min(3cqw, 4cqh), 32px);
+  line-height: 1.48;
+  /* Fade the oldest visible edge before the reserved title area. */
+  mask-image: linear-gradient(black 86%, transparent);
+}
+
+.takeover-lines > div {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.takeover-banner {
+  flex: none;
+  margin-top: auto;
+  padding-top: .35em;
+  font-size: clamp(14px, min(5cqw, 7cqh), 48px);
+  color: white;
+  border-top: 1px solid var(--accent, #d94f90);
+  overflow-wrap: anywhere;
+  letter-spacing: .06em;
+}
+
+.corrupted-title-card .title-main {
+  font: 400 clamp(18px, min(10cqw, 24cqh), 120px)/1.1 var(--font-mono, monospace);
+  color: var(--corrupted-magenta, #ff00ff);
+  max-width: 94%;
+  overflow-wrap: anywhere;
+  text-shadow: 0 0 .075em currentColor, 0 0 .18em #8b5cf6;
 }
 
 .corrupted-title-card {
@@ -98,7 +147,7 @@
   position: absolute;
   font-family: var(--font-mono, 'Courier New', monospace);
   font-weight: 600;
-  text-shadow: 0 0 6px currentColor;
+  text-shadow: 0 0 3px currentColor;
   white-space: pre;
   pointer-events: none;
 }

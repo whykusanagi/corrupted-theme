@@ -17,6 +17,8 @@ import {
 import { TerminalBoot, ScanlineSweep, TitleDecoder, ProgressBar } from './animation-blocks.js';
 
 export class SpectrumTerminal {
+    static playWithOptions = true;
+
     constructor(container) {
         this.container = container;
         this.canvas = null;
@@ -25,7 +27,6 @@ export class SpectrumTerminal {
         this.crtEffects = new CRTEffects(container);
         this.cableSystem = null; // Initialized in setupCanvas
         this.isPlaying = false;
-        this.mesh = null;
         this.ui = {
             menuItems: [],
             statusItems: [],
@@ -51,6 +52,10 @@ export class SpectrumTerminal {
             return;
         }
 
+        if (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+            callback?.();
+            return;
+        }
         this.isPlaying = true;
         const duration = options.duration || 8000;
         this.nsfw = options.nsfw !== undefined ? options.nsfw
@@ -82,7 +87,6 @@ export class SpectrumTerminal {
 
         // Initialize all components
         this.initializeUI();
-        this.initializeMesh();
 
         this.animateSequence(duration, headerText, customText, () => {
             this.cleanup();
@@ -95,7 +99,7 @@ export class SpectrumTerminal {
         this.canvas = document.createElement('canvas');
         this.canvas.className = 'transition-canvas crt-screen';
         this.canvas.style.cssText = `
-            position: fixed;
+            position: ${this.container === document.body ? 'fixed' : 'absolute'};
             top: 0;
             left: 0;
             width: 100%;
@@ -104,8 +108,8 @@ export class SpectrumTerminal {
             background: #000;
         `;
 
-        this.canvas.width = window.innerWidth;
-        this.canvas.height = window.innerHeight;
+        this.canvas.width = this.container === document.body ? window.innerWidth : this.container.clientWidth;
+        this.canvas.height = this.container === document.body ? window.innerHeight : this.container.clientHeight;
         this.ctx = this.canvas.getContext('2d');
         this.container.appendChild(this.canvas);
 
@@ -135,23 +139,6 @@ export class SpectrumTerminal {
 
         // Loading message
         this.ui.loadingMessage = getRandomLoadingMessage(this.nsfw);
-    }
-
-    // Initialize enhanced 3D mesh (30x30 grid)
-    initializeMesh() {
-        const gridSize = 30;
-
-        this.mesh = {
-            gridSize: gridSize,
-            vertices: [],
-            time: 0
-        };
-
-        for (let x = 0; x < gridSize; x++) {
-            for (let z = 0; z < gridSize; z++) {
-                this.mesh.vertices.push({ x, z });
-            }
-        }
     }
 
     // PATCH 03+05: Create boot sequence cables (tree branching pattern)
@@ -301,6 +288,14 @@ export class SpectrumTerminal {
         const centerX = this.canvas.width / 2;
         const centerY = this.canvas.height / 2;
 
+        // Work in a 540-unit terminal. On tall screens reserve enough
+        // height to put the waveform below the files instead of beside them.
+        const { width, height } = this.canvas;
+        const portrait = width / height < 620 / 540;
+        const scale = portrait ? Math.min(width / 390, height / 720) : height / 540;
+        this.ui.width = width / scale;
+        this.ui.height = height / scale;
+
         // Create boot cables at start
         this.createBootSequenceCables(centerX, centerY, 3);
 
@@ -357,6 +352,14 @@ export class SpectrumTerminal {
             const elapsed = Date.now() - startTime;
             const progress = Math.min(elapsed / duration, 1.0);
 
+            if (progress >= .25 && this.terminalBoot) {
+                this.terminalBoot.destroy();
+                this.terminalBoot = null;
+            }
+            if (progress >= .5 && this.titleDecoder) {
+                this.titleDecoder.destroy();
+                this.titleDecoder = null;
+            }
             const currentPhase = phases.find(p => progress >= p.start && progress < p.end);
             if (!currentPhase) {
                 callback();
@@ -366,7 +369,7 @@ export class SpectrumTerminal {
             const phaseProgress = (progress - currentPhase.start) / (currentPhase.end - currentPhase.start);
 
             // Clear with fade for trail effect
-            this.ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+            this.ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
             this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
 
             // Update and render cables (background layer)
@@ -378,7 +381,7 @@ export class SpectrumTerminal {
                 if (currentPhase.name === 'boot_init') {
                     cableAlpha = phaseProgress; // Fade in during boot
                 } else if (progress > 0.35) {
-                    cableAlpha = 0.6; // Dim after header authority establishes
+                    cableAlpha = 0.4; // Dim after header authority establishes
                 }
 
                 this.cableSystem.render(cableAlpha);
@@ -416,7 +419,9 @@ export class SpectrumTerminal {
                 console.log(`[SpectrumTerminal] Title decoder started: "${customText}"`);
             }
 
-            // Render UI elements based on phase (existing + enhanced)
+            const terminal = progress >= 0.25;
+            this.ctx.save();
+            if (terminal) this.ctx.scale(scale, scale);
             switch (currentPhase.name) {
                 case 'boot_init':
                     // Center glow + boot text
@@ -487,6 +492,7 @@ export class SpectrumTerminal {
                     break;
             }
 
+            this.ctx.restore();
             this.animationFrame = requestAnimationFrame(animate);
         };
 
@@ -501,7 +507,7 @@ export class SpectrumTerminal {
         this.ctx.strokeStyle = '#d94f90';
         this.ctx.lineWidth = 3;
         this.ctx.shadowColor = '#d94f90';
-        this.ctx.shadowBlur = 30;
+        this.ctx.shadowBlur = 6;
         this.ctx.beginPath();
         this.ctx.moveTo(0, y);
         this.ctx.lineTo(this.canvas.width, y);
@@ -516,15 +522,15 @@ export class SpectrumTerminal {
 
         // Main window border
         this.ctx.strokeStyle = '#d94f90';
-        this.ctx.lineWidth = 4;
+        this.ctx.lineWidth = 1.5;
         this.ctx.shadowColor = '#d94f90';
-        this.ctx.shadowBlur = 25;
+        this.ctx.shadowBlur = 1;
 
         // Outer border
-        this.ctx.strokeRect(20, 20, this.canvas.width - 40, this.canvas.height - 40);
+        this.ctx.strokeRect(20, 20, this.ui.width - 40, this.ui.height - 40);
 
         // Header border
-        this.ctx.strokeRect(40, 40, this.canvas.width - 80, 100);
+        this.ctx.strokeRect(40, 40, this.ui.width - 80, 100);
 
         this.ctx.shadowBlur = 0;
         this.ctx.globalAlpha = 1.0;
@@ -538,15 +544,17 @@ export class SpectrumTerminal {
 
         this.ctx.globalAlpha = alpha;
         this.ctx.font = 'bold 48px monospace';
-        this.ctx.fillStyle = '#d94f90';
+        const size = Math.min(37, Math.max(8, 48 * (this.ui.width - 135) / this.ctx.measureText(text).width));
+        this.ctx.font = 'bold ' + size + 'px monospace';
+        this.ctx.fillStyle = 'color-mix(in srgb, #e86ca8 58%, #fff)';
         this.ctx.textAlign = 'center';
         this.ctx.shadowColor = '#d94f90';
-        this.ctx.shadowBlur = 30;
-        this.ctx.fillText(visibleText, this.canvas.width / 2, 100);
+        this.ctx.shadowBlur = 1;
+        this.ctx.fillText(visibleText, this.ui.width / 2, 100);
 
         // Cursor blink
         if (progress < 1.0 && Math.floor(progress * 20) % 2 === 0) {
-            this.ctx.fillRect(this.canvas.width / 2 + (visibleText.length * 14), 70, 15, 40);
+            this.ctx.fillRect(this.ui.width / 2 + this.ctx.measureText(visibleText).width / 2, 100 - size * .8, size * .32, size * .82);
         }
 
         this.ctx.shadowBlur = 0;
@@ -589,71 +597,45 @@ export class SpectrumTerminal {
         this.ctx.globalAlpha = 1.0;
     }
 
-    // Phase 5: 3D wireframe mesh builds from left to right
+    // Sweep from back to front, keeping the menu and toolbar clear.
     renderMesh(fadeProgress, elapsed) {
-        const alpha = Math.min(fadeProgress * 2, 1.0);
-        this.ctx.globalAlpha = alpha;
-
-        const centerX = this.canvas.width / 2;
-        const centerY = this.canvas.height / 2 + 150;
-        const scale = 12;
-        const perspective = 500;
-
-        this.mesh.time = elapsed / 1000;
-
-        // Draw only vertices that have "built" so far
-        const buildProgress = fadeProgress;
-        const maxX = Math.floor(this.mesh.gridSize * buildProgress);
-
-        for (let x = 0; x < maxX; x++) {
-            for (let z = 0; z < this.mesh.gridSize; z++) {
-                const worldX = x - this.mesh.gridSize / 2;
-                const worldZ = z - this.mesh.gridSize / 2;
-
-                // Triple sine wave for smooth waveform
-                const wave1 = Math.sin(worldX * 0.25 + this.mesh.time * 2) * 25;
-                const wave2 = Math.sin(worldZ * 0.25 + this.mesh.time * 2.3) * 20;
-                const wave3 = Math.sin((worldX + worldZ) * 0.15 + this.mesh.time * 2.7) * 18;
-                const y = wave1 + wave2 + wave3;
-
-                // 3D projection
-                const zDepth = worldZ * scale + 250;
-                const projX = (worldX * scale * perspective) / zDepth + centerX;
-                const projY = (y * perspective) / zDepth + centerY;
-
-                // Depth-based color (fades with distance)
-                const depthFactor = Math.max(0, 1 - worldZ / this.mesh.gridSize);
-                const brightness = Math.floor(0 + (136 * depthFactor)); // 0 to 136 (blue)
-                this.ctx.fillStyle = `rgb(0, ${brightness}, 255)`;
-                this.ctx.shadowColor = this.ctx.fillStyle;
-                this.ctx.shadowBlur = 8;
-
-                // Draw vertex point
-                this.ctx.fillRect(projX - 1, projY - 1, 3, 3);
-
-                // Draw lines to adjacent vertices
-                if (x > 0) {
-                    const prevWorldX = (x - 1) - this.mesh.gridSize / 2;
-                    const prevWave1 = Math.sin(prevWorldX * 0.25 + this.mesh.time * 2) * 25;
-                    const prevWave2 = Math.sin(worldZ * 0.25 + this.mesh.time * 2.3) * 20;
-                    const prevWave3 = Math.sin((prevWorldX + worldZ) * 0.15 + this.mesh.time * 2.7) * 18;
-                    const prevY = prevWave1 + prevWave2 + prevWave3;
-
-                    const prevProjX = (prevWorldX * scale * perspective) / zDepth + centerX;
-                    const prevProjY = (prevY * perspective) / zDepth + centerY;
-
-                    this.ctx.strokeStyle = this.ctx.fillStyle;
-                    this.ctx.lineWidth = 1;
-                    this.ctx.beginPath();
-                    this.ctx.moveTo(prevProjX, prevProjY);
-                    this.ctx.lineTo(projX, projY);
-                    this.ctx.stroke();
+        const ctx = this.ctx;
+        const t = elapsed / 1000;
+        const stacked = this.ui.width < 620;
+        const x = stacked ? 40 : 300;
+        const y = stacked ? 365 : 148;
+        const width = this.ui.width - x - 40;
+        const height = this.ui.height - y - 82;
+        const end = Math.floor(120 * Math.min(1, fadeProgress * 1.45));
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x, y, width, height);
+        ctx.clip();
+        for (let row = 0; row < 34; row++) {
+            const depth = row / 33;
+            const major = row % 7 === 0;
+            ctx.lineWidth = major ? 2 : 1;
+            ctx.globalAlpha = (.4 + .58 * depth) * Math.min(1, fadeProgress * 5);
+            ctx.strokeStyle = major ? '#7ef0ff' : `hsl(${266 - 83 * depth} 100% 64%)`;
+            ctx.beginPath();
+            for (let i = 0; i <= end; i++) {
+                const u = i / 120;
+                const sweep = 317 + (u - .5) * (402 + 186 * depth);
+                const wave = 108 + 120 * depth
+                    + Math.sin(u * 7 + t * 2 + depth * 1.2) * 51
+                    + Math.cos(u * 13 - t * 2.3 + depth * 2.8) * 30
+                    + Math.sin(u * 4 + depth * 4 + t * 1.2) * 20;
+                const px = x + sweep * width / 620;
+                const py = y + wave * height / 310;
+                ctx.lineTo(px, py);
+                if (i === end) {
+                    ctx.fillStyle = '#fff';
+                    ctx.fillRect(px - 1, py - 1, 2, 2);
                 }
             }
+            ctx.stroke();
         }
-
-        this.ctx.shadowBlur = 0;
-        this.ctx.globalAlpha = 1.0;
+        ctx.restore();
     }
 
     // Phase 6: Loading dialog popup (loading message)
@@ -661,10 +643,10 @@ export class SpectrumTerminal {
         const alpha = Math.min(progress * 3, 1.0);
         this.ctx.globalAlpha = alpha;
 
-        const dialogW = 600;
+        const dialogW = Math.min(600, this.ui.width - 64);
         const dialogH = 180;
-        const dialogX = (this.canvas.width - dialogW) / 2;
-        const dialogY = (this.canvas.height - dialogH) / 2;
+        const dialogX = (this.ui.width - dialogW) / 2;
+        const dialogY = (this.ui.height - dialogH) / 2;
 
         // Dialog background
         this.ctx.fillStyle = 'rgba(0, 0, 0, 0.9)';
@@ -690,7 +672,7 @@ export class SpectrumTerminal {
         // Loading message (corruption palette)
         this.ctx.font = '14px monospace';
         this.ctx.fillStyle = '#8b5cf6';
-        this.ctx.fillText(this.ui.loadingMessage, dialogX + 30, dialogY + 70);
+        this.ctx.fillText(this.ui.loadingMessage, dialogX + 30, dialogY + 70, dialogW - 60);
 
         // Progress bar
         const barX = dialogX + 30;
@@ -737,31 +719,32 @@ export class SpectrumTerminal {
         const alpha = Math.min(progress * 2, 1.0);
         this.ctx.globalAlpha = alpha;
 
-        const toolbarY = this.canvas.height - 60;
+        const toolbarY = this.ui.height - 60;
         const toolbarH = 40;
 
         // Toolbar background
         this.ctx.fillStyle = 'rgba(139, 92, 246, 0.1)';
-        this.ctx.fillRect(40, toolbarY, this.canvas.width - 80, toolbarH);
+        this.ctx.fillRect(40, toolbarY, this.ui.width - 80, toolbarH);
 
         // Toolbar border
         this.ctx.strokeStyle = '#d94f90';
         this.ctx.lineWidth = 2;
         this.ctx.shadowColor = '#d94f90';
         this.ctx.shadowBlur = 15;
-        this.ctx.strokeRect(40, toolbarY, this.canvas.width - 80, toolbarH);
+        this.ctx.strokeRect(40, toolbarY, this.ui.width - 80, toolbarH);
         this.ctx.shadowBlur = 0;
 
         // Status items
         this.ctx.font = '12px monospace';
+        const slot = (this.ui.width - 120) / this.ui.statusItems.length;
         let x = 60;
         for (let i = 0; i < this.ui.statusItems.length; i++) {
             const itemProgress = Math.max(0, Math.min(1, (progress - i * 0.2) * 4));
 
             if (itemProgress > 0) {
                 this.ctx.fillStyle = i === 0 ? '#d94f90' : '#8b5cf6';
-                this.ctx.fillText(this.ui.statusItems[i].text, x, toolbarY + 25);
-                x += 300;
+                this.ctx.fillText(this.ui.statusItems[i].text, x, toolbarY + 25, slot - 8);
+                x += slot;
             }
         }
 
@@ -771,16 +754,16 @@ export class SpectrumTerminal {
     // Phase 7: Final pulse effect
     renderFinalPulse(progress) {
         // Radial pulse from center
-        const centerX = this.canvas.width / 2;
-        const centerY = this.canvas.height / 2;
-        const radius = 800 * progress;
+        const centerX = this.ui.width / 2;
+        const centerY = this.ui.height / 2;
+        const radius = Math.hypot(centerX, centerY) * 1.45 * progress;
 
         const gradient = this.ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, radius);
         gradient.addColorStop(0, `rgba(139, 92, 246, ${0.3 * (1 - progress)})`);
         gradient.addColorStop(1, 'rgba(139, 92, 246, 0)');
 
         this.ctx.fillStyle = gradient;
-        this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+        this.ctx.fillRect(0, 0, this.ui.width, this.ui.height);
     }
 
     stop() {
@@ -804,7 +787,6 @@ export class SpectrumTerminal {
             this.ctx = null;
         }
 
-        this.mesh = null;
         this.ui = null;
         this.bootCables = [];
         this.hierarchyCables = [];

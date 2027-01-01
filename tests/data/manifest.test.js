@@ -2,6 +2,8 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import { parseModule, buildManifest, renderLlmsTxt } from '../../scripts/generate-manifest.js';
+import * as blocks from '../../src/lib/animation-blocks.js';
+import * as transitions from '../../src/lib/transitions/index.js';
 
 test('parseModule extracts description, classes, options, composes', () => {
   const src = `/**
@@ -42,6 +44,32 @@ test('buildManifest covers every package export with resolvable targets', () => 
   }
   // NSFW convention documented
   assert.match(m.conventions.nsfw, /opt-in/);
+});
+
+test('animation blocks retain nested re-exports and inherited playback APIs', () => {
+  const entry = buildManifest().exports.find(e => e.export === './animation-blocks');
+  const names = Object.keys(blocks).filter(name => blocks[name].prototype?.play);
+  assert.deepEqual([...entry.classes].sort(), names.sort());
+  for (const name of names) {
+    assert.equal(entry.constructors[name], 'container, options = {}', name);
+    for (const method of ['play', 'stop', 'destroy', 'start', 'renderAt']) {
+      if (!blocks[name].prototype[method]) continue;
+      assert.ok(entry.methods[name].includes(method), `${name}.${method}`);
+      assert.ok(entry.methodDetail[name][method].signature.startsWith(method + '('));
+    }
+  }
+  assert.equal(entry.methodDetail.OminousTemple.renderAt.signature, 'renderAt(ms = 0)');
+  assert.equal(entry.methodDetail.TypingTextReveal.renderAt.signature, 'renderAt(elapsedMs)');
+});
+
+test('composite transitions expose the inherited constructor and controls', () => {
+  const entry = buildManifest().exports.find(e => e.export === './transitions');
+  assert.deepEqual([...entry.classes].sort(), Object.keys(transitions).sort());
+  for (const name of entry.classes) {
+    assert.equal(entry.constructors[name], 'container', name);
+    assert.deepEqual(entry.methods[name], ['play', 'stop', 'cleanup'], name);
+    assert.equal(entry.methodDetail[name].play.signature, 'play(options = {}, onComplete)');
+  }
 });
 
 test('reports expose their required inputs, defaults and companion styles', () => {

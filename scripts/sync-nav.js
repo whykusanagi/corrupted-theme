@@ -36,8 +36,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
  * Enforced by `tests/data/nav-sync.test.js`.
  */
 export const RELEASE_DEMOS = {
-  version: '0.4.1',
-  pages: ['examples/components/studio.html', 'examples/components/png-export.html', 'examples/component-gallery.html'],
+  version: '0.5.0',
+  pages: ['examples/abyss-effects.html', 'examples/animation-blocks/index.html', 'examples/corrupted-mandala.html', 'examples/stream-overlays.html', 'examples/component-gallery.html'],
 };
 
 /** Canonical menu. Targets are site-root-relative; anchors allowed. */

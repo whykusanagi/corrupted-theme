@@ -124,8 +124,19 @@ test('copyable CDN tags pin the published bytes and allow anonymous CORS', () =>
   }
 });
 
-test('the current release integrity table matches the built styles and scripts', () => {
+test('built styles and scripts match their pinned release or explicitly unreleased hash', () => {
   const hashes = integrityTable(releases.find(section => section.startsWith(VERSION + ']')));
+  // The package stays at its published version during visual review. Never
+  // change a released hash to match an unpublished build. On a version bump
+  // the release must carry its own complete integrity table.
+  const preview = integrityTable(releases.find(s => s.startsWith('Unreleased]')) || '');
+  for (const [file, hash] of preview) {
+    assert.equal(VERSION, CDN_VERSION, 'move preview hashes into the new release table');
+    assert.ok(hashes.has(file), file);
+    assert.notEqual(hash, hashes.get(file), 'redundant preview hash for ' + file);
+    assert.ok(existsSync(path.join(ROOT, file)), file);
+    hashes.set(file, hash);
+  }
   for (const name of readdirSync(path.join(ROOT, 'dist')).filter(name => /\.(css|js)$/.test(name))) {
     const file = 'dist/' + name;
     const hash = createHash('sha384').update(readFileSync(path.join(ROOT, file))).digest('base64');

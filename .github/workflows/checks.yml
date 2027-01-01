@@ -129,10 +129,9 @@ jobs:
           package=$(npm pack --silent --pack-destination "$tools")
           npm install --prefix "$RUNNER_TEMP/theme-consumer" --no-save --no-audit --no-fund --ignore-scripts "$tools/$package"
           export THEME_PACKAGE_ROOT="$RUNNER_TEMP/theme-consumer/node_modules/@whykusanagi/corrupted-theme"
-          node tests/browser/png-export.cjs
-          node tests/browser/reader-controls.cjs
-          node tests/browser/application-controls.cjs
-          node tests/browser/studio.cjs
+          for suite in tests/browser/*.cjs; do
+            node "$suite"
+          done
 
   examples:
     name: Examples (${{ matrix.target }})

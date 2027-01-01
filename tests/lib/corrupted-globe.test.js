@@ -16,7 +16,10 @@ test('defaults', () => {
   const g = new CorruptedGlobe(null);
   assert.deepEqual(g.options.origin, { lat: 0, lon: 0 });
   assert.equal(g.options.spin, 0.0009);
-  assert.equal(g.options.radius, 0.42);
+  assert.equal(g.options.radius, 0.38);
+  assert.equal(g.options.arc.trail, 0.68);
+  // Even at the limb the lifted arc has room for its tip and glow.
+  assert.ok(g.options.radius * (1 + g.options.arc.lift) * 320 + 11 < 160);
   assert.equal(g.options.arc.duration, 1400);
   assert.equal(g.options.arc.impactRing, true);
   assert.deepEqual(g.options.graticule, { parallels: 30, meridians: 30 });

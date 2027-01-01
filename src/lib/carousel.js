@@ -59,6 +59,7 @@ class Carousel {
       return;
     }
 
+    owners.get(el)?.destroy();
     this.container = el;
     this.inner = el.querySelector('.carousel-inner');
     if (!this.inner) {
@@ -83,6 +84,7 @@ class Carousel {
 
     this._autoplayIntervalId = null;
 
+    owners.set(el, this);
     this._init();
   }
 
@@ -119,23 +121,26 @@ class Carousel {
     // Make container focusable for keyboard nav
     if (!this.container.hasAttribute('tabindex')) {
       this.container.setAttribute('tabindex', '0');
+      this._addedTabIndex = true;
     }
   }
 
   /** @private */
   _createControls() {
     const prevBtn = document.createElement('button');
+    prevBtn.type = 'button';
     prevBtn.className = 'carousel-control carousel-prev';
     prevBtn.setAttribute('aria-label', 'Previous slide');
     prevBtn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>';
 
     const nextBtn = document.createElement('button');
+    nextBtn.type = 'button';
     nextBtn.className = 'carousel-control carousel-next';
     nextBtn.setAttribute('aria-label', 'Next slide');
     nextBtn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>';
 
-    this.container.appendChild(prevBtn);
-    this.container.appendChild(nextBtn);
+    this._controls = [prevBtn, nextBtn];
+    this.container.append(...this._controls);
 
     this._events.add(prevBtn, 'click', () => this.prev());
     this._events.add(nextBtn, 'click', () => this.next());
@@ -148,6 +153,7 @@ class Carousel {
 
     this.slides.forEach((_, i) => {
       const dot = document.createElement('button');
+      dot.type = 'button';
       dot.className = 'carousel-dot';
       dot.setAttribute('aria-label', `Go to slide ${i + 1}`);
       if (i === this.currentIndex) dot.classList.add('active');
@@ -204,11 +210,35 @@ class Carousel {
   goTo(index) {
     if (index < 0 || index >= this.slides.length || index === this.currentIndex) return;
 
-    this.slides[this.currentIndex].classList.remove('active');
+    this._clearFade();
+    const previous = this.slides[this.currentIndex];
+    previous.classList.remove('active');
     this.currentIndex = index;
     this.slides[this.currentIndex].classList.add('active');
 
     this._updateIndicators();
+
+    if (!previous.animate || globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    // Keep just the incoming slide in flow. Reuse the outgoing node so video,
+    // image and form state survive without cloning IDs or controls.
+    const wasInert = previous.inert;
+    previous.inert = true;
+    previous.classList.add('outgoing');
+    const animation = previous.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: 440, easing: 'ease-in-out'
+    });
+    this._fade = { previous, wasInert, animation };
+    animation.onfinish = () => this._clearFade();
+  }
+
+  _clearFade() {
+    if (!this._fade) return;
+    const { previous, wasInert, animation } = this._fade;
+    animation.onfinish = null;
+    animation.cancel();
+    previous.classList.remove('outgoing');
+    previous.inert = wasInert;
+    this._fade = null;
   }
 
   /**
@@ -238,14 +268,20 @@ class Carousel {
    * Tear down this carousel instance
    */
   destroy() {
+    if (this === _defaultInstance) _defaultInstance = null;
+    if (owners.get(this.container) !== this) return;
+    owners.delete(this.container);
+    this._clearFade();
     this._pauseAutoplay();
     this._events.removeAll();
     this._timers.clearAll();
 
     // Remove generated controls and indicators
-    this.container.querySelectorAll('.carousel-control, .carousel-indicators').forEach(el => el.remove());
-
+    this._controls?.forEach(el => el.remove());
+    this._controls = null;
+    this._dotsContainer?.remove();
     this._dotsContainer = null;
+    if (this._addedTabIndex && this.container.tabIndex === 0) this.container.removeAttribute('tabindex');
   }
 }
 
@@ -255,6 +291,7 @@ class Carousel {
 
 /** @type {Carousel|null} Default auto-initialized instance */
 let _defaultInstance = null;
+const owners = new WeakMap();
 
 /**
  * Initialize a carousel instance
@@ -288,7 +325,7 @@ export function destroyCarousel(instance) {
 if (typeof document !== 'undefined') {
   const autoInit = () => {
     document.querySelectorAll('.carousel[data-ct-autoplay]').forEach(el => {
-      initCarousel(el);
+      if (!owners.has(el)) initCarousel(el);
     });
   };
 

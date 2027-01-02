@@ -6,7 +6,7 @@ Use this setup for an app that imports CSS from JavaScript. For plain HTML, foll
 
 | Version | Guide |
 | --- | --- |
-| 0.5.0 | [Abyss effects, terminal animation and responsive overlays](../guides/visual-effects.md) |
+| 0.5.0 | [Character build guides](../guides/game-guide.md#build-guide-for-x), [Abyss effects and terminal animations](../guides/visual-effects.md) |
 | 0.4.1 | [Studio, controls and native PNG export](../releases/0.4.1.md) |
 
 ## Load the theme once
@@ -40,6 +40,8 @@ All paths in this table follow `@whykusanagi/corrupted-theme`. The full styleshe
 | Display notifications | `/toast-css` | `/toast` |
 | Plot a report | `/data-views-css` | `/trend-chart`, `/heatmap` or `/data-table` |
 | Build a roster | `/game-guide-css` | `/game-guide` |
+| Export a character build as a PNG | `/game-guide-css` | `/build-guide` |
+| Draw an Abyss effect on a canvas | None | `/abyss-effects` |
 | Add NIKKE-specific classes | `/nikke-utilities` | None |
 
 If you already have a base theme, you can choose individual stylesheets. For example, load these layers in order instead of importing the package root.

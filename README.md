@@ -10,7 +10,13 @@ Corrupted Theme is a CSS design system with optional JavaScript for dark, glass-
 
 ## What’s new in 0.5.0
 
-Try [eight Abyss effects](examples/abyss-effects.html) on your own artwork or [seek a terminal scene](docs/RENDER_TO_VIDEO.md#seekable-animation-blocks) to a specific frame. The [upgrade guide](docs/guides/visual-effects.md) covers canvas layers, playback, safe phrase defaults and reduced motion.
+| Feature | Try it | Integration |
+| --- | --- | --- |
+| Character build guides | [Edit a build and export a 2400 px wide PNG](https://corrupted.whykusanagi.xyz/examples/build-guide) | [Use your own portraits, skills and gear](docs/guides/game-guide.md#build-guide-for-x) |
+| Eight Abyss effects | [Dissolve a sprite or draw an eclipse](https://corrupted.whykusanagi.xyz/examples/abyss-effects) | [Render a frame on a canvas](docs/RENDER_TO_VIDEO.md#abyss-effects) |
+| Terminal animations | [Play Ominous Temple](https://corrupted.whykusanagi.xyz/examples/anime-blocks-advanced) | [Seek and replay animation blocks](docs/RENDER_TO_VIDEO.md#seekable-animation-blocks) |
+
+Upgrading from 0.4.1? Check the [migration guide](docs/guides/visual-effects.md) for canvas selectors, motion preferences and safe phrase defaults.
 
 ## Make your first card
 

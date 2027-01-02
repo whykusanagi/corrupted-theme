@@ -5,9 +5,9 @@ All notable changes to the Corrupted Theme project will be documented in this fi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.5.0] - Unreleased
+## [0.5.0]
 
-[Release notes](docs/releases/0.5.0.md)
+Package build dated 2027-01-02 · [Release notes](docs/releases/0.5.0.md)
 
 [Visual changes and migration steps](docs/guides/visual-effects.md)
 

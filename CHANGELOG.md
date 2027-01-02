@@ -5,9 +5,9 @@ All notable changes to the Corrupted Theme project will be documented in this fi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.5.0]
+## [0.5.0] - 2027-01-02
 
-Package build dated 2027-01-02 · [Release notes](docs/releases/0.5.0.md)
+[Release notes](docs/releases/0.5.0.md)
 
 [Visual changes and migration steps](docs/guides/visual-effects.md)
 
@@ -40,7 +40,7 @@ Package build dated 2027-01-02 · [Release notes](docs/releases/0.5.0.md)
 
 ### Subresource Integrity
 
-These SHA-384 hashes describe the 0.5.0 build. Keep using the [published CDN tags](docs/CDN_CONSUMPTION.md) until the new assets are available.
+Use these SHA-384 hashes with the pinned `@0.5.0` files on `cdn.whykusanagi.xyz` or `cdn.nikkers.cc`. The [CDN guide](docs/CDN_CONSUMPTION.md) includes copyable tags for both hosts.
 
 | File | Integrity |
 | --- | --- |

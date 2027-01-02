@@ -90,28 +90,24 @@ let _cancelLoading;
 
     // Replaying replaces the entire previous screen and its pending timers.
     cancelLoading();
+    if (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return false;
     markLoadingPlayed();
 
     // Inject styles
     const style = document.createElement("style");
     style.id = "corruption-loading-styles";
     style.textContent = `
-      @keyframes flicker {
-        0%, 100% { opacity: 1; }
-        50% { opacity: 0.4; }
-      }
-
-      @keyframes corruptPulse {
+      @keyframes ct-loader-corruptPulse {
         0%, 100% { opacity: 0.1; transform: scale(1) translateY(0); }
         50% { opacity: 0.25; transform: scale(1.05) translateY(-10px); }
       }
 
-      @keyframes scanlines {
+      @keyframes ct-loader-scanlines {
         0% { background-position: 0 0; }
         100% { background-position: 0 10px; }
       }
 
-      @keyframes glitch {
+      @keyframes ct-loader-glitch {
         0% { transform: translate(0); }
         20% { transform: translate(-2px, 2px); }
         40% { transform: translate(-2px, -2px); }
@@ -120,35 +116,28 @@ let _cancelLoading;
         100% { transform: translate(0); }
       }
 
-      @keyframes tear {
+      @keyframes ct-loader-tear {
         0%, 90%, 100% { transform: none; }
         91%, 93% { transform: translateY(-2px); }
         94%, 96% { transform: translateY(2px); }
         97%, 99% { transform: translateY(-1px); }
       }
 
-      @keyframes typing { 
+      @keyframes ct-loader-typing {
         from { width: 0; } 
         to { width: 100%; } 
       }
 
-      @keyframes blink { 
+      @keyframes ct-loader-blink {
         50% { border-color: transparent; } 
       }
 
-      @keyframes dataCorrupt {
-        0%, 100% { clip-path: inset(0 0 0 0); }
-        25% { clip-path: inset(20% 0 40% 0); }
-        50% { clip-path: inset(40% 0 20% 0); }
-        75% { clip-path: inset(10% 0 50% 0); }
-      }
-
-      @keyframes fill { 
+      @keyframes ct-loader-fill {
         0% { width: 0%; } 
         100% { width: 100%; } 
       }
 
-      .corrupt-stream {
+      #corruption-loading-screen .corrupt-stream {
         position: absolute;
         width: 100%;
         height: 100%;
@@ -159,68 +148,73 @@ let _cancelLoading;
           repeating-linear-gradient(0deg, rgba(217, 79, 144, 0.03), rgba(217, 79, 144, 0.03) 2px, transparent 2px, transparent 4px),
           repeating-linear-gradient(90deg, rgba(217, 79, 144, 0.02), rgba(217, 79, 144, 0.02) 1px, transparent 1px, transparent 2px);
         background-size: 100% 4px, 2px 100%;
-        animation: scanlines 0.3s linear infinite;
+        animation: ct-loader-scanlines 0.3s linear infinite;
       }
 
-      .corrupt-glyph {
+      #corruption-loading-screen .corrupt-glyph {
         position: absolute;
         font-size: 3rem;
         color: rgba(217, 79, 144, 0.15);
         font-weight: bold;
-        animation: corruptPulse 2s ease-in-out infinite, glitch 0.4s ease-in-out infinite;
+        animation: ct-loader-corruptPulse 2s ease-in-out infinite, ct-loader-glitch 0.4s ease-in-out infinite;
         pointer-events: none;
         z-index: 10;
       }
 
-      .crt-overlay {
+      #corruption-loading-screen .crt-overlay {
         position: absolute;
         inset: 0;
         background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.03) 1px, transparent 1px, transparent 4px);
         pointer-events: none;
         z-index: 999;
-        animation: tear 5s infinite;
+        animation: ct-loader-tear 5s infinite;
       }
 
-      .floating-text {
+      #corruption-loading-screen .floating-text {
         position: absolute;
-        animation: glitch 1.5s infinite alternate, flicker 2s infinite;
-        white-space: pre-line;
-        text-shadow: 0 0 10px var(--accent);
-        opacity: 0.6;
+        animation: ct-loader-glitch 2.4s steps(4) infinite alternate;
+        width: 28%;
+        pointer-events: none;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        text-align: left;
+        white-space: nowrap;
+        text-shadow: 0 0 4px var(--accent);
+        opacity: .48;
         color: var(--text-secondary);
       }
 
-      .vertical { 
-        writing-mode: vertical-rl; 
-      }
-
-      .typing-large {
-        font-size: 1.8rem;
-        margin-top: 2rem;
+      #corruption-loading-screen .typing-large {
+        font-size: clamp(10px, 3.4vw, 1.8rem);
+        z-index: 12;
+        max-width: min(94vw, 37ch);
+        text-align: left;
         white-space: nowrap;
         border-right: 2px solid var(--text);
         overflow: hidden;
         width: 0;
-        animation: typing 2.5s steps(40, end) forwards, blink 0.8s step-end infinite;
-        letter-spacing: 2px;
+        animation: ct-loader-typing ${config.duration * .32}ms steps(40, end) forwards, ct-loader-blink 0.8s step-end infinite;
+        letter-spacing: .03em;
         color: var(--accent);
-        text-shadow: 0 0 10px var(--accent);
+        text-shadow: 0 0 4px var(--accent);
       }
 
-      .grow-text {
+      #corruption-loading-screen .grow-text {
         position: absolute;
-        bottom: 10%;
-        font-size: 1.8rem;
+        bottom: max(10%, 34px);
+        font-size: clamp(10px, 3.4vw, 1.8rem);
+        z-index: 12;
         white-space: nowrap;
         overflow: hidden;
         border-right: 2px solid var(--text);
-        animation: typing 3s steps(40, end) forwards, blink 0.8s step-end infinite;
-        letter-spacing: 1px;
+        width: auto;
+        animation: ct-loader-blink 0.8s step-end infinite;
+        letter-spacing: .02em;
         color: var(--accent-light);
         text-shadow: 0 0 8px var(--accent);
       }
 
-      .progress-bar {
+      #corruption-loading-screen .progress-bar {
         position: absolute;
         bottom: 2%;
         width: 90%;
@@ -228,12 +222,12 @@ let _cancelLoading;
         height: 24px;
         background: var(--glass);
         border: 1px solid var(--border);
-        border-radius: 10px;
+        border-radius: 1px;
         overflow: hidden;
         box-shadow: 0 0 20px rgba(217, 79, 144, 0.15);
       }
 
-      .progress-fill {
+      #corruption-loading-screen .progress-fill {
         height: 100%;
         background: var(--gradient-accent);
         width: 0%;
@@ -242,15 +236,16 @@ let _cancelLoading;
         align-items: center;
         padding: 0 6px;
         font-size: 0.9rem;
-        animation: fill ${config.duration * 0.7 / 1000}s linear forwards;
+        animation: ct-loader-fill ${config.duration * 0.7 / 1000}s linear forwards;
         color: white;
         font-weight: 600;
-        letter-spacing: 1px;
+        letter-spacing: .02em;
       }
 
-      .glyph {
+      #corruption-loading-screen .glyph {
+        white-space: pre;
         display: inline-block;
-        animation: glitch 0.8s infinite alternate, flicker 2s infinite;
+        animation: ct-loader-glitch .32s steps(2) 1;
       }
 
       #corruption-loading-screen {
@@ -262,7 +257,7 @@ let _cancelLoading;
         align-items: center;
         justify-content: center;
         flex-direction: column;
-        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        font-family: var(--font-mono, 'Courier New', monospace);
         color: var(--text);
         text-align: center;
         transition: opacity 1s ease;
@@ -300,9 +295,10 @@ let _cancelLoading;
     }
 
     // Pull from canonical JSON (was inlined pre-0.2.0)
-    const phraseList   = [...phrasesData.nsfw.english.memory,  ...phrasesData.nsfw.english.void];
-    const romanji      = [...phrasesData.nsfw.romaji.memory,   ...phrasesData.nsfw.romaji.void];
-    const japaneseList = [...phrasesData.nsfw.japanese.memory, ...phrasesData.nsfw.japanese.void];
+    const pool = config.nsfw === true ? phrasesData.nsfw : phrasesData.sfw;
+    const phraseList = [...pool.english.memory, ...pool.english.void];
+    const romanji = [...pool.romaji.memory, ...pool.romaji.void];
+    const japaneseList = [...pool.japanese.memory, ...pool.japanese.void];
     const glyphs = charsetsData.symbols.split('');
 
     // Type glyph text
@@ -323,21 +319,18 @@ let _cancelLoading;
     }
 
     // Create floating text phrases
-    const allPhrases = [...phraseList, ...romanji, ...japaneseList];
-    for (let i = 0; i < 30; i++) {
+    const allPhrases = [...new Set([...phraseList, ...romanji, ...japaneseList])];
+    // Reserve the center for the headline and the lower fifth for progress.
+    // Each column has its own lanes, so a long phrase cannot hide another.
+    for (let i = 0; i < 12; i++) {
       const p = document.createElement("div");
       p.className = "floating-text";
-      const phrase = allPhrases[Math.floor(Math.random() * allPhrases.length)];
-      const jp = japaneseList.includes(phrase);
-      
-      if (jp && Math.random() > 0.5) p.classList.add("vertical");
-      
-      p.style.left = Math.random() * 90 + "%";
-      p.style.top = Math.random() * 90 + "%";
-      p.style.fontSize = jp 
-        ? (Math.random() * 1.8 + 1.2).toFixed(2) + "rem" 
-        : (Math.random() * 1.5 + 0.7).toFixed(2) + "rem";
-      p.textContent = phrase;
+      const pick = Math.floor(Math.random() * allPhrases.length);
+      p.textContent = allPhrases.splice(pick, 1)[0];
+      p.style.left = (4 + 32 * (i % 3)) + "%";
+      p.style.top = [10, 25, 65, 74][Math.floor(i / 3)] + "%";
+      p.style.animationDelay = (-Math.random() * 2) + "s";
+      p.style.fontSize = 'clamp(10px, 1.65vw, 24px)';
       loadingScreen.appendChild(p);
     }
 
@@ -354,22 +347,16 @@ let _cancelLoading;
       progressText.appendChild(span);
     });
 
-    // Animate progress text
+    // Resolve the last glyph by 80% of the requested duration.
+    [...progressText.children].forEach((span, idx) => {
+      _setTimeout(() => {
+        span.textContent = chars[idx];
+      }, config.duration * (.35 + .45 * (idx + 1) / chars.length));
+    });
+    const status = "Initializing corruption protocols...";
     _setTimeout(() => {
-      [...progressText.children].forEach((span, idx) => {
-        _setTimeout(() => {
-          span.textContent = phrase.replace(/\s/g, '').charAt(idx);
-        }, 500 * (idx + 1));
-      });
-    }, 3600);
-
-    // Type grow text
-    _setTimeout(() => {
-      const growText = document.getElementById("grow-text");
-      if (growText) {
-        typeGlyphText("grow-text", "Initializing corruption protocols...", 80);
-      }
-    }, 2000);
+      typeGlyphText("grow-text", status, config.duration * .4 / status.length);
+    }, config.duration * .3);
 
     // Remove loading screen
     _setTimeout(() => {
@@ -412,6 +399,7 @@ let _cancelLoading;
 
 /** Show the loading screen, or return false if the playback interval has not elapsed.
  * @param {object} [options] - Playback settings
+ * @param {boolean} [options.nsfw=false] - Opt in to explicit background phrases
  * @param {boolean} [options.force=false] - Play even during the waiting period
  * @param {number} [options.duration=8000] - Milliseconds before fading
  * @param {number} [options.checkInterval=72] - Hours between unforced plays

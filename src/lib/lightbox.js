@@ -35,6 +35,7 @@
  * ```
  */
 
+import { animateLightboxChange } from './_lightbox-motion.js';
 import { EventTracker } from '../core/event-tracker.js';
 
 // ============================================================================
@@ -42,6 +43,7 @@ import { EventTracker } from '../core/event-tracker.js';
 // ============================================================================
 
 let _instanceCounter = 0;
+let activeViewer = null;
 
 const DEFAULT_CONFIG = {
   /** Unique DOM id for this lightbox element. Auto-generated if not set. */
@@ -65,14 +67,8 @@ export class Lightbox {
    * @param {object} options            Configuration overrides (see DEFAULT_CONFIG).
    */
   constructor(_unused, options = {}) {
-    this._id = ++_instanceCounter;
     this._events = new EventTracker();
-
-    this.config = {
-      ...DEFAULT_CONFIG,
-      lightboxId: `corrupted-lightbox-${this._id}`,
-      ...options,
-    };
+    this.config = { ...DEFAULT_CONFIG, ...options };
 
     /** @type {Array<{src:string, alt:string, caption:string, isNsfw:boolean}>} */
     this._images = [];
@@ -80,10 +76,12 @@ export class Lightbox {
     this._isOpen = false;
 
     if (typeof document !== 'undefined') {
-      this._createDOM();
-      if (this.config.enableKeyboard) {
-        this._events.add(document, 'keydown', (e) => this._handleKeyboard(e));
+      // A gallery and a standalone viewer may be loaded from different bundles.
+      while (!this.config.lightboxId || document.getElementById(this.config.lightboxId)) {
+        this.config.lightboxId = `corrupted-lightbox-${++_instanceCounter}`;
       }
+      this._createDOM();
+      this._events.add(document, 'keydown', (e) => this._handleKeyboard(e));
     }
   }
 
@@ -105,9 +103,16 @@ export class Lightbox {
    * @param {number} index
    */
   open(index) {
-    const lightbox = document.getElementById(this.config.lightboxId);
+    const lightbox = this._element;
     if (!lightbox || !this._images[index]) return;
 
+    const changing = this._isOpen && index !== this._currentIndex;
+    if (!this._isOpen) {
+      activeViewer?.close();
+      activeViewer = this;
+      this._opener = document.activeElement;
+      this._overflow = document.body.style.overflow;
+    }
     this._currentIndex = index;
     this._isOpen = true;
 
@@ -132,7 +137,12 @@ export class Lightbox {
     lightbox.querySelector('.lightbox-prev').disabled = index === 0;
     lightbox.querySelector('.lightbox-next').disabled = index === this._images.length - 1;
 
+    lightbox.inert = false;
     lightbox.classList.add('active');
+    if (changing) animateLightboxChange(img, caption);
+    if (!lightbox.contains(document.activeElement) || document.activeElement.disabled) {
+      lightbox.querySelector('.lightbox-close').focus({ preventScroll: true });
+    }
     document.body.style.overflow = 'hidden';
 
     if (this.config.onOpen) {
@@ -142,16 +152,20 @@ export class Lightbox {
 
   /** Close the lightbox. */
   close() {
-    const lightbox = document.getElementById(this.config.lightboxId);
-    if (!lightbox) return;
+    if (!this._isOpen) return;
+    this._hide();
+    this.config.onClose?.();
+  }
 
-    lightbox.classList.remove('active');
-    document.body.style.overflow = '';
+  _hide() {
+    this._element.inert = true;
+    this._element.classList.remove('active');
+    document.body.style.overflow = this._overflow;
     this._isOpen = false;
-
-    if (this.config.onClose) {
-      this.config.onClose();
-    }
+    activeViewer = null;
+    const opener = this._opener;
+    this._opener = null;
+    opener?.focus?.({ preventScroll: true });
   }
 
   /**
@@ -181,13 +195,9 @@ export class Lightbox {
   destroy() {
     this._events.removeAll();
 
-    if (typeof document !== 'undefined') {
-      const el = document.getElementById(this.config.lightboxId);
-      if (el) el.remove();
-      if (this._isOpen) {
-        document.body.style.overflow = '';
-      }
-    }
+    if (this._isOpen) this._hide();
+    this._element?.remove();
+    this._element = null;
 
     this._images = [];
     this._isOpen = false;
@@ -199,11 +209,14 @@ export class Lightbox {
 
   /** @private */
   _createDOM() {
-    if (document.getElementById(this.config.lightboxId)) return;
-
     const lightbox = document.createElement('div');
+    this._element = lightbox;
+    lightbox.inert = true;
     lightbox.id        = this.config.lightboxId;
     lightbox.className = 'lightbox';
+    lightbox.setAttribute('role', 'dialog');
+    lightbox.setAttribute('aria-modal', 'true');
+    lightbox.setAttribute('aria-label', 'Image viewer');
     // Static HTML only — no interpolated variables, safe from XSS
     lightbox.innerHTML = `
       <button class="lightbox-close" aria-label="Close lightbox">&times;</button>
@@ -247,6 +260,16 @@ export class Lightbox {
   /** @private */
   _handleKeyboard(e) {
     if (!this._isOpen) return;
+    if (e.key === 'Tab') {
+      const controls = [...this._element.querySelectorAll('button:enabled')];
+      const edge = e.shiftKey ? controls[0] : controls.at(-1);
+      if (document.activeElement === edge || !this._element.contains(document.activeElement)) {
+        e.preventDefault();
+        (e.shiftKey ? controls.at(-1) : controls[0]).focus();
+      }
+      return;
+    }
+    if (!this.config.enableKeyboard) return;
     switch (e.key) {
       case 'Escape':     this.close();         break;
       case 'ArrowLeft':  this.navigate(-1);    break;

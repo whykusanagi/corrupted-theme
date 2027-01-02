@@ -39,7 +39,6 @@
  * ```
  */
 
-import { TimerRegistry } from '../core/timer-registry.js';
 import { EventTracker } from '../core/event-tracker.js';
 import { Lightbox } from './lightbox.js';
 
@@ -59,7 +58,7 @@ const DEFAULT_CONFIG = {
 
   // Lightbox
   enableLightbox: true,
-  lightboxId: 'corrupted-lightbox',
+  lightboxId: null,
 
   // NSFW
   enableNsfw: true,
@@ -68,7 +67,7 @@ const DEFAULT_CONFIG = {
 
   // Animation
   filterAnimation: true,
-  animationDuration: 300,
+  animationDuration: 430,
 
   // Keyboard
   enableKeyboard: true,
@@ -80,9 +79,6 @@ const DEFAULT_CONFIG = {
   onNsfwReveal: null
 };
 
-// Instance counter for unique lightbox IDs
-let instanceCounter = 0;
-
 // ============================================================================
 // GALLERY CLASS
 // ============================================================================
@@ -93,9 +89,8 @@ class Gallery {
    * @param {Object} options - Configuration options
    */
   constructor(selector, options = {}) {
-    this._id = ++instanceCounter;
     this._events = new EventTracker();
-    this._timers = new TimerRegistry();
+    this._moves = new Set();
 
     this.config = { ...DEFAULT_CONFIG, ...options };
 
@@ -105,9 +100,6 @@ class Gallery {
     this._buttons = filterButtons(this.config, options, this._roots);
     this._resetFilters = [];
     this._styles = new Map();
-
-    // Per-instance lightbox ID
-    this.config.lightboxId = `corrupted-lightbox-${this._id}`;
 
     this.currentFilter = 'all';
     this.lightboxOpen = false;
@@ -124,15 +116,24 @@ class Gallery {
   /** @private */
   _init() {
     if (this.config.enableLightbox) {
-      this._createLightbox();
+      this._viewer = new Lightbox(null, {
+        lightboxId: this.config.lightboxId,
+        enableKeyboard: this.config.enableKeyboard,
+        onOpen: (image, index) => {
+          this.currentImageIndex = index;
+          this.lightboxOpen = true;
+          this.config.onLightboxOpen?.(image, index);
+        },
+        onClose: () => {
+          this.lightboxOpen = false;
+          this.config.onLightboxClose?.();
+        }
+      });
+      this.config.lightboxId = this._viewer.config.lightboxId;
     }
 
     this._initFilterButtons();
     this._initGalleryItems();
-
-    if (this.config.enableKeyboard) {
-      this._events.add(document, 'keydown', (e) => this._handleKeyboard(e));
-    }
 
     this._updateGalleryImages();
   }
@@ -141,182 +142,68 @@ class Gallery {
   // LIGHTBOX
   // --------------------------------------------------------------------------
 
-  /** @private */
-  _createLightbox() {
-    if (document.getElementById(this.config.lightboxId)) return;
-
-    const lightbox = document.createElement('div');
-    lightbox.id = this.config.lightboxId;
-    lightbox.className = 'lightbox';
-    lightbox.setAttribute('role', 'dialog');
-    lightbox.setAttribute('aria-modal', 'true');
-    lightbox.setAttribute('aria-label', 'Image viewer');
-    // Static HTML only — no interpolated variables, safe from XSS
-    lightbox.innerHTML = `
-      <button class="lightbox-close" aria-label="Close lightbox">&times;</button>
-      <button class="lightbox-prev" aria-label="Previous image">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M15 18l-6-6 6-6"/>
-        </svg>
-      </button>
-      <img class="lightbox-image" alt="">
-      <button class="lightbox-next" aria-label="Next image">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M9 18l6-6-6-6"/>
-        </svg>
-      </button>
-      <div class="lightbox-caption"></div>
-      <div class="lightbox-counter"></div>
-    `;
-
-    document.body.appendChild(lightbox);
-
-    // All listeners tracked for cleanup
-    this._events.add(lightbox.querySelector('.lightbox-close'), 'click', () => this.closeLightbox());
-    this._events.add(lightbox.querySelector('.lightbox-prev'), 'click', () => this.navigateLightbox(-1));
-    this._events.add(lightbox.querySelector('.lightbox-next'), 'click', () => this.navigateLightbox(1));
-    this._events.add(lightbox, 'click', (e) => {
-      if (e.target === lightbox) this.closeLightbox();
-    });
-
-    // Touch gestures
-    let touchStartX = 0;
-    this._events.add(lightbox, 'touchstart', (e) => {
-      touchStartX = e.touches[0].clientX;
-    }, { passive: true });
-
-    this._events.add(lightbox, 'touchend', (e) => {
-      const touchEndX = e.changedTouches[0].clientX;
-      const diff = touchStartX - touchEndX;
-      if (Math.abs(diff) > 50) {
-        this.navigateLightbox(diff > 0 ? 1 : -1);
-      }
-    }, { passive: true });
-  }
-
-  /**
-   * Opens the lightbox with specified image
-   * @param {number} index - Index of image in gallery
-   */
+  /** Open the image at the given index in the current filter. */
   openLightbox(index) {
-    const lightbox = document.getElementById(this.config.lightboxId);
-    if (!lightbox || !this.galleryImages[index]) return;
-
-    if (!this.lightboxOpen) {
-      this._opener = document.activeElement;
-      this._overflow = document.body.style.overflow;
-    }
-    this.currentImageIndex = index;
-    this.lightboxOpen = true;
-
-    const imageData = this.galleryImages[index];
-    const img = lightbox.querySelector('.lightbox-image');
-    const caption = lightbox.querySelector('.lightbox-caption');
-    const counter = lightbox.querySelector('.lightbox-counter');
-
-    img.src = imageData.src;
-    img.alt = imageData.alt || '';
-
-    if (imageData.isNsfw) {
-      img.classList.add('nsfw-revealed');
-    } else {
-      img.classList.remove('nsfw-revealed');
-    }
-
-    caption.textContent = imageData.caption || '';
-    caption.style.display = imageData.caption ? 'block' : 'none';
-
-    counter.textContent = `${index + 1} / ${this.galleryImages.length}`;
-
-    lightbox.querySelector('.lightbox-prev').disabled = index === 0;
-    lightbox.querySelector('.lightbox-next').disabled = index === this.galleryImages.length - 1;
-
-    lightbox.classList.add('active');
-    if (!lightbox.contains(document.activeElement) || document.activeElement.disabled) {
-      lightbox.querySelector('.lightbox-close').focus({ preventScroll: true });
-    }
-    document.body.style.overflow = 'hidden';
-
-    if (this.config.onLightboxOpen) {
-      this.config.onLightboxOpen(imageData, index);
-    }
+    this._viewer?.open(index);
   }
 
-  /**
-   * Closes the lightbox
-   */
   closeLightbox() {
-    const lightbox = document.getElementById(this.config.lightboxId);
-    if (!lightbox || !this.lightboxOpen) return;
-
-    lightbox.classList.remove('active');
-    document.body.style.overflow = this._overflow;
-    this._opener?.focus({ preventScroll: true });
-    this._opener = null;
-    this.lightboxOpen = false;
-
-    if (this.config.onLightboxClose) {
-      this.config.onLightboxClose();
-    }
+    this._viewer?.close();
   }
 
-  /**
-   * Navigates to next/previous image in lightbox
-   * @param {number} direction - 1 for next, -1 for previous
-   */
   navigateLightbox(direction) {
-    const newIndex = this.currentImageIndex + direction;
-    if (newIndex >= 0 && newIndex < this.galleryImages.length) {
-      this.openLightbox(newIndex);
-    }
+    this._viewer?.navigate(direction);
   }
 
   // --------------------------------------------------------------------------
   // FILTERING
   // --------------------------------------------------------------------------
 
+  _cancelMoves() {
+    for (const move of this._moves) move.cancel();
+    this._moves.clear();
+  }
+
   /**
    * Filters gallery items by category
    * @param {string} filter - Filter value (tag name or 'all')
    */
   filter(filter) {
-    this._timers.clearAll();
-    this._roots.forEach(gallery => {
-      const items = gallery.querySelectorAll(this.config.itemSelector);
+    const { animationDuration, filterAnimation, itemSelector } = this.config;
+    const animate = filterAnimation && animationDuration > 0 &&
+      !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const items = this._roots.flatMap(root => [...root.querySelectorAll(itemSelector)]);
+    // Read the current on-screen positions before interrupting a previous move.
+    const positions = new Map();
+    if (animate) {
+      for (const item of items) {
+        if (item.animate) positions.set(item, item.getBoundingClientRect());
+      }
+    }
+    this._cancelMoves();
+    for (const item of items) {
+      const tags = (item.dataset.tags || '').split(',').map(tag => tag.trim());
+      if (!this._styles.has(item)) this._styles.set(item, item.style.display);
+      const display = this._styles.get(item);
+      item.style.display = filter === 'all' || tags.includes(filter)
+        ? (display === 'none' ? '' : display) : 'none';
+    }
 
-      items.forEach(item => {
-        const tags = (item.dataset.tags || '').split(',').map(t => t.trim());
-        const shouldShow = filter === 'all' || tags.includes(filter);
-
-        if (!this._styles.has(item)) {
-          const { transition, opacity, transform, display } = item.style;
-          this._styles.set(item, { transition, opacity, transform, display });
-        }
-        if (this.config.filterAnimation) {
-          item.style.transition = `opacity ${this.config.animationDuration}ms ease, transform ${this.config.animationDuration}ms ease`;
-
-          if (shouldShow) {
-            item.style.opacity = '0';
-            item.style.transform = 'scale(0.9)';
-            item.style.display = '';
-
-            this._timers.requestAnimationFrame(() => {
-              item.style.opacity = '1';
-              item.style.transform = 'scale(1)';
-            });
-          } else {
-            item.style.opacity = '0';
-            item.style.transform = 'scale(0.9)';
-
-            this._timers.setTimeout(() => {
-              item.style.display = 'none';
-            }, this.config.animationDuration);
-          }
-        } else {
-          item.style.display = shouldShow ? '' : 'none';
-        }
+    // Commit the final layout immediately. Animate only the visual offset so
+    // filtering and navigation never have to wait for an exit timer.
+    for (const [item, before] of positions) {
+      if (item.style.display === 'none') continue;
+      const after = item.getBoundingClientRect();
+      const dx = before.left - after.left;
+      const dy = before.top - after.top;
+      if (!after.width || (before.width && !dx && !dy)) continue;
+      const from = before.width ? { translate: `${dx}px ${dy}px` } : { opacity: 0, translate: '0 12px' };
+      const move = item.animate([from, {}], {
+        duration: animationDuration, easing: 'cubic-bezier(.2,.7,.22,1)'
       });
-    });
+      this._moves.add(move);
+      move.onfinish = () => this._moves.delete(move);
+    }
 
     this.currentFilter = filter;
     this._updateGalleryImages();
@@ -380,37 +267,6 @@ class Gallery {
     } else {
       item.setAttribute('role', 'button');
       item.tabIndex = 0;
-    }
-  }
-
-  // --------------------------------------------------------------------------
-  // KEYBOARD NAVIGATION
-  // --------------------------------------------------------------------------
-
-  /** @private */
-  _handleKeyboard(e) {
-    if (!this.lightboxOpen) return;
-
-    switch (e.key) {
-      case 'Tab': {
-        const box = document.getElementById(this.config.lightboxId);
-        const controls = [...box.querySelectorAll('button:enabled')];
-        const edge = e.shiftKey ? controls[0] : controls.at(-1);
-        if (document.activeElement === edge || !box.contains(document.activeElement)) {
-          e.preventDefault();
-          (e.shiftKey ? controls.at(-1) : controls[0]).focus();
-        }
-        break;
-      }
-      case 'Escape':
-        this.closeLightbox();
-        break;
-      case 'ArrowLeft':
-        this.navigateLightbox(-1);
-        break;
-      case 'ArrowRight':
-        this.navigateLightbox(1);
-        break;
     }
   }
 
@@ -527,6 +383,7 @@ class Gallery {
         });
       }
     });
+    this._viewer?.setImages(this.galleryImages);
   }
 
   /**
@@ -566,15 +423,13 @@ class Gallery {
     for (const root of this._roots) if (owners.get(root) === this) owners.delete(root);
     this._warnings.clear();
     for (const restore of this._resetFilters.splice(0)) restore();
-    for (const [item, style] of this._styles) Object.assign(item.style, style);
+    this._cancelMoves();
+    for (const [item, display] of this._styles) item.style.display = display;
     this._styles.clear();
     if (this === _defaultInstance) _defaultInstance = null;
-    this._timers.clearAll();
 
-    const lightbox = document.getElementById(this.config.lightboxId);
-    if (lightbox) {
-      lightbox.remove();
-    }
+    this._viewer?.destroy();
+    this._viewer = null;
 
     this.currentFilter = 'all';
     this.lightboxOpen = false;

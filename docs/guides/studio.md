@@ -2,6 +2,8 @@
 
 Start with a chart and a fixed-size canvas. The [working studio](../../examples/components/studio.html) adds three formats, a portrait editor and a download button. All three previews use the bundled Celeste portrait and sample stats. If the image fails to load, retry before exporting.
 
+For longer recommendations and a link back to a character, use the [build guide for X](game-guide.md#build-guide-for-x). The existing Studio build card stays at 1200 × 1500.
+
 ## Filter a report by UTC day
 
 Give each control its own host. Put this markup before the module. A bundler can import the theme stylesheet once in the entry file.

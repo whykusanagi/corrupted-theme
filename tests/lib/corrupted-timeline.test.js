@@ -122,3 +122,40 @@ test('EASINGS + STAGGER presets', () => {
   // wave floor clamps to 40 (spec Pattern 4)
   assert.equal(STAGGER.rippleFrom(1, 3, [0, 0], 10), 40);
 });
+
+test('an immediate replay ignores stale completions and releases each waiter once', t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const callbacks = [], log = [];
+  const tl = new CorruptedTimeline({ onComplete: () => log.push('end') });
+  tl.add({ play(done) { callbacks.push(done); } }).add(() => log.push('next'));
+  tl.play();
+  t.mock.timers.tick(10);
+  tl.stop();
+  tl.play();
+  t.mock.timers.tick(10);
+  callbacks[0]();
+  t.mock.timers.tick(10);
+  assert.deepEqual(log, []);
+  callbacks[1]();
+  t.mock.timers.tick(10);
+  assert.deepEqual(log, ['next', 'end']);
+});
+
+test('all packaged transitions receive options and release the next entry', async t => {
+  const scenes = await import('../../src/lib/transitions/index.js');
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  for (const [name, Scene] of Object.entries(scenes)) {
+    const scene = new Scene(null);
+    const args = [];
+    // Preserve each actual play signature while inspecting the dispatch.
+    scene.play = new Proxy(scene.play, { apply(_, receiver, params) {
+      args.push(params[0]?.text);
+      params[1]?.();
+    } });
+    new CorruptedTimeline().add(scene, 0, { options: { text: name } })
+      .add(() => args.push('next')).play();
+    t.mock.timers.tick(10);
+    t.mock.timers.tick(10);
+    assert.deepEqual(args, [name, 'next'], name);
+  }
+});

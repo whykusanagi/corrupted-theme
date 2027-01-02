@@ -7,6 +7,7 @@ Choose a walkthrough to see the markup, imports and expected result together.
 - [Build a static page with an accordion](guides/first-page.md) or [set up a bundler](platforms/NPM_PACKAGE.md).
 - [Plot an hourly report](guides/reports.md) or [build a filterable roster](guides/game-guide.md).
 - [Build a share card](guides/studio.md) or [add scroll indicators](../examples/components/scroll-ticks.html).
+- [Upgrade visual effects](guides/visual-effects.md) from 0.4.1 to 0.5.0.
 - [Animate a title once](guides/motion.md) or [export a PNG](guides/png-export.md).
 
 For an app that imports CSS, install the package once.
@@ -304,10 +305,10 @@ selection changes. The same styles apply to `.btn-group-vertical`.
 ### Alerts
 
 ```html
-<div class="alert success">Success message</div>
-<div class="alert info">Info message</div>
-<div class="alert warning">Warning message</div>
-<div class="alert error">Error message</div>
+<div class="alert success"><strong>Saved</strong> Your settings are up to date.</div>
+<div class="alert info"><strong>Info</strong> Preview uses sample data.</div>
+<div class="alert warning"><strong>Warning</strong> One record is missing.</div>
+<div class="alert error"><strong>Error</strong> Check the file and retry.</div>
 ```
 
 ### Links
@@ -425,8 +426,10 @@ closeModal('#my-modal');
 
 ### Carousel
 
+Choose one initialization method per carousel. For manual control, use the markup and JavaScript below. Importing the module also starts any `.carousel[data-ct-autoplay]` it finds when the DOM is ready. For automatic setup, add `data-ct-autoplay data-ct-interval="5000"` to the outer element and skip the `initCarousel()` call on that element.
+
 ```html
-<div class="carousel" data-ct-autoplay data-ct-interval="5000">
+<div class="carousel" id="featured-slides">
   <div class="carousel-inner">
     <div class="carousel-slide active">
       <img src="slide1.jpg" alt="Slide 1">
@@ -443,9 +446,9 @@ closeModal('#my-modal');
 
 **Programmatic API:**
 ```javascript
-import { initCarousel } from '@whykusanagi/corrupted-theme/carousel';
+import { initCarousel, destroyCarousel } from '@whykusanagi/corrupted-theme/carousel';
 
-const carousel = initCarousel('.carousel', {
+const carousel = initCarousel('#featured-slides', {
   autoplay: true,
   interval: 5000,
   indicators: true,
@@ -455,10 +458,8 @@ const carousel = initCarousel('.carousel', {
   pauseOnHover: true
 });
 
-carousel.next();
-carousel.prev();
-carousel.goTo(2);
-carousel.destroy();
+// Controls can call carousel.next(), carousel.prev() or carousel.goTo(2).
+// When removing the carousel, call destroyCarousel(carousel).
 ```
 
 **Features:**
@@ -481,14 +482,14 @@ import { initGallery, destroyGallery } from '@whykusanagi/corrupted-theme/galler
 import { initCarousel, destroyCarousel } from '@whykusanagi/corrupted-theme/carousel';
 import { destroyComponents } from '@whykusanagi/corrupted-theme/components-js';
 
-// Components auto-initialize on DOMContentLoaded when data-ct-* attributes
-// are present. For manual control:
+// Before importing, put data-ct-gallery-manual on the gallery host
+// and leave data-ct-autoplay off the carousel host.
 const gallery = initGallery('#my-gallery');
 const carousel = initCarousel('.my-carousel', { autoplay: true });
 
 // Tear down individual components
-gallery.destroy();
-carousel.destroy();
+destroyGallery(gallery);
+destroyCarousel(carousel);
 
 // Separately release page-wide controls such as modals and tabs
 destroyComponents();
@@ -509,6 +510,12 @@ gallery1.destroy(); // Only destroys gallery1
 ---
 
 ## Game guides
+
+[BuildGuide](guides/game-guide.md#build-guide-for-x) renders a character and exports an opaque 2400-pixel-wide PNG. Load the theme stylesheet or `@whykusanagi/corrupted-theme/game-guide-css`. Add `<div id="build"></div>` and a separate `<button id="save">Export PNG</button>`. See the [complete example](#build-guide) or [edit a build](../examples/build-guide.html).
+
+- Pass a nonempty `title` and a nonempty `sections` array. Each section needs a `title` and can contain `picks: [{ name, icon }]`, `lines`, `bullets`, `note` and `link: { href, label }`. Icons are optional. Write each line or bullet as text or an array of text and emphasis runs such as `['Prioritize ', { text: 'ATK', tone: 'gold' }]`.
+- Optional header fields include `portrait: { src, alt, focus }` (vertical focus from 0 to 1), `traits: [{ name, icon }]`, `rank` and `targets: [{ label, value, name }]`. Use a local image URL or a server that permits anonymous CORS requests. The footer accepts `profile: { href, label }` and `credit`.
+- Call `guide.update(nextBuild)` with the full record after edits, `await guide.exportPng('build.png')` to download and `guide.destroy()` to restore the host's original contents.
 
 Use the [Orbit Guard demo](../examples/game-guide.html) to try all three presets.
 The [inventory explorer](../examples/data-explorer.html) reads the same
@@ -2683,7 +2690,7 @@ Typewriter-style terminal boot log — reveals lines sequentially with a blinkin
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
 | `duration` | number | `3000` | Total duration in ms |
-| `lines` | string[] | `['> INITIALIZING...', ...]` | Boot log lines |
+| `lines` | string[] | `['> INITIALIZING...', ...]` | Trusted HTML only. For untrusted logs use SystemDiagnostic with `plainText: true`. |
 | `color` | string | `'#00ffff'` | Text and glow color |
 | `fontSize` | string | `'16px'` | CSS font-size |
 
@@ -2718,7 +2725,8 @@ Scrolling diagnostic log that fades in lines one at a time with an optional blin
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
 | `duration` | number | `3000` | Total duration in ms |
-| `lines` | string[] | `['> INITIALIZING NEURAL CORE...', ...]` | Log lines |
+| `lines` | string[] | `['> INITIALIZING NEURAL CORE...', ...]` | Log lines rendered as HTML by default. Only supply trusted markup in this mode. |
+| `plainText` | boolean | `false` | Set to `true` for untrusted strings. Angle brackets and other characters display literally. |
 | `color` | string | `'#00ff00'` | Text and glow color |
 | `position` | string | `'left'` | `'left'`, `'right'`, `'center'` |
 | `fontSize` | string | `'16px'` | CSS font-size |
@@ -2760,7 +2768,8 @@ Character-by-character typewriter of command strings with a blinking block curso
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
-| `duration` | number | `2000` | Safety cap in ms (animation driven by `typingSpeed`) |
+| `duration` | number | `2000` | Total typing time in ms when `fitDuration` is enabled |
+| `fitDuration` | boolean | `false` | Fit all commands into `duration`. By default the character count and `typingSpeed` determine the length. |
 | `commands` | string[] | `['celeste@abyss:~$ sudo init neural_core', ...]` | Lines to type |
 | `color` | string | `'#00ff00'` | Text and glow color |
 | `position` | string | `'bottom-left'` | `'bottom-left'`, `'top-left'`, `'center'` |
@@ -2774,37 +2783,49 @@ Character-by-character typewriter of command strings with a blinking block curso
 **Module:** `@whykusanagi/corrupted-theme/animation-blocks` (same import surface as the ten blocks above)
 **Since:** Added across 0.3.0–0.3.1. Available from the same `animation-blocks` import surface.
 
-All advanced blocks share the block lifecycle contract: `new ClassName(container, options)`, then `play()` (alias `start()` where present), `stop()`, `destroy()`. These are **browser-only** (they read `window`/`canvas` at construct or play time). Every block that renders phrase text defaults to `nsfw: false` and pulls phrases from the canonical `corruption-phrases` library; `lewdMode` and `includeLewd` are deprecated aliases that map to `nsfw` with a one-time `console.warn`.
+In the browser, construct a block with `new ClassName(container, options)`, then call `play()` to start, `stop()` to interrupt or `destroy()` to release the layer. Blocks with phrase pools use safe text by default. Use `nsfw: true` only after explicit opt-in. The older `lewdMode` and `includeLewd` options are deprecated.
+
+The **Since** column dates the public class. The **Renders** column describes this checkout. The first 17 blocks in the table now draw into one transparent canvas per instance. Replace selectors targeting individual child nodes with block options. Set `seed` and call `renderAt(elapsedMs)` for [frame capture](RENDER_TO_VIDEO.md#seekable-animation-blocks). Without a `duration`, CircularDotsIndicator, RotatingDiamond, GridOverlay and WaveformOscilloscope keep playing after their playback promise resolves. Call `destroy()` on teardown.
 
 **Import** (all blocks are named exports of the same module, over both npm and the CDN ES-module URL):
 
 ```js
 // npm
 import { CorruptedTextOverlay, CharacterFlowParticles } from '@whykusanagi/corrupted-theme/animation-blocks';
-// CDN (ES module — named exports work identically)
-import { CorruptedTextOverlay, CharacterFlowParticles }
-  from 'https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/lib/animation-blocks.js';
-// pin a version for reproducibility: swap @latest for @0.3.1
+
+// For the published CDN version, replace the import above with
+// import { CorruptedTextOverlay, CharacterFlowParticles }
+//   from 'https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/lib/animation-blocks.js';
 ```
 
 **Container contract:** `container` must be a **DOM `Element`** (not a selector string). Canvas/overlay blocks create their own `<canvas>`/wrapper positioned `absolute` inside it and size to it (or to explicit `width`/`height` where offered) — give the container `position: relative` and a size, and for `CorruptedTextOverlay`/`CharacterFlowParticles` overlaying existing content, make the container the positioned ancestor that overlaps what you want particles to emit from.
 
 | Class | Since | Renders | Purpose |
 |-------|-------|---------|---------|
-| `TypingTextReveal` | 0.3.0 | DOM | Typewriter reveal with optional phrase flicker |
-| `CircularDotsIndicator` | 0.3.0 | DOM | Loading dots |
-| `RectangularWipe` | 0.3.0 | DOM | Screen wipe transition |
-| `ChromaticAberrationGlitch` | 0.3.0 | DOM | RGB channel-split glitch |
-| `RotatingDiamond` | 0.3.0 | DOM | Spinning diamond accent |
-| `GridOverlay` | 0.3.0 | DOM | Wireframe grid pattern |
+| `TypingTextReveal` | 0.3.0 | Canvas | Typewriter reveal with optional phrase flicker |
+| `CircularDotsIndicator` | 0.3.0 | Canvas | Loading dots |
+| `RectangularWipe` | 0.3.0 | Canvas | Screen wipe transition |
+| `ChromaticAberrationGlitch` | 0.3.0 | Canvas | RGB channel-split glitch |
+| `RotatingDiamond` | 0.3.0 | Canvas | Spinning diamond accent |
+| `GridOverlay` | 0.3.0 | Canvas | Wireframe grid pattern |
 | `WaveformOscilloscope` | 0.3.0 | Canvas | Audio-style waveform |
+| `ParticleGrid` | 0.3.0 | Canvas | Staggered grid of particles |
+| `HeartPulse` | 0.3.0 | Canvas | Pulsing heart with particle bursts |
+| `ShatterGrid` | 0.3.0 | Canvas | Shards with scanline tears and glyphs |
+| `WaveRipple` | 0.3.0 | Canvas | Expanding concentric waves |
+| `SpiralVortex` | 0.3.0 | Canvas | Spiral of light trails and dust |
+| `CircularProgress` | 0.3.0 | Canvas | Circular progress gauge |
+| `RadialBurst` | 0.3.0 | Canvas | Streaks radiating from a bright center |
+| `DataStream` | 0.3.0 | Canvas | Scrolling columns of glyphs |
+| `HexagonGrid` | 0.3.0 | Canvas | Staggered hexagonal cells |
+| `CorruptionWave` | 0.3.0 | Canvas | Moving band of digital distortion |
 | `FloatingCardStack` | **0.3.1** | DOM | Floating cards that decode corrupted labels |
 | `ImageGallerySlideshow` | **0.3.1** | DOM | Staggered image reveal with parallax |
 | `DataVisualizationDashboard` | **0.3.1** | Canvas | Terminal dashboard: chart + coordinate table |
 | `SegmentedProgressBar` | **0.3.1** | DOM | Segmented loading bar |
 | `ModuleLoadingList` | **0.3.1** | DOM | Boot-style module load list |
 | `TacticalTerrainMap` | **0.3.1** | Canvas | Rotating wireframe terrain with waypoints |
-| `OminousTemple` | **0.3.1** | Canvas | Cosmic-horror temple + tentacle text |
+| `OminousTemple` | **0.3.1** | Canvas | Terminal shrine drawn from box characters and shaded blocks |
 | `CorruptedTextOverlay` | **0.3.1** | Canvas | Full-frame corruption overlay (phrases + kanji + glitch particles) |
 | `CharacterFlowParticles` | **0.3.1** | Canvas | Code/phrase particles flowing off a character's edges |
 
@@ -2824,7 +2845,7 @@ Full-frame transparent corruption overlay: drifting phrase particles + large pul
 | `background` | string | `'#000000'` | Wrapper background; use `'transparent'` to overlay existing content |
 | `width` / `height` | number | `1920` / `1080` | Canvas pixel dimensions |
 
-Lifecycle: `play()`, `resize(width, height)` *(not present — resize via re-construct)*, `destroy()`.
+Call `play()` to start. To resize, call `destroy()` and create a new instance with the updated dimensions.
 
 ### CharacterFlowParticles
 
@@ -2900,17 +2921,29 @@ Rotating wireframe terrain grid with waypoints and a decoding title.
 | `showWaypoints` / `showCoordinates` | boolean | — | Toggle overlays |
 | `duration` | number | — | Animation duration (ms) |
 
+### Play a composite transition
+
+Give the stage a nonzero size and `position: relative`. Use the completion callback to advance the scene. Reduced motion completes immediately. Calling `stop()` on unmount cancels the callback.
+
+```js
+import { GlitchCascade } from '@whykusanagi/corrupted-theme/transitions';
+
+const scene = new GlitchCascade(document.querySelector('#stage'));
+scene.play({ duration: 1800 }, () => console.log('Transition complete'));
+```
+
 ### OminousTemple
 
-Cosmic-horror temple backdrop with tentacle text and ritual markers.
+A terminal draws the shrine row by row under a dithered eclipse. The gate opens in shaded blocks and the signal tears along character rows. Call `play()` for timed playback or `renderAt(elapsedMs)` to seek. Both `stop()` and `destroy()` remove the scene. Reduced motion shows a still frame.
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
-| `nsfw` | boolean | `false` | NSFW pool for corrupted-text particles. `lewdMode`/`includeLewd` deprecated aliases |
-| `templeSize` | number | — | Temple scale |
-| `showCorruptedText` | boolean | — | Toggle drifting phrase particles |
-| `showRitualMarkers` | boolean | — | Toggle ritual glyphs |
-| `duration` | number | — | Animation duration (ms) |
+| `nsfw` | boolean | `false` | Use the explicit phrase pool for the peripheral text trails. The older `lewdMode` and `includeLewd` aliases are deprecated. |
+| `templeSize` | string or number | `'large'` | `'small'`, `'medium'`, `'large'` or a scale from 0.5 to 1 |
+| `showCorruptedText` | boolean | `true` | Show the prompt, seal lettering and text trails. The shrine itself always uses box characters. |
+| `showRitualMarkers` | boolean | `true` | Show the rotating glyphs, hanging markers and side seals |
+| `duration` | number | `10000` | Animation in milliseconds, followed by a 500 ms hold during playback |
+| `seed` | number | `0` | Reproduce the same landscape, text trails, particles and glitch rows |
 
 ### SegmentedProgressBar
 
@@ -3558,7 +3591,7 @@ painter.meter('progress', 0.75, { x: 16, y: 120, width: 288, height: 8 });
 ## JavaScript API
 
 Full manifest: `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/dist/manifest.json` · LLM surface: `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/dist/llms.txt`
-Version 0.4.1 · 64 JavaScript exports
+Version 0.5.0 · 66 JavaScript exports
 
 Container expectations: overlay-suite and block components position themselves
 absolutely inside their container, so give the container `position: relative`
@@ -3591,6 +3624,7 @@ from the local tree instead — e.g.
 | `@whykusanagi/corrupted-theme/corrupted-graph` | CorruptedGraph | CorruptedGraph — node-and-edge graph on canvas, in the corrupted aesthetic. |
 | `@whykusanagi/corrupted-theme/micro-gfx` | fitTitle, MicroGfx | MicroGfx — seeded generative instrument graphics. |
 | `@whykusanagi/corrupted-theme/corrupted-flares` | CorruptedFlares, FLARE_RECIPES, FLARE_GRID | CorruptedFlares — geometric micro-VFX flares that decay on their own clock, for compositing over video, artwork or a transparent overlay layer. |
+| `@whykusanagi/corrupted-theme/abyss-effects` | createAbyssEffect, ABYSS_EFFECTS | Seekable Canvas 2D effects for transparent overlays and sprite dissolves. |
 | `@whykusanagi/corrupted-theme/canvas-seek` | createFrameClock, createDissolve | Frame-deterministic canvas rendering. |
 | `@whykusanagi/corrupted-theme/lipsync` | rms, smoothRms, mouthTarget, approach | Audio amplitude envelope — RMS → smoothing → clamped 0..1 target. |
 | `@whykusanagi/corrupted-theme/audio-spectrum` | AudioSpectrum | AudioSpectrum — canvas spectrum driven by real audio. |
@@ -3609,6 +3643,7 @@ from the local tree instead — e.g.
 | `@whykusanagi/corrupted-theme/toast` | Toast | Toast — singleton notification helper. |
 | `@whykusanagi/corrupted-theme/responsive-nav` | ResponsiveNav | ResponsiveNav — keyboard and mobile disclosure controls for a labelled navbar with real links. |
 | `@whykusanagi/corrupted-theme/page-header` | PageHeader | PageHeader — optional renderer for the CSS page header. |
+| `@whykusanagi/corrupted-theme/build-guide` | BuildGuide | BuildGuide — a responsive character sheet and a fixed-width PNG for sharing |
 | `@whykusanagi/corrupted-theme/game-guide` | GameGuide, GuideTabs, GameCatalog, GameProfile | GameGuide — configurable game sites with an interactive roster, equipment, teams and crafting. |
 | `@whykusanagi/corrupted-theme/data-explorer` | DataExplorer | DataExplorer — filter and inspect tabular records with shareable views. |
 | `@whykusanagi/corrupted-theme/data-table` | DataTable | DataTable — searchable, sortable native table with paged rows and a full filtered snapshot. |
@@ -3818,6 +3853,7 @@ Corruption Loading Animation A dramatic loading screen with corrupted text, glyp
   - `resetLoadingTimer()` — Allow the next unforced call to play, without changing other site storage.
   - `showCorruptionLoading(options = {})` — Show the loading screen, or return false if the playback interval has not elapsed.
     - `options`: `object` — Playback settings
+    - `options.nsfw` (default `false`): `boolean` — Opt in to explicit background phrases
     - `options.force` (default `false`): `boolean` — Play even during the waiting period
     - `options.duration` (default `8000`): `number` — Milliseconds before fading
     - `options.checkInterval` (default `72`): `number` — Hours between unforced plays
@@ -3825,6 +3861,7 @@ Corruption Loading Animation A dramatic loading screen with corrupted text, glyp
 
 | Option | Type | Default | Description |
 |---|---|---|---|
+| `nsfw` | `boolean` | `false` | Opt in to explicit background phrases |
 | `force` | `boolean` | `false` | Play even during the waiting period |
 | `duration` | `number` | `8000` | Milliseconds before fading |
 | `checkInterval` | `number` | `72` | Hours between unforced plays |
@@ -3975,7 +4012,7 @@ globe.fire({ lat: 51.5, lon: -0.13 }, { weight: 0.8 });
 | `points` | `Array<{lat:number,lon:number,weight?:number,color?:string}>` | `[]` | Static markers |
 | `spin` | `number` | `0.0009` | Rotation in radians per ms; 0 = static |
 | `tilt` | `number` | `-18` | Axial tilt in degrees |
-| `radius` | `number` | `0.42` | Globe radius as a fraction of min(w, h) |
+| `radius` | `number` | `0.38` | Globe radius as a fraction of min(w, h) |
 | `graticule` | `{parallels:number,meridians:number}\|false` |  | Grid step in degrees |
 | `arc` | `{lift:number, duration:number, trail:number, steps:number, impactRing:boolean}` |  | arc flight behaviour; see the arc.* entries below |
 | `palette` | `object` |  | Colour overrides; see DEFAULT_PALETTE |
@@ -4212,6 +4249,27 @@ const png = await flares.toPNG({ scale: 2 });
 | `rounded` | `boolean` | `true` | Round cell corners via clip |
 | `plate` | `boolean` | `true` | Draw the dark cell tile and its border. Set `false` for a fully transparent board you can composite over video, artwork or an OBS scene — this also drops the per-cell clip, so glow bleeds between cells the way an overlay should. |
 | `onSettled` | `() => void` |  | Fired each time the whole board reaches its settled end state. Re-arms across `restart()`, so a caller flipping a button between Pause and Replay gets the event every cycle, not only the first. Not fired by `settle()`, which is a direct jump rather than the animation arriving there. |
+
+### `abyss-effects`
+
+Seekable Canvas 2D effects for transparent overlays and sprite dissolves.
+
+- npm: `import { createAbyssEffect } from '@whykusanagi/corrupted-theme/abyss-effects'`
+- CDN (ES module): `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/lib/abyss-effects.js`
+- Functions:
+  - `createAbyssEffect(name, options = {})` → `{duration:number, draw:(ctx:CanvasRenderingContext2D, elapsedMs:number)=>void}` — Prepare a one-shot effect. Draw at any elapsed millisecond or clock.time. Place it with the context transform. The effect never clears the canvas.
+    - `name`: `string` — vaporize, sigil, eclipse, crossfall, lance, feathers, petals or shards
+    - `options` (default `{}`): `object`
+    - `options.seed` (default `0`): `number` — Repeatable particle layout
+    - `options.size` (default `256`): `number` — Nominal span in user units, or longest source edge
+    - `options.source`: `HTMLImageElement|HTMLCanvasElement|OffscreenCanvas|ImageBitmap` — Origin-clean sprite for vaporize
+    - returns: Duration in milliseconds and a centered renderer.
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `seed` | `number` | `0` | Repeatable particle layout |
+| `size` | `number` | `256` | Nominal span in user units, or longest source edge |
+| `source` | `HTMLImageElement\|HTMLCanvasElement\|OffscreenCanvas\|ImageBitmap` |  | Origin-clean sprite for vaporize |
 
 ### `canvas-seek`
 
@@ -4497,7 +4555,7 @@ Animation Building Blocks ========================= Ten modular animation compon
 |---|---|---|---|
 | `duration` | `number` | `1000` |  |
 | `intensity` | `number` | `0.5` | max bar opacity |
-| `color` | `string` | `'#ff00ff'` | CSS color value; values outside the safe color charset fall back to the default (the string is interpolated into generated markup) |
+| `color` | `string` | `'#ff00ff'` | CSS color value; values outside the safe color charset fall back to the default (the string is assigned to a CSS gradient) |
 
 **ASCIIBorder** options (methods: `start()`, `play()`, `stop()`, `destroy()`):
 
@@ -4520,6 +4578,7 @@ Animation Building Blocks ========================= Ten modular animation compon
 | `position` | `string` | `'left'` | 'left'\|'right'\|'center' |
 | `fontSize` | `string` | `'16px'` |  |
 | `scrollSpeed` | `number` | `1.0` | multiplier (0.5=slow, 2.0=fast) |
+| `plainText` | `boolean` | `false` | render lines literally, including angle brackets |
 | `showCursor` | `boolean` | `true` |  |
 
 **LoadingBarMulti** options (methods: `start()`, `play()`, `stop()`, `destroy()`):
@@ -4549,14 +4608,15 @@ Animation Building Blocks ========================= Ten modular animation compon
 
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `duration` | `number` | `2000` | max total ms (safety cap) |
+| `duration` | `number` | `2000` | total typing time when fitDuration is enabled |
+| `fitDuration` | `boolean` | `false` | scale the command sequence to duration |
 | `commands` | `string[]` |  | lines to type |
 | `color` | `string` | `'#00ff00'` |  |
 | `position` | `string` | `'bottom-left'` | 'bottom-left'\|'top-left'\|'center' |
 | `fontSize` | `string` | `'16px'` |  |
 | `typingSpeed` | `number` | `50` | ms per character |
 
-**CorruptedTextOverlay** options:
+**CorruptedTextOverlay** options (methods: `initPhraseParticles()`, `initCorruptionSymbols()`, `initGlitchParticles()`, `play()`, `drawCorruptionSymbols()`, `drawPhraseParticles()`, `drawGlitchParticles()`, `drawGrainTexture()`, `stop()`, `destroy()`):
 
 | Option | Type | Default | Description |
 |---|---|---|---|
@@ -4571,7 +4631,7 @@ Animation Building Blocks ========================= Ten modular animation compon
 | `width` | `number` | `1920` | Canvas pixel width. |
 | `height` | `number` | `1080` | Canvas pixel height. |
 
-**CharacterFlowParticles** options:
+**CharacterFlowParticles** options (methods: `play()`, `animate()`, `updateParticles()`, `render()`, `stop()`, `destroy()`, `debounce()`, `handleResize()`, `setDensity()`, `setSpeed()`, `setGlowColor()`, `enable()`, `disable()`, `getState()`, `getCharacterBounds()`, `updateCharacterBounds()`, `getEdgeSpawnPoint()`, `createParticle()`):
 
 | Option | Type | Default | Description |
 |---|---|---|---|
@@ -4592,7 +4652,7 @@ src/lib/corrupted-particles-background.js
 - Constructor: `new CorruptedParticlesBackground(options = {})`
 - Methods:
   - `start()` — Manually start (or resume after stop()). No-op if not yet initialised or destroyed.
-  - `stop()` — Pause rendering without tearing down. Resumes on start() or visibilitychange.
+  - `stop()` — Pause rendering without tearing down. Resumes on start().
   - `destroy()` — Tear down completely: stop animation, remove canvas from DOM, remove listeners. After destroy() this instance cannot be reused.
 
 | Option | Type | Default | Description |
@@ -4818,6 +4878,37 @@ new PageHeader(host, { title: 'Theme', accent: 'extensions' }).init();
 | `description` | `string` |  | Supporting copy below the heading. |
 | `level` | `number` | `1` | Heading level from 1 to 6. |
 | `artwork` | `boolean\|'custom'` | `true` | Show the orbit, hide it with false, or use the visual slot with 'custom'. |
+
+### `build-guide`
+
+BuildGuide — a responsive character sheet and a fixed-width PNG for sharing. Pass a nonempty title and sections (one or more objects with title, optional picks [{name, icon?}], lines or bullets of text, and note). Optional portrait {src, alt, focus}, targets [{label, value, name}], traits [{name, icon?}], rank, profile {href, label} and credit.
+
+- npm: `import { BuildGuide } from '@whykusanagi/corrupted-theme/build-guide'`
+- CDN (ES module): `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/lib/build-guide.js`
+- Requires stylesheet: `./game-guide-css` → `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/css/game-guide.css`
+- Constructor: `new BuildGuide(host, data)`
+- Methods:
+  - `init()`
+  - `update(data)` — Replace the current build without touching the host's other controls.
+  - `exportPng(filename = 'build-guide.png')` — Download a 2400px-wide opaque poster. Long recommendations extend its height.
+  - `destroy()`
+
+```js
+// Load the theme stylesheet. Place the save button outside the guide.
+import { BuildGuide } from '@whykusanagi/corrupted-theme/build-guide';
+const guide = new BuildGuide(document.querySelector('#build'), {
+  title: 'Celeste',
+  portrait: { src: '/examples/assets/celeste-avatar.png', alt: 'Celeste', focus: 0.4 },
+  targets: [{ label: 'Skill target', value: 7, name: 'Signal relay' }],
+  sections: [{
+    title: 'Equipment',
+    picks: [{ name: 'Relay' }, { name: 'Shield' }],
+    lines: ['Use the relay for sustained attacks.', 'Switch to the shield for survival.'],
+    note: 'Keep the same team when testing both options.'
+  }]
+}).init();
+document.querySelector('#save').onclick = () => guide.exportPng('celeste.png');
+```
 
 ### `game-guide`
 
@@ -5632,7 +5723,7 @@ seekAnimations(svgEl, frameIdx / 60);
 | `mandorla` | `boolean` | `true` | true = vesica-piscis halo, false = circle |
 | `ringPhrases` | `object\|null` | `null` | {outer, middle, inner} phrase arrays; null = seeded picks from corruption-phrases |
 | `rotationSpeed` | `number` | `1` | Ring rotation multiplier (1 = 60s/40s cycles) |
-| `textScale` | `number` | `2.0` | Ring text size multiplier |
+| `textScale` | `number` | `2.0` | Ring text size multiplier, capped to fit each band |
 | `elements` | `object` |  | Visibility: {frame, mandorla, arcs, rings, text, stars} |
 | `colors` | `object` |  | Override artwork tints (see DEFAULT_COLORS) |
 | `nsfw` | `boolean` | `false` | Include NSFW phrases in seeded picks (opt-in) |
@@ -5733,6 +5824,23 @@ Abyssal Cables - Tentacle/Cable System for Neural Corruption Transitions
 - npm: `import { AbyssalCableSystem } from '@whykusanagi/corrupted-theme/abyssal-cables'`
 - CDN (ES module): `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/lib/abyssal-cables.js`
 - Constructor: `new AbyssalCableSystem(ctx, width, height)`
+- Methods:
+  - `createCable(startX, startY, endX, endY, options = {})`
+  - `generateControlPoints(startX, startY, endX, endY, options)`
+  - `calculateBezierPoints(cable)`
+  - `cubicBezier(p0, p1, p2, p3, t)`
+  - `initializeTextParticles(cable)`
+  - `getRandomCorruptionChar(nsfw)`
+  - `update(deltaTime)`
+  - `getCableById(id)`
+  - `render(progress = 1.0)`
+  - `renderCable(cable, progress)`
+  - `drawCurvePath(cable)`
+  - `renderTextParticle(particle, progress)`
+  - `connectPoints(points, options = {})`
+  - `createRadialCables(centerX, centerY, count, radius, options = {})`
+  - `clear()`
+  - `removeCable(cableId)`
 
 ### `geometric-morpher`
 
@@ -5741,6 +5849,42 @@ Geometric Morpher Transition - ENHANCED WITH BUILDING BLOCKS
 - npm: `import { GeometricMorpher } from '@whykusanagi/corrupted-theme/geometric-morpher'`
 - CDN (ES module): `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/lib/geometric-morpher.js`
 - Constructor: `new GeometricMorpher(container)`
+- Methods:
+  - `play(options = {}, callback)`
+  - `setupCanvas()`
+  - `animateSequence(duration, color, finalShape, customText, callback)`
+  - `drawLayeredBackground(progress)`
+  - `getProgressiveColor(progress)`
+  - `initParticles(centerX, centerY, count)`
+  - `createParticleCables(centerX, centerY)`
+  - `updateParticles(centerX, centerY, progress)`
+  - `drawParticles()`
+  - `drawShapeWithBloom(shapeType, x, y, size, rotation, color, shapeProgress, globalProgress)`
+  - `drawShapeGeometry(shapeType, size, progress)`
+  - `drawCircle(size)`
+  - `drawPentagram(size, progress)`
+  - `drawHexagon(size)`
+  - `drawTriangleGrid(size, progress)`
+  - `drawMetatronsCube(size, progress)`
+  - `drawSphereWireframe(size, progress)`
+  - `initNuclearStrikes(centerX, centerY)`
+  - `drawGlobeWithStrikes(centerX, centerY, size, shapeProgress, globalProgress)`
+  - `drawSphericalEarth(size, rotation, progress)`
+  - `drawGlobeGrid(size, rotation, progress)`
+  - `drawSphericalContinents(size, rotation, progress)`
+  - `drawContinentMercator(size, rotation, progress)`
+  - `latLonToScreenSpherical(lat, lon, radius, rotation)`
+  - `getSimplifiedContinents()`
+  - `updateNuclearStrikes(size, rotation, globalProgress)`
+  - `drawSignalLostMarkers(size, rotation)`
+  - `drawHexagonMarker(x, y, size, color)`
+  - `drawCorruptedDecodeText()`
+  - `generateCorruptedText(finalText, progress)`
+  - `drawCorruptionEffect(centerX, centerY, size, progress)`
+  - `interpolateColor(color1, color2, factor)`
+  - `hexToRgb(hex)`
+  - `stop()`
+  - `cleanup()`
 
 ### `neural-deserializer`
 
@@ -5749,6 +5893,26 @@ Neural Deserializer Transition - ENHANCED
 - npm: `import { NeuralDeserializer } from '@whykusanagi/corrupted-theme/neural-deserializer'`
 - CDN (ES module): `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/lib/neural-deserializer.js`
 - Constructor: `new NeuralDeserializer(container)`
+- Methods:
+  - `play(options = {}, callback)`
+  - `setupCanvas()`
+  - `initializeColumns()`
+  - `initializeGlitchStructures()`
+  - `generatePixelBlocks(count)`
+  - `initializeCharacterSphere()`
+  - `createObservationCables(centerX, centerY, nsfw)`
+  - `createRitualCircles(centerX, centerY, nsfw)`
+  - `connectSphereToRain(centerX, centerY, nsfw)`
+  - `animateSequence(duration, nsfw, customText, callback)`
+  - `renderLayeredMatrixRain(intensity)`
+  - `renderGlitchStructures(intensity)`
+  - `renderCharacterSphere(intensity, rotation, centerX, centerY)`
+  - `renderCorruptionPhrase(text, alpha, progress)`
+  - `renderTerminalHeader(headerText, progress)`
+  - `renderCodeBlocks(elapsed, phaseProgress)`
+  - `renderPixelExplosion(progress, centerX, centerY)`
+  - `stop()`
+  - `cleanup()`
 
 ### `spectrum-terminal`
 
@@ -5757,6 +5921,24 @@ Spectrum Terminal Transition - ENHANCED WITH BUILDING BLOCKS
 - npm: `import { SpectrumTerminal } from '@whykusanagi/corrupted-theme/spectrum-terminal'`
 - CDN (ES module): `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/lib/spectrum-terminal.js`
 - Constructor: `new SpectrumTerminal(container)`
+- Methods:
+  - `play(options = {}, callback)`
+  - `setupCanvas()`
+  - `initializeUI()`
+  - `createBootSequenceCables(centerX, centerY, maxDepth = 3)`
+  - `createCommandHierarchy(headerY, sidebarX)`
+  - `drawFracturedClock(centerX, centerY, repairProgress)`
+  - `animateSequence(duration, headerText, customText, callback)`
+  - `renderScanLine(progress)`
+  - `renderBorder(progress)`
+  - `renderHeaderTyping(text, progress)`
+  - `renderSidebar(progress)`
+  - `renderMesh(fadeProgress, elapsed)`
+  - `renderLoadingDialog(progress)`
+  - `renderToolbar(progress)`
+  - `renderFinalPulse(progress)`
+  - `stop()`
+  - `cleanup()`
 
 ### `transitions`
 

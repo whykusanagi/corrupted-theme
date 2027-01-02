@@ -5,6 +5,53 @@ All notable changes to the Corrupted Theme project will be documented in this fi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.0] - Unreleased
+
+[Release notes](docs/releases/0.5.0.md)
+
+[Visual changes and migration steps](docs/guides/visual-effects.md)
+
+### Added
+
+- [Build guide for X](examples/build-guide.html) adds responsive character pages and opaque 2400-pixel-wide PNG exports. The new `./build-guide` module supports host-supplied portraits, skill targets, recommendations and profile links. The classic Studio preset keeps its original dimensions.
+- [Abyss effects](examples/abyss-effects.html) adds eight seekable Canvas 2D overlays. Dissolve a sprite into rising inverted crosses, draw a rune circle, summon an eclipse or falling crosses, fire a lightning lance, or scatter feathers, petals and shards. The preview accepts local artwork and exports transparent PNGs.
+
+### Changed
+
+- Neural Deserializer adds a rotating ring and cyan glyphs. Spectrum Terminal gives the waveform its own space alongside or below the files. Corrupted Particles resumes drifting after pointer input. Corrupted Globe now defaults to `radius: 0.38` and `arc.trail: 0.68`. Set both to `0.42` for the previous framing and trail.
+- Countdown keeps all four units together and scales the heart to the portrait. Carousel slides crossfade, filtered gallery items move into place immediately, and lightbox images and captions enter together. Alerts and both toast styles use a continuous, status-colored outline with no left stripe. Toasts retain their entrance motion and dismissal timing.
+- Ominous Temple replaces the original silhouette with a three-tiered shrine drawn from terminal characters. Inverted crosses mark the spire, roof tiers and windows. Its gate opens in shaded blocks under a dithered eclipse, with corruption confined to individual rows. Use `seed` and `renderAt(ms)` for repeatable captures. The scene adapts to the host during playback.
+- Seventeen [animation blocks](docs/RENDER_TO_VIDEO.md#seekable-animation-blocks) now use transparent canvases with seeded motion, bounded highlights and a reduced-motion end state. Circular Progress and Hexagon Grid stay centered in their host. Data Stream stays visible through the middle of playback. Shatter Grid and Combat Shatter blend reflective fragments with scanline tears and corrupted glyphs. Set `terminalMix: 0` to retain the glass-only look.
+- All 12 composite transitions scale their phases to the requested duration, cancel pending layers on stop, and release the next timeline entry on completion. Reduced motion skips the scene. Titles in Affection Burst, Particle Cascade and Wave Decode now have their own space.
+- Terminal, progress and image blocks fit embedded stages. Diagnostic lines accept `plainText: true` for untrusted strings. The two transitions that display custom diagnostic text enable it automatically.
+- The loading screen keeps the headline separate from background phrases, defaults to the safe vocabulary and skips animation for reduced motion. Pass `nsfw: true` to opt into the previous explicit phrase pool.
+- Corrupted Mandala scales its lettering, stars and frame together. Whole phrases stay within their rings during rotation. Multiple instances use independent SVG paths and gradients.
+- Glitch Title Card keeps its magenta monospace lettering and centered glow at every stage of the reveal.
+- Stream overlays reserve title space, restore ticker content on any seek and separate bright and dim tokens. Loading bars and surface shimmers use separate keyframes.
+- Flares, spectrum meters and data views use fine highlights and stronger depth cues. The three cable scenes use lighter strokes and reduce motion when requested.
+
+### Fixed
+
+- Gallery and standalone lightboxes coordinate keyboard focus and restore the opener. Narrow galleries keep one column through 480 px. Countdown hearts respect custom fills and borders. Reinitializing a carousel keeps one set of controls and navigation buttons work inside forms.
+- Both toast APIs share a live region and stack without overlapping. Destroying managed components leaves standalone messages intact.
+- Particle backgrounds respect reduced motion and keep their pixel ratio local. Replaying a title, terminal prompt or character flow releases the previous layer. Sequences accept blocks with `play()` and pausing a timeline lets running items finish. Character Flow holds each glyph glitch for at least 100 ms while the glyph moves.
+- AudioSpectrum reconnects when the source changes and preserves other audio connections on teardown.
+- The API manifest includes Ominous Temple and inherited playback controls for animation blocks and transitions.
+
+### Subresource Integrity
+
+These SHA-384 hashes describe the 0.5.0 build. Keep using the [published CDN tags](docs/CDN_CONSUMPTION.md) until the new assets are available.
+
+| File | Integrity |
+| --- | --- |
+| `dist/clipboard-helpers.global.js` | `sha384-UuSlpAWcN5KD5lAax35jyrpHK8Napkyph12QjqPdUgtDoUOiw9fnluFSSTih2f3M` |
+| `dist/corrupted-text.global.js` | `sha384-ZmIUrUDZwYbVZZyR+fpULdesDuttEbnz8/3G/pHzsiEB6nv/CxS5iEvww6n7RICd` |
+| `dist/game-guide.global.js` | `sha384-sv4HvcWuMbgjY/xfxtvTxk4nZXSydwusCObEd36xYYsgRUJrxHgF//E06PCEC7eu` |
+| `dist/nikke-utilities.css` | `sha384-aYAIidAmD+/sH0dPsgxuNlUcNOMOk/oUDpYQbua9hOYYXBi8pUh9WSQQZ7kC32oi` |
+| `dist/theme.min.css` | `sha384-LNxBLYk5qF64i4J9r1EVC3TE56bq85r6LKWKLF0tHf+AF00B0g0qm+UMKTIlzTFp` |
+| `dist/timer-registry.global.js` | `sha384-IiU5Z1bTQXBlf9+GN1QAGf9iYAZAJk/LPo2wDktaxKEqZ6H507QZ+EKe9TUzGh+G` |
+| `dist/toast.global.js` | `sha384-yw+pcn5vklSYiAdrAedXgyvJ1Xe6e+E5mS5BV/iq5Cp6+sFsJLc1YBoHqdJ+5c0+` |
+
 ## [0.4.1] - 2026-12-25
 
 [Release notes and migration steps](docs/releases/0.4.1.md)

@@ -83,6 +83,7 @@
           </a>
           <div class="submenu">
             <a href="examples/games.html"><i class="fas fa-layer-group"></i> All Games</a>
+            <a href="examples/build-guide.html"><i class="fas fa-id-card"></i> Build guide for X</a>
             <a href="examples/game-guide.html"><i class="fas fa-gamepad"></i> Game guide presets</a>
             <a href="examples/game-palettes.html"><i class="fas fa-gem"></i> Rarity & elements</a>
             <a href="examples/nikke-team-builder.html"><i class="fas fa-users"></i> Team builder</a>
@@ -95,6 +96,7 @@
           </a>
           <div class="submenu">
             <a href="examples/effects.html"><i class="fas fa-layer-group"></i> All Effects</a>
+            <a href="examples/abyss-effects.html"><i class="fas fa-meteor"></i> Abyss effects</a>
             <a href="examples/abyssal-seal.html"><i class="fas fa-stamp"></i> Abyssal seal</a>
             <a href="examples/corrupted-mandala.html"><i class="fas fa-dharmachakra"></i> Mandala</a>
             <a href="examples/corrupted-flares.html"><i class="fas fa-sun"></i> Flares</a>
@@ -103,7 +105,6 @@
             <a href="examples/basic/typing-animation.html"><i class="fas fa-keyboard"></i> Typing animation</a>
             <a href="examples/advanced/decrypt-reveal.html"><i class="fas fa-unlock"></i> Decrypt reveal</a>
             <a href="examples/advanced/glsl-vortex.html"><i class="fas fa-hurricane"></i> GLSL vortex</a>
-            <a href="examples/advanced/particles-bg.html"><i class="fas fa-atom"></i> Particle field</a>
           </div>
         </li>
         <li class="has-submenu">
@@ -133,7 +134,7 @@
   <!-- Hero Section -->
   <header class="ct-page-header">
     <div class="ct-header-content">
-      <div class="ct-header-kicker">v0.4.1 — Component library</div>
+      <div class="ct-header-kicker">v0.5.0 — Component library</div>
       <h1 class="ct-header-title">Corrupted <em>Theme</em></h1>
       <p class="ct-header-description">A dark design system for web apps, dashboards and interactive stories.</p>
       <div class="ct-header-actions">
@@ -163,7 +164,7 @@
         </label>
         <div role="group" aria-label="Filter examples">
           <button type="button" class="btn ghost" data-filter="all" aria-pressed="true">All</button>
-          <button type="button" class="btn ghost" data-filter="new" aria-pressed="false">New in 0.4.1</button>
+          <button type="button" class="btn ghost" data-filter="new" aria-pressed="false">New in 0.5.0</button>
           <button type="button" class="btn ghost" data-filter="Components" aria-pressed="false">Components</button>
           <button type="button" class="btn ghost" data-filter="Extensions" aria-pressed="false">Extensions</button>
           <button type="button" class="btn ghost" data-filter="Data" aria-pressed="false">Data</button>
@@ -181,16 +182,31 @@
     </div>
     <!-- Release examples -->
     <section class="directory-group" data-release>
-      <h2>0.4.1 Examples</h2>
+      <h2>0.5.0 Examples</h2>
       <div class="quick-links">
-        <a href="examples/components/studio.html" class="quick-link" data-category="Components">
-          <i class="fas fa-pen-ruler" aria-hidden="true"></i>
-          <div><h3>Still image studio</h3><p>Frame Celeste, edit rows and export a stream thumbnail, recap or build guide.</p></div>
+        <a href="examples/abyss-effects.html" class="quick-link" data-category="Effects">
+          <i class="fas fa-meteor" aria-hidden="true"></i>
+          <div><h3>Abyss effects</h3><p>Dissolve artwork into crosses and export transparent effects.</p></div>
           <span aria-hidden="true">↗</span>
         </a>
-        <a href="examples/components/png-export.html" class="quick-link" data-category="Extensions">
-          <i class="fas fa-download" aria-hidden="true"></i>
-          <div><h3>PNG export</h3><p>Draw a card with Canvas and save it at different scales.</p></div>
+        <a href="examples/build-guide.html" class="quick-link" data-category="Games">
+          <i class="fas fa-id-card" aria-hidden="true"></i>
+          <div><h3>Build guide for X</h3><p>Edit character builds and export full-size PNGs for sharing.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="examples/animation-blocks/index.html" class="quick-link" data-category="Stream & Video">
+          <i class="fas fa-cubes" aria-hidden="true"></i>
+          <div><h3>Animation blocks</h3><p>Compose scenes from reusable animations.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="examples/corrupted-mandala.html" class="quick-link" data-category="Effects">
+          <i class="fas fa-dharmachakra" aria-hidden="true"></i>
+          <div><h3>Mandala</h3><p>Draw a radial, geometric pattern.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="examples/stream-overlays.html" class="quick-link" data-category="Stream & Video">
+          <i class="fas fa-broadcast-tower" aria-hidden="true"></i>
+          <div><h3>Stream overlays</h3><p>Preview graphics for a live broadcast.</p></div>
           <span aria-hidden="true">↗</span>
         </a>
         <a href="examples/component-gallery.html" class="quick-link" data-category="Data">
@@ -256,6 +272,11 @@
         <a href="examples/showcase.html" class="quick-link" data-category="Components">
           <i class="fas fa-palette" aria-hidden="true"></i>
           <div><h3>Interface essentials</h3><p>Compare typography, colors and common controls.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="examples/components/studio.html" class="quick-link" data-category="Components">
+          <i class="fas fa-pen-ruler" aria-hidden="true"></i>
+          <div><h3>Still image studio</h3><p>Frame Celeste, edit rows and export a stream thumbnail, recap or build guide.</p></div>
           <span aria-hidden="true">↗</span>
         </a>
         <a href="examples/components/scroll-ticks.html" class="quick-link" data-category="Components">
@@ -368,6 +389,11 @@
           <div><h3>HTTP Error Pages</h3><p>Preview twenty standalone error screens.</p></div>
           <span aria-hidden="true">↗</span>
         </a>
+        <a href="examples/components/png-export.html" class="quick-link" data-category="Extensions">
+          <i class="fas fa-download" aria-hidden="true"></i>
+          <div><h3>PNG export</h3><p>Draw a card with Canvas and save it at different scales.</p></div>
+          <span aria-hidden="true">↗</span>
+        </a>
         <a href="examples/components/utilities.html" class="quick-link" data-category="Extensions">
           <i class="fas fa-wrench" aria-hidden="true"></i>
           <div><h3>Utilities</h3><p>Explore helpers for everyday application code.</p></div>
@@ -473,11 +499,6 @@
           <div><h3>Abyssal seal</h3><p>Compare animated, ink and gilt versions.</p></div>
           <span aria-hidden="true">↗</span>
         </a>
-        <a href="examples/corrupted-mandala.html" class="quick-link" data-category="Effects">
-          <i class="fas fa-dharmachakra" aria-hidden="true"></i>
-          <div><h3>Mandala</h3><p>Draw a radial, geometric pattern.</p></div>
-          <span aria-hidden="true">↗</span>
-        </a>
         <a href="examples/corrupted-flares.html" class="quick-link" data-category="Effects">
           <i class="fas fa-sun" aria-hidden="true"></i>
           <div><h3>Flares</h3><p>Adjust light and lens effects.</p></div>
@@ -553,19 +574,9 @@
           <div><h3>All Stream & Video</h3><p>Try overlays, animation blocks and video tools.</p></div>
           <span aria-hidden="true">↗</span>
         </a>
-        <a href="examples/stream-overlays.html" class="quick-link" data-category="Stream & Video">
-          <i class="fas fa-broadcast-tower" aria-hidden="true"></i>
-          <div><h3>Stream overlays</h3><p>Preview graphics for a live broadcast.</p></div>
-          <span aria-hidden="true">↗</span>
-        </a>
         <a href="examples/animations.html" class="quick-link" data-category="Stream & Video">
           <i class="fas fa-film" aria-hidden="true"></i>
           <div><h3>Animation gallery</h3><p>Browse effects side by side.</p></div>
-          <span aria-hidden="true">↗</span>
-        </a>
-        <a href="examples/animation-blocks/index.html" class="quick-link" data-category="Stream & Video">
-          <i class="fas fa-cubes" aria-hidden="true"></i>
-          <div><h3>Animation blocks</h3><p>Compose scenes from reusable animations.</p></div>
           <span aria-hidden="true">↗</span>
         </a>
         <a href="examples/corrupted-timeline.html" class="quick-link" data-category="Stream & Video">
@@ -620,11 +631,11 @@
     <!-- Stats Bar -->
     <div class="stats-bar">
       <div class="stat-item">
-        <span class="stat-value">64</span>
+        <span class="stat-value">66</span>
         <span class="stat-label">JS Modules</span>
       </div>
       <div class="stat-item">
-        <span class="stat-value">101</span>
+        <span class="stat-value">110</span>
         <span class="stat-label">CSS Variables</span>
       </div>
       <div class="stat-item">
@@ -671,7 +682,7 @@
         <a href="https://www.npmjs.com/package/@whykusanagi/corrupted-theme" target="_blank"><i class="fab fa-npm"></i> npm</a>
       </div>
       <p class="footer-meta">
-        Corrupted Theme v0.4.1 • Built with <i class="fas fa-heart" style="color: var(--accent);"></i> by
+        Corrupted Theme v0.5.0 • Built with <i class="fas fa-heart" style="color: var(--accent);"></i> by
         <a href="https://whykusanagi.xyz" target="_blank">@whykusanagi</a>
       </p>
     </div>

@@ -97,7 +97,7 @@ test('the tarball carries package files only — no container, shell or dev stra
   }
   for (const file of [
     ...readdirSync(path.join(ROOT, 'docs/guides')).map(file => 'docs/guides/' + file),
-    'docs/releases/0.4.1.md', ...navPages(), 'examples/assets/docs.js', 'examples/assets/docs.css', 'examples/assets/docs-panel.css',
+    'docs/releases/0.5.0.md', 'docs/releases/0.4.1.md', ...navPages(), 'examples/assets/docs.js', 'examples/assets/docs.css', 'examples/assets/docs-panel.css',
     'src/css/data-views.css', 'src/css/editorial.css',
     'examples/assets/catalog.css', 'examples/assets/home.css', 'examples/assets/home.js', 'examples/assets/guide-data.js', 'examples/assets/guide.js',
     'examples/assets/game-palettes.css', 'examples/assets/game-palettes.js',

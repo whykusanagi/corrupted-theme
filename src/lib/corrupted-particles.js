@@ -3,6 +3,7 @@
 // Part of @whykusanagi/corrupted-theme
 
 import { SFW_PHRASES, NSFW_PHRASES } from '../core/corruption-phrases.js';
+import { fitCanvas } from './_canvas-sizing.js';
 
 // Depth layer definitions — far (dim/slow) to near (bright/fast)
 const LAYERS = [
@@ -49,6 +50,11 @@ export class CorruptedParticles {
     this.mouse                 = { x: -9999, y: -9999 };
     this._rafId                = null;
     this._isRunning            = false;
+    this._requested            = false;
+    this._visible              = true;
+    this._maxDpr               = options.maxDpr === 1 ? 1 : 2;
+    this._motion               = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    this._onMotion             = () => this._syncPlayback();
     this._lastTs               = null;
     this._resizeObserver       = null;
     this._intersectionObserver = null;
@@ -59,6 +65,7 @@ export class CorruptedParticles {
       this.mouse.y = e.clientY - r.top;
     };
     this._onClick = (e) => {
+      if (!this._isRunning) return;
       const r = this.canvas.getBoundingClientRect();
       this._spawnBurst(e.clientX - r.left, e.clientY - r.top);
     };
@@ -96,10 +103,12 @@ export class CorruptedParticles {
     const colorRgb  = lewd
       ? (Math.random() < 0.5 ? MAGENTA_RGB : PURPLE_RGB)
       : MAGENTA2_RGB;
+    const driftX = Math.cos(angle) * speed;
+    const driftY = Math.sin(angle) * speed;
     return {
-      x, y,
-      vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed,
+      x, y, driftX, driftY,
+      vx: driftX,
+      vy: driftY,
       baseSpeed: speed,
       layerIndex,
       fontSize:  L.minSize + Math.random() * (L.maxSize - L.minSize),
@@ -125,39 +134,38 @@ export class CorruptedParticles {
     this._resizeObserver.observe(this.canvas);
 
     this._intersectionObserver = new IntersectionObserver(entries => {
-      if (entries[0].isIntersecting) { this.start(); }
-      else                           { this.stop();  }
+      this._visible = entries[entries.length - 1].isIntersecting;
+      this._syncPlayback();
     }, { threshold: 0.1 });
     this._intersectionObserver.observe(this.canvas);
 
+    this._motion?.addEventListener('change', this._onMotion);
     this.start();
   }
 
   _resize() {
     if (!this.canvas) return;
-    const dpr  = Math.min(window.devicePixelRatio || 1, 2);
-    const rect = this.canvas.getBoundingClientRect();
-    if (rect.width === 0 || rect.height === 0) return;
-
-    // Backing buffer in physical px; all drawing in CSS px via transform
-    this.canvas.width  = Math.round(rect.width  * dpr);
-    this.canvas.height = Math.round(rect.height * dpr);
-    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const size = fitCanvas(this.canvas, this.ctx, { maxDpr: this._maxDpr });
+    if (!size) return;
+    if (size.w === this._cssW && size.h === this._cssH && size.dpr === this._dpr) return;
 
     // Store CSS dimensions for physics and bounds
-    this._cssW = rect.width;
-    this._cssH = rect.height;
+    this._cssW = size.w;
+    this._cssH = size.h;
+    this._dpr = size.dpr;
 
     const mobile = window.innerWidth < 768;
     const count  = mobile ? Math.floor(this.options.count / 2) : this.options.count;
 
     this.particles = [];
+    this._labelsByDepth = null;
     for (let i = 0; i < count; i++) {
       this.particles.push(this._makeParticle(
         Math.random() * this._cssW,
         Math.random() * this._cssH
       ));
     }
+    if (this._requested && this._motion?.matches) this._draw(0);
   }
 
   _render(ts) {
@@ -166,7 +174,11 @@ export class CorruptedParticles {
     let dt = 16;
     if (this._lastTs !== null) dt = ts - this._lastTs;
     this._lastTs = ts;
+    this._draw(dt);
+    this._rafId = requestAnimationFrame(ts => this._render(ts));
+  }
 
+  _draw(dt) {
     const W            = this._cssW || this.canvas.width;
     const H            = this._cssH || this.canvas.height;
     const mx           = this.mouse.x;
@@ -177,8 +189,17 @@ export class CorruptedParticles {
 
     this.ctx.clearRect(0, 0, W, H);
 
-    // --- Physics ---
+    // Speeds are expressed per 60 Hz frame. Only pointer and burst
+    // impulses decay. Cap resume jumps after a suspended tab.
+    const ticks = Math.max(0, Math.min(3, dt * 0.06));
+    const decay = 0.96 ** ticks;
+    const reduced = this._motion?.matches;
     for (const p of this.particles) {
+      if (reduced) {
+        p.fadeIn = 0;
+        p.flickering = false;
+        continue;
+      }
       if (p.fadeIn > 0) p.fadeIn = Math.max(0, p.fadeIn - dt / 300);
 
       if (p.flickerDuration > 0) {
@@ -196,7 +217,7 @@ export class CorruptedParticles {
       const dy   = p.y - my;
       const dist = Math.sqrt(dx * dx + dy * dy);
       if (dist < REPEL_RADIUS && dist > 0.1) {
-        const strength = (1 - dist / REPEL_RADIUS) * 0.8;
+        const strength = (1 - dist / REPEL_RADIUS) * 0.8 * ticks;
         p.vx += (dx / dist) * strength;
         p.vy += (dy / dist) * strength;
       }
@@ -207,11 +228,11 @@ export class CorruptedParticles {
         p.vx = (p.vx / spd) * maxSpd;
         p.vy = (p.vy / spd) * maxSpd;
       }
-      p.vx *= 0.98;
-      p.vy *= 0.98;
+      p.vx = p.driftX + (p.vx - p.driftX) * decay;
+      p.vy = p.driftY + (p.vy - p.driftY) * decay;
 
-      p.x += p.vx;
-      p.y += p.vy;
+      p.x += p.vx * ticks;
+      p.y += p.vy * ticks;
       if (p.x < 0) p.x += W;
       if (p.x > W) p.x -= W;
       if (p.y < 0) p.y += H;
@@ -231,7 +252,7 @@ export class CorruptedParticles {
         if (ldist2 >= LINE_DIST_SQ) continue;
         const ldist  = Math.sqrt(ldist2);
 
-        const lineAlpha = (1 - ldist / LINE_DIST) * 0.4;
+        const lineAlpha = (1 - ldist / LINE_DIST) ** 2 * 0.32;
         const rgb       = (a.lewd || b.lewd)
           ? (a.lewd ? a.colorRgb : b.colorRgb)
           : MAGENTA2_RGB;
@@ -245,22 +266,31 @@ export class CorruptedParticles {
       }
     }
 
-    // --- Phrases ---
-    for (const p of this.particles) {
+    // Reserve legible foreground labels first. Fade crossing labels into
+    // the wiring without changing their trajectories or random sequence.
+    const labels = [];
+    this._labelsByDepth ??= [...this.particles].sort((a, b) => b.layerIndex - a.layerIndex);
+    for (const p of this._labelsByDepth) {
       const displayOpacity = p.flickering ? 0.05 : (p.opacity * (1 - p.fadeIn));
       if (displayOpacity < 0.01) continue;
 
       const rgb = p.colorRgb;
 
       this.ctx.font      = `${Math.round(p.fontSize)}px monospace`;
-      this.ctx.fillStyle = `rgba(${rgb.r},${rgb.g},${rgb.b},${displayOpacity})`;
+      const right = p.x + this.ctx.measureText(p.phrase).width;
+      const crowded = labels.some(b => p.x < b.right && right > b.x &&
+        Math.abs(p.y - b.y) < Math.max(p.fontSize, b.height));
+      if (!crowded) labels.push({ x: p.x, y: p.y, right, height: p.fontSize });
+      const alpha = Math.min(1, displayOpacity * (crowded ? .19 : .75 + .29 * p.layerIndex));
+      this.ctx.fillStyle = p.layerIndex === 2 && !p.lewd
+        ? `rgba(232,108,168,${alpha})`
+        : `rgba(${rgb.r},${rgb.g},${rgb.b},${alpha})`;
       this.ctx.fillText(p.phrase, p.x, p.y);
     }
-
-    this._rafId = requestAnimationFrame(ts => this._render(ts));
   }
 
   _spawnBurst(x, y) {
+    this._labelsByDepth = null;
     const nearLayerIndex = 2;
     for (let i = 0; i < 6; i++) {
       const p = this._makeParticle(x, y, nearLayerIndex);
@@ -275,20 +305,34 @@ export class CorruptedParticles {
   }
 
   start() {
-    if (this._isRunning || !this.canvas) return;
+    this._requested = true;
+    this._syncPlayback();
+  }
+
+  stop() {
+    this._requested = false;
+    this._syncPlayback();
+  }
+
+  // Visibility and motion changes must never undo an explicit stop().
+  _syncPlayback() {
+    if (!this.canvas) return;
+    if (!this._requested || !this._visible || this._motion?.matches) {
+      if (this._rafId !== null) cancelAnimationFrame(this._rafId);
+      this._rafId = null;
+      this._isRunning = false;
+      if (this._requested && this._visible && this._motion?.matches) this._draw(0);
+      return;
+    }
+    if (this._isRunning) return;
     this._isRunning = true;
     this._lastTs    = null;
     this._rafId     = requestAnimationFrame(ts => this._render(ts));
   }
 
-  stop() {
-    this._isRunning = false;
-    this._lastTs    = null;
-    if (this._rafId) { cancelAnimationFrame(this._rafId); this._rafId = null; }
-  }
-
   destroy() {
     this.stop();
+    this._motion?.removeEventListener('change', this._onMotion);
     if (this.canvas) {
       this.canvas.removeEventListener('mousemove',  this._onMouseMove);
       this.canvas.removeEventListener('click',      this._onClick);
@@ -296,6 +340,7 @@ export class CorruptedParticles {
     }
     if (this._resizeObserver)       { this._resizeObserver.disconnect();       this._resizeObserver = null; }
     if (this._intersectionObserver) { this._intersectionObserver.disconnect(); this._intersectionObserver = null; }
+    this._labelsByDepth = null;
     this.particles = null;
     this.canvas    = null;
     this.ctx       = null;

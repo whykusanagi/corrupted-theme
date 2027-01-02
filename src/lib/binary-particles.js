@@ -158,14 +158,16 @@ export class BinaryParticles {
     if (age < 10) opacity = age / 10;
     else if (age > LIFETIME_FRAMES - 30) opacity = (LIFETIME_FRAMES - age) / 30;
     else opacity = 1.0;
-    opacity *= this.options.opacity;
+    // Lock the depth to the token across its whole lifetime.
+    const depth = (colorIdx % 5) / 4;
+    opacity *= this.options.opacity * (.32 + .68 * depth);
 
     const el = document.createElement('div');
     el.className = 'corrupted-flow-particle';
     el.style.cssText =
       `left: ${(spawnX + vx * t01).toFixed(0)}px; top: ${(spawnY + vy * t01).toFixed(0)}px; ` +
       `color: ${COLORS[colorIdx % COLORS.length]}; opacity: ${opacity.toFixed(2)}; ` +
-      `font-size: ${14 + Math.floor(rng() * 8)}px;`;
+      `font-size: ${10 + Math.floor(depth * 8 + rng() * 3)}px;`;
     el.textContent = pickSeededToken(rng, this.options.charset, this.options.nsfw);
     layer.appendChild(el);
   }

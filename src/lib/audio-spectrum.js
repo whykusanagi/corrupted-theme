@@ -82,7 +82,8 @@ export class AudioSpectrum {
     this._audioCtx = null;
     this._analyser = null;
     this._sourceNode = null;
-    this._ownsContext = false;
+    this._ownedContext = null;
+    this._mediaNodes = new WeakMap();
     this._freq = null;
     this._raf = null;
     this._running = false;
@@ -126,11 +127,9 @@ export class AudioSpectrum {
    * @param {HTMLMediaElement|MediaStream|AudioNode|null} source
    */
   setSource(source) {
+    if (this._destroyed || source === this.options.source) return this;
+    this._detachSource();
     this.options.source = source ?? null;
-    if (this._sourceNode) {
-      try { this._sourceNode.disconnect(); } catch { /* already detached */ }
-      this._sourceNode = null;
-    }
     this._ensureGraph();
     return this;
   }
@@ -163,21 +162,29 @@ export class AudioSpectrum {
     this.stop();
     if (this._resizeObserver) { this._resizeObserver.disconnect(); this._resizeObserver = null; }
     if (this._intersectionObserver) { this._intersectionObserver.disconnect(); this._intersectionObserver = null; }
-    if (this._sourceNode) {
-      try { this._sourceNode.disconnect(); } catch { /* already detached */ }
+    this._detachSource();
+    if (this._ownedContext) {
+      this._ownedContext.close().catch(() => {});
+      this._ownedContext = null;
     }
-    if (this._ownsContext && this._audioCtx) {
-      try { this._audioCtx.close(); } catch { /* already closed */ }
-    }
+    this._mediaNodes = null;
+    this.options.source = null;
     this._destroyed = true;
-    this._analyser = null;
-    this._sourceNode = null;
-    this._audioCtx = null;
     this.canvas = null;
     this.ctx = null;
   }
 
   /* ── Internals ───────────────────────────────────────────────────────── */
+
+  _detachSource() {
+    if (this._sourceNode && this._analyser) {
+      // Leave the caller's other connections intact.
+      try { this._sourceNode.disconnect(this._analyser); } catch { /* already detached */ }
+    }
+    this._analyser?.disconnect();
+    this._sourceNode = this._analyser = this._audioCtx = this._freq = null;
+    this.levels = { bass: 0, mid: 0, treble: 0, rms: 0 };
+  }
 
   _prefersReducedMotion() {
     if (this.options.reducedMotion !== 'auto') return !!this.options.reducedMotion;
@@ -199,10 +206,9 @@ export class AudioSpectrum {
     // creating our own here throws InvalidAccessError on the first connect.
     if (isNode) {
       this._audioCtx = src.context;
-      this._ownsContext = false;
-    } else if (!this._audioCtx) {
-      this._audioCtx = new Ctx();
-      this._ownsContext = true;
+    } else {
+      this._ownedContext ??= new Ctx();
+      this._audioCtx = this._ownedContext;
     }
     const ac = this._audioCtx;
 
@@ -216,7 +222,9 @@ export class AudioSpectrum {
     } else if (typeof MediaStream !== 'undefined' && src instanceof MediaStream) {
       this._sourceNode = ac.createMediaStreamSource(src);
     } else if (src && typeof src.play === 'function') {
-      this._sourceNode = ac.createMediaElementSource(src);
+      // A media element can be bound to a source node only once.
+      if (!this._mediaNodes.has(src)) this._mediaNodes.set(src, ac.createMediaElementSource(src));
+      this._sourceNode = this._mediaNodes.get(src);
     } else {
       return;
     }
@@ -284,15 +292,22 @@ export class AudioSpectrum {
     const bands = this._bands();
     const peak = bands.indexOf(Math.max(...bands));
     const bw = w / bands.length;
+    const gap = Math.min(1, bw * .12);
+    const width = bw - gap * 2;
 
     if (this.options.style === 'terminal') {
       // Column of blocks per band — the readout register.
       const rows = 12;
+      const dy = h / rows, inset = Math.min(1, dy * .1);
       for (let i = 0; i < bands.length; i++) {
         const lit = Math.round(bands[i] * rows);
         for (let r = 0; r < lit; r++) {
           g.fillStyle = i === peak && r === lit - 1 ? PEAK : this._colorFor(r / rows);
-          g.fillRect(i * bw + 1, h - (r + 1) * (h / rows) + 1, bw - 2, h / rows - 2);
+          const top = h - (r + 1) * dy + inset;
+          g.globalAlpha = r === lit - 1 ? 1 : .32 + .48 * r / rows;
+          g.fillRect(i * bw + gap, top, width, dy - 2 * inset);
+          g.globalAlpha = 1;
+          g.fillRect(i * bw + gap, top, width, Math.min(1, dy * .6));
         }
       }
       return;
@@ -300,14 +315,17 @@ export class AudioSpectrum {
 
     for (let i = 0; i < bands.length; i++) {
       const v = bands[i];
-      const bh = Math.max(1, v * h * (this.options.style === 'mirror' ? 0.5 : 1));
-      g.fillStyle = i === peak ? PEAK : this._colorFor(v);
-      if (this.options.style === 'mirror') {
-        g.fillRect(i * bw + 1, h / 2 - bh, bw - 2, bh);
-        g.fillRect(i * bw + 1, h / 2, bw - 2, bh);
-      } else {
-        g.fillRect(i * bw + 1, h - bh, bw - 2, bh);
-      }
+      const mirror = this.options.style === 'mirror';
+      const base = mirror ? h / 2 : h;
+      const bh = Math.max(1, v * base), x = i * bw + gap;
+      g.fillStyle = i === peak && v > 0 ? PEAK : this._colorFor(v);
+      // Keep the measured outer edges sharp and fade toward the baseline.
+      g.globalAlpha = .28 + v * .42;
+      g.fillRect(x, base - bh, width, mirror ? 2 * bh : bh);
+      g.globalAlpha = 1;
+      const cap = Math.min(bh, Math.max(1, h * .006));
+      g.fillRect(x, base - bh, width, cap);
+      if (mirror) g.fillRect(x, base + bh - cap, width, cap);
     }
   }
 }

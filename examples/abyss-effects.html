@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="assets/mark.svg">
+<title>Abyss effects — Corrupted Theme</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" integrity="sha384-blOohCVdhjmtROpu8+CfTnUWham9nkX7P7OZQMst+RUnhtoY/9qemFAkIKOYxDI3" crossorigin="anonymous">
+<link rel="stylesheet" href="../src/css/theme.css">
+<style>
+  main { max-width: 1140px; margin: auto; padding: clamp(18px,4vw,48px) 18px; }
+  main h1 { font-size: clamp(2rem,5vw,3rem); letter-spacing: -.04em; margin: 0; }
+  main p { color: var(--text-secondary); margin: .45rem 0 1.5rem; }
+  .bench { display: grid; grid-template-columns: minmax(0,1fr) 218px; gap: 18px; }
+  .screen { align-self: center; border: 1px solid var(--border); background: var(--surface); border-radius: 14px; overflow: hidden; }
+  .stage { position: relative; background: radial-gradient(ellipse, var(--glass), transparent 72%), var(--bg); }
+  .stage::before { content: ''; position: absolute; inset: 0; opacity: .15;
+    background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg,var(--border) 1px,transparent 1px);
+    background-size: 5% 8.333%; }
+  .stage span { position: absolute; top: 14px; left: 16px; font: 12px monospace; letter-spacing: .1em; color: var(--accent-light); }
+  canvas { position: relative; display: block; width: 100%; }
+  .controls, .actions { display: flex; gap: 14px; align-items: center; padding: 14px; flex-wrap: wrap; }
+  .controls { border-top: 1px solid var(--border); }
+  #time { flex: 1; min-width: 80px; accent-color: var(--accent-light); cursor: pointer; }
+  #clock { font: 14px monospace; white-space: nowrap; }
+  .actions { padding: 16px 0 0; }
+  #choices { display: grid; gap: 6px; }
+  #choices button { font: inherit; background: var(--surface); border: 1px solid var(--border); color: var(--text);
+    text-align: left; border-radius: 9px; cursor: pointer; padding: 10px 12px; }
+  #choices button span { color: var(--text-secondary); margin-right: 12px; font: 13px monospace; }
+  #choices button:is(:hover,[aria-pressed=true]) { border-color: var(--accent-light); background: var(--glass-light); }
+  #choices button[aria-pressed=true] span { color: var(--accent-light); }
+  #file { max-width: 100%; }
+  main :focus-visible { outline: 2px solid var(--accent-light); outline-offset: 2px; }
+  @media(max-width:780px) {
+    .bench { grid-template-columns: minmax(0,1fr); }
+    #choices { grid-template-columns: repeat(2,minmax(0,1fr)); font-size: 14px; }
+    #choices button { padding: 12px 6px; }
+    #choices button span { margin-right: 6px; }
+    .controls { gap: 8px; padding: 10px; }
+    #clock { font-size: 12px; }
+  }
+</style>
+  <link rel="stylesheet" href="assets/usage.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-content" data-ct-nav data-ct-site>
+      <a href="../index.html" class="navbar-logo">
+        <i class="fas fa-palette"></i> Corrupted Theme
+      </a>
+      <button type="button" class="navbar-toggle">Menu</button>
+      <ul class="navbar-links">
+        <li><a href="../index.html"><i class="fas fa-home"></i> Home</a></li>
+        <li class="has-submenu">
+          <a href="showcase-complete.html">
+            <i class="fas fa-cube"></i> Components
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="showcase-complete.html"><i class="fas fa-layer-group"></i> All Components</a>
+            <a href="page-header.html"><i class="fas fa-heading"></i> Page header</a>
+            <a href="button.html"><i class="fas fa-hand-pointer"></i> Buttons</a>
+            <a href="card.html"><i class="fas fa-clone"></i> Cards</a>
+            <a href="form.html"><i class="fas fa-pen-to-square"></i> Forms</a>
+            <a href="layout.html"><i class="fas fa-columns"></i> Layouts</a>
+            <a href="responsive-nav.html"><i class="fas fa-bars"></i> Responsive navigation</a>
+            <a href="interactive-components.html"><i class="fas fa-sliders"></i> Interactive controls</a>
+            <a href="controls.html"><i class="fas fa-sliders"></i> Control groups</a>
+            <a href="components/studio.html"><i class="fas fa-pen-ruler"></i> Still image studio</a>
+          </div>
+        </li>
+        <li class="has-submenu">
+          <a href="extensions-showcase.html">
+            <i class="fas fa-puzzle-piece"></i> Extensions
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="extensions-showcase.html"><i class="fas fa-layer-group"></i> All Extensions</a>
+            <a href="gallery.html"><i class="fas fa-images"></i> Gallery</a>
+            <a href="lightbox.html"><i class="fas fa-expand"></i> Lightbox</a>
+            <a href="nsfw-blur.html"><i class="fas fa-eye-slash"></i> NSFW Content Blur</a>
+            <a href="social-links.html"><i class="fas fa-share-alt"></i> Social links</a>
+            <a href="countdown.html"><i class="fas fa-hourglass-half"></i> Countdown</a>
+            <a href="basic/multi-gallery.html"><i class="fas fa-images"></i> Multiple galleries</a>
+            <a href="components/showcase.html"><i class="fas fa-th-large"></i> Widgets</a>
+            <a href="http-errors.html"><i class="fas fa-triangle-exclamation"></i> HTTP Error Pages</a>
+            <a href="components/png-export.html"><i class="fas fa-download"></i> PNG export</a>
+          </div>
+        </li>
+        <li class="has-submenu">
+          <a href="data.html">
+            <i class="fas fa-chart-line"></i> Data
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="data.html"><i class="fas fa-layer-group"></i> All Data</a>
+            <a href="component-gallery.html"><i class="fas fa-layer-group"></i> Component gallery</a>
+            <a href="data-table.html"><i class="fas fa-table"></i> Data table</a>
+            <a href="trend-chart.html"><i class="fas fa-chart-line"></i> Trend chart</a>
+            <a href="heatmap.html"><i class="fas fa-border-all"></i> Heatmap</a>
+            <a href="data-explorer.html"><i class="fas fa-table-list"></i> Data explorer</a>
+            <a href="analytics-dashboard.html"><i class="fas fa-chart-pie"></i> Analytics dashboard</a>
+            <a href="analytical-article.html"><i class="fas fa-newspaper"></i> Report article</a>
+            <a href="editorial.html"><i class="fas fa-paragraph"></i> Editorial elements</a>
+            <a href="corrupted-graph.html"><i class="fas fa-circle-nodes"></i> Network graph</a>
+          </div>
+        </li>
+        <li class="has-submenu">
+          <a href="games.html">
+            <i class="fas fa-gamepad"></i> Games
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="games.html"><i class="fas fa-layer-group"></i> All Games</a>
+            <a href="build-guide.html"><i class="fas fa-id-card"></i> Build guide for X</a>
+            <a href="game-guide.html"><i class="fas fa-gamepad"></i> Game guide presets</a>
+            <a href="game-palettes.html"><i class="fas fa-gem"></i> Rarity & elements</a>
+            <a href="nikke-team-builder.html"><i class="fas fa-users"></i> Team builder</a>
+          </div>
+        </li>
+        <li class="has-submenu">
+          <a href="effects.html" class="active">
+            <i class="fas fa-wand-magic-sparkles"></i> Effects
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="effects.html"><i class="fas fa-layer-group"></i> All Effects</a>
+            <a href="abyss-effects.html" class="active" aria-current="page"><i class="fas fa-meteor"></i> Abyss effects</a>
+            <a href="abyssal-seal.html"><i class="fas fa-stamp"></i> Abyssal seal</a>
+            <a href="corrupted-mandala.html"><i class="fas fa-dharmachakra"></i> Mandala</a>
+            <a href="corrupted-flares.html"><i class="fas fa-sun"></i> Flares</a>
+            <a href="text-effects.html"><i class="fas fa-language"></i> Text effects</a>
+            <a href="basic/corrupted-text.html"><i class="fas fa-terminal"></i> Character corruption</a>
+            <a href="basic/typing-animation.html"><i class="fas fa-keyboard"></i> Typing animation</a>
+            <a href="advanced/decrypt-reveal.html"><i class="fas fa-unlock"></i> Decrypt reveal</a>
+            <a href="advanced/glsl-vortex.html"><i class="fas fa-hurricane"></i> GLSL vortex</a>
+          </div>
+        </li>
+        <li class="has-submenu">
+          <a href="stream.html">
+            <i class="fas fa-broadcast-tower"></i> Stream
+            <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 4px;"></i>
+          </a>
+          <div class="submenu">
+            <a href="stream.html"><i class="fas fa-layer-group"></i> All Stream & Video</a>
+            <a href="stream-overlays.html"><i class="fas fa-broadcast-tower"></i> Stream overlays</a>
+            <a href="animations.html"><i class="fas fa-film"></i> Animation gallery</a>
+            <a href="animation-blocks/index.html"><i class="fas fa-cubes"></i> Animation blocks</a>
+            <a href="corrupted-timeline.html"><i class="fas fa-stream"></i> Timeline</a>
+            <a href="canvas-seek.html"><i class="fas fa-clock-rotate-left"></i> Deterministic frames</a>
+            <a href="transitions.html"><i class="fas fa-shuffle"></i> Canvas transitions</a>
+            <a href="advanced/crt-effects.html"><i class="fas fa-tv"></i> CRT effects</a>
+            <a href="audio-spectrum.html"><i class="fas fa-wave-square"></i> Audio spectrum</a>
+            <a href="lipsync.html"><i class="fas fa-microphone-lines"></i> Lip sync</a>
+          </div>
+        </li>
+        <li><a href="docs.html#abyss-effects"><i class="fas fa-book"></i> Docs</a></li>
+      </ul>
+    </div>
+    <script type="module" src="assets/site-nav.js"></script>
+  </nav>
+
+<main>
+  <h1>Abyss effects</h1>
+  <p>Scrub a frame or play the full effect. The grid stays out of your transparent PNG.</p>
+  <div class="bench">
+    <div class="screen">
+      <div class="stage">
+        <span>1440 × 864</span>
+        <canvas id="stage" width="1440" height="864" role="img" aria-label="Effect preview"></canvas>
+      </div>
+      <div class="controls">
+        <button class="btn" id="play">Play</button>
+        <input type="range" id="time" min="0" aria-label="Elapsed milliseconds">
+        <span id="clock"></span>
+      </div>
+    </div>
+    <div role="group" aria-label="Choose effect" id="choices"></div>
+  </div>
+  <div class="actions">
+    <button class="btn secondary" id="save">Save PNG</button>
+    <label for="file">Dissolve your artwork</label>
+    <input type="file" id="file" accept="image/png,image/jpeg,image/webp">
+    <button class="btn secondary" id="reset" hidden>Restore sigil</button>
+  </div>
+  <div role="status" id="status"></div>
+  <details class="usage">
+    <summary>Usage</summary>
+    <p>Give vaporize a decoded image or canvas. Omit the source for a free-standing swarm. Translate the context to place the effect.</p>
+    <p>Use a 1440 × 864 canvas. Pass elapsed milliseconds to draw each frame.</p>
+    <pre><code id="snippet"></code></pre>
+  </details>
+</main>
+<script type="module">
+import { createAbyssEffect } from '../src/lib/abyss-effects.js';
+import { exportElementAsPng } from '../src/lib/png-export.js';
+
+const get = id => document.getElementById(id);
+const stage = get('stage'), ctx = stage.getContext('2d');
+const play = get('play'), time = get('time'), file = get('file');
+const recipes = [
+  ['vaporize', 'Cross dissolve', 580, 392, 522],
+  ['sigil', 'Rune circle', 780, 960],
+  ['eclipse', 'Eclipse', 808, 1100],
+  ['crossfall', 'Crossfall', 736, 810],
+  ['lance', 'Lightning lance', 1080, 640],
+  ['feathers', 'Feathers', 840, 1130],
+  ['petals', 'Petals', 840, 1130],
+  ['shards', 'Shards', 840, 1130],
+];
+
+// Use the same public renderer to make the transparent example sprite.
+const sigil = document.createElement('canvas');
+sigil.width = sigil.height = 640;
+const ink = sigil.getContext('2d');
+ink.translate(320, 320);
+createAbyssEffect('sigil', { size: 640 }).draw(ink, 900);
+let source = sigil, active, fx, animation, pausedAt = 0;
+function updateSnippet() {
+  const [name, , size, , y = 432] = active;
+  const sprite = name === 'vaporize';
+  const input = !sprite ? '' : source === sigil ? `
+const source = document.createElement('canvas');
+source.width = source.height = 640;
+const ink = source.getContext('2d');
+ink.translate(320, 320);
+createAbyssEffect('sigil', { size: 640 }).draw(ink, 900);
+` : `
+const source = document.querySelector('img');
+await source.decode();
+`;
+  get('snippet').textContent = `import { createAbyssEffect } from '@whykusanagi/corrupted-theme/abyss-effects';
+${input}
+const fx = createAbyssEffect('${name}', { ${sprite ? 'source, ' : ''}size: ${size}, seed: 17 });
+const ctx = document.querySelector('canvas').getContext('2d');
+ctx.save();
+ctx.translate(720, ${y});
+fx.draw(ctx, ${time.value});
+ctx.restore();`;
+}
+function paint(ms) {
+  ctx.clearRect(0, 0, stage.width, stage.height);
+  ctx.save();
+  ctx.translate(720, active[4] ?? 432);
+  fx.draw(ctx, ms);
+  ctx.restore();
+  time.value = ms;
+  updateSnippet();
+  get('clock').textContent = (ms / 1000).toFixed(3) + ' / ' + (fx.duration / 1000).toFixed(3) + ' s';
+}
+function pause(resume = false) {
+  cancelAnimationFrame(animation);
+  animation = null;
+  pausedAt = resume ? time.valueAsNumber : 0;
+  play.textContent = pausedAt ? 'Resume' : 'Play';
+}
+function choose(recipe) {
+  pause();
+  const [name, label, size, still] = recipe;
+  fx = createAbyssEffect(name, { size, seed: 17, source: name === 'vaporize' ? source : undefined });
+  active = recipe;
+  stage.setAttribute('aria-label', label + ' preview');
+  for (const button of get('choices').children) button.setAttribute('aria-pressed', button.value === name);
+  time.max = fx.duration;
+  paint(still);
+}
+recipes.forEach((recipe, index) => {
+  const button = document.createElement('button');
+  const number = document.createElement('span');
+  number.textContent = '0' + (index + 1);
+  button.append(number, recipe[1]);
+  button.value = recipe[0];
+  button.onclick = () => choose(recipe);
+  get('choices').append(button);
+});
+time.oninput = () => { pause(time.valueAsNumber < fx.duration); paint(time.valueAsNumber); };
+play.onclick = () => {
+  if (animation != null) return pause(true);
+  const start = performance.now() - pausedAt;
+  function tick(now) {
+    const ms = Math.max(0, Math.round(now - start));
+    if (ms >= fx.duration) {
+      pause();
+      paint(fx.duration);
+      play.textContent = 'Replay';
+      return;
+    }
+    paint(ms);
+    animation = requestAnimationFrame(tick);
+  }
+  play.textContent = 'Pause';
+  animation = requestAnimationFrame(tick);
+};
+file.onchange = async () => {
+  const image = file.files[0];
+  if (!image) return;
+  get('status').textContent = '';
+  file.disabled = get('reset').disabled = true;
+  try {
+    const next = await createImageBitmap(image);
+    source.close?.();
+    source = next;
+    choose(recipes[0]);
+    get('reset').hidden = false;
+  } catch {
+    get('status').textContent = 'Could not read this image. Try a PNG, JPEG or WebP file.';
+  } finally {
+    file.disabled = get('reset').disabled = false;
+  }
+};
+get('reset').onclick = () => {
+  source.close?.();
+  source = sigil;
+  file.value = '';
+  get('reset').hidden = true;
+  get('status').textContent = '';
+  choose(recipes[0]);
+};
+get('save').onclick = async () => {
+  pause(animation != null || pausedAt > 0);
+  const snapshot = document.createElement('canvas');
+  snapshot.width = stage.width;
+  snapshot.height = stage.height;
+  snapshot.getContext('2d').drawImage(stage, 0, 0);
+  try {
+    await exportElementAsPng(snapshot, { filename: active[0] + '-' + time.value + '.png', renderer: canvas => canvas });
+  } catch {
+    get('status').textContent = 'Could not export this frame.';
+  }
+};
+choose(recipes[0]);
+</script>
+</body>
+</html>

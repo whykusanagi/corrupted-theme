@@ -256,16 +256,18 @@ function renderWidget(config) {
   const shapeContainer = document.createElement('div');
   shapeContainer.className = `shape-container ${shapeType}`;
   
-  // Apply custom colors
-  if (config.character?.background?.color) {
-    shapeContainer.style.background = config.character.background.color;
-  }
-  if (config.character?.background?.borderColor) {
-    shapeContainer.style.borderColor = config.character.background.borderColor;
-  }
-  
   const shapeContent = document.createElement('div');
   shapeContent.className = 'shape-content';
+
+  // The heart uses nested masks. Its outer layer draws the rim.
+  const { color, borderColor } = config.character?.background || {};
+  if (shapeType === 'heart') {
+    if (color) shapeContent.style.background = color;
+    if (borderColor) shapeContainer.style.background = borderColor;
+  } else {
+    if (color) shapeContainer.style.background = color;
+    if (borderColor) shapeContainer.style.borderColor = borderColor;
+  }
   
   // Overlay (behind character)
   if (config.character?.overlay?.image && config.character.overlay.position !== 'front') {
@@ -306,10 +308,10 @@ function renderWidget(config) {
   countdownBox.innerHTML = `
     <div class="countdown-title">${escapeHtml(config.title)}</div>
     <div class="countdown-timer">
-      <span class="unit days">--</span><span class="separator">D</span>
-      <span class="unit hours">--</span><span class="separator">H</span>
-      <span class="unit minutes">--</span><span class="separator">M</span>
-      <span class="unit seconds">--</span><span class="separator">S</span>
+      <span class="unit days">--</span><span class="separator">DAYS</span>
+      <span class="unit hours">--</span><span class="separator">HRS</span>
+      <span class="unit minutes">--</span><span class="separator">MIN</span>
+      <span class="unit seconds">--</span><span class="separator">SEC</span>
     </div>
   `;
   wrapper.appendChild(countdownBox);
@@ -442,6 +444,8 @@ function startCountdown(eventDate, countdownBox, completedMessage) {
   // Initial update
   updateCountdown(targetDate, countdownBox, completedMessage);
   
+  if (state.isCompleted) return;
+
   // Update every second
   state.countdownInterval = setInterval(() => {
     updateCountdown(targetDate, countdownBox, completedMessage);

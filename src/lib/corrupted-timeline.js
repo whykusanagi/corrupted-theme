@@ -60,6 +60,9 @@ export class CorruptedTimeline {
     /** @type {Map<string, number>} label name → entry index it follows */
     this._labels = new Map();
     this._timers = new TimerRegistry();
+    // Only pending starts pause. A start()-style item already running
+    // completes on its duration timer just like a play() promise.
+    this._durations = new TimerRegistry();
     this._playing = false;
     this._destroyed = false;
     this._completed = 0;
@@ -114,6 +117,7 @@ export class CorruptedTimeline {
     this._playing = false;
     this._timers.clearAll();
     for (const e of this._entries) {
+      e.waiters = [];
       if (e.state === 'scheduled') e.state = 'pending';
     }
   }
@@ -140,10 +144,13 @@ export class CorruptedTimeline {
   stop() {
     this._playing = false;
     this._timers.clearAll();
+    this._durations.clearAll();
     this._completed = 0;
     for (const e of this._entries) {
-      if (e.item.stop) e.item.stop();
       e.state = 'pending';
+      e.waiters = [];
+      e.run = null;
+      e.item.stop?.();
     }
   }
 
@@ -152,6 +159,7 @@ export class CorruptedTimeline {
     if (this._destroyed) return;
     this.stop();
     this._timers.destroy();
+    this._durations.destroy();
     this._destroyed = true;
     this._entries = [];
     this._labels.clear();
@@ -210,10 +218,13 @@ export class CorruptedTimeline {
   _runEntry(index) {
     if (this._destroyed || !this._playing) return;
     const entry = this._entries[index];
+    if (entry.state !== 'scheduled') return;
+    const run = Symbol();
+    entry.run = run;
     entry.state = 'running';
 
     const complete = () => {
-      if (this._destroyed || entry.state === 'pending' || entry.state === 'done') return;
+      if (this._destroyed || entry.run !== run || entry.state !== 'running') return;
       entry.state = 'done';
       this._completed++;
       for (const w of entry.waiters ?? []) {
@@ -233,8 +244,9 @@ export class CorruptedTimeline {
       // Two play() contracts coexist in the package:
       //   transitions/composites: play(options, callback)
       //   animation-blocks:       play() → Promise
-      // Dispatch on arity; complete() is double-fire guarded either way.
-      if (item.play.length >= 2) {
+      // Default parameters make function.length unreliable. Package scenes
+      // declare the contract explicitly. Retain arity for external adapters.
+      if (item.constructor?.playWithOptions || item.play.length >= 2) {
         item.play(opts.options ?? {}, complete);
       } else {
         const result = item.play(complete);
@@ -246,7 +258,7 @@ export class CorruptedTimeline {
       if (!opts.duration) {
         console.warn('[CorruptedTimeline] start()-style item without opts.duration completes immediately');
       }
-      this._timers.setTimeout(complete, duration);
+      this._durations.setTimeout(complete, duration);
     } else if (typeof item === 'function') {
       item();
       complete();

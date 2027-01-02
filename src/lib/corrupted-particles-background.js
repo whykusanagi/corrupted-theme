@@ -9,9 +9,7 @@
 //   page content               z-index: 1+
 //
 // DPR strategy: the canvas sits behind backdrop-filter:blur() so retina resolution
-// is invisible but costs 4×GPU fill rate.  We temporarily shadow window.devicePixelRatio
-// to 1 around the CorruptedParticles constructor (which reads it in _resize()), then
-// restore the real value so other components are unaffected.
+// is invisible but costs 4×GPU fill rate. Cap this canvas at 1× on every resize.
 
 import { CorruptedParticles } from './corrupted-particles.js';
 
@@ -40,6 +38,7 @@ export class CorruptedParticlesBackground {
     this._canvas    = null;
     this._particles = null;
     this._destroyed = false;
+    this._paused = false;
     this._onVisibility = null;
 
     // Node.js / SSR guard — no DOM, nothing to do.
@@ -85,42 +84,37 @@ export class CorruptedParticlesBackground {
 
     target.parentNode.insertBefore(this._canvas, target);
 
-    // Force DPR=1 for the background canvas — it is blurred by backdrop-filter so
-    // retina detail is invisible but GPU fill rate would be 4× higher without this.
-    // We restore the real value immediately after construction.
-    const realDPR = window.devicePixelRatio;
-    Object.defineProperty(window, 'devicePixelRatio', { value: 1, configurable: true });
-
     this._particles = new CorruptedParticles(this._canvas, {
+      maxDpr:       1,
       count:        this.options.count,
       speed:        this.options.speed,
       lineDistance: this.options.lineDistance,
       nsfw:         this.options.nsfw,
     });
 
-    // Restore so other components (e.g. vortex, main canvas) use the real DPR.
-    Object.defineProperty(window, 'devicePixelRatio', { value: realDPR, configurable: true });
-
     // Pause rendering when the page is hidden to save CPU/GPU.
     this._onVisibility = () => {
       if (this._destroyed) return;
-      if (document.hidden) {
+      if (document.hidden || this._paused) {
         this._particles?.stop?.();
       } else {
         this._particles?.start?.();
       }
     };
     document.addEventListener('visibilitychange', this._onVisibility);
+    this._onVisibility();
   }
 
   /** Manually start (or resume after stop()). No-op if not yet initialised or destroyed. */
   start() {
     if (this._destroyed) return;
-    this._particles?.start?.();
+    this._paused = false;
+    this._onVisibility?.();
   }
 
-  /** Pause rendering without tearing down. Resumes on start() or visibilitychange. */
+  /** Pause rendering without tearing down. Resumes on start(). */
   stop() {
+    this._paused = true;
     this._particles?.stop?.();
   }
 

@@ -13,12 +13,17 @@ import {
     HIRAGANA
 } from '../core/terminal-vocab.js';
 
+// Build each alphabet once. Rings can refresh hundreds of glyphs per second.
+const alphabet = phrases => [...KATAKANA, ...HIRAGANA, ...phrases.join('').split('')];
+const safeGlyphs = alphabet(SFW_PHRASES), explicitGlyphs = alphabet(NSFW_PHRASES);
+
 export class AbyssalCableSystem {
     constructor(ctx, width, height) {
         this.ctx = ctx;
         this.width = width;
         this.height = height;
         this.cables = [];
+        this._byId = new Map();
         this.textParticles = [];
     }
 
@@ -50,6 +55,7 @@ export class AbyssalCableSystem {
         }
 
         this.cables.push(cable);
+        this._byId.set(cable.id, cable);
         return cable;
     }
 
@@ -133,8 +139,7 @@ export class AbyssalCableSystem {
 
     // Get random corruption character
     getRandomCorruptionChar(nsfw) {
-        const phrases = nsfw ? NSFW_PHRASES : SFW_PHRASES;
-        const chars = [...KATAKANA, ...HIRAGANA, ...phrases.join('').split('')];
+        const chars = nsfw ? explicitGlyphs : safeGlyphs;
         return chars[Math.floor(Math.random() * chars.length)];
     }
 
@@ -166,7 +171,7 @@ export class AbyssalCableSystem {
 
     // Get cable by ID
     getCableById(id) {
-        return this.cables.find(c => c.id === id);
+        return this._byId.get(id);
     }
 
     // Render all cables and text particles
@@ -193,32 +198,20 @@ export class AbyssalCableSystem {
 
         const pulseFactor = 0.5 + 0.5 * Math.sin(cable.animationPhase);
 
-        // Draw glow layers (outer to inner)
-        for (let i = 3; i >= 0; i--) {
-            const glowSize = cable.thickness + i * 4;
-            const glowAlpha = alpha * 0.3 * (1 - i / 3) * pulseFactor;
-
+        // Stroke the same path twice. The fine core stays sharp on fades,
+        // and the broad falloff is reserved for structural cables.
+        this.ctx.lineJoin = this.ctx.lineCap = 'round';
+        this.drawCurvePath(cable);
+        if (cable.thickness >= .8) {
             this.ctx.strokeStyle = cable.glowColor;
-            this.ctx.globalAlpha = glowAlpha;
-            this.ctx.lineWidth = glowSize;
-            this.ctx.lineCap = 'round';
-            this.ctx.lineJoin = 'round';
-
-            this.drawCurvePath(cable);
+            this.ctx.globalAlpha = alpha * (.12 + .16 * pulseFactor);
+            this.ctx.lineWidth = cable.thickness + 4;
             this.ctx.stroke();
         }
-
-        // Draw main cable
         this.ctx.strokeStyle = cable.color;
         this.ctx.globalAlpha = alpha;
         this.ctx.lineWidth = cable.thickness;
-        this.ctx.shadowColor = cable.color;
-        this.ctx.shadowBlur = 10;
-
-        this.drawCurvePath(cable);
         this.ctx.stroke();
-
-        this.ctx.shadowBlur = 0;
     }
 
     // Draw Bezier curve path
@@ -254,14 +247,12 @@ export class AbyssalCableSystem {
         this.ctx.translate(point.x, point.y);
         this.ctx.rotate(angle);
 
-        // Draw text with glow
+        // Reduce lettering on fine guide rings to preserve the silhouette.
         this.ctx.font = `${particle.size}px "Courier New", monospace`;
         this.ctx.textAlign = 'center';
         this.ctx.textBaseline = 'middle';
         this.ctx.fillStyle = particle.color;
-        this.ctx.globalAlpha = alpha;
-        this.ctx.shadowColor = particle.color;
-        this.ctx.shadowBlur = 5;
+        this.ctx.globalAlpha = alpha * (cable.thickness < .8 ? .48 : .84);
 
         this.ctx.fillText(particle.text, 0, 0);
 
@@ -316,11 +307,13 @@ export class AbyssalCableSystem {
     // Clear all cables and particles
     clear() {
         this.cables = [];
+        this._byId = new Map();
         this.textParticles = [];
     }
 
     // Remove specific cable
     removeCable(cableId) {
+        this._byId.delete(cableId);
         this.cables = this.cables.filter(c => c.id !== cableId);
         this.textParticles = this.textParticles.filter(p => p.cableId !== cableId);
     }

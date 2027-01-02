@@ -104,10 +104,12 @@ export class StreamTicker {
 
     // Ticker content refresh (deterministic per 30-frame window) + scroll
     const width = this.container.getBoundingClientRect().width || 1920;
-    if (frameIdx % 30 === 0 || !this._ticker.textContent) {
+    const windowId = Math.floor(frameIdx / 30);
+    if (this._windowId !== windowId || !this._ticker.textContent) {
+      this._windowId = windowId;
       let items = this.options.items;
       if (!items) {
-        const rng = seededRandom((this._seed + Math.floor(frameIdx / 30)) >>> 0);
+        const rng = seededRandom((this._seed + windowId) >>> 0);
         items = Array.from({ length: 12 }, () => pickSeededPhrase(rng, this.options.nsfw));
       }
       const strip = items.join('   //   ');

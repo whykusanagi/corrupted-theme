@@ -14,6 +14,7 @@
  * @version 2.0.0
  */
 
+import { getToastContainer } from './_toast-container.js';
 import { EventTracker } from '../core/event-tracker.js';
 
 /**
@@ -121,16 +122,7 @@ class ToastManager {
    * Ensure toast container exists
    */
   ensureContainer() {
-    if (!this.container || !document.contains(this.container)) {
-      this.container = document.querySelector('.toast-container');
-
-      if (!this.container) {
-        this.container = document.createElement('div');
-        this.container.className = 'toast-container';
-        document.body.appendChild(this.container);
-      }
-    }
-
+    this.container = getToastContainer('toast-container');
     return this.container;
   }
 
@@ -175,6 +167,7 @@ class ToastManager {
     toast.appendChild(body);
 
     const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
     closeBtn.className = 'toast-close';
     closeBtn.setAttribute('aria-label', 'Close');
     closeBtn.textContent = '\u00d7';
@@ -204,7 +197,7 @@ class ToastManager {
    * @param {Function} [onClose] - Callback when toast is closed
    */
   dismiss(toast, onClose = null) {
-    if (!toast || !document.contains(toast)) return;
+    if (!toast || !document.contains(toast) || toast.classList.contains('hiding')) return;
 
     // Clear auto-dismiss timer if dismissing early
     if (toast._autoDismissId) {
@@ -242,9 +235,13 @@ class ToastManager {
    * Tear down the toast system: dismiss all toasts and remove container.
    */
   destroy() {
-    this.dismissAll();
-    if (this.container && this.container.parentNode) {
-      this.container.parentNode.removeChild(this.container);
+    // The stack may also contain standalone toasts or belong to the page.
+    for (const toast of this.toasts) {
+      clearTimeout(toast._autoDismissId);
+      toast.remove();
+    }
+    if (this.container?.hasAttribute('data-ct-toast-stack') && !this.container.hasChildNodes()) {
+      this.container.remove();
     }
     this.container = null;
     this.toasts = [];

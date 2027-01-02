@@ -56,7 +56,7 @@ This document provides a complete inventory of all Celeste design system compone
 | `.progress-bar` | `████▓▒░░` | Progress indicator | Filled/empty ratio, visual feedback |
 | `.spinner` | `⟨ processing... ⟩` | Loading state | Corruption text, animation |
 | `.badge` | Status emoji (🟢🟡🔴) | Status indicator | Color-coded semantic states |
-| `.alert` | Error/success messages | User feedback | Color + icon + message |
+| `.alert` | Error/success messages | User feedback | Status word and message |
 | `.table` | Formatted data rows | Data display | Aligned columns, headers |
 | `.api-endpoint` | CLI command help | API/command docs | Method + path + description |
 
@@ -343,37 +343,20 @@ This document provides a complete inventory of all Celeste design system compone
 
 #### Alerts
 
-**File**: `src/css/components.css`
-**Base Class**: `.alert`
+Use `.alert` with `success`, `info`, `warning` or `error`. The longer aliases
+`alert-success`, `alert-info`, `alert-warning` and `alert-error` work as well.
 
-**Variants**:
-- `.alert` - Default info alert (purple)
-- `.alert-success` - Green
-- `.alert-warning` - Yellow/orange
-- `.alert-error` - Red
-
-**Anatomy**:
-```css
-.alert {
-  padding: var(--spacing-md);
-  border-left: 4px solid var(--color-secondary-purple);
-  border-radius: var(--radius-md);
-  background: rgba(139, 92, 246, 0.1);
-}
-```
-
-**Usage**:
 ```html
-<div class="alert alert-success">
-  <strong>Success!</strong> Your changes have been saved.
-</div>
+<div class="alert success"><strong>Saved</strong> Your changes are live.</div>
+<div class="alert info"><strong>Info</strong> Preview uses sample data.</div>
+<div class="alert warning"><strong>Warning</strong> One record is missing.</div>
+<div class="alert error"><strong>Error</strong> Check the file and retry.</div>
 ```
 
-**Best Practices**:
-- Use appropriate semantic variant
-- Include icon for visual reinforcement
-- Provide actionable next steps
-- Make dismissible for non-critical alerts
+Put the status first in a `strong` element or an element with the `alert-title`
+class. The label and full outline share the status color. A leading
+icon can carry the same color. Include enough text to explain the state
+without relying on color alone. Message text stays neutral.
 
 ---
 
@@ -1059,7 +1042,7 @@ The 0.2.0 release adds a canonical JS layer on top of the CSS framework. Full AP
 | `lightbox.js` | `Lightbox` | Standalone image lightbox |
 | `countdown-widget.js` | `CountdownWidget` | Event countdown with shape variants |
 | `clock-widget.js` | `ClockWidget` | Real-time corrupted clock |
-| `toast.js` | `ToastManager` | Singleton toast notification queue |
+| `toast.js` | `Toast` | Standalone toast notifications |
 | `nsfw-reveal.js` | `NsfwReveal` | Blur overlay with click-to-reveal |
 | `event-bar.js` | `EventBar` | Stream event overlay bar |
 | `logo-banner.js` | `LogoBanner` | Animated logo/brand banner |

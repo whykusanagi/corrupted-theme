@@ -55,12 +55,14 @@ export const groups = {
   ],
   'Games': [
     ['games', 'layer-group', 'All Games', 'Compare guide presets, rarity scales and teams.'],
+    ['build-guide', 'id-card', 'Build guide for X', 'Edit character builds and export full-size PNGs for sharing.'],
     ['game-guide', 'gamepad', 'Game guide presets', 'Browse a roster, build a team and plan crafting materials.'],
     ['game-palettes', 'gem', 'Rarity & elements', 'Compare game palettes on characters and equipment.'],
     ['nikke-team-builder', 'users', 'Team builder', 'Build a team with selectable character cards.'],
   ],
   'Effects': [
     ['effects', 'layer-group', 'All Effects', 'Explore illustrations, text animation and particle effects.'],
+    ['abyss-effects', 'meteor', 'Abyss effects', 'Dissolve artwork into crosses and export transparent effects.'],
     ['abyssal-seal', 'stamp', 'Abyssal seal', 'Compare animated, ink and gilt versions.'],
     ['corrupted-mandala', 'dharmachakra', 'Mandala', 'Draw a radial, geometric pattern.'],
     ['corrupted-flares', 'sun', 'Flares', 'Adjust light and lens effects.'],

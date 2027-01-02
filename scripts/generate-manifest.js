@@ -33,6 +33,7 @@ const BROWSER_ONLY = new Set(['./corrupted-text']);
 /** Component → stylesheet export it needs (blind-validation gap fix). */
 const REQUIRES_CSS = {
   './game-guide': './game-guide-css',
+  './build-guide': './game-guide-css',
   './data-explorer': './data-views-css',
   './data-table': './data-views-css',
   './trend-chart': './data-views-css',
@@ -313,7 +314,10 @@ export function parseModule(source) {
   const methods = {};
   const methodDetail = {};
   classMarks.forEach((c, i) => {
-    const slice = source.slice(c.index, classMarks[i + 1]?.index);
+    // Some imported blocks use four spaces per level. Normalize only the
+    // class indentation so nested statements stay out of the method list.
+    const body = source.slice(c.index, classMarks[i + 1]?.index);
+    const slice = /^    constructor\(/m.test(body) ? body.replace(/^  /gm, '') : body;
     const found = [];
     const detail = {};
     // Capture each method along with the JSDoc block immediately above it.
@@ -441,10 +445,62 @@ export function describeStylesheet(source) {
   };
 }
 
+// Read class APIs without executing browser modules. Follow only named local
+// imports used as bases and named re-exports, never the whole dependency tree.
+function readModule(file, cache) {
+  if (cache.has(file)) return cache.get(file);
+  const source = readFileSync(file, 'utf8');
+  const parsed = parseModule(source);
+  cache.set(file, parsed);
+  const imports = new Map();
+  const link = /^(import|export)\s*\{([^}]+)\}\s*from\s*['"](\.[^'"]+)['"]/gm;
+  for (const [, kind, names, specifier] of source.matchAll(link)) {
+    const target = path.resolve(path.dirname(file), specifier);
+    for (const name of names.split(',').map(s => s.trim()).filter(Boolean)) {
+      if (kind === 'import') {
+        imports.set(name, target);
+        continue;
+      }
+      const child = readModule(target, cache);
+      if (!child.classes.includes(name) || parsed.classes.includes(name)) continue;
+      parsed.classes.push(name);
+      for (const key of ['methods', 'methodDetail', 'constructors']) {
+        if (child[key][name] !== undefined) parsed[key][name] = child[key][name];
+      }
+      const options = child.classOptions?.[name] ?? (child.classes.length === 1 ? child.options : []);
+      if (options.length) (parsed.classOptions ??= {})[name] = options;
+    }
+  }
+
+  // TerminalText is a local, non-exported step between two blocks and
+  // CanvasBlock. Keep the public leaf's constructor and method overrides.
+  const parents = new Map([...source.matchAll(/^(?:export )?class (\w+) extends (\w+)/gm)]
+    .map(([, name, base]) => [name, base]));
+  for (const name of parsed.classes) {
+    const seen = new Set();
+    for (let base = parents.get(name); base && !seen.has(base); base = parents.get(base)) {
+      seen.add(base);
+      const parent = imports.has(base) ? readModule(imports.get(base), cache) : parsed;
+      if (!parent.classes.includes(base)) continue;
+      parsed.constructors[name] ??= parent.constructors[base];
+      const detail = { ...parent.methodDetail[base], ...parsed.methodDetail[name] };
+      if (base === 'Scene') {
+        // These hooks build the scene internally. Consumers call play().
+        delete detail.layer;
+        delete detail.compose;
+      }
+      parsed.methodDetail[name] = detail;
+      parsed.methods[name] = Object.keys(detail);
+    }
+  }
+  return parsed;
+}
+
 /** Build the manifest object from package.json exports. */
 export function buildManifest() {
   const pkg = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
   const entries = [];
+  const modules = new Map();
 
   for (const [key, value] of Object.entries(pkg.exports)) {
     const target = typeof value === 'string' ? value : (value.import || value.require);
@@ -457,30 +513,7 @@ export function buildManifest() {
       npmImport: key === '.' ? pkg.name : `${pkg.name}/${key.replace(/^\.\//, '')}`,
     };
     if (type === 'js') {
-      const targetPath = path.join(ROOT, target);
-      const source = readFileSync(targetPath, 'utf8');
-      const parsed = parseModule(source);
-      // Follow `export { A, B } from './internal.js'` barrels (e.g.
-      // animation-blocks re-exports its classes from _blocks-advanced.js /
-      // _blocks-anime.js) so re-exported classes reach the agent surface too.
-      const reExportRe = /export\s*\{([^}]+)\}\s*from\s*['"](\.[^'"]+)['"]/g;
-      let rx;
-      while ((rx = reExportRe.exec(source))) {
-        const names = rx[1].split(',').map((s) => s.trim()).filter(Boolean);
-        const childPath = path.resolve(path.dirname(targetPath), rx[2]);
-        let childSrc;
-        try { childSrc = readFileSync(childPath, 'utf8'); } catch { continue; }
-        const child = parseModule(childSrc);
-        const childOpts = child.classOptions
-          || (child.classes?.length === 1 ? { [child.classes[0]]: child.options } : {});
-        for (const name of names) {
-          if (!child.classes?.includes(name)) continue; // classes only, skip helper fns
-          (parsed.classes ??= []).push(name);
-          if (child.methods?.[name]) (parsed.methods ??= {})[name] = child.methods[name];
-          if (child.constructors?.[name]) (parsed.constructors ??= {})[name] = child.constructors[name];
-          if (childOpts[name]?.length) (parsed.classOptions ??= {})[name] = childOpts[name];
-        }
-      }
+      const parsed = readModule(path.join(ROOT, target), modules);
       Object.assign(entry, {
         description: parsed.description || undefined,
         version: parsed.version || undefined,
@@ -520,7 +553,7 @@ export function buildManifest() {
       oneShots: 'One-shot overlay components (GlitchTitleCard, TerminalTakeover) accept start(onComplete); ambient components (StreamTicker, BinaryParticles, ChromaticPulse) run until stop()',
       nsfw: 'All NSFW content is opt-in via nsfw: false default (lewdMode is a deprecated alias)',
       colors: 'Two tiers. THEME COLOURS carry corruption state and are the aesthetic: #ffffff white (stable, decoded, final readable state), #ff00ff magenta (primary corruption), #8b5cf6 violet (deep/intimate corruption). SUPPORTING: #d94f90 magenta2 (high-energy), #000000 black (void/background), #00ff00 green (system/matrix). ACCENTS are a compositional tool and NEVER a state signal: #00ffff cyan and #ff0000 red — use them to lift something off the background, not to mean anything. NOTE the CSS token --accent is NOT one of these: it is the pink brand colour (#d94f90 magenta2), the default for --ct-tone, and a consumer may override it. Cyan is not, and never was, the stable-text colour. BACKGROUNDS are not palette colours: use the surface ramp #0a0a0a bg, #0f0f1a bg-secondary, #12121a surface, #1a1a24 surface-elevated',
-      determinism: 'Components exposing renderFrame(frameIdx, fps) + seed render byte-identical frames (see docs/RENDER_TO_VIDEO.md)',
+      determinism: 'For repeatable captures use seeded renderAt(ms) or renderFrame(frameIdx, fps) where supported. Pixels can vary with browser, fonts and display scale (docs/RENDER_TO_VIDEO.md).',
       patterns: 'Corruption patterns 1-6 defined in CORRUPTED_THEME_SPEC.md (1 character decoding, 2 phrase flickering, 3 hybrid, 4 staggered grid, 5 static material degradation, 6 ambient mark decay); final states are always readable',
     },
     generatedAt: null, // stamped by the caller (deterministic module output)
@@ -579,8 +612,15 @@ export function renderLlmsTxt(manifest) {
     }
     const singleClass = e.classes?.length === 1 ? e.classes[0] : null;
     const det = singleClass ? e.methodDetail?.[singleClass] : null;
-    const meth = singleClass && e.methods?.[singleClass]
-      ? ` methods: ${e.methods[singleClass].map((n) => det?.[n]?.signature ?? `${n}()`).join(' ')}.`
+    // Keep playback controls visible when a renderer has dozens of drawing
+    // helpers. The manifest and reference retain every signature.
+    const methods = e.methods?.[singleClass] ?? [];
+    const shown = methods.length > 14
+      ? methods.filter((n, i) => i < 5 || ['render', 'stop', 'cleanup', 'destroy'].includes(n))
+      : methods;
+    const extra = shown.length < methods.length ? ` (+${methods.length - shown.length} in manifest.json)` : '';
+    const meth = shown.length
+      ? ` methods: ${shown.map((n) => det?.[n]?.signature ?? `${n}()`).join(' ')}${extra}.`
       : '';
     const props = e.properties && Object.keys(e.properties).length
       ? ` props: ${Object.entries(e.properties).map(([n, d]) => `${n}:${d.type}`).join(' ')}.`

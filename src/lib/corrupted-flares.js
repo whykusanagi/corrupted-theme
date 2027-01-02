@@ -161,6 +161,26 @@ function clearGlow(ctx) {
   ctx.shadowBlur = 0;
 }
 
+// Layer thin streaks and a compact core. These still read at a 24px cell
+// size where a single wide shadow would obscure the underlying symbol.
+function pinLight(ctx, radius, color, energy) {
+  if (energy <= 0 || radius <= 0) return;
+  for (const [scale, opacity] of [[1, .04], [.68, .08], [.36, .18]]) {
+    setFill(ctx, color, energy * opacity);
+    fillCircle(ctx, radius * scale);
+  }
+  setFill(ctx, '#ffffff', energy * .95);
+  fillCircle(ctx, radius * .105);
+}
+
+function glint(ctx, length, color, energy) {
+  pinLight(ctx, length * .53, color, energy);
+  setFill(ctx, '#ffffff', .75 * energy);
+  pathStar(ctx, length * .34);
+  ctx.fill();
+  ctx.fillRect(-length, -.5, length * 2, 1);
+}
+
 /** Four-point sparkle (concave diamond). */
 function pathStar(ctx, r, inset = 0.38) {
   const pts = 4;
@@ -257,6 +277,7 @@ export const FLARE_RECIPES = {
       ctx.fill();
       clearGlow(ctx);
     });
+    glint(ctx, r * .72 * a, color, a);
   },
 
   ringPulse(ctx, t, r, color) {
@@ -338,13 +359,14 @@ export const FLARE_RECIPES = {
     setFill(ctx, '#ffffff', a * 0.85);
     fillCircle(ctx, r * 0.07 * a);
     clearGlow(ctx);
+    glint(ctx, len * 1.08, color, a);
   },
 
   brokenArc(ctx, t, r, color, opts) {
     const drawn = snap(easeOutCubic(t), 12, opts.loopMs);
     const a = t < 0.75 ? 1 : 1 - (t - 0.75) / 0.25;
     const start = -Math.PI * 0.85;
-    glow(ctx, color, 8);
+    glow(ctx, color, 4);
     setStroke(ctx, color, 2.2, a);
     strokeArc(ctx, r * 0.55, start, start + drawn * Math.PI * 1.55);
     // Missing segment — corruption hole
@@ -363,7 +385,17 @@ export const FLARE_RECIPES = {
     ctx.beginPath();
     const d = r * 0.42 * s;
     ctx.rect(-d, -d, d * 2, d * 2);
+    setStroke(ctx, color, Math.max(1, r * .035), a);
+    ctx.stroke();
+    setFill(ctx, color, a * .46);
+    ctx.beginPath();
+    ctx.moveTo(-d, -d);
+    ctx.lineTo(d, -d);
+    ctx.lineTo(-d, d);
     ctx.fill();
+    setFill(ctx, '#ffffff', a * .9);
+    ctx.fillRect(-d, -d, d * 2, 1);
+    pinLight(ctx, d, color, a);
     ctx.restore();
     clearGlow(ctx);
   },
@@ -376,7 +408,7 @@ export const FLARE_RECIPES = {
       const rad = r * 0.45;
       setFill(ctx, color, 0.5 + 0.5 * Math.sin(t * Math.PI * 2 + i));
       ctx.beginPath();
-      ctx.arc(Math.cos(a) * rad, Math.sin(a) * rad, r * 0.07, 0, Math.PI * 2);
+      ctx.arc(Math.cos(a) * rad, Math.sin(a) * rad, r * (.06 + .024 * Math.sin(a)), 0, Math.PI * 2);
       ctx.fill();
     }
     setStroke(ctx, color, 1, 0.35);
@@ -402,7 +434,12 @@ export const FLARE_RECIPES = {
       const s = 1 - easeOutCubic(phase);
       setStroke(ctx, color, 3, 1);
       glow(ctx, color, 10);
-      strokeCircle(ctx, r * 0.15 + r * 0.55 * s);
+      const radius = r * (.15 + .55 * s);
+      strokeCircle(ctx, radius);
+      setStroke(ctx, '#ffffff', 1, .9);
+      strokeArc(ctx, radius, phase * 4, phase * 4 + 1.6);
+      setStroke(ctx, color, 1, .35);
+      strokeCircle(ctx, radius * 1.25);
       setFill(ctx, '#000000', 0.9);
       fillCircle(ctx, r * 0.12 * (1 - s * 0.5));
     } else {
@@ -466,6 +503,8 @@ export const FLARE_RECIPES = {
     ctx.moveTo(x0, y0);
     ctx.lineTo(x1, y1);
     ctx.stroke();
+    setStroke(ctx, '#ffffff', 1, a);
+    ctx.stroke();
     // Trail shards
     setStroke(ctx, color, 1, a * 0.4);
     for (let i = 0; i < 4; i++) {
@@ -482,21 +521,18 @@ export const FLARE_RECIPES = {
   },
 
   pixelShatter(ctx, t, r, color) {
-    const a = 1 - easeOutCubic(t);
-    const n = 8;
-    glow(ctx, color, 6);
-    for (let i = 0; i < n; i++) {
-      const ang = (i / n) * Math.PI * 2 + 0.2;
-      const dist = r * 0.15 + r * 0.55 * easeOutCubic(t);
-      const size = r * 0.12 * a;
-      setFill(ctx, color, a * (0.5 + (i % 2) * 0.5));
-      ctx.save();
-      ctx.translate(Math.cos(ang) * dist, Math.sin(ang) * dist);
-      ctx.rotate(t * 2 + i);
-      ctx.fillRect(-size / 2, -size / 2, size, size);
-      ctx.restore();
+    const a = (1 - t) ** 1.4, unit = Math.max(1, r / 24);
+    pinLight(ctx, r * .52, color, a);
+    for (let i = 0; i < 19; i++) {
+      const ang = i * 2.4;
+      const dist = r * (.08 + (.42 + i % 4 * .12) * easeOutCubic(t));
+      const x = Math.round(Math.cos(ang) * dist / unit) * unit;
+      const y = Math.round(Math.sin(ang) * dist / unit) * unit;
+      setFill(ctx, color, a * .85);
+      ctx.fillRect(x, y, unit * (1 + i % 4), unit);
+      setFill(ctx, i % 3 ? '#ffffff' : FRINGE, a);
+      ctx.fillRect(x - unit, y + unit, unit, unit);
     }
-    clearGlow(ctx);
   },
 
   targetLock(ctx, t, r, color) {
@@ -576,13 +612,9 @@ export const FLARE_RECIPES = {
   bloomDot(ctx, t, r, color) {
     const a = pulse(t);
     const s = easeOutCubic(a);
-    glow(ctx, color, 22 * a);
-    setFill(ctx, color, a * 0.35);
-    fillCircle(ctx, r * 0.55 * s);
-    setFill(ctx, color, a * 0.85);
-    fillCircle(ctx, r * 0.18 * s);
-    setFill(ctx, '#ffffff', a * 0.9);
-    fillCircle(ctx, r * 0.07 * s);
+    glow(ctx, color, 12 * a);
+    pinLight(ctx, r * .72 * s, color, a);
+    pinLight(ctx, r * .39 * s, color, a);
     clearGlow(ctx);
   },
 
@@ -619,25 +651,26 @@ export const FLARE_RECIPES = {
   },
 
   shardBurst(ctx, t, r, color) {
-    const a = 1 - easeOutCubic(t);
-    const n = 6;
-    glow(ctx, color, 8 * a);
-    for (let i = 0; i < n; i++) {
-      const ang = (i / n) * Math.PI * 2 - Math.PI / 2;
-      const dist = r * 0.55 * easeOutCubic(t);
+    const a = (1 - t) ** 1.5;
+    pinLight(ctx, r * .55, color, a);
+    for (let i = 0; i < 13; i++) {
+      const angle = i * 2.4;
+      const dist = r * (.12 + (.46 + i % 4 * .11) * easeOutCubic(t));
+      const length = r * (.17 + .07 * (i % 3)) * (1 - t);
       ctx.save();
-      ctx.rotate(ang);
+      ctx.rotate(angle);
       ctx.translate(dist, 0);
+      ctx.rotate(t * (i % 2 ? 1 : -1));
       ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(r * 0.28 * a, -r * 0.08);
-      ctx.lineTo(r * 0.28 * a, r * 0.08);
-      ctx.closePath();
-      setFill(ctx, color, a * 0.85);
+      ctx.moveTo(-length, 0);
+      ctx.lineTo(0, -length * .23);
+      ctx.lineTo(length * .38, length * .13);
+      setFill(ctx, color, a);
       ctx.fill();
+      setStroke(ctx, '#ffffff', 1, a * .9);
+      ctx.stroke();
       ctx.restore();
     }
-    clearGlow(ctx);
   },
 
   rippleDecay(ctx, t, r, color) {
@@ -646,7 +679,11 @@ export const FLARE_RECIPES = {
       const a = (1 - tt) * (1 - i * 0.2);
       setStroke(ctx, color, 1.5, a);
       glow(ctx, color, 6 * a);
-      strokeCircle(ctx, r * 0.12 + r * 0.7 * easeOutCubic(tt));
+      const radius = r * (.12 + .7 * easeOutCubic(tt));
+      strokeCircle(ctx, radius);
+      setStroke(ctx, '#ffffff', 1, a * .8);
+      const angle = i * 2 + tt * 3;
+      strokeArc(ctx, radius, angle, angle + 1.35);
     }
     clearGlow(ctx);
   },

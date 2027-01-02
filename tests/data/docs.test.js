@@ -60,7 +60,7 @@ test('each walkthrough is searchable, linked and available in the static referen
 });
 
 test('named JavaScript imports in the public reference resolve to package exports', async () => {
-  const markdown = ['COMPONENTS_REFERENCE.md', ...guides, 'releases/0.4.1.md']
+  const markdown = ['COMPONENTS_REFERENCE.md', ...guides, 'releases/0.5.0.md', 'releases/0.4.1.md']
     .map(file => read('docs/' + file)).join('\n');
   const imports = markdown.matchAll(/import\s+\{([^{}]+)\}\s+from ['"](@whykusanagi\/corrupted-theme\/[^'"]+)['"]/g);
   for (const [, names, specifier] of imports) {

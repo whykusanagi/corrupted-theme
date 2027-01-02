@@ -29,13 +29,20 @@ test('ringPhrases option overrides seeded picks', () => {
   assert.equal(m._getPhrase('inner'), 'C');
 });
 
-test('geometry: R = 0.46 * min(W,H), centered', () => {
+test('mandala scales the entire composition and keeps arc tips inside the frame', () => {
   const m = new CorruptedMandala(null);
-  m.currentW = 1920; m.currentH = 1080;
-  const { cx, cy, R } = m._geom();
-  assert.equal(cx, 960);
-  assert.equal(cy, 540);
-  assert.equal(R, 1080 * 0.46);
+  for (const [w, h] of [[1920, 1080], [960, 540], [390, 844], [240, 240]]) {
+    m.resize(w, h);
+    const { W, H, cx, cy, R } = m._geom();
+    assert.ok(Math.abs(W / H - w / h) < 1e-10);
+    assert.equal(cx, W / 2);
+    assert.equal(cy, H / 2);
+    assert.equal(R / Math.min(W, H), 0.4);
+    assert.ok(R * 1.075 + 8 < Math.min(cx, cy) - 46);
+  }
+  const prior = m._geom();
+  m.resize(0, 0);
+  assert.deepEqual(m._geom(), prior);
 });
 
 test('star path is a closed 4-point star scaled by size', () => {

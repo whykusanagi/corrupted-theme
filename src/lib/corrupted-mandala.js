@@ -42,11 +42,20 @@ import { pickSeededPhrase } from './_overlay-shared.js';
 
 const SEPARATORS = { outer: '⚠', middle: '◈', inner: '001011' };
 
+// Keep even the largest pulse clear of the lettering.
 const STAR_DENSITY = {
-  low:    { radii: [0.55, 0.85],                                sizes: [14, 9] },
-  medium: { radii: [0.55, 0.69, 0.85, 1.01],                    sizes: [17, 13, 10, 7] },
-  high:   { radii: [0.55, 0.62, 0.69, 0.77, 0.85, 0.95, 1.01],  sizes: [17, 14, 12, 10, 9, 8, 7] },
+  low:    { radii: [0.45, 0.875],               sizes: [16, 8] },
+  medium: { radii: [0.45, 0.68, 0.875, 1.05],  sizes: [16, 10, 8, 7] },
+  high:   { radii: [0.34, 0.45, 0.68, 0.875, 1.05], sizes: [9, 16, 10, 8, 7] },
 };
+
+const TEXT_BANDS = [
+  { ring: 'outer',  radius: 0.96, dir: 'cw',  color: 'white', maxSize: 34, weight: 'bold' },
+  { ring: 'middle', radius: 0.78, dir: 'ccw', color: 'pink',  maxSize: 36, weight: 'normal' },
+  { ring: 'inner',  radius: 0.58, dir: 'cw',  color: 'cyan',  maxSize: 32, weight: 'normal' },
+];
+
+let nextMandalaId = 0;
 
 /** Angular spokes (degrees). 90°/270° skipped so stars never overlap a
  *  centered subject's head/body silhouette. */
@@ -74,7 +83,7 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
  * @param {object|null} [options.ringPhrases=null] - {outer, middle, inner} phrase arrays;
  *                                                   null = seeded picks from corruption-phrases
  * @param {number}  [options.rotationSpeed=1]    - Ring rotation multiplier (1 = 60s/40s cycles)
- * @param {number}  [options.textScale=2.0]      - Ring text size multiplier
+ * @param {number}  [options.textScale=2.0]      - Ring text size multiplier, capped to fit each band
  * @param {object}  [options.elements]           - Visibility: {frame, mandorla, arcs, rings, text, stars}
  * @param {object}  [options.colors]             - Override artwork tints (see DEFAULT_COLORS)
  * @param {boolean} [options.nsfw=false]         - Include NSFW phrases in seeded picks (opt-in)
@@ -83,6 +92,7 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 export class CorruptedMandala {
   constructor(svgElement, options = {}) {
     this.svg = svgElement;
+    this._id = 'corrupted-mandala-' + ++nextMandalaId;
     this.options = {
       labelTop:      options.labelTop ?? 'CORRUPTED',
       labelBottom:   options.labelBottom ?? 'ARCHIVE.SYS',
@@ -141,6 +151,7 @@ export class CorruptedMandala {
    * @returns {this}
    */
   resize(w, h) {
+    if (!(w > 0 && h > 0 && Number.isFinite(w) && Number.isFinite(h))) return this;
     this.currentW = w;
     this.currentH = h;
     if (!this._destroyed && this.svg) this._rebuild();
@@ -188,10 +199,11 @@ export class CorruptedMandala {
   }
 
   _geom() {
-    const W = this.currentW, H = this.currentH;
-    const cx = W / 2, cy = H / 2;
-    const R = Math.min(W, H) * 0.46;
-    return { W, H, cx, cy, R };
+    // Use one design space for the type, strokes, stars and ornament.
+    // Reserve the frame inset and room for the outer arc terminals.
+    const scale = 1080 / Math.min(this.currentW, this.currentH);
+    const W = this.currentW * scale, H = this.currentH * scale;
+    return { W, H, cx: W / 2, cy: H / 2, R: this.options.elements.frame ? 432 : 480 };
   }
 
   _el(name, attrs = {}, parent = null) {
@@ -211,7 +223,7 @@ export class CorruptedMandala {
     this._clear();
     const { W, H } = this._geom();
     this.svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    this.svg.setAttribute('preserveAspectRatio', 'none');
+    this.svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
     this._buildMandorla();
     this._buildArcs();
     this._buildRings();
@@ -226,8 +238,21 @@ export class CorruptedMandala {
     const g = this._el('g', { class: 'mandala-grp-mandorla' }, this.svg);
     if (!this.options.elements.mandorla) g.classList.add('corrupted-mandala-hidden');
 
-    const gradId = 'corrupted-mandala-halo-grad';
+    const gradId = this._id + '-halo';
     const defs = this._el('defs', {}, g);
+    // Dim the halo and its outline underneath each moving line of type.
+    if (this.options.elements.text) {
+      const maskId = this._id + '-lettering';
+      const mask = this._el('mask', { id: maskId }, defs);
+      this._el('rect', { x: cx - R, y: cy - R, width: 2 * R, height: 2 * R, fill: 'white' }, mask);
+      for (const band of TEXT_BANDS) {
+        this._el('circle', {
+          cx, cy, r: R * band.radius, fill: 'none', stroke: 'black',
+          'stroke-width': R * 0.11, opacity: 0.88,
+        }, mask);
+      }
+      g.setAttribute('mask', `url(#${maskId})`);
+    }
     const grad = this._el('radialGradient', { id: gradId, cx: '50%', cy: '50%', r: '50%' }, defs);
     const stops = [
       { offset: '0%',   color: C.pink,    opacity: 0 },
@@ -250,7 +275,7 @@ export class CorruptedMandala {
       }, g);
     } else {
       // Mandorla (vesica piscis) — Hr = vertical half-axis, Wr = horizontal
-      const Hr = R * 0.95;
+      const Hr = R * (this.options.elements.text ? 0.88 : 0.95);
       const Wr = R * 0.61;
       const d = `M ${cx},${cy - Hr} ` +
         `C ${cx + Wr},${cy - Hr * 0.4} ${cx + Wr},${cy + Hr * 0.4} ${cx},${cy + Hr} ` +
@@ -259,7 +284,7 @@ export class CorruptedMandala {
       this._el('path', { d, fill: 'none', stroke: C.pink, 'stroke-width': 4, opacity: 0.9 }, g);
       this._el('path', {
         d, fill: 'none', stroke: C.cyan, 'stroke-width': 1.5, opacity: 0.55,
-        transform: `translate(${R * 0.04}, ${R * 0.04}) scale(0.92) translate(${cx * 0.087 / 0.92}, ${cy * 0.087 / 0.92})`,
+        transform: `translate(${cx + R * 0.04}, ${cy + R * 0.04}) scale(0.92) translate(${-cx}, ${-cy})`,
       }, g);
     }
   }
@@ -276,14 +301,14 @@ export class CorruptedMandala {
     };
 
     const arcSpec = [
-      [1.05, 335,  25, C.pink, 3,   '22 12', 0.75, 8],
-      [1.05,  55, 125, C.pink, 3,   '22 12', 0.75, 8],
-      [1.05, 155, 205, C.pink, 3,   '22 12', 0.75, 8],
-      [1.05, 235, 305, C.pink, 3,   '22 12', 0.75, 8],
-      [0.91, 340,  20, C.cyan, 2,   '12 10', 0.55, 5],
-      [0.91,  70, 110, C.cyan, 2,   '12 10', 0.55, 5],
-      [0.91, 160, 200, C.cyan, 2,   '12 10', 0.55, 5],
-      [0.91, 250, 290, C.cyan, 2,   '12 10', 0.55, 5],
+      [1.075, 335,  25, C.pink, 3,   '22 12', 0.75, 8],
+      [1.075,  55, 125, C.pink, 3,   '22 12', 0.75, 8],
+      [1.075, 155, 205, C.pink, 3,   '22 12', 0.75, 8],
+      [1.075, 235, 305, C.pink, 3,   '22 12', 0.75, 8],
+      [0.875, 340,  20, C.cyan, 2,   '12 10', 0.55, 5],
+      [0.875,  70, 110, C.cyan, 2,   '12 10', 0.55, 5],
+      [0.875, 160, 200, C.cyan, 2,   '12 10', 0.55, 5],
+      [0.875, 250, 290, C.cyan, 2,   '12 10', 0.55, 5],
     ];
 
     for (const [rFrac, a1, a2, stroke, sw, dash, op, dotR] of arcSpec) {
@@ -309,12 +334,12 @@ export class CorruptedMandala {
     if (!this.options.elements.rings) g.classList.add('corrupted-mandala-hidden');
 
     const rings = [
-      { r: 1.03, stroke: C.white,   sw: 2,   op: 0.40, dash: null },
-      { r: 1.00, stroke: C.cyan,    sw: 3,   op: 0.80, dash: null },
-      { r: 0.92, stroke: C.pink,    sw: 2.5, op: 0.70, dash: null },
+      { r: 1.04, stroke: C.white,   sw: 2,   op: 0.40, dash: null },
+      { r: 1.02, stroke: C.cyan,    sw: 3,   op: 0.80, dash: null },
+      { r: 0.90, stroke: C.pink,    sw: 2.5, op: 0.70, dash: null },
       { r: 0.85, stroke: C.pink,    sw: 2,   op: 0.50, dash: '10 6' },
       { r: 0.71, stroke: C.violet,  sw: 2.5, op: 0.65, dash: null },
-      { r: 0.64, stroke: C.cyan,    sw: 1.8, op: 0.45, dash: '6 8' },
+      { r: 0.65, stroke: C.cyan,    sw: 1.8, op: 0.45, dash: '6 8' },
       { r: 0.51, stroke: C.cyan,    sw: 4,   op: 0.90, dash: null },
       { r: 0.48, stroke: C.iceCyan, sw: 1.5, op: 0.55, dash: null },
     ];
@@ -332,43 +357,56 @@ export class CorruptedMandala {
     const { cx, cy, R } = this._geom();
     const C = this.options.colors;
     const g = this._el('g', { class: 'mandala-grp-text' }, this.svg);
-    if (!this.options.elements.text) g.classList.add('corrupted-mandala-hidden');
+    if (!this.options.elements.text) {
+      g.classList.add('corrupted-mandala-hidden');
+      return;
+    }
 
     const defs = this._el('defs', {}, g);
-    const bands = [
-      // outer size 26→22 in source so the tiled phrase doesn't lap itself at textScale 2
-      { ring: 'outer',  rFrac: 1.00, dir: 'cw',  color: C.white, size: 22, weight: 'bold',   spacing: 12 },
-      { ring: 'middle', rFrac: 0.78, dir: 'ccw', color: C.pink,  size: 24, weight: 'normal', spacing: 10 },
-      { ring: 'inner',  rFrac: 0.56, dir: 'cw',  color: C.cyan,  size: 20, weight: 'normal', spacing: 7 },
-    ];
-
-    const scale = this.options.textScale || 1;
-    for (const b of bands) {
-      const r = R * b.rFrac;
-      const pathId = `corrupted-mandala-tp-${b.ring}`;
+    // Each band occupies the gap between two guide circles. Measure
+    // before activation (a display:none SVG has no usable text metrics).
+    const measure = document.createElement('canvas').getContext('2d');
+    const family = '"Courier New", monospace';
+    const scale = Math.min(1, Math.max(0.1, this.options.textScale / 2 || 0.5));
+    for (const b of TEXT_BANDS) {
+      const phrase = this._getPhrase(b.ring).trim().replace(/\s+/g, ' ');
+      const run = phrase + ' ' + SEPARATORS[b.ring];
+      const count = Array.from(run).length;
+      const size = b.maxSize * scale;
+      // Capitals sit above their baseline. Inset it to center the ink.
+      const radius = R * b.radius;
+      // Distribute whole runs symmetrically, leaving a space at each
+      // join. A long custom phrase gets one complete turn at a smaller size.
+      measure.font = `${b.weight} ${size}px ${family}`;
+      const width = measure.measureText(run).width;
+      const length = 2 * Math.PI * (radius - size * 0.34);
+      const copies = Math.max(1, Math.round(length / (width + size * (0.18 * count + 1))));
+      const slot = length / copies;
+      const fit = Math.min(1, slot / (width + size * (0.06 * count + 1)));
+      const spacing = Math.min(size * 0.52, (slot - (width + size) * fit) / count);
+      const r = radius - size * fit * 0.34;
+      const pathId = this._id + '-' + b.ring;
       this._el('path', {
         id: pathId,
         d: `M ${cx},${cy} m -${r},0 a ${r},${r} 0 1,1 ${r * 2},0 a ${r},${r} 0 1,1 -${r * 2},0`,
         fill: 'none',
       }, defs);
 
-      // Rotating wrapper — transform-origin inline (center is size-dependent)
       const wrap = this._el('g', {
-        class: b.dir === 'cw' ? 'corrupted-mandala-ring-cw' : 'corrupted-mandala-ring-ccw',
+        class: 'corrupted-mandala-ring-' + b.dir,
         style: `transform-origin: ${cx}px ${cy}px;`,
       }, g);
 
-      const phrase = this._getPhrase(b.ring);
-      const sep = SEPARATORS[b.ring];
       const text = this._el('text', {
-        'font-family': 'Courier New, monospace',
-        'font-size': Math.round(b.size * scale),
-        'font-weight': b.weight,
-        'letter-spacing': Math.round(b.spacing * scale),
-        fill: b.color,
+        'font-family': family, 'font-size': size * fit,
+        'font-weight': b.weight, 'letter-spacing': spacing,
+        'text-anchor': 'middle', fill: C[b.color],
       }, wrap);
-      const tp = this._el('textPath', { href: `#${pathId}`, startOffset: '0' }, text);
-      tp.textContent = ` ${phrase} ${sep} ${phrase} ${sep} `;
+      for (let i = 0; i < copies; i++) {
+        this._el('textPath', {
+          href: '#' + pathId, startOffset: (i + 0.5) * 100 / copies + '%',
+        }, text).textContent = run;
+      }
     }
   }
 
@@ -412,7 +450,7 @@ export class CorruptedMandala {
     const g = this._el('g', { class: 'mandala-grp-frame' }, this.svg);
     if (!this.options.elements.frame) g.classList.add('corrupted-mandala-hidden');
 
-    const borderW = Math.max(20, Math.min(W, H) * 0.033);
+    const borderW = 36;
     const inset1 = borderW;
     const inset2 = borderW + 10;
 
@@ -431,7 +469,6 @@ export class CorruptedMandala {
     }, g);
 
     // Filigree corner ornaments (drawn at 200×200, scaled/mirrored per corner)
-    const filScale = Math.min(W, H) / 1080;
     const corners = [
       { tx: 0, ty: 0, sx: 1, sy: 1 },
       { tx: W, ty: 0, sx: -1, sy: 1 },
@@ -440,7 +477,7 @@ export class CorruptedMandala {
     ];
     for (const c of corners) {
       const fg = this._el('g', {
-        transform: `translate(${c.tx},${c.ty}) scale(${c.sx * filScale},${c.sy * filScale})`,
+        transform: `translate(${c.tx},${c.ty}) scale(${c.sx},${c.sy})`,
       }, g);
       this._el('path', {
         d: 'M 30,30 L 200,30 L 200,38 L 38,38 L 38,200 L 30,200 Z',
@@ -473,14 +510,14 @@ export class CorruptedMandala {
     }
 
     // Top + bottom labels
-    const labelFont = Math.max(14, Math.round(borderW * 0.6));
+    const labelFont = 22;
     this._el('text', {
-      x: W / 2, y: borderW * 0.9, 'text-anchor': 'middle',
+      x: W / 2, y: 27, 'text-anchor': 'middle',
       'font-family': 'Courier New, monospace', 'font-size': labelFont,
       'letter-spacing': 10, fill: C.pink, 'font-weight': 'bold',
     }, g).textContent = this.options.labelTop;
     this._el('text', {
-      x: W / 2, y: H - borderW * 0.4, 'text-anchor': 'middle',
+      x: W / 2, y: H - 13, 'text-anchor': 'middle',
       'font-family': 'Courier New, monospace', 'font-size': labelFont,
       'letter-spacing': 10, fill: C.pink, 'font-weight': 'bold',
     }, g).textContent = this.options.labelBottom;

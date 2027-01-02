@@ -81,6 +81,7 @@
           </a>
           <div class="submenu">
             <a href="games.html" class="active" aria-current="page"><i class="fas fa-layer-group"></i> All Games</a>
+            <a href="build-guide.html"><i class="fas fa-id-card"></i> Build guide for X</a>
             <a href="game-guide.html"><i class="fas fa-gamepad"></i> Game guide presets</a>
             <a href="game-palettes.html"><i class="fas fa-gem"></i> Rarity & elements</a>
             <a href="nikke-team-builder.html"><i class="fas fa-users"></i> Team builder</a>
@@ -93,6 +94,7 @@
           </a>
           <div class="submenu">
             <a href="effects.html"><i class="fas fa-layer-group"></i> All Effects</a>
+            <a href="abyss-effects.html"><i class="fas fa-meteor"></i> Abyss effects</a>
             <a href="abyssal-seal.html"><i class="fas fa-stamp"></i> Abyssal seal</a>
             <a href="corrupted-mandala.html"><i class="fas fa-dharmachakra"></i> Mandala</a>
             <a href="corrupted-flares.html"><i class="fas fa-sun"></i> Flares</a>
@@ -101,7 +103,6 @@
             <a href="basic/typing-animation.html"><i class="fas fa-keyboard"></i> Typing animation</a>
             <a href="advanced/decrypt-reveal.html"><i class="fas fa-unlock"></i> Decrypt reveal</a>
             <a href="advanced/glsl-vortex.html"><i class="fas fa-hurricane"></i> GLSL vortex</a>
-            <a href="advanced/particles-bg.html"><i class="fas fa-atom"></i> Particle field</a>
           </div>
         </li>
         <li class="has-submenu">
@@ -136,11 +137,37 @@
   </header>
   <main class="showcase">
     <nav class="catalog-jumps" aria-label="On this page">
+      <a href="#build">Build guide for X</a>
       <a href="#profiles">Game guide presets</a>
       <a href="#palettes">Rarity &amp; elements</a>
       <a href="#team">Team builder</a>
     </nav>
     <div class="overview-grid">
+      <section class="overview-sample" id="build">
+        <div class="overview-title">
+          <h2>Build guide for X</h2>
+          <a class="link" href="build-guide.html" aria-label="Explore Build guide for X">Explore <span aria-hidden="true">↗</span></a>
+        </div>
+        <p>Share a build with skill targets, equipment choices and a link back to the character.</p>
+        <div class="overview-demo"><div id="build-sample"></div></div>
+        <details class="usage">
+          <summary>Usage</summary>
+          <pre><code>&lt;div id="build-sample"&gt;&lt;/div&gt;
+
+&lt;script type="module"&gt;
+import { BuildGuide } from '@whykusanagi/corrupted-theme/build-guide';
+new BuildGuide(document.querySelector('#build-sample'), {
+  title: 'CELESTE', sections: [{ title: 'Gear', lines: ['Start with an attack roll.'] }]
+}).init();
+&lt;/script&gt;</code></pre>
+        </details>
+      </section>
+      <script type="module">
+        import { BuildGuide } from '../src/lib/build-guide.js';
+        new BuildGuide(document.querySelector('#build-sample'), {
+          title: 'CELESTE', sections: [{ title: 'Gear', lines: ['Start with an attack roll.'] }]
+        }).init();
+      </script>
       <section class="overview-sample" id="profiles">
         <div class="overview-title">
           <h2>Game guide presets</h2>

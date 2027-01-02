@@ -17,7 +17,11 @@ import {
     BLOCK_CHARS
 } from '../core/terminal-vocab.js';
 
+const LONGITUDES = 30;
+
 export class NeuralDeserializer {
+    static playWithOptions = true;
+
     constructor(container) {
         this.container = container;
         this.canvas = null;
@@ -42,6 +46,10 @@ export class NeuralDeserializer {
             return;
         }
 
+        if (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+            callback?.();
+            return;
+        }
         this.isPlaying = true;
         const duration = options.duration || 8000;
         // Default is nsfw:false (opt in with nsfw:true)
@@ -74,7 +82,7 @@ export class NeuralDeserializer {
         this.canvas = document.createElement('canvas');
         this.canvas.className = 'transition-canvas';
         this.canvas.style.cssText = `
-            position: fixed;
+            position: ${this.container === document.body ? 'fixed' : 'absolute'};
             top: 0;
             left: 0;
             width: 100%;
@@ -83,8 +91,8 @@ export class NeuralDeserializer {
             background: #000;
         `;
 
-        this.canvas.width = window.innerWidth;
-        this.canvas.height = window.innerHeight;
+        this.canvas.width = this.container === document.body ? window.innerWidth : this.container.clientWidth;
+        this.canvas.height = this.container === document.body ? window.innerHeight : this.container.clientHeight;
         this.ctx = this.canvas.getContext('2d');
         this.container.appendChild(this.canvas);
 
@@ -147,9 +155,10 @@ export class NeuralDeserializer {
     // Initialize dense 3D character sphere (Ghost in the Shell style)
     initializeCharacterSphere() {
         this.sphereParticles = [];
+        this.sphereScale = Math.min(this.canvas.width, this.canvas.height) / 540;
         const radius = 150;
         const latitudes = 20;
-        const longitudes = 30;
+        const longitudes = LONGITUDES;
 
         for (let lat = 0; lat < latitudes; lat++) {
             for (let lon = 0; lon < longitudes; lon++) {
@@ -215,7 +224,7 @@ export class NeuralDeserializer {
         if (!this.cableSystem) return;
 
         this.ritualCircles = [];
-        const radii = [100, 180, 260, 340];
+        const radii = [100, 180, 260, 340].map(r => r * Math.min(1, centerX / 370, centerY / 370));
         const segmentCount = 48; // Segments per circle
 
         radii.forEach((radius, ringIndex) => {
@@ -233,7 +242,7 @@ export class NeuralDeserializer {
                     color: '#d94f90',
                     glowColor: '#8b5cf6',
                     alpha: 0.15 - (ringIndex * 0.02),
-                    textFlow: true,
+                    textFlow: i % 4 === ringIndex,
                     nsfw: nsfw,
                     organicness: 0.05,
                     textSpeed: 0.008 * (ringIndex + 1), // Outer rings move faster
@@ -266,8 +275,8 @@ export class NeuralDeserializer {
             if (i >= columnPositions.length) return;
 
             const targetCol = columnPositions[i];
-            const particleX = centerX + particle.x;
-            const particleY = centerY + particle.y;
+            const particleX = centerX + particle.x * this.sphereScale;
+            const particleY = centerY + particle.y * this.sphereScale;
 
             const cable = this.cableSystem.createCable(
                 particleX, particleY,
@@ -315,6 +324,7 @@ export class NeuralDeserializer {
         let screenShake = { x: 0, y: 0 };
         let sphereConnectionsCreated = false;
         let titleDecoderStarted = false;
+        const header = getRandomHeader(nsfw);
 
         const animate = () => {
             const elapsed = Date.now() - startTime;
@@ -342,7 +352,7 @@ export class NeuralDeserializer {
             this.ctx.translate(screenShake.x, screenShake.y);
 
             // Draw layered background with fade
-            this.ctx.fillStyle = 'rgba(0, 0, 0, 0.15)';
+            this.ctx.fillStyle = 'rgba(0, 0, 0, 0.58)';
             this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
 
             // Update and render abyssal cables (background layer)
@@ -357,7 +367,7 @@ export class NeuralDeserializer {
                     cableAlpha = 1.0 - phaseProgress * 0.5; // Fade out at end
                 }
 
-                this.cableSystem.render(Math.min(cableAlpha, 1.0));
+                this.cableSystem.render(Math.min(cableAlpha, 1.0) * (progress > .55 ? .46 : .85));
             }
 
             // Create sphere connection cables when sphere assembles
@@ -403,25 +413,25 @@ export class NeuralDeserializer {
                     sphereRotation += 0.03;
 
                     // Rapid phrase flickering
-                    if (elapsed - lastPhraseTime > 100) {
+                    if (elapsed - lastPhraseTime > 235) {
                         currentPhrase = getRandomPhrase(nsfw);
                         lastPhraseTime = elapsed;
                         phraseAlpha = 1.0;
 
                         // Flash frame
                         if (Math.random() < 0.2) {
-                            this.ctx.fillStyle = `rgba(255, 0, 255, 0.3)`;
+                            this.ctx.fillStyle = `rgba(255, 0, 255, 0.06)`;
                             this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
                         }
                     }
-                    phraseAlpha *= 0.9;
+                    phraseAlpha *= 0.96;
                     this.renderCorruptionPhrase(currentPhrase, phraseAlpha, phaseProgress);
                     break;
 
                 case 'terminal_header':
                     this.renderCharacterSphere(1.0 - phaseProgress, sphereRotation, centerX, centerY);
                     sphereRotation += 0.02;
-                    this.renderTerminalHeader(customText || getRandomHeader(nsfw), phaseProgress);
+                    this.renderTerminalHeader(header, phaseProgress);
                     break;
 
                 case 'code_blocks_dissolve':
@@ -520,8 +530,8 @@ export class NeuralDeserializer {
                 // Magenta glow
                 this.ctx.fillStyle = '#d94f90';
                 this.ctx.shadowColor = '#d94f90';
-                this.ctx.shadowBlur = 15;
-                this.ctx.font = `${block.size}px monospace`;
+                this.ctx.shadowBlur = 0;
+                this.ctx.font = `${Math.round(block.size)}px monospace`;
                 this.ctx.fillText(block.char, x, y);
             }
 
@@ -532,63 +542,112 @@ export class NeuralDeserializer {
         this.ctx.shadowBlur = 0;
     }
 
-    // Render dense 3D character sphere (key feature!)
+    // Project once per frame. Keep the latitude order intact so each glyph
+    // can share its projected coordinates with the adjoining grid lines.
     renderCharacterSphere(intensity, rotation, centerX, centerY) {
-        this.ctx.font = '8px monospace';
-
-        // Sort particles by Z depth for proper 3D rendering
-        const sorted = [...this.sphereParticles].sort((a, b) => a.z - b.z);
-
-        for (let p of sorted) {
-            // Rotate particle
-            const rotatedX = p.baseX * Math.cos(rotation) - p.baseZ * Math.sin(rotation);
-            const rotatedZ = p.baseX * Math.sin(rotation) + p.baseZ * Math.cos(rotation);
-
-            // Project to 2D
-            const scale = 300 / (300 + rotatedZ); // Perspective
-            const x = centerX + rotatedX * scale;
-            const y = centerY + p.baseY * scale;
-
-            // Fade in based on intensity
-            p.alpha = Math.min(1.0, intensity * 1.5);
-
-            // Depth-based color (closer = brighter)
-            const depthFactor = (rotatedZ + 150) / 300; // 0 to 1
-            const r = Math.floor(0 + (139 * depthFactor)); // Cyan to purple
-            const g = Math.floor(255 * (1 - depthFactor));
-            const b = Math.floor(255 - (9 * (1 - depthFactor)));
-
-            this.ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${p.alpha})`;
-            this.ctx.shadowColor = this.ctx.fillStyle;
-            this.ctx.shadowBlur = 8;
-
-            const size = 6 * scale * p.scale;
-            this.ctx.font = `${Math.max(6, size)}px monospace`;
-            this.ctx.fillText(p.char, x, y);
+        const ctx = this.ctx;
+        const points = this.sphereParticles;
+        const alpha = Math.min(1, intensity * 1.7);
+        const cos = Math.cos(rotation);
+        const sin = Math.sin(rotation);
+        ctx.save();
+        ctx.translate(centerX, centerY);
+        ctx.scale(this.sphereScale, this.sphereScale);
+        ctx.globalCompositeOperation = 'lighter';
+        for (const p of points) {
+            p.z = p.baseX * sin + p.baseZ * cos;
+            p.perspective = 300 / (300 + p.z);
+            p.x = (p.baseX * cos - p.baseZ * sin) * p.perspective;
+            p.y = p.baseY * p.perspective;
+            p.alpha = alpha;
         }
 
-        this.ctx.shadowBlur = 0;
+        ctx.lineWidth = 0.9;
+        for (let i = LONGITUDES; i < points.length - LONGITUDES; i++) {
+            const p = points[i];
+            if (p.z >= 65) continue;
+            const near = (65 - p.z) / 215;
+            const next = points[(i + 1) % LONGITUDES ? i + 1 : i + 1 - LONGITUDES];
+            ctx.strokeStyle = `rgba(0,255,255,${alpha * near * .5})`;
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(next.x, next.y);
+            ctx.stroke();
+            if (i % 5 === 0) {
+                const below = points[i + LONGITUDES];
+                ctx.strokeStyle = `rgba(139,92,246,${alpha * near * .56})`;
+                ctx.beginPath();
+                ctx.moveTo(p.x, p.y);
+                ctx.lineTo(below.x, below.y);
+                ctx.stroke();
+            }
+        }
+
+        for (const p of points) {
+            const near = 1 - (p.z + 150) / 300;
+            ctx.globalAlpha = alpha * (.28 + .7 * near);
+            ctx.fillStyle = near > .63 ? '#7ef0ff' : near > .38 ? 'color-mix(in srgb, #00ffff 38%, #8b5cf6)' : '#8b5cf6';
+            ctx.font = `bold ${Math.max(7, Math.round(9 * p.perspective * p.scale))}px monospace`;
+            ctx.fillText(p.char, p.x, p.y);
+        }
+
+        ctx.globalAlpha = alpha;
+        const radius = 177 + Math.sin(rotation * 2) * 3;
+        for (const [r, width, color] of [
+            [radius, 1.2, '#7ef0ff'], [radius + 11, 1, '#d94f90'], [radius + 42, .65, '#b61b70']
+        ]) {
+            ctx.strokeStyle = color;
+            ctx.lineWidth = width;
+            ctx.setLineDash([r > 200 ? 2 : 16, 5]);
+            ctx.lineDashOffset = rotation * 90;
+            ctx.beginPath();
+            ctx.arc(0, 0, r, 0, Math.PI * 2);
+            ctx.stroke();
+        }
+        ctx.setLineDash([]);
+        ctx.shadowColor = '#d94f90';
+        ctx.shadowBlur = 9;
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#e86ca8';
+        ctx.fillStyle = '#fff';
+        for (let i = 0; i < 3; i++) {
+            const theta = rotation * 1.4 + i * Math.PI * 2 / 3;
+            const r = radius + 11;
+            ctx.beginPath();
+            ctx.arc(0, 0, r, theta - .82, theta);
+            ctx.stroke();
+            const x = Math.cos(theta) * r;
+            const y = Math.sin(theta) * r;
+            ctx.fillRect(x - 10, y - 1, 20, 2);
+            ctx.fillRect(x - 1, y - 10, 2, 20);
+        }
+        ctx.restore();
     }
 
     // Render corruption phrases with dramatic effect
     renderCorruptionPhrase(text, alpha, progress) {
-        this.ctx.font = 'bold 42px monospace';
+        this.ctx.save();
+        this.ctx.fillStyle = 'rgba(0,0,0,.86)';
+        this.ctx.fillRect(0, this.canvas.height / 2 - 42, this.canvas.width, 84);
+        this.ctx.restore();
+        this.ctx.font = 'bold 36px monospace';
+        this.ctx.textBaseline = 'middle';
         this.ctx.fillStyle = '#8b5cf6';
         this.ctx.globalAlpha = alpha;
         this.ctx.textAlign = 'center';
         this.ctx.shadowColor = '#8b5cf6';
-        this.ctx.shadowBlur = 40 * alpha;
+        this.ctx.shadowBlur = 5 * alpha;
 
         // Pulsing scale
-        const scale = 1 + Math.sin(progress * Math.PI * 8) * 0.1;
+        const scale = 1 + Math.sin(progress * Math.PI * 8) * 0.035;
         this.ctx.save();
         this.ctx.translate(this.canvas.width / 2, this.canvas.height / 2);
         this.ctx.scale(scale, scale);
 
         const lines = text.split('\n');
         lines.forEach((line, i) => {
-            const y = (i - lines.length / 2) * 50;
-            this.ctx.fillText(line, 0, y);
+            const y = (i - (lines.length - 1) / 2) * 42;
+            this.ctx.fillText(line, 0, y, this.canvas.width * .86);
         });
 
         this.ctx.restore();
@@ -605,7 +664,7 @@ export class NeuralDeserializer {
         this.ctx.strokeStyle = `rgba(0, 255, 255, ${alpha})`;
         this.ctx.lineWidth = 3;
         this.ctx.shadowColor = '#00ffff';
-        this.ctx.shadowBlur = 20;
+        this.ctx.shadowBlur = 6;
         this.ctx.strokeRect(50, 50, this.canvas.width - 100, 120);
         this.ctx.shadowBlur = 0;
 
@@ -614,8 +673,8 @@ export class NeuralDeserializer {
         this.ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
         this.ctx.textAlign = 'center';
         this.ctx.shadowColor = '#ff00ff';
-        this.ctx.shadowBlur = 30;
-        this.ctx.fillText(headerText, this.canvas.width / 2, 120);
+        this.ctx.shadowBlur = 5;
+        this.ctx.fillText(headerText, this.canvas.width / 2, 120, Math.max(1, this.canvas.width - 140));
 
         this.ctx.shadowBlur = 0;
         this.ctx.textAlign = 'left';

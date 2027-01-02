@@ -111,18 +111,21 @@ export class TerminalTakeover {
   _draw() {
     if (this._card) return; // content is deterministic per instance seed
     const card = document.createElement('div');
-    card.className = 'corrupted-takeover';
+    card.className = 'corrupted-takeover corrupted-takeover-log';
+    const log = document.createElement('div');
+    log.className = 'takeover-lines';
+    card.appendChild(log);
     const rng = seededRandom(this._seed);
     const lines = this.options.messages ??
       Array.from({ length: this.options.lines }, () => pickSeededPhrase(rng, this.options.nsfw));
     for (const line of lines) {
       const div = document.createElement('div');
       div.textContent = `> ${line}`;   // textContent: injection-safe for caller messages
-      card.appendChild(div);
+      log.appendChild(div);
     }
     const banner = document.createElement('div');
-    banner.textContent = ` \n// ${this.options.title} //`;
-    banner.style.whiteSpace = 'pre-line';
+    banner.textContent = `// ${this.options.title} //`;
+    banner.className = 'takeover-banner';
     card.appendChild(banner);
     this.container.appendChild(card);
     this._card = card;

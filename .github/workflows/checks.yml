@@ -134,15 +134,11 @@ jobs:
           done
 
   examples:
-    name: Examples (${{ matrix.target }})
+    name: Examples (local)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        target: ${{ fromJSON((github.event_name == 'release' || inputs.release_tag != '') && '["local","public"]' || '["local"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -165,7 +161,7 @@ jobs:
           echo "SITE_ROOT=$RUNNER_TEMP/site" >> "$GITHUB_ENV"
 
       - name: Build and test the manually selected release
-        if: matrix.target == 'local' && inputs.release_tag != ''
+        if: inputs.release_tag != ''
         run: |
           cd "$SITE_ROOT"
           npm ci
@@ -179,7 +175,6 @@ jobs:
           echo "SITE_VERIFIER=$SITE_ROOT/scripts/ci-verify-examples.js" >> "$GITHUB_ENV"
 
       - name: Verify the checked out examples on loopback
-        if: matrix.target == 'local'
         run: |
           HOST=127.0.0.1 STATIC_PORT=8097 node "${SITE_ROOT:-.}/scripts/static-server.js" &
           server=$!
@@ -187,6 +182,40 @@ jobs:
           curl --fail --silent --show-error --retry-connrefused --retry 5 --retry-delay 1 http://127.0.0.1:8097/ --output /dev/null
           node "${SITE_VERIFIER:-scripts/verify-examples.js}" http://127.0.0.1:8097 --static
 
-      - name: Verify the published examples site against this release
-        if: matrix.target == 'public'
-        run: node "${SITE_VERIFIER:-scripts/verify-examples.js}" https://corrupted.whykusanagi.xyz
+  # Keep self-hosted execution out of the public repository. The owner runs
+  # the verifier privately and reports the result on this exact tagged commit.
+  public-examples:
+    name: Examples (public)
+    if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '')
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    permissions:
+      contents: read
+      statuses: read
+    steps:
+      - name: Require a fresh production check for this run and tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag || github.event.release.tag_name }}
+          OWNER_ID: ${{ github.repository_owner_id }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          commit=$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/$TAG" --jq .sha)
+          context="examples/public/$GITHUB_RUN_ID.$GITHUB_RUN_ATTEMPT"
+          echo "Waiting for $context on $TAG ($commit) from the release operator."
+          for attempt in {1..90}; do
+            state=$(gh api "repos/$GITHUB_REPOSITORY/commits/$commit/statuses?per_page=100" |
+              jq -r --arg ctx "$context" --arg owner "$OWNER_ID" \
+                'first(.[] | select(.context == $ctx and (.creator.id | tostring) == $owner) | .state) // "waiting"')
+            case "$state" in
+              success)
+                test "$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/$TAG" --jq .sha)" = "$commit"
+                echo "Public examples passed for $TAG ($commit), $context" | tee -a "$GITHUB_STEP_SUMMARY"
+                exit 0 ;;
+              failure|error) echo "::error::Public verification failed for $TAG" ; exit 1 ;;
+            esac
+            sleep 10
+          done
+          echo "::error::Missing owner verification for $TAG, run $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT"
+          exit 1

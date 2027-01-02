@@ -1,6 +1,24 @@
 /**
  * BuildGuide — a responsive character sheet and a fixed-width PNG for sharing.
+ * Pass a nonempty title and sections (one or more objects with title, optional picks
+ * [{name, icon?}], lines or bullets of text, and note). Optional portrait {src, alt, focus},
+ * targets [{label, value, name}], traits [{name, icon?}], rank, profile {href, label} and credit.
  * @module lib/build-guide
+ * @example
+ * // Load the theme stylesheet. Place the save button outside the guide.
+ * import { BuildGuide } from '@whykusanagi/corrupted-theme/build-guide';
+ * const guide = new BuildGuide(document.querySelector('#build'), {
+ *   title: 'Celeste',
+ *   portrait: { src: '/examples/assets/celeste-avatar.png', alt: 'Celeste', focus: 0.4 },
+ *   targets: [{ label: 'Skill target', value: 7, name: 'Signal relay' }],
+ *   sections: [{
+ *     title: 'Equipment',
+ *     picks: [{ name: 'Relay' }, { name: 'Shield' }],
+ *     lines: ['Use the relay for sustained attacks.', 'Switch to the shield for survival.'],
+ *     note: 'Keep the same team when testing both options.'
+ *   }]
+ * }).init();
+ * document.querySelector('#save').onclick = () => guide.exportPng('celeste.png');
  */
 import { element, label, list, mount } from './_view.js';
 import { exportElementAsPng } from './png-export.js';

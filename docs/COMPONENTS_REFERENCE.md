@@ -511,7 +511,11 @@ gallery1.destroy(); // Only destroys gallery1
 
 ## Game guides
 
-[BuildGuide](guides/game-guide.md#build-guide-for-x) renders a single character and exports an opaque PNG. Import `BuildGuide` from `@whykusanagi/corrupted-theme/build-guide` and load the theme stylesheet or `./game-guide-css`. Use `new BuildGuide(host, data).init()`, `update(data)`, `await exportPng(filename)` on the instance and `destroy()`. [Edit a sample build](../examples/build-guide.html).
+[BuildGuide](guides/game-guide.md#build-guide-for-x) renders a character and exports an opaque 2400-pixel-wide PNG. Load the theme stylesheet or `@whykusanagi/corrupted-theme/game-guide-css`. Add `<div id="build"></div>` and a separate `<button id="save">Export PNG</button>`. See the [complete example](#build-guide) or [edit a build](../examples/build-guide.html).
+
+- Pass a nonempty `title` and a nonempty `sections` array. Each section needs a `title` and can contain `picks: [{ name, icon }]`, `lines`, `bullets`, `note` and `link: { href, label }`. Icons are optional. Write each line or bullet as text or an array of text and emphasis runs such as `['Prioritize ', { text: 'ATK', tone: 'gold' }]`.
+- Optional header fields include `portrait: { src, alt, focus }` (vertical focus from 0 to 1), `traits: [{ name, icon }]`, `rank` and `targets: [{ label, value, name }]`. Use a local image URL or a server that permits anonymous CORS requests. The footer accepts `profile: { href, label }` and `credit`.
+- Call `guide.update(nextBuild)` with the full record after edits, `await guide.exportPng('build.png')` to download and `guide.destroy()` to restore the host's original contents.
 
 Use the [Orbit Guard demo](../examples/game-guide.html) to try all three presets.
 The [inventory explorer](../examples/data-explorer.html) reads the same
@@ -3639,7 +3643,7 @@ from the local tree instead — e.g.
 | `@whykusanagi/corrupted-theme/toast` | Toast | Toast — singleton notification helper. |
 | `@whykusanagi/corrupted-theme/responsive-nav` | ResponsiveNav | ResponsiveNav — keyboard and mobile disclosure controls for a labelled navbar with real links. |
 | `@whykusanagi/corrupted-theme/page-header` | PageHeader | PageHeader — optional renderer for the CSS page header. |
-| `@whykusanagi/corrupted-theme/build-guide` | BuildGuide | BuildGuide — a responsive character sheet and a fixed-width PNG for sharing. |
+| `@whykusanagi/corrupted-theme/build-guide` | BuildGuide | BuildGuide — a responsive character sheet and a fixed-width PNG for sharing |
 | `@whykusanagi/corrupted-theme/game-guide` | GameGuide, GuideTabs, GameCatalog, GameProfile | GameGuide — configurable game sites with an interactive roster, equipment, teams and crafting. |
 | `@whykusanagi/corrupted-theme/data-explorer` | DataExplorer | DataExplorer — filter and inspect tabular records with shareable views. |
 | `@whykusanagi/corrupted-theme/data-table` | DataTable | DataTable — searchable, sortable native table with paged rows and a full filtered snapshot. |
@@ -4877,7 +4881,7 @@ new PageHeader(host, { title: 'Theme', accent: 'extensions' }).init();
 
 ### `build-guide`
 
-BuildGuide — a responsive character sheet and a fixed-width PNG for sharing.
+BuildGuide — a responsive character sheet and a fixed-width PNG for sharing. Pass a nonempty title and sections (one or more objects with title, optional picks [{name, icon?}], lines or bullets of text, and note). Optional portrait {src, alt, focus}, targets [{label, value, name}], traits [{name, icon?}], rank, profile {href, label} and credit.
 
 - npm: `import { BuildGuide } from '@whykusanagi/corrupted-theme/build-guide'`
 - CDN (ES module): `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/lib/build-guide.js`
@@ -4888,6 +4892,23 @@ BuildGuide — a responsive character sheet and a fixed-width PNG for sharing.
   - `update(data)` — Replace the current build without touching the host's other controls.
   - `exportPng(filename = 'build-guide.png')` — Download a 2400px-wide opaque poster. Long recommendations extend its height.
   - `destroy()`
+
+```js
+// Load the theme stylesheet. Place the save button outside the guide.
+import { BuildGuide } from '@whykusanagi/corrupted-theme/build-guide';
+const guide = new BuildGuide(document.querySelector('#build'), {
+  title: 'Celeste',
+  portrait: { src: '/examples/assets/celeste-avatar.png', alt: 'Celeste', focus: 0.4 },
+  targets: [{ label: 'Skill target', value: 7, name: 'Signal relay' }],
+  sections: [{
+    title: 'Equipment',
+    picks: [{ name: 'Relay' }, { name: 'Shield' }],
+    lines: ['Use the relay for sustained attacks.', 'Switch to the shield for survival.'],
+    note: 'Keep the same team when testing both options.'
+  }]
+}).init();
+document.querySelector('#save').onclick = () => guide.exportPng('celeste.png');
+```
 
 ### `game-guide`
 

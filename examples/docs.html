@@ -81,6 +81,7 @@
           </a>
           <div class="submenu">
             <a href="games.html"><i class="fas fa-layer-group"></i> All Games</a>
+            <a href="build-guide.html"><i class="fas fa-id-card"></i> Build guide for X</a>
             <a href="game-guide.html"><i class="fas fa-gamepad"></i> Game guide presets</a>
             <a href="game-palettes.html"><i class="fas fa-gem"></i> Rarity & elements</a>
             <a href="nikke-team-builder.html"><i class="fas fa-users"></i> Team builder</a>
@@ -320,6 +321,7 @@
 <a href="#toast-1" class="ref-h3" data-guide="COMPONENTS_REFERENCE.md">toast</a>
 <a href="#responsive-nav" class="ref-h3" data-guide="COMPONENTS_REFERENCE.md">responsive-nav</a>
 <a href="#page-header-1" class="ref-h3" data-guide="COMPONENTS_REFERENCE.md">page-header</a>
+<a href="#build-guide" class="ref-h3" data-guide="COMPONENTS_REFERENCE.md">build-guide</a>
 <a href="#game-guide" class="ref-h3" data-guide="COMPONENTS_REFERENCE.md">game-guide</a>
 <a href="#data-explorer" class="ref-h3" data-guide="COMPONENTS_REFERENCE.md">data-explorer</a>
 <a href="#data-table" class="ref-h3" data-guide="COMPONENTS_REFERENCE.md">data-table</a>
@@ -368,6 +370,7 @@
 <a href="#map-your-records" class="ref-h3" data-guide="guides/game-guide.md">Map your records</a>
 <a href="#pick-a-team-size" class="ref-h3" data-guide="guides/game-guide.md">Pick a team size</a>
 <a href="#connect-inventory-and-palettes" class="ref-h3" data-guide="guides/game-guide.md">Connect inventory and palettes</a>
+<a href="#build-guide-for-x" class="ref-h3" data-guide="guides/game-guide.md">Build guide for X</a>
 <a href="#animate-a-title-once" class="ref-h2" data-guide="guides/motion.md">Animate a title once</a>
 <a href="#keep-the-title-readable" class="ref-h3" data-guide="guides/motion.md">Keep the title readable</a>
 <a href="#respect-reduced-motion" class="ref-h3" data-guide="guides/motion.md">Respect reduced motion</a>
@@ -770,6 +773,7 @@ const gallery2 = initGallery('#gallery-2', { filterBarSelector: '#filter-bar-2' 
 gallery1.destroy(); // Only destroys gallery1</code></pre></div>
 <hr>
 <h2 id="game-guides" tabindex="-1">Game guides</h2>
+<p><a href="#build-guide-for-x">BuildGuide</a> renders a single character and exports an opaque PNG. Import <code>BuildGuide</code> from <code>@whykusanagi/corrupted-theme/build-guide</code> and load the theme stylesheet or <code>./game-guide-css</code>. Use <code>new BuildGuide(host, data).init()</code>, <code>update(data)</code>, <code>await exportPng(filename)</code> on the instance and <code>destroy()</code>. <a href="build-guide.html">Edit a sample build</a>.</p>
 <p>Use the <a href="game-guide.html">Orbit Guard demo</a> to try all three presets.
 The <a href="data-explorer.html">inventory explorer</a> reads the same
 <a href="https://github.com/whykusanagi/corrupted-theme/blob/main/examples/assets/guide-data.js" target="_blank" rel="noopener noreferrer">sample records</a>. Each site supplies its own data,
@@ -5418,7 +5422,7 @@ painter.headline('title', 'Traffic', { x: 16, y: 16, width: 288, height: 80 }, {
 painter.meter('progress', 0.75, { x: 16, y: 120, width: 288, height: 8 });</code></pre></div>
 <h2 id="javascript-api" tabindex="-1">JavaScript API</h2>
 <p>Full manifest: <code>https://cdn.whykusanagi.xyz/corrupted-theme/@latest/dist/manifest.json</code> · LLM surface: <code>https://cdn.whykusanagi.xyz/corrupted-theme/@latest/dist/llms.txt</code>
-Version 0.5.0 · 65 JavaScript exports</p>
+Version 0.5.0 · 66 JavaScript exports</p>
 <p>Container expectations: overlay-suite and block components position themselves
 absolutely inside their container, so give the container <code>position: relative</code>
 and a size. The full-viewport canvas transitions render <code>position: fixed</code> and
@@ -5600,6 +5604,11 @@ from the local tree instead — e.g.
 <td><code>@whykusanagi/corrupted-theme/page-header</code></td>
 <td>PageHeader</td>
 <td>PageHeader — optional renderer for the CSS page header.</td>
+</tr>
+<tr>
+<td><code>@whykusanagi/corrupted-theme/build-guide</code></td>
+<td>BuildGuide</td>
+<td>BuildGuide — a responsive character sheet and a fixed-width PNG for sharing.</td>
 </tr>
 <tr>
 <td><code>@whykusanagi/corrupted-theme/game-guide</code></td>
@@ -8567,6 +8576,22 @@ const menu = new ResponsiveNav(document.querySelector('nav.navbar')).init();</co
 </tr>
 </tbody>
 </table></div>
+<h3 id="build-guide" tabindex="-1"><code>build-guide</code></h3>
+<p>BuildGuide — a responsive character sheet and a fixed-width PNG for sharing.</p>
+<ul>
+<li>npm: <code>import { BuildGuide } from '@whykusanagi/corrupted-theme/build-guide'</code></li>
+<li>CDN (ES module): <code>https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/lib/build-guide.js</code></li>
+<li>Requires stylesheet: <code>./game-guide-css</code> → <code>https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/css/game-guide.css</code></li>
+<li>Constructor: <code>new BuildGuide(host, data)</code></li>
+<li>Methods:
+<ul>
+<li><code>init()</code></li>
+<li><code>update(data)</code> — Replace the current build without touching the host's other controls.</li>
+<li><code>exportPng(filename = 'build-guide.png')</code> — Download a 2400px-wide opaque poster. Long recommendations extend its height.</li>
+<li><code>destroy()</code></li>
+</ul>
+</li>
+</ul>
 <h3 id="game-guide" tabindex="-1"><code>game-guide</code></h3>
 <p>GameGuide — configurable game sites with an interactive roster, equipment, teams and crafting.</p>
 <ul>
@@ -11253,6 +11278,43 @@ const guide = new GameGuide(document.querySelector('#patrol'), patrol).init();</
 <h3 id="connect-inventory-and-palettes" tabindex="-1">Connect inventory and palettes</h3>
 <p>The <a href="#game-guides">game guides reference</a> adds equipment and crafting recipes to the same object. The <a href="data-explorer.html">inventory explorer</a> shows how to reuse that data outside the roster.</p>
 <p>For game-specific colors, see <a href="#game-palettes">game palettes</a> and the <a href="nikke-team-builder.html">NIKKE example</a>. Import <code>@whykusanagi/corrupted-theme/nikke-utilities</code> only if you need its extra CSS.</p>
+<h3 id="build-guide-for-x" tabindex="-1">Build guide for X</h3>
+<p>The <a href="build-guide.html">build editor</a> uses one record for a responsive guide and a shareable PNG. Load the theme stylesheet or import <code>@whykusanagi/corrupted-theme/game-guide-css</code>. Place <code>&lt;div id=&quot;build&quot;&gt;&lt;/div&gt;</code> and a separate <code>&lt;button id=&quot;save&quot;&gt;Export PNG for X&lt;/button&gt;</code> in the page.</p>
+<div class="ref-example"><div class="ref-language">js</div><pre tabindex="0"><code>import { BuildGuide } from '@whykusanagi/corrupted-theme/build-guide';
+
+const build = {
+  title: 'CELESTE', rank: 'T0', kicker: '1-MINUTE BUILD',
+  traits: [{ name: 'Burst II' }, { name: 'Support' }],
+  targets: [
+    { label: 'SKILL 1 TARGET', value: 10, name: 'Ghost trail' },
+    { label: 'SKILL 2 TARGET', value: 7, name: 'Signal relay' },
+    { label: 'BURST TARGET', value: 10, name: 'Nightfall' }
+  ],
+  sections: [
+    { title: 'Overload gear', lines: [['Prioritize ', { text: 'ATK' }, '.']] },
+    { title: 'Harmony cubes', picks: [{ name: 'Resilience' }],
+      lines: [['Choose ', { text: 'Resilience', tone: 'gold' }, ' on short magazines.']],
+      note: 'Test with the same team.' }
+  ],
+  profile: { href: '/characters/celeste', label: 'Orbit Guard / Celeste' },
+  credit: 'Build by Orbit Guard'
+};
+const guide = new BuildGuide(document.querySelector('#build'), build).init();
+const save = document.querySelector('#save');
+save.onclick = async () =&gt; {
+  save.disabled = true;
+  try { await guide.exportPng('celeste-build.png'); }
+  finally { save.disabled = false; }
+};</code></pre></div>
+<p>Call <code>guide.update(nextBuild)</code> with the complete record after an edit. Call <code>guide.destroy()</code> on unmount to restore fallback content. The host retains control of saved designs, stat calculations, URLs and query parameters.</p>
+<ul>
+<li>Supply <code>title</code> and at least one section with a <code>title</code>. The remaining fields are optional. A target with a missing value shows a dash. A missing portrait frees the full header width.</li>
+<li>Use <code>portrait: { src, alt, focus: 0.4 }</code> to crop the image vertically from 0 (top) to 1 (bottom). Traits, picks and the profile can include an <code>icon</code> URL. Serve these assets locally or with anonymous CORS permission. A failed image stops the export so you can correct the URL and retry.</li>
+<li>Use strings or arrays of text and emphasis runs in <code>lines</code> and <code>bullets</code>. The renderer treats strings as text. Convert any existing highlighted markup to runs in your application. Add a third section for a full-width assessment with optional <code>link: { href, label }</code>.</li>
+<li>Set <code>--ct-build-rank</code> and <code>--ct-build-gold</code> on the host to match your game's palette. Use <code>status</code> for an availability message.</li>
+<li>For a squad shooter, pass the resolved burst, weapon, class and element as traits. Map skill targets to the first row and gear and cube choices to separate sections. For an RPG, use the same fields for abilities, relics and a rotation.</li>
+</ul>
+<p>The browser lays out a separate 1200-pixel sheet, tightens spacing for longer builds and renders at 2×. The PNG is opaque, at least 2400 × 1800, and expands vertically to fit all recommendations. Controls outside the guide stay out of the export. The native renderer uses the package PNG helper without a capture dependency.</p>
 
 <h2 id="animate-a-title-once" tabindex="-1">Animate a title once</h2>
 <p>Give a report a short opening effect. Keep a stable heading for screen readers and show the final title immediately if JavaScript is unavailable or the reader prefers reduced motion.</p>
@@ -11467,6 +11529,7 @@ button.addEventListener('click', async () =&gt; {
 
 <h2 id="build-a-share-card" tabindex="-1">Build a share card</h2>
 <p>Start with a chart and a fixed-size canvas. The <a href="components/studio.html">working studio</a> adds three formats, a portrait editor and a download button. All three previews use the bundled Celeste portrait and sample stats. If the image fails to load, retry before exporting.</p>
+<p>For longer recommendations and a link back to a character, use the <a href="#build-guide-for-x">build guide for X</a>. The existing Studio build card stays at 1200 × 1500.</p>
 <h3 id="filter-a-report-by-utc-day" tabindex="-1">Filter a report by UTC day</h3>
 <p>Give each control its own host. Put this markup before the module. A bundler can import the theme stylesheet once in the entry file.</p>
 <div class="ref-example"><div class="ref-language">html</div><pre tabindex="0"><code>&lt;div id=&quot;range&quot;&gt;&lt;/div&gt;

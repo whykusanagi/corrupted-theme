@@ -1,0 +1,18 @@
+.build-bar { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
+.build-bar .ct-guide-field { margin-right: auto; }
+#build { border: 1px solid var(--border-light); border-radius: 14px; overflow: hidden; }
+#status { min-height: 1.5rem; color: var(--accent-light); }
+#editor { margin-block: 1rem; padding: 1rem; background: var(--surface); border: 1px solid var(--border-light); border-radius: 10px; }
+#fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(240px,100%),1fr)); gap: 1rem; }
+#fields label { display: grid; gap: .45rem; min-width: 0; }
+#fields label:has(textarea) { grid-column: 1/-1; }
+#fields :is(input,textarea) {
+  font: inherit; background: var(--bg); color: var(--text); border: 1px solid var(--border-light);
+  padding: .6rem; border-radius: 6px; width: 100%; box-sizing: border-box; min-width: 0;
+}
+#fields textarea { min-height: 7rem; resize: vertical; }
+.build-tip, #editor p { color: var(--text-secondary); margin-block: 1rem; }
+@media (max-width: 700px) {
+  .build-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .build-bar .ct-guide-field, .build-bar #export { grid-column: 1 / -1; width: 100%; }
+}

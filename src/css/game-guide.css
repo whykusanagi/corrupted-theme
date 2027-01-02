@@ -1,5 +1,6 @@
 /* Game guides. Limit changes to an instance by setting these properties on its host. */
 @import './data-views.css';
+@import './build-guide.css';
 
 :root {
   --ct-game-accent: var(--accent-light);

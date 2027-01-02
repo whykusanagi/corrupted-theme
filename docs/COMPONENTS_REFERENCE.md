@@ -511,6 +511,8 @@ gallery1.destroy(); // Only destroys gallery1
 
 ## Game guides
 
+[BuildGuide](guides/game-guide.md#build-guide-for-x) renders a single character and exports an opaque PNG. Import `BuildGuide` from `@whykusanagi/corrupted-theme/build-guide` and load the theme stylesheet or `./game-guide-css`. Use `new BuildGuide(host, data).init()`, `update(data)`, `await exportPng(filename)` on the instance and `destroy()`. [Edit a sample build](../examples/build-guide.html).
+
 Use the [Orbit Guard demo](../examples/game-guide.html) to try all three presets.
 The [inventory explorer](../examples/data-explorer.html) reads the same
 [sample records](../examples/assets/guide-data.js). Each site supplies its own data,
@@ -3585,7 +3587,7 @@ painter.meter('progress', 0.75, { x: 16, y: 120, width: 288, height: 8 });
 ## JavaScript API
 
 Full manifest: `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/dist/manifest.json` · LLM surface: `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/dist/llms.txt`
-Version 0.5.0 · 65 JavaScript exports
+Version 0.5.0 · 66 JavaScript exports
 
 Container expectations: overlay-suite and block components position themselves
 absolutely inside their container, so give the container `position: relative`
@@ -3637,6 +3639,7 @@ from the local tree instead — e.g.
 | `@whykusanagi/corrupted-theme/toast` | Toast | Toast — singleton notification helper. |
 | `@whykusanagi/corrupted-theme/responsive-nav` | ResponsiveNav | ResponsiveNav — keyboard and mobile disclosure controls for a labelled navbar with real links. |
 | `@whykusanagi/corrupted-theme/page-header` | PageHeader | PageHeader — optional renderer for the CSS page header. |
+| `@whykusanagi/corrupted-theme/build-guide` | BuildGuide | BuildGuide — a responsive character sheet and a fixed-width PNG for sharing. |
 | `@whykusanagi/corrupted-theme/game-guide` | GameGuide, GuideTabs, GameCatalog, GameProfile | GameGuide — configurable game sites with an interactive roster, equipment, teams and crafting. |
 | `@whykusanagi/corrupted-theme/data-explorer` | DataExplorer | DataExplorer — filter and inspect tabular records with shareable views. |
 | `@whykusanagi/corrupted-theme/data-table` | DataTable | DataTable — searchable, sortable native table with paged rows and a full filtered snapshot. |
@@ -4871,6 +4874,20 @@ new PageHeader(host, { title: 'Theme', accent: 'extensions' }).init();
 | `description` | `string` |  | Supporting copy below the heading. |
 | `level` | `number` | `1` | Heading level from 1 to 6. |
 | `artwork` | `boolean\|'custom'` | `true` | Show the orbit, hide it with false, or use the visual slot with 'custom'. |
+
+### `build-guide`
+
+BuildGuide — a responsive character sheet and a fixed-width PNG for sharing.
+
+- npm: `import { BuildGuide } from '@whykusanagi/corrupted-theme/build-guide'`
+- CDN (ES module): `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/lib/build-guide.js`
+- Requires stylesheet: `./game-guide-css` → `https://cdn.whykusanagi.xyz/corrupted-theme/@latest/src/css/game-guide.css`
+- Constructor: `new BuildGuide(host, data)`
+- Methods:
+  - `init()`
+  - `update(data)` — Replace the current build without touching the host's other controls.
+  - `exportPng(filename = 'build-guide.png')` — Download a 2400px-wide opaque poster. Long recommendations extend its height.
+  - `destroy()`
 
 ### `game-guide`
 

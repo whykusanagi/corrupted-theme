@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- [Build guide for X](examples/build-guide.html) adds responsive character pages and opaque 2400-pixel-wide PNG exports. The new `./build-guide` module supports host-supplied portraits, skill targets, recommendations and profile links. The classic Studio preset keeps its original dimensions.
 - [Abyss effects](examples/abyss-effects.html) adds eight seekable Canvas 2D overlays. Dissolve a sprite into rising inverted crosses, draw a rune circle, summon an eclipse or falling crosses, fire a lightning lance, or scatter feathers, petals and shards. The preview accepts local artwork and exports transparent PNGs.
 
 ### Changed
@@ -47,7 +48,7 @@ These SHA-384 hashes describe the 0.5.0 build. Keep using the [published CDN tag
 | `dist/corrupted-text.global.js` | `sha384-ZmIUrUDZwYbVZZyR+fpULdesDuttEbnz8/3G/pHzsiEB6nv/CxS5iEvww6n7RICd` |
 | `dist/game-guide.global.js` | `sha384-sv4HvcWuMbgjY/xfxtvTxk4nZXSydwusCObEd36xYYsgRUJrxHgF//E06PCEC7eu` |
 | `dist/nikke-utilities.css` | `sha384-aYAIidAmD+/sH0dPsgxuNlUcNOMOk/oUDpYQbua9hOYYXBi8pUh9WSQQZ7kC32oi` |
-| `dist/theme.min.css` | `sha384-2dKdixHBhjIrT/uNs/nvlIGHH8mlakVu71J5RI+64w+SgiCTD/ntN/fZp8Utvuvj` |
+| `dist/theme.min.css` | `sha384-LNxBLYk5qF64i4J9r1EVC3TE56bq85r6LKWKLF0tHf+AF00B0g0qm+UMKTIlzTFp` |
 | `dist/timer-registry.global.js` | `sha384-IiU5Z1bTQXBlf9+GN1QAGf9iYAZAJk/LPo2wDktaxKEqZ6H507QZ+EKe9TUzGh+G` |
 | `dist/toast.global.js` | `sha384-yw+pcn5vklSYiAdrAedXgyvJ1Xe6e+E5mS5BV/iq5Cp6+sFsJLc1YBoHqdJ+5c0+` |
 

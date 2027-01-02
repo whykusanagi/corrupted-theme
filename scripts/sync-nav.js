@@ -37,7 +37,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
  */
 export const RELEASE_DEMOS = {
   version: '0.5.0',
-  pages: ['examples/abyss-effects.html', 'examples/animation-blocks/index.html', 'examples/corrupted-mandala.html', 'examples/stream-overlays.html', 'examples/component-gallery.html'],
+  pages: ['examples/abyss-effects.html', 'examples/build-guide.html', 'examples/animation-blocks/index.html', 'examples/corrupted-mandala.html', 'examples/stream-overlays.html', 'examples/component-gallery.html'],
 };
 
 /** Canonical menu. Targets are site-root-relative; anchors allowed. */
@@ -77,7 +77,7 @@ export function docsSection(page) {
     showcase: 'glass-components', 'showcase-complete': 'standard-components',
     'components/showcase': 'utilities-and-widgets', 'interactive-components': 'interactive-components',
     'extensions-showcase': 'extension-components', 'nikke-team-builder': 'nikke-components',
-    'game-guide': 'game-guides', 'component-gallery': 'interactive-reports',
+    'game-guide': 'game-guides', 'build-guide': 'build-guide-for-x', 'component-gallery': 'interactive-reports',
     'analytics-dashboard': 'interactive-reports', 'analytical-article': 'editorial--data-pages',
     'animation-blocks/index': 'animation-blocks', animations: 'animation-blocks',
     'anime-blocks-advanced': 'advanced-animation-blocks', 'basic/corrupted-text': 'corruptedtext',

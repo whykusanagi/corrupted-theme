@@ -49,6 +49,7 @@ You should see a glass panel with a status badge and a link to the breakdown. Th
 | --- | --- | --- |
 | Add a collapsible section and adjust spacing | [First page](docs/guides/first-page.md) | [Controls](examples/interactive-components.html) |
 | Plot a time series with missing values | [Reports](docs/guides/reports.md) | [Dashboard](examples/analytics-dashboard.html) |
+| Share a character build as a PNG | [Build guide](docs/guides/game-guide.md#build-guide-for-x) | [Export for X](examples/build-guide.html) |
 | Filter a roster and inspect characters | [Game guide](docs/guides/game-guide.md) | [Orbit Guard](examples/game-guide.html) |
 | Animate a title and respect reduced motion | [Text effects](docs/guides/motion.md) | [Effects](examples/text-effects.html) |
 | Frame portraits, edit rows and check a crop | [Share cards](docs/guides/studio.md) | [Still studio](examples/components/studio.html) |

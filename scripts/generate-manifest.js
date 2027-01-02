@@ -33,6 +33,7 @@ const BROWSER_ONLY = new Set(['./corrupted-text']);
 /** Component → stylesheet export it needs (blind-validation gap fix). */
 const REQUIRES_CSS = {
   './game-guide': './game-guide-css',
+  './build-guide': './game-guide-css',
   './data-explorer': './data-views-css',
   './data-table': './data-views-css',
   './trend-chart': './data-views-css',
